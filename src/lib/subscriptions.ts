@@ -45,6 +45,7 @@ export const addSubscriptionPlan = (id: string, plan: Omit<SubscriptionPlan, 'id
   const plansCol = collection(db, 'subscriptionPlans');
   return setDoc(doc(plansCol, id), {
     ...plan,
+    priceId: id === 'supporter' ? 'price_1RltQWGXWEMb96gVAEDYSZay' : plan.priceId,
     createdAt: Timestamp.now(),
   });
 };
@@ -66,3 +67,4 @@ export const deleteSubscriptionPlan = (planId: string) => {
   const planDoc = doc(db, 'subscriptionPlans', planId);
   return deleteDoc(planDoc);
 };
+
