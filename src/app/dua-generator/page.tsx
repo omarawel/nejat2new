@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react";
@@ -17,10 +18,10 @@ import { generateDua } from "@/ai/flows/generate-dua";
 import type { GenerateDuaInput } from "@/ai/flows/generate-dua-types";
 import Link from 'next/link';
 
-import { useAuthState } from 'react-firebase-hooks/auth';
-import { auth } from '@/lib/firebase';
-import { checkAndDecrementQuota, getUserQuota, UserQuota } from '@/lib/user-usage';
+import { getUserQuota, UserQuota, checkAndDecrementQuota } from '@/lib/user-usage';
 import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
+import { useUserAccess } from "@/hooks/use-user-access";
+import { FeatureGate } from "@/components/feature-gate";
 
 
 const content = {
@@ -70,12 +71,11 @@ const FormSchema = z.object({
     language: z.enum(["de", "en", "ar"]),
 });
 
-
-export default function DuaGeneratorPage() {
+function DuaGeneratorComponent() {
     const { language } = useLanguage();
     const c = content[language] || content.de;
+    const { user } = useUserAccess('dua_generator');
     
-    const [user, authLoading] = useAuthState(auth);
     const [quota, setQuota] = useState<UserQuota | null>(null);
 
     const [generatedDua, setGeneratedDua] = useState("");
@@ -84,10 +84,10 @@ export default function DuaGeneratorPage() {
     const [copied, setCopied] = useState(false);
 
     useEffect(() => {
-        if (!authLoading) {
-            getUserQuota(user?.uid || null).then(setQuota);
+        if (user) {
+            getUserQuota(user.uid).then(setQuota);
         }
-    }, [user, authLoading]);
+    }, [user]);
 
     const form = useForm<z.infer<typeof FormSchema>>({
         resolver: zodResolver(FormSchema),
@@ -138,20 +138,13 @@ export default function DuaGeneratorPage() {
     const canSubmit = quota ? quota.remaining > 0 : true;
 
     return (
-        <div className="container mx-auto px-4 py-8">
-            <Button asChild variant="ghost" className="mb-8">
-                <Link href="/">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.backToFeatures}
-                </Link>
-            </Button>
+         <div className="w-full">
             <header className="text-center mb-12">
                 <h1 className="text-4xl font-bold tracking-tight text-primary">
                     {c.title}
                 </h1>
                 <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
             </header>
-
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
                 <Card>
                     <CardHeader>
@@ -271,5 +264,24 @@ export default function DuaGeneratorPage() {
                 </Card>
             </div>
         </div>
-    );
+    )
+}
+
+export default function DuaGeneratorPage() {
+    const { loading, hasAccess, user } = useUserAccess('dua_generator');
+    const { language } = useLanguage();
+    const c = content[language] || content.de;
+    return (
+         <div className="container mx-auto px-4 py-8">
+            <Button asChild variant="ghost" className="mb-8">
+                <Link href="/">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    {c.backToFeatures}
+                </Link>
+            </Button>
+            <FeatureGate loading={loading} hasAccess={hasAccess} isLoggedIn={!!user}>
+                <DuaGeneratorComponent />
+            </FeatureGate>
+        </div>
+    )
 }

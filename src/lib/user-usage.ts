@@ -167,24 +167,12 @@ export const getUserQuota = async (userId: string | null): Promise<UserQuota> =>
     return { limit, remaining: Math.max(0, limit - currentCount) };
 }
 
-// This is a list of features that require a "pro" or "patron" subscription.
-const proFeatures: FeatureKey[] = [
-    'memorization',
-    'quran', // For offline access
-    'dua_generator',
-    'greeting_card',
-    'islamic_names', // AI part
-    'quiz', // AI part
-    'verse_finder',
-    'insights',
-    'learning_path_generator'
-];
-
-
 // Check for specific feature access
 export const canAccessFeature = async (userId: string | null, featureKey: FeatureKey): Promise<boolean> => {
+    const feature = allTools.find(tool => tool.key === featureKey);
+
     // Free features are always accessible
-    if (!proFeatures.includes(featureKey)) {
+    if (!feature || feature.type !== 'pro') {
         return true;
     }
     
