@@ -148,6 +148,8 @@ export default function HadithPage() {
     const [error, setError] = useState<string | null>(null);
     const [page, setPage] = useState(1);
     const [query, setQuery] = useState('');
+    const [pageInput, setPageInput] = useState('');
+
 
     const fetchAndSetHadiths = async (pageNum: number, searchQuery: string) => {
         setLoading(true);
@@ -169,6 +171,14 @@ export default function HadithPage() {
         e.preventDefault();
         setPage(1); // Reset to first page on new search
         fetchAndSetHadiths(1, query);
+    }
+    
+    const handleGoToPage = () => {
+        const pageNum = parseInt(pageInput, 10);
+        if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
+            setPage(pageNum);
+            setPageInput('');
+        }
     }
     
     const totalPages = hadithsData?.last_page ?? 1;
@@ -230,13 +240,28 @@ export default function HadithPage() {
                             </AccordionItem>
                          ))}
                      </Accordion>
-                     <div className="flex items-center justify-between mt-8">
+                      <div className="flex items-center justify-between mt-8 gap-2">
                         <Button variant="outline" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>
-                           <ChevronLeft /> Previous
+                           <ChevronLeft className="h-4 w-4" /> Previous
                         </Button>
-                         <span className="text-sm text-muted-foreground">Page {hadithsData.current_page} of {totalPages}</span>
+                        <div className="flex items-center gap-2">
+                             <span className="text-sm text-muted-foreground whitespace-nowrap">Page {hadithsData.current_page} of {totalPages}</span>
+                             <div className="flex w-28 items-center gap-1">
+                                <Input
+                                    type="number"
+                                    min="1"
+                                    max={totalPages}
+                                    value={pageInput}
+                                    onChange={(e) => setPageInput(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleGoToPage()}
+                                    className="h-9"
+                                    aria-label="Go to page"
+                                />
+                                <Button onClick={handleGoToPage} size="sm">{c.goToPage}</Button>
+                            </div>
+                        </div>
                         <Button variant="outline" onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}>
-                           Next <ChevronRight />
+                           Next <ChevronRight className="h-4 w-4" />
                         </Button>
                      </div>
                  </div>
