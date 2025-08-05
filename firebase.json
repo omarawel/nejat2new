@@ -1,3 +1,4 @@
+
 {
   "hosting": {
     "source": ".",
@@ -50,7 +51,8 @@
       ".git",
       "firebase-debug.log",
       "firebase-debug.*.log",
-      "functions"
+      "functions",
+      "nejat333"
     ]
   }
 }
