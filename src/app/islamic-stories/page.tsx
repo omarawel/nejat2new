@@ -1,6 +1,9 @@
 // This is a server component
 
 import StoryCard from '@/components/StoryCard';
+import { ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 const IslamicStories = () => {
   const stories = [
@@ -24,14 +27,25 @@ const IslamicStories = () => {
       title: 'The Story of the Year of the Elephant (Am al-Fil)',
       story: `Before the birth of Prophet Muhammad (peace be upon him), a king named Abraha, the ruler of Yemen, marched with a large army, including elephants, to destroy the Kaaba in Mecca. As his army approached, flocks of birds appeared, carrying stones in their beaks and claws. The birds pelted Abraha's army with these stones, destroying them. This event, mentioned in Surah Al-Fil, was a sign of Allah's protection of the Kaaba and a precursor to the arrival of the final Prophet.`,
     },
+    {
+      title: 'Ghusul: The Ritual Bath',
+      story: 'Learn about the obligatory full-body purification in Islam, its conditions, and recommended practices. Ghusul is required after certain events to restore ritual purity for prayer and other acts of worship. This guide covers when it is necessary and the step-by-step process according to the Sunnah.',
+      href: '/ghusul'
+    }
   ];
 
   return (
     <div className="container mx-auto px-4 py-8">
+       <Button asChild variant="ghost" className="mb-8">
+        <Link href="/">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Zurück zu den Funktionen
+        </Link>
+      </Button>
       <h1 className="text-3xl font-bold text-center mb-8">Islamic Stories</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {stories.map((story, index) => (
-          <StoryCard key={index} title={story.title} story={story.story} />
+          <StoryCard key={index} title={story.title} story={story.story} href={story.href} />
         ))}
       </div>
     </div>
