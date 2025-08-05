@@ -13,26 +13,42 @@ try {
 
 const db = getFirestore();
 
-// Initialize Stripe with secret key from environment configuration
-const stripeSecretKey = functions.config().stripe?.secret_key;
-if (!stripeSecretKey) {
-  console.error("Stripe secret key is not set in Firebase functions config.");
-  throw new Error("Stripe secret key is not configured.");
-}
-const stripe = new Stripe(stripeSecretKey, {
-  apiVersion: '2024-06-20',
-});
-
-// Get webhook secret from environment configuration
-const endpointSecret = functions.config().stripe?.webhook_secret;
-if (!endpointSecret) {
-    console.error("Stripe webhook secret is not set in Firebase functions config.");
-    throw new Error("Stripe webhook secret is not configured.");
-}
+// Function to get Stripe keys dynamically from Firestore
+const getStripeConfig = async () => {
+    const docRef = db.collection('config').doc('apiKeys');
+    const doc = await docRef.get();
+    if (!doc.exists) {
+        throw new Error('Stripe configuration not found in Firestore.');
+    }
+    const data = doc.data();
+    if (!data?.stripeSecretKey || !data?.stripeWebhookSecret) {
+         throw new Error('Stripe keys are missing from Firestore configuration.');
+    }
+    return {
+        secretKey: data.stripeSecretKey,
+        webhookSecret: data.stripeWebhookSecret
+    };
+};
 
 export const stripeWebhook = functions.https.onRequest(async (request, response) => {
-  const sig = request.headers['stripe-signature'];
+  let config;
+  let stripe;
+  let endpointSecret;
 
+  try {
+      config = await getStripeConfig();
+      stripe = new Stripe(config.secretKey, {
+          apiVersion: '2024-06-20',
+      });
+      endpointSecret = config.webhookSecret;
+  } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Stripe configuration error';
+      console.error(message);
+      response.status(500).send(message);
+      return;
+  }
+  
+  const sig = request.headers['stripe-signature'];
   let event: Stripe.Event;
 
   try {

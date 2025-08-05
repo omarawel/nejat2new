@@ -2,6 +2,7 @@
 import * as functions from 'firebase-functions';
 import Stripe from 'stripe';
 import { initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 
 // Initialize Firebase Admin SDK
 try {
@@ -10,6 +11,18 @@ try {
   // Errors if already initialized, which is fine.
   console.info("Firebase already initialized.");
 }
+
+const db = getFirestore();
+
+const getStripeConfig = async () => {
+    const docRef = db.collection('config').doc('apiKeys');
+    const doc = await docRef.get();
+    if (!doc.exists) {
+        throw new functions.https.HttpsError('internal', 'Stripe configuration is not set in Firestore.');
+    }
+    return doc.data();
+};
+
 
 export const createStripeCheckoutSession = functions.https.onCall(async (data, context) => {
   // Ensure the user is authenticated.
@@ -30,12 +43,13 @@ export const createStripeCheckoutSession = functions.https.onCall(async (data, c
     );
   }
   
-  // Get environment configuration
-  const stripeSecretKey = functions.config().stripe?.secret_key;
+  // Get environment configuration dynamically from Firestore
+  const config = await getStripeConfig();
+  const stripeSecretKey = config?.stripeSecretKey;
   const appUrl = functions.config().app?.url;
 
   if (!stripeSecretKey) {
-    console.error("Stripe secret key is not set in Firebase functions config.");
+    console.error("Stripe secret key is not set in Firestore config.");
     throw new functions.https.HttpsError('internal', 'Stripe secret key is not configured.');
   }
   

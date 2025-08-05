@@ -1,6 +1,9 @@
 
 'use server'
 
+import { db } from "@/lib/firebase";
+import { doc, getDoc } from "firebase/firestore";
+
 export interface Hadith {
   id: number;
   hadithNumber: string;
@@ -33,10 +36,27 @@ export interface HadithApiResponse {
     };
 }
 
+const getApiKey = async (): Promise<string | null> => {
+    try {
+        const docRef = doc(db, 'config', 'apiKeys');
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+            return docSnap.data().hadithApiKey || null;
+        }
+        return null;
+    } catch (error) {
+        console.error("Error fetching API key:", error);
+        return null;
+    }
+};
+
 
 export async function getHadiths(page: number = 1, query: string = ''): Promise<{ hadiths?: HadithApiResponse['hadiths'], error?: string }> {
     try {
-        const apiKey = '$2y$10$CyPRMBPY6e9ijyeQ6pvZgT8wmb5ptObUWWDEoJhKbXRDXfkUwJW';
+        const apiKey = await getApiKey();
+        if (!apiKey) {
+            return { error: 'API Key for Hadith API is not configured in the admin panel.' };
+        }
         
         const url = new URL('https://hadithapi.com/api/hadiths');
         url.searchParams.append('page', page.toString());
