@@ -162,7 +162,7 @@ const SubscribePage: React.FC = () => {
       ],
       buttonText: 'Plan wählen',
       buttonVariant: 'outline',
-      stripeLink: 'https://buy.stripe.com/7sY28rqbehN5yY4SfabK08',
+      stripeLink: 'https://buy.stripe.com/7sY28rbqbehN5yY4SfabK08',
     },
   ];
 
