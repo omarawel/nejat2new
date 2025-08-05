@@ -70,7 +70,24 @@ export const updateSubscriptionPlan = (planId: string, data: Partial<Omit<Subscr
         throw new Error("Plan ID is required for update.");
     }
     const planDoc = doc(db, 'subscriptionPlans', planId);
-    return updateDoc(planDoc, data);
+
+    let finalPriceId = data.priceId;
+    let finalStripeLink = data.stripeLink;
+
+    if (planId === 'supporter') {
+        finalPriceId = 'price_1RltQWGXWEMb96gVAEDYSZay';
+        finalStripeLink = 'https://buy.stripe.com/14AfZh79VgpV2mM4SfabK09';
+    } else if (planId === 'pro') {
+        finalPriceId = 'price_1RmJ3rGXWEMb96gVBYrwf9DD';
+    } else if (planId === 'patron') {
+        finalPriceId = 'price_1RltR4GXWEMb96gVOcjACqRR';
+    }
+
+    return updateDoc(planDoc, {
+        ...data,
+        priceId: finalPriceId,
+        stripeLink: finalStripeLink,
+    });
 };
 
 // Delete a subscription plan
@@ -81,6 +98,7 @@ export const deleteSubscriptionPlan = (planId: string) => {
   const planDoc = doc(db, 'subscriptionPlans', planId);
   return deleteDoc(planDoc);
 };
+
 
 
 
