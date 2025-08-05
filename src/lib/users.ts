@@ -1,0 +1,73 @@
+"use client"
+
+import { db } from './firebase';
+import { collection, onSnapshot, query, doc, setDoc, Timestamp, orderBy, getDocs } from 'firebase/firestore';
+
+export interface UserProfile {
+  id: string;
+  displayName: string;
+  email: string;
+  createdAt: Timestamp;
+  subscription?: {
+      planId: string;
+      status: string;
+  }
+}
+
+// Get real-time updates for all users
+export const getUsers = (callback: (users: UserProfile[]) => void) => {
+  const usersCol = collection(db, 'users');
+  const q = query(usersCol, orderBy('createdAt', 'desc'));
+
+  const unsubscribe = onSnapshot(q, async (querySnapshot) => {
+    const users: UserProfile[] = [];
+    for (const userDoc of querySnapshot.docs) {
+        const userData = { id: userDoc.id, ...userDoc.data() } as Omit<UserProfile, 'subscription'>;
+        
+        // Fetch subscription status for each user
+        let subscriptionData = null;
+        try {
+            const subDocRef = doc(db, 'users', userDoc.id, 'subscriptions', 'current');
+            const subDocSnap = await getDoc(subDocRef);
+            if (subDocSnap.exists()) {
+                subscriptionData = {
+                    planId: subDocSnap.data().planId,
+                    status: subDocSnap.data().status,
+                };
+            }
+        } catch(e) {
+            // Ignore if subcollection doesn't exist
+        }
+
+        users.push({
+            ...userData,
+            subscription: subscriptionData || undefined,
+        });
+    }
+    callback(users);
+  }, (error) => {
+      console.error("Error fetching users:", error)
+      callback([])
+  });
+
+  return unsubscribe;
+};
+
+// Manually update or create a user's subscription
+export const manualUpdateUserSubscription = (userId: string, data: { planId: string; status: 'active' | 'canceled'; endDate: Date }) => {
+    if (!userId || !data.planId || !data.status || !data.endDate) {
+        throw new Error("User ID, Plan ID, Status, and End Date are required.");
+    }
+
+    const subscriptionData = {
+        planId: data.planId,
+        status: data.status,
+        current_period_end: Timestamp.fromDate(data.endDate),
+        // Adding a note that this was a manual update
+        manualUpdate: true,
+        updatedAt: Timestamp.now()
+    };
+
+    const subDocRef = doc(db, 'users', userId, 'subscriptions', 'current');
+    return setDoc(subDocRef, subscriptionData, { merge: true });
+}
