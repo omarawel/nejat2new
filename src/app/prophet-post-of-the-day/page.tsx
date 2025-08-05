@@ -198,7 +198,7 @@ export default function ProphetPostOfTheDayPage() {
                             <div className="flex-grow" />
                             <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
-                                  <Logo className="h-5 w-5"/> Nejat Pro
+                                  <Logo className="h-4 w-4"/> Nejat Pro
                                 </Link>
                             </div>
                         </div>
