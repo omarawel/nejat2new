@@ -180,15 +180,14 @@ export default function IslamicQuotesPage() {
                                     <footer className="text-base text-muted-foreground">- {language === 'de' ? quote.author_de : quote.author_en}</footer>
                                 </blockquote>
                             ) : null}
+                             <div className="flex-grow" />
+                             <div className="relative pt-4 mt-auto">
+                                <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
+                                  <Logo className="h-5 w-5"/> Nejat Pro
+                                </Link>
+                            </div>
                         </div>
                     </CardContent>
-                    <CardFooter className="justify-center p-2">
-                       <div className="relative inline-block">
-                             <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
-                                <Logo className="h-5 w-5"/> Nejat Pro
-                             </Link>
-                        </div>
-                    </CardFooter>
                 </Card>
                 
                 <div className="w-full mt-4 grid grid-cols-4 gap-2">
