@@ -109,7 +109,7 @@ const SubscribePage: React.FC = () => {
     },
     {
       name: 'Unterstützer',
-      price: '€9.99', // Replace with actual price
+      price: '€2.99', // Replace with actual price
       features: [
         { text: 'Vollständiger Koran & Hadith-Zugriff', included: true },
         { text: 'Qibla-Kompass & Gebetszeiten', included: true },
