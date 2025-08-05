@@ -25,7 +25,7 @@ import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
 
 const content = {
     de: {
-        title: "Du&apos;a-Generator",
+        title: "Dua-Generator",
         description: "Erstelle persönliche Bittgebete mit Hilfe von KI.",
         backToFeatures: "Zurück zu den Funktionen",
         formTitle: "Erstelle dein Bittgebet",
@@ -41,26 +41,26 @@ const content = {
         resultTitle: "Dein persönliches Bittgebet",
         copy: "Kopieren",
         copied: "Kopiert!",
-        error: "Fehler beim Erstellen des Bittgebets. Bitte versuche es erneut."
+        error: "Fehler beim Erstellen des Bittgebets."
     },
     en: {
-        title: "Du&apos;a Generator",
+        title: "Dua Generator",
         description: "Create personalized supplications with the help of AI.",
         backToFeatures: "Back to Features",
-        formTitle: "Create Your Du&apos;a",
+        formTitle: "Create Your Dua",
         topicLabel: "Topic",
         topicPlaceholder: "e.g. for success in an exam...",
         lengthLabel: "Length",
         lengthShort: "Short",
         lengthMedium: "Medium",
         lengthLong: "Long",
-        languageLabel: "Language of the Du&apos;a",
-        generateButton: "Generate Du&apos;a",
+        languageLabel: "Language of the Dua",
+        generateButton: "Generate Dua",
         generatingButton: "Generating...",
-        resultTitle: "Your Personalized Du&apos;a",
+        resultTitle: "Your Personalized Dua",
         copy: "Copy",
         copied: "Copied!",
-        error: "Failed to generate du&apos;a. Please try again."
+        error: "Failed to generate dua. Please try again."
     }
 };
 
@@ -264,7 +264,7 @@ export default function DuaGeneratorPage() {
                         )}
                          {!isLoading && !generatedDua && !error && (
                             <div className="flex-grow flex items-center justify-center text-muted-foreground">
-                                <p>Your Du&apos;a will appear here.</p>
+                                <p>Your Dua will appear here.</p>
                             </div>
                          )}
                     </CardContent>
