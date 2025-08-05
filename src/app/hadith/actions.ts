@@ -36,7 +36,7 @@ export interface HadithApiResponse {
 
 export async function getHadiths(page: number = 1, query: string = ''): Promise<{ hadiths?: HadithApiResponse['hadiths'], error?: string }> {
     try {
-        const apiKey = process.env.HADITH_API_KEY;
+        const apiKey = '$2y$10$CyPRMBPY6e9ijyeQ6pvZgT8wmb5ptObUWWDEoJhKbXRDXfkUwJW';
         if (!apiKey) {
             return { error: 'API Key for Hadith API is not configured.' };
         }
