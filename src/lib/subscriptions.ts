@@ -5,11 +5,18 @@ import { collection, addDoc, onSnapshot, query, doc, deleteDoc, updateDoc, Times
 export interface SubscriptionPlan {
   id: string;
   name: string;
+  description?: string;
   price: string;
   features: string[];
-  priceId: string; // Stripe Price ID
-  stripeLink: string; // Direct Stripe Payment Link
-  aiRequestLimit: number; // Monthly AI request limit
+  priceIds: {
+    monthly: string | null;
+    yearly: string | null;
+  },
+  stripeLinks: {
+    monthly: string | null;
+    yearly: string | null;
+  }
+  aiRequestLimit: number;
   active: boolean; 
   createdAt: Timestamp; 
 }
@@ -25,7 +32,7 @@ export const getSubscriptionPlans = (callback: (plans: SubscriptionPlan[]) => vo
         plans.push({ id: doc.id, ...doc.data() } as SubscriptionPlan);
     });
      // Manually sort by a predefined order
-    const order = ['supporter', 'pro', 'patron'];
+    const order = ['supporter', 'pro', 'patron', 'enterprise'];
     plans.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 
     callback(plans);
@@ -39,27 +46,13 @@ export const getSubscriptionPlans = (callback: (plans: SubscriptionPlan[]) => vo
 
 // Add a new subscription plan
 export const addSubscriptionPlan = (id: string, plan: Omit<SubscriptionPlan, 'id' | 'createdAt'>) => {
-  if (!id || !plan.name || !plan.price || !plan.priceId) {
+  if (!id || !plan.name || !plan.price) {
     throw new Error('Plan data is incomplete');
   }
   const plansCol = collection(db, 'subscriptionPlans');
   
-  let finalPriceId = plan.priceId;
-  let finalStripeLink = plan.stripeLink;
-
-    if (id === 'supporter') {
-        finalPriceId = 'price_1RltQWGXWEMb96gVAEDYSZay';
-        finalStripeLink = 'https://buy.stripe.com/14AfZh79VgpV2mM4SfabK09';
-    } else if (id === 'pro') {
-        finalPriceId = 'price_1RmJ3rGXWEMb96gVBYrwf9DD';
-    } else if (id === 'patron') {
-        finalPriceId = 'price_1RltR4GXWEMb96gVOcjACqRR';
-    }
-  
   return setDoc(doc(plansCol, id), {
     ...plan,
-    priceId: finalPriceId,
-    stripeLink: finalStripeLink,
     createdAt: Timestamp.now(),
   });
 };
@@ -71,23 +64,7 @@ export const updateSubscriptionPlan = (planId: string, data: Partial<Omit<Subscr
     }
     const planDoc = doc(db, 'subscriptionPlans', planId);
 
-    let finalPriceId = data.priceId;
-    let finalStripeLink = data.stripeLink;
-
-    if (planId === 'supporter') {
-        finalPriceId = 'price_1RltQWGXWEMb96gVAEDYSZay';
-        finalStripeLink = 'https://buy.stripe.com/14AfZh79VgpV2mM4SfabK09';
-    } else if (planId === 'pro') {
-        finalPriceId = 'price_1RmJ3rGXWEMb96gVBYrwf9DD';
-    } else if (planId === 'patron') {
-        finalPriceId = 'price_1RltR4GXWEMb96gVOcjACqRR';
-    }
-
-    return updateDoc(planDoc, {
-        ...data,
-        priceId: finalPriceId,
-        stripeLink: finalStripeLink,
-    });
+    return updateDoc(planDoc, data);
 };
 
 // Delete a subscription plan
@@ -98,8 +75,3 @@ export const deleteSubscriptionPlan = (planId: string) => {
   const planDoc = doc(db, 'subscriptionPlans', planId);
   return deleteDoc(planDoc);
 };
-
-
-
-
-

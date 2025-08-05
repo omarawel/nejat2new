@@ -116,6 +116,12 @@ export const allAdminTools: AdminTool[] = [
         href: "/admin/footer"
     },
     {
+        key: "system_settings",
+        name: "System Settings",
+        description: "Manage API keys and other system-level configurations.",
+        href: "/admin/system-settings"
+    },
+    {
         key: "sharia_laws_content",
         name: "Sharia Laws Content",
         description: "Manage content for the Sharia Laws page.",

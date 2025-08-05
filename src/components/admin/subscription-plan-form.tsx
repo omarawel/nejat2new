@@ -19,11 +19,14 @@ const content = {
     de: {
         nameLabel: "Planname",
         namePlaceholder: "z.B. Nejat Pro",
-        priceLabel: "Preis",
+        descriptionLabel: "Beschreibung",
+        priceLabel: "Preis (Anzeige)",
         pricePlaceholder: "z.B. 4,99€/Monat",
-        priceIdLabel: "Stripe Preis-ID",
+        priceIdMonthlyLabel: "Stripe Preis-ID (Monatlich)",
+        priceIdYearlyLabel: "Stripe Preis-ID (Jährlich)",
         priceIdPlaceholder: "price_123abc...",
-        stripeLinkLabel: "Stripe Zahlungslink",
+        stripeLinkMonthlyLabel: "Stripe Zahlungslink (Monatlich)",
+        stripeLinkYearlyLabel: "Stripe Zahlungslink (Jährlich)",
         stripeLinkPlaceholder: "https://buy.stripe.com/...",
         featuresLabel: "Features (eins pro Zeile)",
         featuresPlaceholder: "Exklusive KI-Funktionen\nWerbefrei\n...",
@@ -39,11 +42,14 @@ const content = {
     en: {
         nameLabel: "Plan Name",
         namePlaceholder: "e.g., Nejat Pro",
-        priceLabel: "Price",
+        descriptionLabel: "Description",
+        priceLabel: "Price (Display)",
         pricePlaceholder: "e.g., €4.99/month",
-        priceIdLabel: "Stripe Price ID",
+        priceIdMonthlyLabel: "Stripe Price ID (Monthly)",
+        priceIdYearlyLabel: "Stripe Price ID (Yearly)",
         priceIdPlaceholder: "price_123abc...",
-        stripeLinkLabel: "Stripe Payment Link",
+        stripeLinkMonthlyLabel: "Stripe Payment Link (Monthly)",
+        stripeLinkYearlyLabel: "Stripe Payment Link (Yearly)",
         stripeLinkPlaceholder: "https://buy.stripe.com/...",
         featuresLabel: "Features (one per line)",
         featuresPlaceholder: "Exclusive AI features\nAd-free experience\n...",
@@ -61,9 +67,12 @@ const content = {
 const formSchema = z.object({
   id: z.string().min(1, "ID is required. Use lowercase, e.g., 'pro' or 'supporter'."),
   name: z.string().min(3, "Name must be at least 3 characters."),
+  description: z.string().optional(),
   price: z.string().min(1, "Price is required."),
-  priceId: z.string().min(1, "Stripe Price ID is required.").startsWith('price_', "Must be a valid Stripe Price ID"),
-  stripeLink: z.string().url("Must be a valid Stripe payment link."),
+  priceId_monthly: z.string().startsWith('price_', "Must be a valid Stripe Price ID").optional().or(z.literal('')),
+  priceId_yearly: z.string().startsWith('price_', "Must be a valid Stripe Price ID").optional().or(z.literal('')),
+  stripeLink_monthly: z.string().url("Must be a valid Stripe payment link.").optional().or(z.literal('')),
+  stripeLink_yearly: z.string().url("Must be a valid Stripe payment link.").optional().or(z.literal('')),
   features: z.string().min(1, "At least one feature is required."),
   aiRequestLimit: z.coerce.number().int().min(0, "AI request limit must be a positive number."),
   active: z.boolean().default(true),
@@ -85,9 +94,12 @@ export function SubscriptionPlanForm({ plan, onFinished }: SubscriptionPlanFormP
         defaultValues: {
             id: plan?.id || "",
             name: plan?.name || "",
+            description: plan?.description || "",
             price: plan?.price || "",
-            priceId: plan?.priceId || "",
-            stripeLink: plan?.stripeLink || "",
+            priceId_monthly: plan?.priceIds?.monthly || "",
+            priceId_yearly: plan?.priceIds?.yearly || "",
+            stripeLink_monthly: plan?.stripeLinks?.monthly || "",
+            stripeLink_yearly: plan?.stripeLinks?.yearly || "",
             features: plan?.features.join('\n') || "",
             aiRequestLimit: plan?.aiRequestLimit ?? 0,
             active: plan?.active ?? true,
@@ -97,18 +109,28 @@ export function SubscriptionPlanForm({ plan, onFinished }: SubscriptionPlanFormP
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
         setIsSubmitting(true);
         const planData = {
-            ...values,
+            name: values.name,
+            description: values.description,
+            price: values.price,
+            priceIds: {
+                monthly: values.priceId_monthly || null,
+                yearly: values.priceId_yearly || null,
+            },
+            stripeLinks: {
+                monthly: values.stripeLink_monthly || null,
+                yearly: values.stripeLink_yearly || null,
+            },
             features: values.features.split('\n').filter(f => f.trim() !== ''),
+            aiRequestLimit: values.aiRequestLimit,
+            active: values.active,
         };
 
         try {
             if (plan) {
-                // Update existing plan
                 await updateSubscriptionPlan(plan.id, planData);
                 toast({ title: c.successUpdate });
             } else {
-                // Create new plan
-                await addSubscriptionPlan(planData.id, planData);
+                await addSubscriptionPlan(values.id, planData);
                 toast({ title: c.successCreate });
             }
             form.reset();
@@ -128,106 +150,21 @@ export function SubscriptionPlanForm({ plan, onFinished }: SubscriptionPlanFormP
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                 <FormField
-                    control={form.control}
-                    name="id"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Plan ID</FormLabel>
-                            <FormControl><Input placeholder="e.g. pro, supporter" {...field} disabled={!!plan} /></FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>{c.nameLabel}</FormLabel>
-                            <FormControl><Input placeholder={c.namePlaceholder} {...field} /></FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
+                 <FormField control={form.control} name="id" render={({ field }) => ( <FormItem> <FormLabel>Plan ID</FormLabel> <FormControl><Input placeholder="e.g. pro, supporter" {...field} disabled={!!plan} /></FormControl> <FormMessage /> </FormItem> )} />
+                 <FormField control={form.control} name="name" render={({ field }) => ( <FormItem> <FormLabel>{c.nameLabel}</FormLabel> <FormControl><Input placeholder={c.namePlaceholder} {...field} /></FormControl> <FormMessage /> </FormItem> )} />
+                 <FormField control={form.control} name="description" render={({ field }) => ( <FormItem> <FormLabel>{c.descriptionLabel}</FormLabel> <FormControl><Input placeholder="..." {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                        control={form.control}
-                        name="price"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>{c.priceLabel}</FormLabel>
-                                <FormControl><Input placeholder={c.pricePlaceholder} {...field} /></FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="aiRequestLimit"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>{c.aiRequestLimitLabel}</FormLabel>
-                                <FormControl><Input type="number" {...field} /></FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+                    <FormField control={form.control} name="price" render={({ field }) => ( <FormItem> <FormLabel>{c.priceLabel}</FormLabel> <FormControl><Input placeholder={c.pricePlaceholder} {...field} /></FormControl> <FormMessage /> </FormItem> )} />
+                    <FormField control={form.control} name="aiRequestLimit" render={({ field }) => ( <FormItem> <FormLabel>{c.aiRequestLimitLabel}</FormLabel> <FormControl><Input type="number" {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                  </div>
-                <FormField
-                    control={form.control}
-                    name="priceId"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>{c.priceIdLabel}</FormLabel>
-                            <FormControl><Input placeholder={c.priceIdPlaceholder} {...field} /></FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="stripeLink"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>{c.stripeLinkLabel}</FormLabel>
-                            <FormControl><Input placeholder={c.stripeLinkPlaceholder} {...field} /></FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="features"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>{c.featuresLabel}</FormLabel>
-                            <FormControl><Textarea rows={4} placeholder={c.featuresPlaceholder} {...field} /></FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="active"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                            <div className="space-y-0.5">
-                                <FormLabel>{c.activeLabel}</FormLabel>
-                            </div>
-                            <FormControl>
-                                <Switch
-                                    checked={field.value}
-                                    onCheckedChange={field.onChange}
-                                />
-                            </FormControl>
-                        </FormItem>
-                    )}
-                />
+                <FormField control={form.control} name="priceId_monthly" render={({ field }) => ( <FormItem> <FormLabel>{c.priceIdMonthlyLabel}</FormLabel> <FormControl><Input placeholder={c.priceIdPlaceholder} {...field} /></FormControl> <FormMessage /> </FormItem> )} />
+                <FormField control={form.control} name="priceId_yearly" render={({ field }) => ( <FormItem> <FormLabel>{c.priceIdYearlyLabel}</FormLabel> <FormControl><Input placeholder={c.priceIdPlaceholder} {...field} /></FormControl> <FormMessage /> </FormItem> )} />
+                <FormField control={form.control} name="stripeLink_monthly" render={({ field }) => ( <FormItem> <FormLabel>{c.stripeLinkMonthlyLabel}</FormLabel> <FormControl><Input placeholder={c.stripeLinkPlaceholder} {...field} /></FormControl> <FormMessage /> </FormItem> )} />
+                <FormField control={form.control} name="stripeLink_yearly" render={({ field }) => ( <FormItem> <FormLabel>{c.stripeLinkYearlyLabel}</FormLabel> <FormControl><Input placeholder={c.stripeLinkPlaceholder} {...field} /></FormControl> <FormMessage /> </FormItem> )} />
+                <FormField control={form.control} name="features" render={({ field }) => ( <FormItem> <FormLabel>{c.featuresLabel}</FormLabel> <FormControl><Textarea rows={4} placeholder={c.featuresPlaceholder} {...field} /></FormControl> <FormMessage /> </FormItem> )} />
+                <FormField control={form.control} name="active" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <div className="space-y-0.5"> <FormLabel>{c.activeLabel}</FormLabel> </div> <FormControl> <Switch checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )} />
                 <Button type="submit" className="w-full !mt-6" disabled={isSubmitting}>
-                    {isSubmitting ? (
-                        <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {c.submittingButton}</>
-                    ) : (plan ? c.updateButton : c.createButton)}
+                    {isSubmitting ? ( <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {c.submittingButton}</> ) : (plan ? c.updateButton : c.createButton)}
                 </Button>
             </form>
         </Form>

@@ -6,7 +6,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowLeft, PlusCircle, Trash2, Edit } from 'lucide-react';
+import { Loader2, ArrowLeft, PlusCircle, Trash2, Edit, CheckCircle, XCircle } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
@@ -18,6 +18,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { SubscriptionPlanForm } from '@/components/admin/subscription-plan-form';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const content = {
     de: {
@@ -173,72 +174,67 @@ export default function AdminSubscriptionsPage() {
                         {c.addNewPlan}
                     </Button>
                 </header>
-
-                <Card>
-                    <CardContent className="p-0">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead className="w-[35%]">{c.name}</TableHead>
-                                    <TableHead>{c.price}</TableHead>
-                                    <TableHead>{c.aiLimit}</TableHead>
-                                    <TableHead>{c.status}</TableHead>
-                                    <TableHead className="text-right">{c.actions}</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {plans.length > 0 ? (
-                                    plans.map(plan => (
-                                        <TableRow key={plan.id}>
-                                            <TableCell className="font-semibold">{plan.name}</TableCell>
-                                            <TableCell>{plan.price}</TableCell>
-                                            <TableCell>{plan.aiRequestLimit}</TableCell>
-                                            <TableCell>
-                                                <Badge variant={plan.active ? "default" : "secondary"}>
-                                                    {plan.active ? c.active : c.inactive}
-                                                </Badge>
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                                <Button variant="ghost" size="icon" onClick={() => handleOpenForm(plan)}><Edit className="h-4 w-4" /></Button>
-                                                <AlertDialog>
-                                                    <AlertDialogTrigger asChild>
-                                                        <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                                                    </AlertDialogTrigger>
-                                                    <AlertDialogContent>
-                                                        <AlertDialogHeader>
-                                                            <AlertDialogTitle>{c.confirmDeleteTitle}</AlertDialogTitle>
-                                                            <AlertDialogDescription>{c.confirmDeleteDesc}</AlertDialogDescription>
-                                                        </AlertDialogHeader>
-                                                        <AlertDialogFooter>
-                                                            <AlertDialogCancel>{c.cancel}</AlertDialogCancel>
-                                                            <AlertDialogAction onClick={() => handleDelete(plan.id)}>{c.confirm}</AlertDialogAction>
-                                                        </AlertDialogFooter>
-                                                    </AlertDialogContent>
-                                                </AlertDialog>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
-                                ) : (
-                                    <TableRow>
-                                        <TableCell colSpan={5} className="h-24 text-center">
-                                            {c.noPlans}
-                                        </TableCell>
-                                    </TableRow>
-                                )}
-                            </TableBody>
-                        </Table>
-                    </CardContent>
-                </Card>
+                
+                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    {plans.map(plan => (
+                        <Card key={plan.id}>
+                            <CardHeader>
+                                <CardTitle className="flex justify-between items-center">
+                                    {plan.name}
+                                     <Badge variant={plan.active ? 'default' : 'secondary'}>{plan.active ? c.active : c.inactive}</Badge>
+                                </CardTitle>
+                                <CardDescription>{plan.price}</CardDescription>
+                            </CardHeader>
+                             <CardContent className="space-y-4">
+                                <p className="text-sm text-muted-foreground">{plan.description}</p>
+                                <div className="text-sm">
+                                    <p><strong>Monthly ID:</strong> {plan.priceIds.monthly || "N/A"}</p>
+                                    <p><strong>Yearly ID:</strong> {plan.priceIds.yearly || "N/A"}</p>
+                                </div>
+                                <ul className="space-y-2">
+                                    {plan.features.map((feature, i) => (
+                                        <li key={i} className="flex items-center gap-2 text-sm">
+                                            <CheckCircle className="h-4 w-4 text-green-500" />
+                                            {feature}
+                                        </li>
+                                    ))}
+                                </ul>
+                             </CardContent>
+                             <CardFooter className="flex justify-end gap-2">
+                                <Button variant="outline" size="sm" onClick={() => handleOpenForm(plan)}><Edit className="mr-2 h-4 w-4" />{c.editPlan}</Button>
+                                 <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="destructive" size="sm"><Trash2 className="mr-2 h-4 w-4" />Löschen</Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>{c.confirmDeleteTitle}</AlertDialogTitle>
+                                            <AlertDialogDescription>{c.confirmDeleteDesc}</AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>{c.cancel}</AlertDialogCancel>
+                                            <AlertDialogAction onClick={() => handleDelete(plan.id)}>{c.confirm}</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                             </CardFooter>
+                        </Card>
+                    ))}
+                 </div>
             </div>
-             <DialogContent className="sm:max-w-lg">
+             <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>{selectedPlan ? c.editPlan : c.addNewPlan}</DialogTitle>
                     <DialogDescription>{c.formDescription}</DialogDescription>
                 </DialogHeader>
-                <SubscriptionPlanForm 
-                    plan={selectedPlan} 
-                    onFinished={() => setIsFormOpen(false)} 
-                />
+                 <ScrollArea className="max-h-[80vh]">
+                    <div className="pr-6">
+                        <SubscriptionPlanForm 
+                            plan={selectedPlan} 
+                            onFinished={() => setIsFormOpen(false)} 
+                        />
+                    </div>
+                </ScrollArea>
             </DialogContent>
         </Dialog>
     );
