@@ -108,14 +108,12 @@ const HadithContent = ({ hadith }: { hadith: Hadith }) => {
     const handleSaveFavorite = async () => {
         if (!user) return;
         setIsSaving(true);
-        const textToSave = `Hadith ${hadith.hadithNumber} (${hadith.book.bookName})
-
-${hadith.hadithEnglish}`;
+        const textToSave = `Hadith ${hadith.hadithNumber} (${hadith.book.bookName})\n\n${hadith.hadithEnglish}`;
         try {
             await addFavorite(user.uid, textToSave);
-            toast({ title: content[language].toastFavoriteSaved });
+            toast({ title: content[language as keyof typeof content].toastFavoriteSaved });
         } catch (error) {
-            toast({ title: content[language].toastErrorSaving, variant: 'destructive' });
+            toast({ title: content[language as keyof typeof content].toastErrorSaving, variant: 'destructive' });
         } finally {
             setIsSaving(false);
         }
@@ -133,7 +131,7 @@ ${hadith.hadithEnglish}`;
             <div className="flex justify-end pt-2 border-t">
                 <Button variant="ghost" size="sm" onClick={handleSaveFavorite} disabled={!user || isSaving}>
                     {isSaving ? <Loader className="mr-2 h-4 w-4 animate-spin"/> : <Star className="mr-2 h-4 w-4"/>}
-                    {content[language].toastFavoriteSaved}
+                    {content[language as keyof typeof content].toastFavoriteSaved}
                 </Button>
             </div>
         </div>
@@ -165,7 +163,7 @@ export default function HadithPage() {
 
     useEffect(() => {
         fetchAndSetHadiths(page, query);
-    }, [page, query]);
+    }, [page]);
 
     const handleSearch = (e: FormEvent) => {
         e.preventDefault();
@@ -244,7 +242,7 @@ export default function HadithPage() {
                         <Button variant="outline" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>
                            <ChevronLeft className="h-4 w-4" /> Previous
                         </Button>
-                        <div className="flex items-center gap-2">
+                        <div className="flex w-28 items-center gap-2">
                              <span className="text-sm text-muted-foreground whitespace-nowrap">Page {hadithsData.current_page} of {totalPages}</span>
                              <div className="flex w-28 items-center gap-1">
                                 <Input
@@ -271,5 +269,6 @@ export default function HadithPage() {
         </div>
     );
 }
+    
 
     
