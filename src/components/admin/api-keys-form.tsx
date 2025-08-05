@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from 'react';
@@ -9,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -24,6 +25,10 @@ const content = {
         stripeSecretKeyDescription: "Dein 'Secret Key' von Stripe.",
         stripeWebhookSecretLabel: "Stripe Webhook Secret",
         stripeWebhookSecretDescription: "Dein 'Signing Secret' für den Webhook-Endpunkt.",
+        vapidPublicKeyLabel: "VAPID Public Key",
+        vapidPublicKeyDescription: "Dein öffentlicher VAPID-Schlüssel für Push-Benachrichtigungen.",
+        vapidPrivateKeyLabel: "VAPID Private Key",
+        vapidPrivateKeyDescription: "Dein privater VAPID-Schlüssel für Push-Benachrichtigungen.",
         saveButton: "Schlüssel speichern",
         savingButton: "Wird gespeichert...",
         success: "Einstellungen erfolgreich gespeichert.",
@@ -39,6 +44,10 @@ const content = {
         stripeSecretKeyDescription: "Your 'Secret Key' from Stripe.",
         stripeWebhookSecretLabel: "Stripe Webhook Secret",
         stripeWebhookSecretDescription: "Your 'Signing Secret' for the webhook endpoint.",
+        vapidPublicKeyLabel: "VAPID Public Key",
+        vapidPublicKeyDescription: "Your public VAPID key for push notifications.",
+        vapidPrivateKeyLabel: "VAPID Private Key",
+        vapidPrivateKeyDescription: "Your private VAPID key for push notifications.",
         saveButton: "Save Keys",
         savingButton: "Saving...",
         success: "Settings saved successfully.",
@@ -51,6 +60,8 @@ const formSchema = z.object({
     hadithApiKey: z.string().optional(),
     stripeSecretKey: z.string().optional(),
     stripeWebhookSecret: z.string().optional(),
+    vapidPublicKey: z.string().optional(),
+    vapidPrivateKey: z.string().optional(),
 });
 
 export function ApiKeysForm() {
@@ -59,6 +70,7 @@ export function ApiKeysForm() {
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
     const [isFetching, setIsFetching] = useState(true);
+    const [visibleKeys, setVisibleKeys] = useState<Record<string, boolean>>({});
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -66,8 +78,14 @@ export function ApiKeysForm() {
             hadithApiKey: "",
             stripeSecretKey: "",
             stripeWebhookSecret: "",
+            vapidPublicKey: "",
+            vapidPrivateKey: "",
         },
     });
+
+    const toggleVisibility = (key: string) => {
+        setVisibleKeys(prev => ({ ...prev, [key]: !prev[key] }));
+    }
     
     useEffect(() => {
         const fetchKeys = async () => {
@@ -81,6 +99,8 @@ export function ApiKeysForm() {
                         hadithApiKey: data.hadithApiKey || "",
                         stripeSecretKey: data.stripeSecretKey || "",
                         stripeWebhookSecret: data.stripeWebhookSecret || "",
+                        vapidPublicKey: data.vapidPublicKey || "",
+                        vapidPrivateKey: data.vapidPrivateKey || "",
                     });
                 }
             } catch (error) {
@@ -128,7 +148,10 @@ export function ApiKeysForm() {
                                 <FormItem>
                                     <FormLabel>{c.hadithApiKeyLabel}</FormLabel>
                                     <FormControl>
-                                        <Input type="password" placeholder="******************" {...field} />
+                                         <div className="relative">
+                                            <Input type={visibleKeys.hadith ? 'text' : 'password'} placeholder="******************" {...field} />
+                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('hadith')}>{visibleKeys.hadith ? <EyeOff/> : <Eye/>}</Button>
+                                        </div>
                                     </FormControl>
                                     <FormDescription>{c.hadithApiKeyDescription}</FormDescription>
                                     <FormMessage />
@@ -142,7 +165,10 @@ export function ApiKeysForm() {
                                 <FormItem>
                                     <FormLabel>{c.stripeSecretKeyLabel}</FormLabel>
                                     <FormControl>
-                                        <Input type="password" placeholder="sk_test_****************" {...field} />
+                                        <div className="relative">
+                                            <Input type={visibleKeys.stripeSecret ? 'text' : 'password'} placeholder="sk_test_****************" {...field} />
+                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('stripeSecret')}>{visibleKeys.stripeSecret ? <EyeOff/> : <Eye/>}</Button>
+                                        </div>
                                     </FormControl>
                                      <FormDescription>{c.stripeSecretKeyDescription}</FormDescription>
                                     <FormMessage />
@@ -156,9 +182,46 @@ export function ApiKeysForm() {
                                 <FormItem>
                                     <FormLabel>{c.stripeWebhookSecretLabel}</FormLabel>
                                     <FormControl>
-                                        <Input type="password" placeholder="whsec_****************" {...field} />
+                                         <div className="relative">
+                                            <Input type={visibleKeys.stripeWebhook ? 'text' : 'password'} placeholder="whsec_****************" {...field} />
+                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('stripeWebhook')}>{visibleKeys.stripeWebhook ? <EyeOff/> : <Eye/>}</Button>
+                                        </div>
                                     </FormControl>
                                      <FormDescription>{c.stripeWebhookSecretDescription}</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="vapidPublicKey"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>{c.vapidPublicKeyLabel}</FormLabel>
+                                    <FormControl>
+                                         <div className="relative">
+                                            <Input type={visibleKeys.vapidPublic ? 'text' : 'password'} placeholder="BA..." {...field} />
+                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('vapidPublic')}>{visibleKeys.vapidPublic ? <EyeOff/> : <Eye/>}</Button>
+                                        </div>
+                                    </FormControl>
+                                     <FormDescription>{c.vapidPublicKeyDescription}</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="vapidPrivateKey"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>{c.vapidPrivateKeyLabel}</FormLabel>
+                                    <FormControl>
+                                         <div className="relative">
+                                            <Input type={visibleKeys.vapidPrivate ? 'text' : 'password'} placeholder="******************" {...field} />
+                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('vapidPrivate')}>{visibleKeys.vapidPrivate ? <EyeOff/> : <Eye/>}</Button>
+                                        </div>
+                                    </FormControl>
+                                     <FormDescription>{c.vapidPrivateKeyDescription}</FormDescription>
                                     <FormMessage />
                                 </FormItem>
                             )}

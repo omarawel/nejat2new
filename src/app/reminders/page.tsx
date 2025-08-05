@@ -12,8 +12,9 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import Link from 'next/link';
 import { useAuthState } from 'react-firebase-hooks/auth';
-import { auth, functions } from '@/lib/firebase';
+import { auth, functions, db } from '@/lib/firebase';
 import { httpsCallable } from 'firebase/functions';
+import { doc, getDoc } from 'firebase/firestore';
 
 const content = {
     de: {
@@ -64,10 +65,6 @@ type SubscriptionState = {
     [key: string]: boolean;
 };
 
-// This key needs to be securely managed and should match the one used in your backend.
-// It's exposed to the client-side code intentionally for the Push API.
-const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "BPEi-gn7h-S4pD4wtVd2cM3bM4w8kW2vU1pYAn0M-uE_plh3LpBAXb2hOeyK9qAnGuD8gPBN7d2-9vL8kQl1gD8";
-
 const urlBase64ToUint8Array = (base64String: string) => {
     const padding = '='.repeat((4 - base64String.length % 4) % 4);
     const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -79,6 +76,20 @@ const urlBase64ToUint8Array = (base64String: string) => {
     return outputArray;
 };
 
+const getVapidKey = async (): Promise<string | null> => {
+     try {
+        const docRef = doc(db, 'config', 'apiKeys');
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+            return docSnap.data().vapidPublicKey || null;
+        }
+        return null;
+    } catch (error) {
+        console.error("Error fetching VAPID key:", error);
+        return null;
+    }
+}
+
 
 export default function RemindersPage() {
     const { language } = useLanguage();
@@ -86,9 +97,11 @@ export default function RemindersPage() {
     const { toast } = useToast();
     const [user] = useAuthState(auth);
     const [subscriptions, setSubscriptions] = useState<SubscriptionState>({});
+    const [vapidKey, setVapidKey] = useState<string | null>(null);
 
-    // This effect runs once on mount to register the service worker
     useEffect(() => {
+        getVapidKey().then(setVapidKey);
+
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').then(
                 (registration) => console.log('Service Worker registration successful with scope: ', registration.scope),
@@ -98,7 +111,10 @@ export default function RemindersPage() {
     }, []);
 
     const handleSubscriptionChange = async (topicKey: string, checked: boolean) => {
-        if (!user) return; // User must be logged in
+        if (!user || !vapidKey) {
+            toast({ title: "Fehler", description: "VAPID-Schlüssel nicht geladen oder Benutzer nicht angemeldet.", variant: "destructive"});
+            return;
+        }
 
         if (Notification.permission === 'denied') {
             toast({ title: c.notificationPermissionNeeded, description: c.pleaseAllowNotifications, variant: 'destructive' });
@@ -119,7 +135,7 @@ export default function RemindersPage() {
             try {
                 const subscription = await swRegistration.pushManager.subscribe({
                     userVisibleOnly: true,
-                    applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+                    applicationServerKey: urlBase64ToUint8Array(vapidKey),
                 });
                 
                 const saveSub = httpsCallable(functions, 'saveSubscription');
@@ -187,7 +203,7 @@ export default function RemindersPage() {
                                         checked={isEnabled}
                                         onCheckedChange={(checked) => handleSubscriptionChange(reminder.key, checked)}
                                         aria-label={`Toggle ${reminder.title} reminders`}
-                                        disabled={!user}
+                                        disabled={!user || !vapidKey}
                                     />
                                 </div>
                             </CardContent>
