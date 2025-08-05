@@ -11,8 +11,13 @@ import { Inter } from 'next/font/google';
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
 export const metadata: Metadata = {
-  title: 'Nejat Digital',
-  description: 'Your guide to Islamic knowledge and practice.',
+  metadataBase: new URL('https://nejat.com'),
+  title: {
+    default: 'Nejat Digital | Your Islamic Guide',
+    template: '%s | Nejat Digital',
+  },
+  description: 'Your guide to Islamic knowledge and practice. Explore the Quran, Hadith, Prayer Times, Qibla and use AI-powered tools for your spiritual journey.',
+  keywords: ['Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Nejat', 'Dua', 'Islamic Knowledge'],
   manifest: '/manifest.json',
 };
 
@@ -30,6 +35,18 @@ const NoFlash = () => {
     return <script dangerouslySetInnerHTML={{ __html: script }} />;
 };
 
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Nejat Digital',
+  url: 'https://nejat.com',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: 'https://nejat.com/quran?q={search_term_string}',
+    'query-input': 'required name=search_term_string',
+  },
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -39,6 +56,10 @@ export default function RootLayout({
     <html lang="de" suppressHydrationWarning>
       <head>
           <NoFlash />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          />
       </head>
       <body className={`${inter.variable} font-sans antialiased`}>
         <ThemeProvider>
