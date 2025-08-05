@@ -49,6 +49,8 @@ export const addSubscriptionPlan = (id: string, plan: Omit<SubscriptionPlan, 'id
         finalPriceId = 'price_1RltQWGXWEMb96gVAEDYSZay';
     } else if (id === 'pro') {
         finalPriceId = 'price_1RmJ3rGXWEMb96gVBYrwf9DD';
+    } else if (id === 'patron') {
+        finalPriceId = 'price_1RltR4GXWEMb96gVOcjACqRR';
     }
   
   return setDoc(doc(plansCol, id), {
@@ -75,5 +77,6 @@ export const deleteSubscriptionPlan = (planId: string) => {
   const planDoc = doc(db, 'subscriptionPlans', planId);
   return deleteDoc(planDoc);
 };
+
 
 
