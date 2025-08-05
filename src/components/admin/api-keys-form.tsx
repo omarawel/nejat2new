@@ -83,7 +83,7 @@ export function ApiKeysForm() {
         },
     });
 
-    const toggleVisibility = (key: string) => {
+    const toggleVisibility = (key: keyof z.infer<typeof formSchema>) => {
         setVisibleKeys(prev => ({ ...prev, [key]: !prev[key] }));
     }
     
@@ -149,8 +149,8 @@ export function ApiKeysForm() {
                                     <FormLabel>{c.hadithApiKeyLabel}</FormLabel>
                                     <FormControl>
                                          <div className="relative">
-                                            <Input type={visibleKeys.hadith ? 'text' : 'password'} placeholder="******************" {...field} />
-                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('hadith')}>{visibleKeys.hadith ? <EyeOff/> : <Eye/>}</Button>
+                                            <Input type={visibleKeys.hadithApiKey ? 'text' : 'password'} placeholder="******************" {...field} />
+                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('hadithApiKey')}>{visibleKeys.hadithApiKey ? <EyeOff/> : <Eye/>}</Button>
                                         </div>
                                     </FormControl>
                                     <FormDescription>{c.hadithApiKeyDescription}</FormDescription>
@@ -166,8 +166,8 @@ export function ApiKeysForm() {
                                     <FormLabel>{c.stripeSecretKeyLabel}</FormLabel>
                                     <FormControl>
                                         <div className="relative">
-                                            <Input type={visibleKeys.stripeSecret ? 'text' : 'password'} placeholder="sk_test_****************" {...field} />
-                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('stripeSecret')}>{visibleKeys.stripeSecret ? <EyeOff/> : <Eye/>}</Button>
+                                            <Input type={visibleKeys.stripeSecretKey ? 'text' : 'password'} placeholder="sk_test_****************" {...field} />
+                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('stripeSecretKey')}>{visibleKeys.stripeSecretKey ? <EyeOff/> : <Eye/>}</Button>
                                         </div>
                                     </FormControl>
                                      <FormDescription>{c.stripeSecretKeyDescription}</FormDescription>
@@ -183,8 +183,8 @@ export function ApiKeysForm() {
                                     <FormLabel>{c.stripeWebhookSecretLabel}</FormLabel>
                                     <FormControl>
                                          <div className="relative">
-                                            <Input type={visibleKeys.stripeWebhook ? 'text' : 'password'} placeholder="whsec_****************" {...field} />
-                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('stripeWebhook')}>{visibleKeys.stripeWebhook ? <EyeOff/> : <Eye/>}</Button>
+                                            <Input type={visibleKeys.stripeWebhookSecret ? 'text' : 'password'} placeholder="whsec_****************" {...field} />
+                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('stripeWebhookSecret')}>{visibleKeys.stripeWebhookSecret ? <EyeOff/> : <Eye/>}</Button>
                                         </div>
                                     </FormControl>
                                      <FormDescription>{c.stripeWebhookSecretDescription}</FormDescription>
@@ -200,8 +200,8 @@ export function ApiKeysForm() {
                                     <FormLabel>{c.vapidPublicKeyLabel}</FormLabel>
                                     <FormControl>
                                          <div className="relative">
-                                            <Input type={visibleKeys.vapidPublic ? 'text' : 'password'} placeholder="BA..." {...field} />
-                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('vapidPublic')}>{visibleKeys.vapidPublic ? <EyeOff/> : <Eye/>}</Button>
+                                            <Input type={visibleKeys.vapidPublicKey ? 'text' : 'password'} placeholder="BA..." {...field} />
+                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('vapidPublicKey')}>{visibleKeys.vapidPublicKey ? <EyeOff/> : <Eye/>}</Button>
                                         </div>
                                     </FormControl>
                                      <FormDescription>{c.vapidPublicKeyDescription}</FormDescription>
@@ -217,8 +217,8 @@ export function ApiKeysForm() {
                                     <FormLabel>{c.vapidPrivateKeyLabel}</FormLabel>
                                     <FormControl>
                                          <div className="relative">
-                                            <Input type={visibleKeys.vapidPrivate ? 'text' : 'password'} placeholder="******************" {...field} />
-                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('vapidPrivate')}>{visibleKeys.vapidPrivate ? <EyeOff/> : <Eye/>}</Button>
+                                            <Input type={visibleKeys.vapidPrivateKey ? 'text' : 'password'} placeholder="******************" {...field} />
+                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('vapidPrivateKey')}>{visibleKeys.vapidPrivateKey ? <EyeOff/> : <Eye/>}</Button>
                                         </div>
                                     </FormControl>
                                      <FormDescription>{c.vapidPrivateKeyDescription}</FormDescription>
