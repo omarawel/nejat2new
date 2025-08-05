@@ -18,8 +18,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { SubscriptionPlanForm } from '@/components/admin/subscription-plan-form';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+
 
 const content = {
     de: {
@@ -42,11 +42,12 @@ const content = {
         active: "Aktiv",
         inactive: "Inaktiv",
         price: "Preis",
-        priceIdMonthly: "Stripe Preis-ID (Monatlich)",
-        priceIdYearly: "Stripe Preis-ID (Jährlich)",
-        stripeLinkMonthly: "Stripe Payment Link (Monatlich)",
-        stripeLinkYearly: "Stripe Payment Link (Jährlich)",
+        priceIds: "Preis-IDs (M/J)",
+        stripeLinks: "Zahlungslinks (M/J)",
         features: "Features",
+        actions: "Aktionen",
+        plan: "Plan",
+        noPlans: "Keine Pläne erstellt. Füge einen neuen hinzu.",
     },
     en: {
         title: "Manage Subscription Plans",
@@ -68,84 +69,15 @@ const content = {
         active: "Active",
         inactive: "Inactive",
         price: "Price",
-        priceIdMonthly: "Stripe Price ID (Monthly)",
-        priceIdYearly: "Stripe Price ID (Yearly)",
-        stripeLinkMonthly: "Stripe Payment Link (Monthly)",
-        stripeLinkYearly: "Stripe Payment Link (Yearly)",
+        priceIds: "Price IDs (M/Y)",
+        stripeLinks: "Payment Links (M/Y)",
         features: "Features",
+        actions: "Actions",
+        plan: "Plan",
+        noPlans: "No plans created yet. Add a new one.",
     }
 };
 
-const PlanDetailCard = ({ plan, onEdit, onDelete }: { plan: SubscriptionPlan, onEdit: () => void, onDelete: () => void }) => {
-    const { language } = useLanguage();
-    const c = content[language];
-
-    return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex justify-between items-center">
-                    {plan.name}
-                    <Badge variant={plan.active ? 'default' : 'secondary'}>{plan.active ? c.active : c.inactive}</Badge>
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div className="space-y-1">
-                    <Label>{c.description}</Label>
-                    <p className="text-sm text-muted-foreground p-2 border rounded-md min-h-10">{plan.description}</p>
-                </div>
-                 <div className="space-y-1">
-                    <Label>{c.price}</Label>
-                    <p className="text-sm p-2 border rounded-md">{plan.price}</p>
-                </div>
-                 <div className="space-y-1">
-                    <Label>{c.priceIdMonthly}</Label>
-                    <p className="text-sm p-2 border rounded-md">{plan.priceIds?.monthly || "N/A"}</p>
-                </div>
-                 <div className="space-y-1">
-                    <Label>{c.priceIdYearly}</Label>
-                    <p className="text-sm p-2 border rounded-md">{plan.priceIds?.yearly || "N/A"}</p>
-                </div>
-                <div className="space-y-1">
-                    <Label>{c.stripeLinkMonthly}</Label>
-                    <p className="text-sm p-2 border rounded-md break-all">{plan.stripeLinks?.monthly || "N/A"}</p>
-                </div>
-                <div className="space-y-1">
-                    <Label>{c.stripeLinkYearly}</Label>
-                    <p className="text-sm p-2 border rounded-md break-all">{plan.stripeLinks?.yearly || "N/A"}</p>
-                </div>
-                <div className="space-y-1">
-                     <Label>{c.features}</Label>
-                     <ul className="space-y-2 border rounded-md p-2">
-                        {plan.features.map((feature, i) => (
-                            <li key={i} className="flex items-center justify-between text-sm p-1 bg-muted/50 rounded-md">
-                               <span>{feature}</span>
-                               <Button variant="ghost" size="icon" className="h-6 w-6"><Trash2 className="h-4 w-4 text-destructive/50 hover:text-destructive" /></Button>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            </CardContent>
-             <CardFooter className="flex justify-end gap-2">
-                <Button variant="outline" onClick={onEdit}><Edit className="mr-2 h-4 w-4" />{c.editPlan}</Button>
-                <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="destructive"><Trash2 className="mr-2 h-4 w-4" />Löschen</Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>{c.confirmDeleteTitle}</AlertDialogTitle>
-                            <AlertDialogDescription>{c.confirmDeleteDesc}</AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>{c.cancel}</AlertDialogCancel>
-                            <AlertDialogAction onClick={onDelete}>{c.confirm}</AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
-            </CardFooter>
-        </Card>
-    );
-}
 
 export default function AdminSubscriptionsPage() {
     const { language } = useLanguage();
@@ -247,16 +179,77 @@ export default function AdminSubscriptionsPage() {
                     </Button>
                 </header>
                 
-                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    {plans.map(plan => (
-                        <PlanDetailCard 
-                            key={plan.id} 
-                            plan={plan}
-                            onEdit={() => handleOpenForm(plan)}
-                            onDelete={() => handleDelete(plan.id)}
-                        />
-                    ))}
-                 </div>
+                <Card>
+                    <CardContent className="p-0">
+                       <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead className="w-[15%]">{c.plan}</TableHead>
+                                    <TableHead className="w-[10%]">{c.price}</TableHead>
+                                    <TableHead className="w-[20%]">{c.priceIds}</TableHead>
+                                    <TableHead className="w-[20%]">{c.stripeLinks}</TableHead>
+                                    <TableHead className="w-[20%]">{c.features}</TableHead>
+                                    <TableHead className="text-right w-[15%]">{c.actions}</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {plans.length > 0 ? (
+                                    plans.map(plan => (
+                                        <TableRow key={plan.id}>
+                                            <TableCell>
+                                                <div className="font-semibold">{plan.name}</div>
+                                                <Badge variant={plan.active ? 'default' : 'secondary'}>{plan.active ? c.active : c.inactive}</Badge>
+                                            </TableCell>
+                                            <TableCell>{plan.price}</TableCell>
+                                            <TableCell>
+                                                <div className="text-xs">
+                                                    <p>M: {plan.priceIds?.monthly || 'N/A'}</p>
+                                                    <p>Y: {plan.priceIds?.yearly || 'N/A'}</p>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="text-xs break-all">
+                                                    <p>M: {plan.stripeLinks?.monthly || 'N/A'}</p>
+                                                    <p>Y: {plan.stripeLinks?.yearly || 'N/A'}</p>
+                                                </div>
+                                            </TableCell>
+                                             <TableCell>
+                                                <ul className="text-xs list-disc list-inside">
+                                                    {plan.features.slice(0, 3).map((f, i) => <li key={i} className="truncate">{f}</li>)}
+                                                    {plan.features.length > 3 && <li>...</li>}
+                                                </ul>
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <Button variant="ghost" size="icon" onClick={() => handleOpenForm(plan)}><Edit className="h-4 w-4" /></Button>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle>{c.confirmDeleteTitle}</AlertDialogTitle>
+                                                            <AlertDialogDescription>{c.confirmDeleteDesc}</AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>{c.cancel}</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => handleDelete(plan.id)}>{c.confirm}</AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                     <TableRow>
+                                        <TableCell colSpan={6} className="h-24 text-center">
+                                            {c.noPlans}
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
             </div>
              <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
@@ -275,3 +268,4 @@ export default function AdminSubscriptionsPage() {
         </Dialog>
     );
 }
+
