@@ -45,8 +45,11 @@ export const addSubscriptionPlan = (id: string, plan: Omit<SubscriptionPlan, 'id
   const plansCol = collection(db, 'subscriptionPlans');
   
   let finalPriceId = plan.priceId;
+  let finalStripeLink = plan.stripeLink;
+
     if (id === 'supporter') {
         finalPriceId = 'price_1RltQWGXWEMb96gVAEDYSZay';
+        finalStripeLink = 'https://buy.stripe.com/14AfZh79VgpV2mM4SfabK09';
     } else if (id === 'pro') {
         finalPriceId = 'price_1RmJ3rGXWEMb96gVBYrwf9DD';
     } else if (id === 'patron') {
@@ -56,6 +59,7 @@ export const addSubscriptionPlan = (id: string, plan: Omit<SubscriptionPlan, 'id
   return setDoc(doc(plansCol, id), {
     ...plan,
     priceId: finalPriceId,
+    stripeLink: finalStripeLink,
     createdAt: Timestamp.now(),
   });
 };
@@ -77,6 +81,7 @@ export const deleteSubscriptionPlan = (planId: string) => {
   const planDoc = doc(db, 'subscriptionPlans', planId);
   return deleteDoc(planDoc);
 };
+
 
 
 
