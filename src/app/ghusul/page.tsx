@@ -1,10 +1,11 @@
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Droplets, Star } from 'lucide-react';
+import { ArrowLeft, Droplets, Star, Heart } from 'lucide-react';
 
 const content = {
     de: {
@@ -45,7 +46,15 @@ const content = {
             "Gieße dreimal Wasser über deinen Kopf und massiere die Kopfhaut, um sicherzustellen, dass die Haarwurzeln nass werden.",
             "Gieße Wasser über die rechte Seite deines Körpers, dann über die linke Seite.",
             "Stelle sicher, dass der gesamte Körper, einschließlich Achselhöhlen, Bauchnabel und Zehenzwischenräume, gewaschen wird."
-        ]
+        ],
+        duaTitle: "Dua & Dhikr während des Ghusl",
+        duaDescription: "Obwohl es keine spezifischen Bittgebete gibt, die während des Ghusl gesprochen werden müssen (außer der Basmala am Anfang und der Shahada am Ende), ist es eine Zeit der Reinigung und Reflexion. Es wird empfohlen, Allah im Herzen zu gedenken und um Vergebung und Reinheit zu bitten. Das Wichtigste ist die aufrichtige Absicht.",
+        duaContent: "Nach dem Abschluss des Wudu (das Teil des Ghusl ist) und nach dem gesamten Ghusl kann man das gleiche Dua wie nach dem normalen Wudu sprechen:",
+        dua: {
+            arabic: "أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ. اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ.",
+            transliteration: "Ash-hadu an la ilaha illallah, wahdahu la sharika lah, wa ash-hadu anna Muhammadan 'abduhu wa rasuluh. Allahumma-j'alni minat-tawwabina waj'alni minal-mutatahhirin.",
+            translation: "Ich bezeuge, dass es keine Gottheit gibt außer Allah allein, ohne Partner, und ich bezeuge, dass Muhammad Sein Diener und Gesandter ist. O Allah, mache mich zu einem derjenigen, die bereuen, und mache mich zu einem derjenigen, die sich reinigen."
+        }
     },
     en: {
         title: "Ritual Bath (Ghusl)",
@@ -85,7 +94,15 @@ const content = {
             "Pour water over your head three times, rubbing the scalp to ensure the hair roots get wet.",
             "Pour water over the right side of your body, then the left side.",
             "Ensure the entire body is washed, including armpits, navel, and between the toes."
-        ]
+        ],
+        duaTitle: "Dua & Dhikr during Ghusl",
+        duaDescription: "Although there are no specific supplications that must be recited during Ghusl (other than the Basmala at the beginning and the Shahada at the end), it is a time for purification and reflection. It is recommended to remember Allah in one's heart and ask for forgiveness and purity. The most important thing is the sincere intention.",
+        duaContent: "After completing Wudu (which is part of Ghusl) and after the entire Ghusl, one can say the same dua as after the normal Wudu:",
+        dua: {
+            arabic: "أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ. اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ.",
+            transliteration: "Ash-hadu an la ilaha illallah, wahdahu la sharika lah, wa ash-hadu anna Muhammadan 'abduhu wa rasuluh. Allahumma-j'alni minat-tawwabina waj'alni minal-mutatahhirin.",
+            translation: "I bear witness that there is no deity but Allah alone, with no partner, and I bear witness that Muhammad is His servant and His Messenger. O Allah, make me among those who repent and make me among those who purify themselves."
+        }
     }
 }
 
@@ -153,6 +170,21 @@ export default function GhusulPage() {
                          <ol className="list-decimal list-inside space-y-2">
                             {c.steps.map((step, index) => <li key={index}>{step}</li>)}
                         </ol>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Heart className="text-pink-500"/> {c.duaTitle}</CardTitle>
+                         <CardDescription>{c.duaDescription}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="mb-4">{c.duaContent}</p>
+                         <div className="bg-muted/50 p-4 rounded-md space-y-2">
+                             <p className="text-xl font-quranic text-right">{c.dua.arabic}</p>
+                             <p className="text-sm text-muted-foreground italic">{c.dua.transliteration}</p>
+                             <p>&quot;{c.dua.translation}&quot;</p>
+                         </div>
                     </CardContent>
                 </Card>
             </div>
