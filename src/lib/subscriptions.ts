@@ -43,9 +43,17 @@ export const addSubscriptionPlan = (id: string, plan: Omit<SubscriptionPlan, 'id
     throw new Error('Plan data is incomplete');
   }
   const plansCol = collection(db, 'subscriptionPlans');
+  
+  let finalPriceId = plan.priceId;
+    if (id === 'supporter') {
+        finalPriceId = 'price_1RltQWGXWEMb96gVAEDYSZay';
+    } else if (id === 'pro') {
+        finalPriceId = 'price_1RmJ3rGXWEMb96gVBYrwf9DD';
+    }
+  
   return setDoc(doc(plansCol, id), {
     ...plan,
-    priceId: id === 'supporter' ? 'price_1RltQWGXWEMb96gVAEDYSZay' : plan.priceId,
+    priceId: finalPriceId,
     createdAt: Timestamp.now(),
   });
 };
@@ -67,4 +75,5 @@ export const deleteSubscriptionPlan = (planId: string) => {
   const planDoc = doc(db, 'subscriptionPlans', planId);
   return deleteDoc(planDoc);
 };
+
 
