@@ -6,19 +6,20 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowLeft, PlusCircle, Trash2, Edit, CheckCircle, XCircle } from 'lucide-react';
+import { Loader2, ArrowLeft, PlusCircle, Trash2, Edit } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { getSubscriptionPlans, deleteSubscriptionPlan, type SubscriptionPlan } from '@/lib/subscriptions';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { SubscriptionPlanForm } from '@/components/admin/subscription-plan-form';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 const content = {
     de: {
@@ -32,12 +33,6 @@ const content = {
         addNewPlan: "Neuen Plan hinzufügen",
         editPlan: "Plan bearbeiten",
         formDescription: "Fülle die Details aus, um einen neuen Plan zu erstellen oder einen bestehenden zu bearbeiten.",
-        name: "Name",
-        price: "Preis",
-        aiLimit: "KI-Limit",
-        status: "Status",
-        actions: "Aktionen",
-        noPlans: "Noch keine Pläne erstellt. Füge einen neuen hinzu, um zu beginnen.",
         confirmDeleteTitle: "Bist du sicher?",
         confirmDeleteDesc: "Diese Aktion kann nicht rückgängig gemacht werden. Dadurch wird der Plan dauerhaft gelöscht.",
         cancel: "Abbrechen",
@@ -46,6 +41,12 @@ const content = {
         errorDeleting: "Fehler beim Löschen des Plans.",
         active: "Aktiv",
         inactive: "Inaktiv",
+        price: "Preis",
+        priceIdMonthly: "Stripe Preis-ID (Monatlich)",
+        priceIdYearly: "Stripe Preis-ID (Jährlich)",
+        stripeLinkMonthly: "Stripe Payment Link (Monatlich)",
+        stripeLinkYearly: "Stripe Payment Link (Jährlich)",
+        features: "Features",
     },
     en: {
         title: "Manage Subscription Plans",
@@ -58,12 +59,6 @@ const content = {
         addNewPlan: "Add New Plan",
         editPlan: "Edit Plan",
         formDescription: "Fill in the details to create a new plan or edit an existing one.",
-        name: "Name",
-        price: "Price",
-        aiLimit: "AI Limit",
-        status: "Status",
-        actions: "Actions",
-        noPlans: "No plans created yet. Add a new one to get started.",
         confirmDeleteTitle: "Are you sure?",
         confirmDeleteDesc: "This action cannot be undone. This will permanently delete the plan.",
         cancel: "Cancel",
@@ -72,8 +67,85 @@ const content = {
         errorDeleting: "Error deleting plan.",
         active: "Active",
         inactive: "Inactive",
+        price: "Price",
+        priceIdMonthly: "Stripe Price ID (Monthly)",
+        priceIdYearly: "Stripe Price ID (Yearly)",
+        stripeLinkMonthly: "Stripe Payment Link (Monthly)",
+        stripeLinkYearly: "Stripe Payment Link (Yearly)",
+        features: "Features",
     }
 };
+
+const PlanDetailCard = ({ plan, onEdit, onDelete }: { plan: SubscriptionPlan, onEdit: () => void, onDelete: () => void }) => {
+    const { language } = useLanguage();
+    const c = content[language];
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex justify-between items-center">
+                    {plan.name}
+                    <Badge variant={plan.active ? 'default' : 'secondary'}>{plan.active ? c.active : c.inactive}</Badge>
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="space-y-1">
+                    <Label>{c.description}</Label>
+                    <p className="text-sm text-muted-foreground p-2 border rounded-md min-h-10">{plan.description}</p>
+                </div>
+                 <div className="space-y-1">
+                    <Label>{c.price}</Label>
+                    <p className="text-sm p-2 border rounded-md">{plan.price}</p>
+                </div>
+                 <div className="space-y-1">
+                    <Label>{c.priceIdMonthly}</Label>
+                    <p className="text-sm p-2 border rounded-md">{plan.priceIds?.monthly || "N/A"}</p>
+                </div>
+                 <div className="space-y-1">
+                    <Label>{c.priceIdYearly}</Label>
+                    <p className="text-sm p-2 border rounded-md">{plan.priceIds?.yearly || "N/A"}</p>
+                </div>
+                <div className="space-y-1">
+                    <Label>{c.stripeLinkMonthly}</Label>
+                    <p className="text-sm p-2 border rounded-md break-all">{plan.stripeLinks?.monthly || "N/A"}</p>
+                </div>
+                <div className="space-y-1">
+                    <Label>{c.stripeLinkYearly}</Label>
+                    <p className="text-sm p-2 border rounded-md break-all">{plan.stripeLinks?.yearly || "N/A"}</p>
+                </div>
+                <div className="space-y-1">
+                     <Label>{c.features}</Label>
+                     <ul className="space-y-2 border rounded-md p-2">
+                        {plan.features.map((feature, i) => (
+                            <li key={i} className="flex items-center justify-between text-sm p-1 bg-muted/50 rounded-md">
+                               <span>{feature}</span>
+                               <Button variant="ghost" size="icon" className="h-6 w-6"><Trash2 className="h-4 w-4 text-destructive/50 hover:text-destructive" /></Button>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </CardContent>
+             <CardFooter className="flex justify-end gap-2">
+                <Button variant="outline" onClick={onEdit}><Edit className="mr-2 h-4 w-4" />{c.editPlan}</Button>
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="destructive"><Trash2 className="mr-2 h-4 w-4" />Löschen</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>{c.confirmDeleteTitle}</AlertDialogTitle>
+                            <AlertDialogDescription>{c.confirmDeleteDesc}</AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>{c.cancel}</AlertDialogCancel>
+                            <AlertDialogAction onClick={onDelete}>{c.confirm}</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </CardFooter>
+        </Card>
+    );
+}
 
 export default function AdminSubscriptionsPage() {
     const { language } = useLanguage();
@@ -177,48 +249,12 @@ export default function AdminSubscriptionsPage() {
                 
                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     {plans.map(plan => (
-                        <Card key={plan.id}>
-                            <CardHeader>
-                                <CardTitle className="flex justify-between items-center">
-                                    {plan.name}
-                                     <Badge variant={plan.active ? 'default' : 'secondary'}>{plan.active ? c.active : c.inactive}</Badge>
-                                </CardTitle>
-                                <CardDescription>{plan.price}</CardDescription>
-                            </CardHeader>
-                             <CardContent className="space-y-4">
-                                <p className="text-sm text-muted-foreground">{plan.description}</p>
-                                <div className="text-sm">
-                                    <p><strong>Monthly ID:</strong> {plan.priceIds.monthly || "N/A"}</p>
-                                    <p><strong>Yearly ID:</strong> {plan.priceIds.yearly || "N/A"}</p>
-                                </div>
-                                <ul className="space-y-2">
-                                    {plan.features.map((feature, i) => (
-                                        <li key={i} className="flex items-center gap-2 text-sm">
-                                            <CheckCircle className="h-4 w-4 text-green-500" />
-                                            {feature}
-                                        </li>
-                                    ))}
-                                </ul>
-                             </CardContent>
-                             <CardFooter className="flex justify-end gap-2">
-                                <Button variant="outline" size="sm" onClick={() => handleOpenForm(plan)}><Edit className="mr-2 h-4 w-4" />{c.editPlan}</Button>
-                                 <AlertDialog>
-                                    <AlertDialogTrigger asChild>
-                                        <Button variant="destructive" size="sm"><Trash2 className="mr-2 h-4 w-4" />Löschen</Button>
-                                    </AlertDialogTrigger>
-                                    <AlertDialogContent>
-                                        <AlertDialogHeader>
-                                            <AlertDialogTitle>{c.confirmDeleteTitle}</AlertDialogTitle>
-                                            <AlertDialogDescription>{c.confirmDeleteDesc}</AlertDialogDescription>
-                                        </AlertDialogHeader>
-                                        <AlertDialogFooter>
-                                            <AlertDialogCancel>{c.cancel}</AlertDialogCancel>
-                                            <AlertDialogAction onClick={() => handleDelete(plan.id)}>{c.confirm}</AlertDialogAction>
-                                        </AlertDialogFooter>
-                                    </AlertDialogContent>
-                                </AlertDialog>
-                             </CardFooter>
-                        </Card>
+                        <PlanDetailCard 
+                            key={plan.id} 
+                            plan={plan}
+                            onEdit={() => handleOpenForm(plan)}
+                            onDelete={() => handleDelete(plan.id)}
+                        />
                     ))}
                  </div>
             </div>
