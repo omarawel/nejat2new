@@ -114,7 +114,6 @@ export default function Home() {
           <CardHeader className="items-center text-center p-8">
             <div className="relative inline-block mb-2">
                 <h2 className="text-4xl font-bold text-primary">{c.premiumTitle}</h2>
-                <Badge variant="destructive" className="absolute -top-2 -right-8 -rotate-12">Pro</Badge>
             </div>
               <CardDescription className="text-lg text-muted-foreground max-w-md">
                 {c.premiumDescription}
