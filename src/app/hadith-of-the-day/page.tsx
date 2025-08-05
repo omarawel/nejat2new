@@ -200,12 +200,9 @@ export default function HadithOfTheDayPage() {
                             ) : null}
                              <div className="flex-grow" />
                              <div className="relative pt-4 mt-auto">
-                                <div className="relative inline-block">
-                                    <Link href="/" className="flex items-center gap-1 text-sm font-bold text-muted-foreground/80">
-                                      <Logo className="h-4 w-4"/> Nejat
-                                    </Link>
-                                    <Badge variant="default" className="absolute -top-3.5 -right-7 h-auto px-1.5 py-0.5 text-[10px] font-bold">Pro</Badge>
-                                </div>
+                                <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
+                                  <Logo className="h-5 w-5"/> Nejat Pro
+                                </Link>
                             </div>
                         </div>
                     </CardContent>

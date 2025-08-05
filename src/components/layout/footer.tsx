@@ -1,8 +1,9 @@
+
 "use client"
 
 import Link from "next/link";
 import { useLanguage } from "../language-provider";
-import { FacebookIcon, InstagramIcon, TwitterIcon, YouTubeIcon, XIcon, TikTokIcon, LinkedInIcon } from "../icons";
+import { FacebookIcon, InstagramIcon, TwitterIcon, YouTubeIcon, XIcon, TikTokIcon, LinkedInIcon, Logo } from "../icons";
 import { useEffect, useState } from "react";
 import { getFooterContentOnce, type FooterContent, type SocialLink } from "@/lib/footer";
 import { Skeleton } from "../ui/skeleton";
@@ -73,11 +74,14 @@ export function Footer() {
         <footer className="bg-card text-card-foreground border-t">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
-                    <div className="md:col-span-2">
-                        <div className="relative inline-block mb-2">
-                             <Link href="/" className="text-xl font-bold">Nejat</Link>
-                            <Badge variant="default" className="absolute -top-3.5 -right-7 h-auto px-1.5 py-0.5 text-[10px] font-bold">Pro</Badge>
-                        </div>
+                    <div className="md:col-span-2 lg:col-span-2">
+                         <Link href="/" className="flex items-center gap-2 mb-2">
+                            <Logo className="h-7 w-7 text-primary" />
+                            <div className="relative">
+                                <span className="text-xl font-bold">Nejat</span>
+                                <Badge variant="outline" className="absolute -top-3 -right-8 h-auto px-1.5 py-0.5 text-[10px] text-primary border-primary">Pro</Badge>
+                            </div>
+                        </Link>
                         {loading ? <Skeleton className="h-20 w-full max-w-md" /> : <p className="text-muted-foreground max-w-md">{c.description}</p>}
                     </div>
 

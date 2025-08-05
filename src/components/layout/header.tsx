@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -25,6 +26,7 @@ import { isAdmin } from "@/lib/admin"
 import { QuotaDisplay } from "../quota-display"
 import { Badge } from "../ui/badge"
 import { Skeleton } from "../ui/skeleton"
+import { Logo } from "../icons"
 
 const content = {
   de: {
@@ -107,9 +109,10 @@ export function AppHeader() {
   return (
     <header className="sticky top-0 z-10 flex h-20 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-8">
       <Link href="/" className="flex items-center gap-2">
-         <div className="relative">
+        <Logo className="h-7 w-7 text-primary" />
+        <div className="relative">
             <span className="text-xl font-bold">Nejat</span>
-            <Badge className="absolute -top-3.5 -right-7 px-1 py-0 text-[10px]">Pro</Badge>
+            <Badge variant="outline" className="absolute -top-3 -right-8 h-auto px-1.5 py-0.5 text-[10px] text-primary border-primary">Pro</Badge>
         </div>
       </Link>
       <div className="flex-1" />

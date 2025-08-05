@@ -11,6 +11,7 @@ import { allTools } from "@/lib/tools";
 import { AdBanner } from "@/components/ad-banner";
 import { cn } from "@/lib/utils";
 import { HadithOfTheDayCard } from "@/components/hadith-of-the-day-card";
+import { Badge } from "@/components/ui/badge";
 
 const FeatureCard = ({ icon, name, toolKey }: { icon: string, name: string, toolKey: string }) => {
   return (
@@ -30,7 +31,7 @@ const content = {
     sectionDescription: "Nützliche Werkzeuge für deinen Alltag.",
     hadithTitle: "Hadith des Tages",
     hadithButton: "Mehr entdecken",
-    premiumTitle: "Mehr freischalten mit Premium",
+    premiumTitle: "Mehr freischalten mit Nejat Pro",
     premiumDescription: "Erhalte Zugang zu exklusiven KI-Funktionen, einer werbefreien Erfahrung und unterstütze die fortlaufende Entwicklung der App.",
     premiumButton: "Jetzt upgraden",
     communityTitle: "Tritt unserer Community bei",
@@ -45,7 +46,7 @@ const content = {
     sectionDescription: "Useful tools for your daily life.",
     hadithTitle: "Hadith of the Day",
     hadithButton: "Discover More",
-    premiumTitle: "Unlock More with Premium",
+    premiumTitle: "Unlock More with Nejat Pro",
     premiumDescription: "Get access to exclusive AI features, an ad-free experience, and support the continued development of the app.",
     premiumButton: "Upgrade Now",
     communityTitle: "Join Our Community",
@@ -111,9 +112,10 @@ export default function Home() {
        <section className="mt-16 w-full max-w-4xl mx-auto">
         <Card className="bg-transparent border-2 border-primary/20 shadow-xl">
           <CardHeader className="items-center text-center p-8">
-              <CardTitle className="text-4xl font-bold text-primary">
-                {c.premiumTitle}
-              </CardTitle>
+            <div className="relative inline-block mb-2">
+                <h2 className="text-4xl font-bold text-primary">{c.premiumTitle}</h2>
+                <Badge variant="destructive" className="absolute -top-2 -right-8 -rotate-12">Pro</Badge>
+            </div>
               <CardDescription className="text-lg text-muted-foreground max-w-md">
                 {c.premiumDescription}
               </CardDescription>
@@ -123,6 +125,27 @@ export default function Home() {
                 <Link href="/subscribe">
                     <Star className="mr-2 h-5 w-5" />
                     {c.premiumButton}
+                </Link>
+              </Button>
+          </CardContent>
+        </Card>
+      </section>
+
+      <section className="mt-16 w-full max-w-4xl mx-auto">
+        <Card>
+          <CardHeader className="items-center text-center p-8">
+              <CardTitle className="text-3xl font-bold">
+                {c.communityTitle}
+              </CardTitle>
+              <CardDescription className="text-lg text-muted-foreground max-w-md">
+                {c.communityDescription}
+              </CardDescription>
+          </CardHeader>
+          <CardContent className="flex justify-center pb-8">
+              <Button size="lg" asChild variant="outline">
+                <Link href="/community">
+                    <Users className="mr-2 h-5 w-5" />
+                    {c.communityButton}
                 </Link>
               </Button>
           </CardContent>
