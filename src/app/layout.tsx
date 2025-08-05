@@ -13,11 +13,11 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 export const metadata: Metadata = {
   metadataBase: new URL('https://nejat.com'),
   title: {
-    default: 'Nejat Digital | Your Islamic Guide',
-    template: '%s | Nejat Digital',
+    default: 'Nejat Pro: Your Digital Islamic Companion',
+    template: '%s | Nejat Pro',
   },
   description: 'Your guide to Islamic knowledge and practice. Explore the Quran, Hadith, Prayer Times, Qibla and use AI-powered tools for your spiritual journey.',
-  keywords: ['Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Nejat', 'Dua', 'Islamic Knowledge'],
+  keywords: ['Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Nejat', 'Dua', 'Islamic Knowledge', 'Muslim', 'Nejat Pro'],
   manifest: '/manifest.json',
 };
 
@@ -38,7 +38,7 @@ const NoFlash = () => {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'Nejat Digital',
+  name: 'Nejat Pro',
   url: 'https://nejat.com',
   potentialAction: {
     '@type': 'SearchAction',
@@ -53,7 +53,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="de" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
           <NoFlash />
           <script

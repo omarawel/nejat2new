@@ -14,6 +14,13 @@ import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { Logo } from '@/components/icons';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: "Post about the Prophet (ﷺ)",
+    description: "Daily insights and stories about the life, character, and teachings of the Prophet Muhammad (ﷺ) to inspire and educate.",
+};
+
 
 interface Post {
   title_de: string;

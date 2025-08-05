@@ -14,6 +14,13 @@ import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { Logo } from '@/components/icons';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: "Verse of the Day",
+    description: "Start your day with an inspiring verse from the Holy Quran. Reflect on the words of Allah and find guidance and peace.",
+};
+
 
 interface Verse {
   verse_en: string;
