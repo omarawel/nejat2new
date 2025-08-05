@@ -14,14 +14,6 @@ import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { Logo } from '@/components/icons';
-import { cn } from '@/lib/utils';
-import { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: "Hadith of the Day",
-    description: "Get a daily dose of wisdom with an authentic Hadith from the Prophet Muhammad (ﷺ). Reflect on his teachings and strengthen your Iman.",
-};
-
 
 interface Quote {
   text_de: string;

@@ -14,13 +14,6 @@ import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { Logo } from '@/components/icons';
-import { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: "Inspirational Islamic Quotes",
-    description: "Discover and share daily wisdom from great Islamic scholars and thinkers. Nourish your soul and inspire your mind with profound quotes.",
-};
-
 
 interface Quote {
   text_de: string;
