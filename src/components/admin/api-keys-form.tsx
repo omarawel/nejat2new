@@ -121,10 +121,19 @@ export function ApiKeysForm() {
         setIsLoading(true);
         try {
             const docRef = doc(db, 'config', 'apiKeys');
-            const cleanedValues = Object.fromEntries(
-                Object.entries(values).filter(([, v]) => v)
-            );
-            await setDoc(docRef, cleanedValues, { merge: true });
+            
+            // Create a new object with only the fields that have a value
+            const dataToSave: { [key: string]: string } = {};
+            for (const key in values) {
+                if (Object.prototype.hasOwnProperty.call(values, key)) {
+                    const value = values[key as keyof typeof values];
+                    if (value) {
+                        dataToSave[key] = value;
+                    }
+                }
+            }
+
+            await setDoc(docRef, dataToSave, { merge: true });
             toast({ title: c.success });
         } catch (error) {
              console.error(error);
