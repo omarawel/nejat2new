@@ -79,7 +79,7 @@ export function Footer() {
                             
                             <div className="relative">
                                 <span className="text-xl font-bold">Nejat</span>
-                                <Badge variant="outline" className="absolute -top-3 -right-8 h-auto px-1.5 py-0.5 text-[10px] text-primary border-primary">Pro</Badge>
+                                <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
                             </div>
                         </Link>
                         {loading ? <Skeleton className="h-20 w-full max-w-md" /> : <p className="text-muted-foreground max-w-md">{c.description}</p>}
