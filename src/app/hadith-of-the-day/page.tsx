@@ -80,6 +80,7 @@ const content = {
 }
 
 const getDailyIndex = (arrayLength: number) => {
+    if (typeof window === 'undefined') return 0;
     const today = new Date();
     const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
     return dayOfYear % arrayLength;
@@ -95,16 +96,12 @@ export default function HadithOfTheDayPage() {
     const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
-
-    const selectDailyQuote = useCallback(() => {
+    
+    useEffect(() => {
         const dailyIndex = getDailyIndex(quotes.length);
         setQuote(quotes[dailyIndex]);
         setLoading(false);
     }, []);
-
-    useEffect(() => {
-        selectDailyQuote();
-    }, [selectDailyQuote]);
 
     const showLoginToast = () => {
         toast({
@@ -200,16 +197,13 @@ export default function HadithOfTheDayPage() {
                              <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="inline-block relative">
                                     <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>
-                                    <Badge variant="outline" className="absolute -top-3.5 -right-7 h-auto px-1 py-0 text-[10px] text-primary border-primary">Pro</Badge>
+                                    <Badge variant="outline" className="absolute -top-2.5 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
                                 </Link>
                             </div>
                         </div>
                     </CardContent>
                 </Card>
-                 <div className="w-full mt-4 grid grid-cols-4 gap-2">
-                    <Button variant="outline" aria-label="New Hadith" onClick={selectDailyQuote}>
-                        <RefreshCw className="h-5 w-5" />
-                    </Button>
+                 <div className="w-full mt-4 grid grid-cols-3 gap-2">
                     <Button variant="outline" aria-label="Share" onClick={handleShare}>
                         <Share2 className="h-5 w-5" />
                     </Button>
