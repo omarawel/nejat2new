@@ -4,7 +4,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { RefreshCw, MessageSquareQuote, ArrowLeft, Loader2, Share2, Heart, Copy, Moon } from 'lucide-react';
+import { RefreshCw, MessageSquareQuote, ArrowLeft, Loader2, Share2, Heart, Copy } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -199,7 +199,7 @@ export default function ProphetPostOfTheDayPage() {
                                 <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
                                    <div className="relative">
                                         <span className="font-bold">Nejat</span>
-                                        <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-0.5 py-0 text-[7px] text-primary border-primary rounded-sm">Pro</Badge>
+                                        <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
                                     </div>
                                 </Link>
                             </div>
