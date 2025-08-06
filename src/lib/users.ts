@@ -1,8 +1,8 @@
 
 "use client"
 
-import { db } from './firebase';
-import { collection, onSnapshot, query, doc, setDoc, Timestamp, orderBy, getDocs } from 'firebase/firestore';
+import { db } from "./firebase";
+import { collection, onSnapshot, query, doc, setDoc, Timestamp, orderBy, getDocs, getDoc } from 'firebase/firestore';
 
 export interface UserProfile {
   id: string;

@@ -53,6 +53,17 @@ export function TikTokIcon(props: SVGProps<SVGSVGElement>) {
     )
 }
 
+export function Logo(props: SVGProps<SVGSVGElement>) {
+ return (
+ <svg {...props} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+ {/* Add your logo SVG path or elements here */}
+ <rect width="24" height="24" fill="lightgray" /> {/* Placeholder */}
+ <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="10" fill="black">Logo</text> {/* Placeholder text */}
+ </svg>
+ );
+}
+
+
 export function LinkedInIcon(props: SVGProps<SVGSVGElement>) {
     return (
         <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
