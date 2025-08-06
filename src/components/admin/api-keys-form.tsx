@@ -1,4 +1,5 @@
 
+      
 "use client"
 
 import { useState, useEffect } from 'react';
@@ -20,8 +21,10 @@ const content = {
     de: {
         title: "API-Schlüssel & Geheimnisse",
         description: "Verwalte deine externen API-Schlüssel hier. Diese Werte werden sicher auf dem Server gespeichert und sind niemals im Frontend-Code sichtbar.",
-        hadithApiKeyLabel: "Hadith API Schlüssel",
-        hadithApiKeyDescription: "Schlüssel für die HadithAPI.com",
+        sunnahComApiKeyLabel: "Sunnah.com API Schlüssel",
+        sunnahComApiKeyDescription: "Schlüssel für die Sunnah.com API. Wird priorisiert, falls vorhanden.",
+        hadithApiKeyLabel: "HadithAPI.com Schlüssel (Fallback)",
+        hadithApiKeyDescription: "Wird verwendet, falls kein Sunnah.com Schlüssel vorhanden ist.",
         stripeSecretKeyLabel: "Stripe Geheimschlüssel",
         stripeSecretKeyDescription: "Dein 'Secret Key' von Stripe.",
         stripeWebhookSecretLabel: "Stripe Webhook Secret",
@@ -40,8 +43,10 @@ const content = {
     en: {
         title: "API Keys & Secrets",
         description: "Manage your external API keys here. These values are stored securely on the server and are never exposed in the frontend code.",
-        hadithApiKeyLabel: "Hadith API Key",
-        hadithApiKeyDescription: "Key for HadithAPI.com",
+        sunnahComApiKeyLabel: "Sunnah.com API Key",
+        sunnahComApiKeyDescription: "Key for Sunnah.com API. This is prioritized if present.",
+        hadithApiKeyLabel: "HadithAPI.com Key (Fallback)",
+        hadithApiKeyDescription: "Used if the Sunnah.com key is not provided.",
         stripeSecretKeyLabel: "Stripe Secret Key",
         stripeSecretKeyDescription: "Your 'Secret Key' from Stripe.",
         stripeWebhookSecretLabel: "Stripe Webhook Secret",
@@ -61,6 +66,7 @@ const content = {
 
 const formSchema = z.object({
     hadithApiKey: z.string().optional(),
+    sunnahComApiKey: z.string().optional(),
     stripeSecretKey: z.string().optional(),
     stripeWebhookSecret: z.string().optional(),
     vapidPublicKey: z.string().optional(),
@@ -79,6 +85,7 @@ export function ApiKeysForm() {
         resolver: zodResolver(formSchema),
         defaultValues: {
             hadithApiKey: "",
+            sunnahComApiKey: "",
             stripeSecretKey: "",
             stripeWebhookSecret: "",
             vapidPublicKey: "",
@@ -100,6 +107,7 @@ export function ApiKeysForm() {
                     const data = docSnap.data();
                     form.reset({
                         hadithApiKey: data.hadithApiKey || "",
+                        sunnahComApiKey: data.sunnahComApiKey || "",
                         stripeSecretKey: data.stripeSecretKey || "",
                         stripeWebhookSecret: data.stripeWebhookSecret || "",
                         vapidPublicKey: data.vapidPublicKey || "",
@@ -122,15 +130,15 @@ export function ApiKeysForm() {
         try {
             const docRef = doc(db, 'config', 'apiKeys');
             
-            // Create a clean object with only the fields that have values
             const dataToSave: { [key: string]: string } = {};
+            // Iterate over the keys of the form values
             for (const key in values) {
-                if (values[key as keyof typeof values]) {
+                // Ensure that the key is a property of values and it's not empty
+                if (Object.prototype.hasOwnProperty.call(values, key) && values[key as keyof typeof values]) {
                     dataToSave[key] = values[key as keyof typeof values]!;
                 }
             }
             
-            // Use setDoc with merge: true to create or update the document
             await setDoc(docRef, dataToSave, { merge: true });
             toast({ title: c.success });
         } catch (error) {
@@ -159,6 +167,23 @@ export function ApiKeysForm() {
                  <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                         <FormField
+                            control={form.control}
+                            name="sunnahComApiKey"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>{c.sunnahComApiKeyLabel}</FormLabel>
+                                    <FormControl>
+                                         <div className="relative">
+                                            <Input type={visibleKeys.sunnahComApiKey ? 'text' : 'password'} placeholder="******************" {...field} />
+                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('sunnahComApiKey')}>{visibleKeys.sunnahComApiKey ? <EyeOff/> : <Eye/>}</Button>
+                                        </div>
+                                    </FormControl>
+                                    <FormDescription>{c.sunnahComApiKeyDescription}</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
                             control={form.control}
                             name="hadithApiKey"
                             render={({ field }) => (
@@ -253,3 +278,5 @@ export function ApiKeysForm() {
         </Card>
     );
 }
+
+    

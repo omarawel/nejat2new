@@ -1,93 +1,114 @@
 
+      
 'use server'
 
 import { db } from "@/lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
 
-// Updated interfaces for the sunnah.com API
+// 1. STANDARD INTERFACE
+// This is the single, standardized format the frontend will use.
 export interface Hadith {
   hadithNumber: string;
-  englishNarrator: string;
-  hadithText: string; // Combined field
-  chapterId: string;
-  bookId: string;
-  bookName: string;
-  chapter: {
-    chapterNumber: string;
-    chapterEnglish: string;
-    chapterArabic: string;
-  };
-  urn: number;
+  narrator: string;
+  text: string;
   arabicText: string;
+  chapterNumber: string;
+  chapterTitle: string;
+  bookName: string;
 }
 
 export interface HadithApiResponse {
-    data: Hadith[];
+    hadiths: Hadith[];
     total: number;
-    next: number | null;
-    previous: number | null;
+    currentPage: number;
+    lastPage: number;
 }
 
-const getApiKey = async (): Promise<string | null> => {
-    // In production, use environment variables. In development, you can still use Firestore for easy changes.
-    if (process.env.NODE_ENV === 'production') {
-        return process.env.HADITH_API_KEY || null;
+
+// 2. API-SPECIFIC FETCHER & MAPPER for hadithapi.com
+async function getFromHadithApi(apiKey: string, page: number, query: string): Promise<HadithApiResponse | null> {
+    const url = new URL('https://hadithapi.com/api/hadiths');
+    url.searchParams.append('page', page.toString());
+    url.searchParams.append('apiKey', apiKey);
+    if (query) {
+        url.searchParams.append('hadith', query);
     }
     
+    const response = await fetch(url.toString());
+    if (!response.ok) return null;
+    const data = await response.json();
+
+    // Map the response to our standard format
+    const mappedHadiths: Hadith[] = data.hadiths.data.map((item: any) => ({
+        hadithNumber: item.hadithNumber,
+        narrator: item.englishNarrator,
+        text: item.hadithEnglish,
+        arabicText: item.hadithArabic,
+        chapterNumber: item.chapter.chapterNumber,
+        chapterTitle: item.chapter.chapterEnglish,
+        bookName: item.book.bookName,
+    }));
+    
+    return {
+        hadiths: mappedHadiths,
+        total: data.hadiths.total,
+        currentPage: data.hadiths.current_page,
+        lastPage: data.hadiths.last_page,
+    };
+}
+
+// 3. API-SPECIFIC FETCHER & MAPPER for sunnah.com
+async function getFromSunnahCom(apiKey: string, page: number, query: string): Promise<HadithApiResponse | null> {
+    const url = new URL('https://api.sunnah.com/v1/collections/bukhari/hadiths');
+    url.searchParams.append('page', page.toString());
+    url.searchParams.append('limit', '10');
+    if (query) {
+        url.searchParams.append('q', query);
+    }
+    
+    const response = await fetch(url.toString(), { headers: { 'X-API-Key': apiKey } });
+    if (!response.ok) return null;
+    const data = await response.json();
+    
+    // Map the response to our standard format
+    const mappedHadiths: Hadith[] = data.data.map((item: any) => ({
+        hadithNumber: item.hadithNumber,
+        narrator: item.englishNarrator,
+        text: item.hadithText,
+        arabicText: item.arabicText,
+        chapterNumber: item.chapter.chapterNumber,
+        chapterTitle: item.chapter.chapterEnglish,
+        bookName: item.bookName,
+    }));
+    
+    return {
+        hadiths: mappedHadiths,
+        total: data.total,
+        currentPage: page,
+        lastPage: data.total > 0 ? Math.ceil(data.total / 10) : 1,
+    };
+}
+
+
+// 4. MAIN CONTROLLER FUNCTION
+export async function getHadiths(page: number = 1, query: string = ''): Promise<{ data?: HadithApiResponse, error?: string }> {
     try {
         const docRef = doc(db, 'config', 'apiKeys');
         const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-            return docSnap.data().hadithApiKey || null;
-        }
-        return null;
-    } catch (error) {
-        console.error("Error fetching API key:", error);
-        return null;
-    }
-};
+        const apiKeys = docSnap.exists() ? docSnap.data() : {};
 
-
-export async function getHadiths(page: number = 1, query: string = ''): Promise<{ hadiths?: HadithApiResponse, error?: string }> {
-    try {
-        const apiKey = await getApiKey();
-        if (!apiKey) {
-            return { error: 'API Key for sunnah.com API is not configured.' };
+        // Prioritize sunnah.com if its key exists, otherwise fall back to hadithapi.com
+        if (apiKeys.sunnahComApiKey) {
+            const result = await getFromSunnahCom(apiKeys.sunnahComApiKey, page, query);
+            if(result) return { data: result };
+        } 
+        
+        if (apiKeys.hadithApiKey) {
+            const result = await getFromHadithApi(apiKeys.hadithApiKey, page, query);
+            if(result) return { data: result };
         }
         
-        // Using sunnah.com API endpoint
-        const url = new URL('https://api.sunnah.com/v1/hadiths');
-        url.searchParams.append('page', page.toString());
-        url.searchParams.append('limit', '10'); // sunnah.com uses limit for pagination
-
-        if (query) {
-            // The sunnah.com API search is simpler. It doesn't support complex queries like hadithapi.com
-            // We will search in the 'bukhari' collection as an example.
-            // A more robust implementation could allow users to select a collection.
-            url.pathname = `/v1/collections/bukhari/hadiths`;
-            url.searchParams.append('q', query);
-        } else {
-             url.pathname = '/v1/collections/bukhari/hadiths';
-        }
-        
-        const response = await fetch(url.toString(), {
-            headers: {
-                'X-API-Key': apiKey
-            }
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            console.error(`Sunnah.com API Error: ${errorText}`);
-            return { error: `Failed to fetch Hadiths: ${response.status} ${errorText}` };
-        }
-        
-        const data: HadithApiResponse = await response.json();
-
-        // The sunnah.com API response is different, so we adapt it slightly.
-        // We'll rename some fields in the component directly.
-        
-        return { hadiths: data };
+        return { error: 'No valid Hadith API key is configured in System Settings.' };
 
     } catch (err) {
         if (err instanceof Error) {
@@ -96,3 +117,5 @@ export async function getHadiths(page: number = 1, query: string = ''): Promise<
         return { error: 'An unknown error occurred while fetching hadiths.' };
     }
 }
+
+    
