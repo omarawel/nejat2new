@@ -132,7 +132,6 @@ export default function AdminSubscriptionsPage() {
         }
     }
 
-
     if (loadingAuth || loading) {
         return (
             <div className="flex-grow flex items-center justify-center p-4">
@@ -251,7 +250,7 @@ export default function AdminSubscriptionsPage() {
                     </CardContent>
                 </Card>
             </div>
-             <DialogContent className="sm:max-w-2xl">
+             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>{selectedPlan ? c.editPlan : c.addNewPlan}</DialogTitle>
                     <DialogDescription>{c.formDescription}</DialogDescription>

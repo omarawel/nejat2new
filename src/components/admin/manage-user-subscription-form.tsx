@@ -1,57 +1,53 @@
-"use client"
 
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { useLanguage } from '@/components/language-provider';
+'use client';
+
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useLanguage } from '@/components/language-provider';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Calendar as CalendarIcon } from 'lucide-react';
-import { SubscriptionPlan } from '@/lib/subscriptions';
+import { Loader2 } from 'lucide-react';
 import { UserProfile, manualUpdateUserSubscription } from '@/lib/users';
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../ui/select';
+import { type SubscriptionPlan } from '@/lib/subscriptions';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
-import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
-import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
 import { Calendar } from '../ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { Calendar as CalendarIcon } from 'lucide-react';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 const content = {
     de: {
-        planLabel: "Abonnement-Plan",
-        statusLabel: "Status",
+        currentPlan: "Aktueller Plan",
+        status: "Status",
         active: "Aktiv",
         canceled: "Gekündigt",
-        endDateLabel: "Ablaufdatum",
-        updateButton: "Abonnement aktualisieren",
-        submittingButton: "Wird gespeichert...",
-        successUpdate: "Abonnement erfolgreich aktualisiert.",
-        error: "Fehler beim Speichern des Abonnements.",
-        pickDate: "Ein Datum auswählen"
+        endDate: "Enddatum",
+        save: "Speichern",
+        saving: "Speichern...",
+        success: "Abonnement erfolgreich aktualisiert.",
+        error: "Fehler beim Aktualisieren des Abonnements.",
+        noPlan: "Kein Plan",
+        selectPlan: "Plan auswählen...",
+        selectStatus: "Status auswählen..."
     },
     en: {
-        planLabel: "Subscription Plan",
-        statusLabel: "Status",
+        currentPlan: "Current Plan",
+        status: "Status",
         active: "Active",
         canceled: "Canceled",
-        endDateLabel: "Expiration Date",
-        updateButton: "Update Subscription",
-        submittingButton: "Submitting...",
-        successUpdate: "Subscription updated successfully.",
-        error: "Error saving subscription.",
-        pickDate: "Pick a date"
+        endDate: "End Date",
+        save: "Save",
+        saving: "Saving...",
+        success: "Subscription updated successfully.",
+        error: "Error updating subscription.",
+        noPlan: "No Plan",
+        selectPlan: "Select a plan...",
+        selectStatus: "Select a status..."
     }
-}
-
-const formSchema = z.object({
-  planId: z.string().min(1, "Plan selection is required."),
-  status: z.enum(['active', 'canceled']),
-  endDate: z.date({
-    required_error: "An expiration date is required.",
-  }),
-});
+};
 
 interface ManageUserSubscriptionFormProps {
     user: UserProfile;
@@ -59,133 +55,104 @@ interface ManageUserSubscriptionFormProps {
     onFinished: () => void;
 }
 
-export function ManageUserSubscriptionForm({ user, plans, onFinished }: ManageUserSubscriptionFormProps) {
+
+export const ManageUserSubscriptionForm: React.FC<ManageUserSubscriptionFormProps> = ({ user, plans, onFinished }) => {
     const { language } = useLanguage();
     const c = content[language];
     const { toast } = useToast();
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    
-    const form = useForm<z.infer<typeof formSchema>>({
-        resolver: zodResolver(formSchema),
-        defaultValues: {
-            planId: user.subscription?.planId || "",
-            status: user.subscription?.status === 'active' ? 'active' : 'canceled',
-            endDate: new Date(),
-        },
-    });
 
-    const onSubmit = async (values: z.infer<typeof formSchema>) => {
-        setIsSubmitting(true);
+    const [selectedPlanId, setSelectedPlanId] = useState(user.subscription?.planId || "");
+    const [selectedStatus, setSelectedStatus] = useState(user.subscription?.status || "canceled");
+    const [endDate, setEndDate] = useState<Date | undefined>(
+        user.subscription?.current_period_end?.toDate()
+    );
+    const [isSaving, setIsSaving] = useState(false);
+
+    const handleSubmit = async () => {
+        if (!selectedPlanId || !endDate) {
+            toast({ title: 'Error', description: 'Please select a plan, status, and end date.', variant: 'destructive' });
+            return;
+        }
+        setIsSaving(true);
         try {
-            await manualUpdateUserSubscription(user.id, values);
-            toast({ title: c.successUpdate });
+            await manualUpdateUserSubscription(user.id, {
+                planId: selectedPlanId,
+                status: selectedStatus as 'active' | 'canceled',
+                endDate,
+            });
+            toast({ title: c.success });
             onFinished();
         } catch (error) {
-            console.error("Error updating user subscription:", error);
-            toast({ variant: 'destructive', title: 'Error', description: c.error });
+            console.error(error);
+            toast({ title: c.error, variant: 'destructive' });
         } finally {
-            setIsSubmitting(false);
+            setIsSaving(false);
         }
     };
-
+    
     return (
-        <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <FormField
-                    control={form.control}
-                    name="planId"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>{c.planLabel}</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Select a plan" />
-                                </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    {plans.map(p => (
-                                        <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="status"
-                    render={({ field }) => (
-                        <FormItem className="space-y-3">
-                        <FormLabel>{c.statusLabel}</FormLabel>
-                        <FormControl>
-                            <RadioGroup
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}
-                            className="flex space-x-4"
-                            >
-                            <FormItem className="flex items-center space-x-2 space-y-0">
-                                <FormControl><RadioGroupItem value="active" /></FormControl>
-                                <FormLabel className="font-normal">{c.active}</FormLabel>
-                            </FormItem>
-                             <FormItem className="flex items-center space-x-2 space-y-0">
-                                <FormControl><RadioGroupItem value="canceled" /></FormControl>
-                                <FormLabel className="font-normal">{c.canceled}</FormLabel>
-                            </FormItem>
-                            </RadioGroup>
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="endDate"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                        <FormLabel>{c.endDateLabel}</FormLabel>
-                        <Popover>
-                            <PopoverTrigger asChild>
-                            <FormControl>
-                                <Button
-                                variant={"outline"}
-                                className={cn(
-                                    "w-[240px] pl-3 text-left font-normal",
-                                    !field.value && "text-muted-foreground"
-                                )}
-                                >
-                                {field.value ? (
-                                    format(field.value, "PPP")
-                                ) : (
-                                    <span>{c.pickDate}</span>
-                                )}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                </Button>
-                            </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                                mode="single"
-                                selected={field.value}
-                                onSelect={field.onChange}
-                                disabled={(date) =>
-                                date < new Date()
-                                }
-                                initialFocus
-                            />
-                            </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                        </FormItem>
-                    )}
+        <div className="space-y-4">
+            <div className="grid gap-2">
+                <Label>{c.currentPlan}</Label>
+                <Select value={selectedPlanId} onValueChange={setSelectedPlanId}>
+                    <SelectTrigger>
+                        <SelectValue placeholder={c.selectPlan} />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {plans.map(plan => (
+                            <SelectItem key={plan.id} value={plan.id}>
+                                {plan.name} ({plan.price})
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
+            <div className="grid gap-2">
+                 <Label>{c.status}</Label>
+                 <RadioGroup
+                    value={selectedStatus}
+                    onValueChange={(value) => setSelectedStatus(value)}
+                    className="flex gap-4"
+                >
+                    <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="active" id="active" />
+                        <Label htmlFor="active">{c.active}</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="canceled" id="canceled" />
+                        <Label htmlFor="canceled">{c.canceled}</Label>
+                    </div>
+                </RadioGroup>
+            </div>
+             <div className="grid gap-2">
+                <Label>{c.endDate}</Label>
+                <Popover>
+                    <PopoverTrigger asChild>
+                    <Button
+                        variant={"outline"}
+                        className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !endDate && "text-muted-foreground"
+                        )}
+                    >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {endDate ? format(endDate, "PPP") : <span>Pick a date</span>}
+                    </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                    <Calendar
+                        mode="single"
+                        selected={endDate}
+                        onSelect={setEndDate}
+                        initialFocus
                     />
-                <Button type="submit" className="w-full !mt-6" disabled={isSubmitting}>
-                    {isSubmitting ? (
-                        <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {c.submittingButton}</>
-                    ) : c.updateButton}
-                </Button>
-            </form>
-        </Form>
+                    </PopoverContent>
+                </Popover>
+            </div>
+
+            <Button onClick={handleSubmit} disabled={isSaving} className="w-full">
+                {isSaving ? <Loader2 className="animate-spin" /> : c.save}
+            </Button>
+        </div>
     );
-}
+};

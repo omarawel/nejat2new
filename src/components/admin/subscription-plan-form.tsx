@@ -170,3 +170,4 @@ export function SubscriptionPlanForm({ plan, onFinished }: SubscriptionPlanFormP
         </Form>
     );
 }
+
