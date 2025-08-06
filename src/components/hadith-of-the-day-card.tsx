@@ -109,9 +109,11 @@ export function HadithOfTheDayCard() {
                      <div className="flex-grow" />
                     <div className="relative pt-4 mt-auto">
                         <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
-                           <Moon className="h-4 w-4" />
                            <span className="font-bold">Nejat</span>
                         </Link>
+                         <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">
+                            Pro
+                        </Badge>
                     </div>
                 </div>
             </CardContent>
