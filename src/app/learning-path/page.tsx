@@ -14,6 +14,7 @@ import { auth } from '@/lib/firebase';
 import { checkAndDecrementQuota, canAccessFeature, getUserQuota, UserQuota } from '@/lib/user-usage';
 import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
 import { FeatureGate } from '@/components/feature-gate';
+import { useUserAccess } from '@/hooks/use-user-access';
 
 
 const content = {
