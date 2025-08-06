@@ -14,6 +14,7 @@ import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { FirebaseError } from 'firebase/app';
 
 const content = {
     de: {
@@ -34,6 +35,7 @@ const content = {
         success: "Einstellungen erfolgreich gespeichert.",
         errorLoading: "Fehler beim Laden der Einstellungen.",
         errorSaving: "Fehler beim Speichern der Einstellungen.",
+        errorSavingDescription: "Die Anfrage war fehlerhaft. Bitte überprüfe die Werte und versuche es erneut. Dies kann auch an einer falschen Systemuhrzeit liegen."
     },
     en: {
         title: "API Keys & Secrets",
@@ -53,6 +55,7 @@ const content = {
         success: "Settings saved successfully.",
         errorLoading: "Error loading settings.",
         errorSaving: "Error saving settings.",
+        errorSavingDescription: "The request was malformed. Please check the values and try again. This can also be caused by an incorrect system clock."
     }
 }
 
@@ -118,15 +121,17 @@ export function ApiKeysForm() {
         setIsLoading(true);
         try {
             const docRef = doc(db, 'config', 'apiKeys');
-            // Remove empty keys before sending to Firestore
             const cleanedValues = Object.fromEntries(
-                Object.entries(values).filter(([_, v]) => v !== '' && v !== null && v !== undefined)
+                Object.entries(values).filter(([, v]) => v)
             );
             await setDoc(docRef, cleanedValues, { merge: true });
             toast({ title: c.success });
         } catch (error) {
-             toast({ title: c.errorSaving, variant: 'destructive' });
              console.error(error);
+             const description = (error instanceof FirebaseError && error.code === 'invalid-argument') 
+                ? c.errorSavingDescription 
+                : c.errorSaving;
+             toast({ title: c.errorSaving, description, variant: 'destructive' });
         } finally {
             setIsLoading(false);
         }
