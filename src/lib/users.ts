@@ -1,3 +1,4 @@
+
 "use client"
 
 import { db } from './firebase';
@@ -11,6 +12,7 @@ export interface UserProfile {
   subscription?: {
       planId: string;
       status: string;
+      current_period_end?: Timestamp;
   }
 }
 
@@ -25,14 +27,16 @@ export const getUsers = (callback: (users: UserProfile[]) => void) => {
         const userData = { id: userDoc.id, ...userDoc.data() } as Omit<UserProfile, 'subscription'>;
         
         // Fetch subscription status for each user
-        let subscriptionData = null;
+        let subscriptionData: UserProfile['subscription'] | null = null;
         try {
             const subDocRef = doc(db, 'users', userDoc.id, 'subscriptions', 'current');
             const subDocSnap = await getDoc(subDocRef);
             if (subDocSnap.exists()) {
+                const data = subDocSnap.data();
                 subscriptionData = {
-                    planId: subDocSnap.data().planId,
-                    status: subDocSnap.data().status,
+                    planId: data.planId,
+                    status: data.status,
+                    current_period_end: data.current_period_end,
                 };
             }
         } catch(e) {
