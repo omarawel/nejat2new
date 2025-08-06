@@ -13,7 +13,6 @@ import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
-import { Logo } from '@/components/icons';
 
 interface Quote {
   text_de: string;
@@ -199,7 +198,8 @@ export default function HadithOfTheDayPage() {
                              <div className="flex-grow" />
                              <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
-                                  <Logo className="h-5 w-5"/> Nejat Pro
+                                  
+                                  Nejat Pro
                                 </Link>
                             </div>
                         </div>

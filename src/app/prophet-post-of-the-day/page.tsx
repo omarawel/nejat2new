@@ -13,7 +13,6 @@ import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
-import { Logo } from '@/components/icons';
 
 interface Post {
   title_de: string;
@@ -198,7 +197,8 @@ export default function ProphetPostOfTheDayPage() {
                             <div className="flex-grow" />
                             <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
-                                  <Logo className="h-4 w-4"/> Nejat Pro
+                                  
+                                  Nejat Pro
                                 </Link>
                             </div>
                         </div>

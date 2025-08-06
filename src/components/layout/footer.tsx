@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useLanguage } from "../language-provider";
-import { FacebookIcon, InstagramIcon, TwitterIcon, YouTubeIcon, XIcon, TikTokIcon, LinkedInIcon, Logo } from "../icons";
+import { FacebookIcon, InstagramIcon, TwitterIcon, YouTubeIcon, XIcon, TikTokIcon, LinkedInIcon } from "../icons";
 import { useEffect, useState } from "react";
 import { getFooterContentOnce, type FooterContent, type SocialLink } from "@/lib/footer";
 import { Skeleton } from "../ui/skeleton";
@@ -76,7 +76,7 @@ export function Footer() {
                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
                     <div className="md:col-span-2 lg:col-span-2">
                          <Link href="/" className="flex items-center gap-2 mb-2">
-                            <Logo className="h-5 w-5 text-primary" />
+                            
                             <div className="relative">
                                 <span className="text-xl font-bold">Nejat</span>
                                 <Badge variant="outline" className="absolute -top-3 -right-8 h-auto px-1.5 py-0.5 text-[10px] text-primary border-primary">Pro</Badge>
