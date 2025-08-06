@@ -118,7 +118,11 @@ export function ApiKeysForm() {
         setIsLoading(true);
         try {
             const docRef = doc(db, 'config', 'apiKeys');
-            await setDoc(docRef, values, { merge: true });
+            // Remove empty keys before sending to Firestore
+            const cleanedValues = Object.fromEntries(
+                Object.entries(values).filter(([_, v]) => v !== '' && v !== null && v !== undefined)
+            );
+            await setDoc(docRef, cleanedValues, { merge: true });
             toast({ title: c.success });
         } catch (error) {
              toast({ title: c.errorSaving, variant: 'destructive' });
