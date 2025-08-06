@@ -10,8 +10,14 @@ export const allAdminTools: AdminTool[] = [
     {
         key: "user_management",
         name: "User Management",
-        description: "Manage user roles and permissions.",
+        description: "Manage user roles and subscriptions.",
         href: "/admin/users"
+    },
+    {
+        key: "subscription_plans",
+        name: "Subscription Plans",
+        description: "Manage Stripe plans and prices.",
+        href: "/admin/subscriptions"
     },
     {
         key: "ad_management",
