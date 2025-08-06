@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
-import { SubscriptionPlanEditor } from '@/components/admin/manage-user-subscription-form';
+import { SubscriptionPlanForm } from '@/components/admin/subscription-plan-form';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
@@ -254,7 +254,7 @@ export default function AdminSubscriptionsPage() {
                 <DialogHeader>
                     <DialogTitle>{selectedPlan ? c.editPlan : c.addNewPlan}</DialogTitle>
                     <DialogDescription>{c.formDescription}</DialogDescription>
-                </DialogHeader>
+ </DialogHeader>
                  <ScrollArea className="max-h-[80vh]">
                     <div className="pr-6">
                         <SubscriptionPlanForm 
