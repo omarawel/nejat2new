@@ -13,6 +13,7 @@ import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
+import { Moon } from 'lucide-react';
 
 interface Verse {
   verse_en: string;
@@ -112,9 +113,14 @@ export default function VerseOfTheDayPage() {
     const [user, loadingAuth] = useAuthState(auth);
 
     const [verse, setVerse] = useState<Verse | null>(null);
-    const [loading, setLoading] = useState(true);
+    const [isClient, setIsClient] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        setIsClient(true);
+        selectDailyVerse();
+    }, []);
 
     const showLoginToast = () => {
         toast({
@@ -125,15 +131,9 @@ export default function VerseOfTheDayPage() {
     }
 
     const selectDailyVerse = useCallback(() => {
-        setLoading(true);
         const dailyIndex = getDailyIndex(verses.length);
         setVerse(verses[dailyIndex]);
-        setLoading(false);
     }, []);
-
-    useEffect(() => {
-        selectDailyVerse();
-    }, [selectDailyVerse]);
 
     const handleShare = async () => {
         if (!postcardRef.current || !verse) return;
@@ -149,9 +149,7 @@ export default function VerseOfTheDayPage() {
                 text: `"${language === 'de' ? verse.verse_de : verse.verse_en}" - Quran ${verse.reference}`
             };
 
-            const canShare = navigator.canShare && navigator.canShare(shareData);
-
-            if (canShare) {
+            if (navigator.share && navigator.canShare(shareData)) {
                 await navigator.share(shareData);
             } else {
                  await navigator.clipboard.write([
@@ -161,7 +159,7 @@ export default function VerseOfTheDayPage() {
             }
         } catch (error) {
             console.error('Error sharing:', error);
-            if (error instanceof Error && error.name === 'NotAllowedError') {
+             if (error instanceof Error && error.name === 'NotAllowedError') {
                  try {
                      const blob = await toBlob(postcardRef.current, { pixelRatio: 2 });
                      if (!blob) return;
@@ -224,7 +222,7 @@ export default function VerseOfTheDayPage() {
                 >
                     <CardContent className="p-2">
                         <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-6 min-h-[300px] flex flex-col items-center justify-center text-center bg-transparent">
-                            {loading ? (
+                            {!isClient ? (
                                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
                             ) : verse ? (
                                 <div className="space-y-6">
@@ -236,10 +234,8 @@ export default function VerseOfTheDayPage() {
                             <div className="flex-grow" />
                              <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
-                                   <div className="relative">
-                                    <span className="font-bold">Nejat</span>
-                                    <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
-                                  </div>
+                                   <Moon className="h-4 w-4" />
+                                   <span className="font-bold">Nejat</span>
                                 </Link>
                             </div>
                         </div>

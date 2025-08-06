@@ -13,6 +13,7 @@ import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
+import { Moon } from 'lucide-react';
 
 interface Quote {
   text_de: string;
@@ -74,9 +75,14 @@ export default function IslamicQuotesPage() {
     const [user, loadingAuth] = useAuthState(auth);
 
     const [quote, setQuote] = useState<Quote | null>(null);
-    const [loading, setLoading] = useState(true);
+    const [isClient, setIsClient] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        setIsClient(true);
+        selectDailyQuote();
+    }, []);
 
     const showLoginToast = () => {
         toast({
@@ -89,12 +95,8 @@ export default function IslamicQuotesPage() {
     const selectDailyQuote = useCallback(() => {
         const dailyIndex = getDailyIndex(quotes.length);
         setQuote(quotes[dailyIndex]);
-        setLoading(false);
     }, []);
 
-    useEffect(() => {
-        selectDailyQuote();
-    }, [selectDailyQuote]);
 
     const handleShare = async () => {
         if (!postcardRef.current || !quote) return;
@@ -169,7 +171,7 @@ export default function IslamicQuotesPage() {
                      <CardContent className="p-2">
                         <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-8 min-h-[300px] flex flex-col items-center justify-center">
                             <MessageSquareQuote className="h-12 w-12 text-amber-600 dark:text-amber-400 mb-4" />
-                            {loading ? (
+                            {!isClient ? (
                                 <div className="space-y-4 w-full">
                                     <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
                                 </div>
@@ -184,10 +186,7 @@ export default function IslamicQuotesPage() {
                     <CardFooter className="justify-center p-2">
                        <div className="relative inline-block">
                              <Link href="/" className="flex items-center gap-1 text-sm font-bold text-muted-foreground/80">
-                                <div className="relative">
-                                  <span className="font-bold">Nejat</span>
-                                  <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
-                                </div>
+                                <Moon className="h-4 w-4" /> Nejat
                              </Link>
                         </div>
                     </CardFooter>

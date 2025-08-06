@@ -13,6 +13,7 @@ import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
+import { Moon } from 'lucide-react';
 
 interface Post {
   title_de: string;
@@ -89,9 +90,14 @@ export default function ProphetPostOfTheDayPage() {
     const [user] = useAuthState(auth);
 
     const [post, setPost] = useState<Post | null>(null);
-    const [loading, setLoading] = useState(true);
+    const [isClient, setIsClient] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        setIsClient(true);
+        selectDailyPost();
+    }, []);
 
     const showLoginToast = () => {
         toast({
@@ -102,15 +108,9 @@ export default function ProphetPostOfTheDayPage() {
     }
 
     const selectDailyPost = useCallback(() => {
-        setLoading(true);
         const dailyIndex = getDailyIndex(posts.length);
         setPost(posts[dailyIndex]);
-        setLoading(false);
     }, []);
-
-    useEffect(() => {
-        selectDailyPost();
-    }, [selectDailyPost]);
 
      const handleShare = async () => {
         if (!postcardRef.current || !post) return;
@@ -185,7 +185,7 @@ export default function ProphetPostOfTheDayPage() {
                     <CardContent className="p-2">
                         <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-8 min-h-[400px] flex flex-col items-center justify-center text-center bg-transparent">
                             <h2 className="font-serif text-2xl font-bold mb-2 text-primary">{c.title}</h2>
-                            {loading ? (
+                            {!isClient ? (
                                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
                             ) : post ? (
                                 <div className="space-y-4">
@@ -197,10 +197,8 @@ export default function ProphetPostOfTheDayPage() {
                             <div className="flex-grow" />
                              <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
-                                   <div className="relative">
-                                        <span className="font-bold">Nejat</span>
-                                        <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
-                                    </div>
+                                   <Moon className="h-4 w-4" />
+                                    <span className="font-bold">Nejat</span>
                                 </Link>
                             </div>
                         </div>
