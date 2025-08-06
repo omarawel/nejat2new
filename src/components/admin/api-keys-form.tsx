@@ -12,7 +12,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { FirebaseError } from 'firebase/app';
 
@@ -121,16 +121,25 @@ export function ApiKeysForm() {
         setIsLoading(true);
         try {
             const docRef = doc(db, 'config', 'apiKeys');
-            // Use updateDoc which is better for modifying existing documents
-            // and handles partial data more gracefully.
-            await updateDoc(docRef, values);
+            
+            // Create a clean object with only the fields that have values
+            const dataToSave: { [key: string]: string } = {};
+            for (const key in values) {
+                if (values[key as keyof typeof values]) {
+                    dataToSave[key] = values[key as keyof typeof values]!;
+                }
+            }
+            
+            // Use setDoc with merge: true to create or update the document
+            await setDoc(docRef, dataToSave, { merge: true });
             toast({ title: c.success });
         } catch (error) {
-             console.error(error);
-             const description = (error instanceof FirebaseError && error.code === 'invalid-argument') 
-                ? c.errorSavingDescription 
-                : c.errorSaving;
-             toast({ title: c.errorSaving, description: description, variant: 'destructive' });
+             console.error("Error details:", error);
+             let description = c.errorSaving;
+             if (error instanceof FirebaseError) {
+                 description = `Firebase Error: ${error.message} (Code: ${error.code})`;
+             }
+             toast({ title: "Save Failed", description, variant: 'destructive' });
         } finally {
             setIsLoading(false);
         }
