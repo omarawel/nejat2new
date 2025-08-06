@@ -12,7 +12,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { FirebaseError } from 'firebase/app';
 
@@ -121,16 +121,9 @@ export function ApiKeysForm() {
         setIsLoading(true);
         try {
             const docRef = doc(db, 'config', 'apiKeys');
-            
-            const dataToSave: { [key: string]: string } = {};
-            for (const key in values) {
-                const typedKey = key as keyof typeof values;
-                if (values[typedKey]) {
-                    dataToSave[key] = values[typedKey]!;
-                }
-            }
-            
-            await setDoc(docRef, dataToSave, { merge: true });
+            // Use updateDoc which is better for modifying existing documents
+            // and handles partial data more gracefully.
+            await updateDoc(docRef, values);
             toast({ title: c.success });
         } catch (error) {
              console.error(error);
