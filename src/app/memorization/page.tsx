@@ -16,7 +16,8 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { canAccessFeature } from '@/lib/user-usage';
 import { useSearchParams } from 'next/navigation';
-
+import { FeatureGate } from '@/components/feature-gate';
+import { useUserAccess } from '@/hooks/use-user-access';
 
 const content = {
     de: {
@@ -35,9 +36,6 @@ const content = {
         favoriteSaved: "Favorit gespeichert",
         viewFavorites: "Favoriten ansehen",
         errorSaving: "Fehler beim Speichern des Favoriten.",
-        proFeature: "Diese Funktion ist für Pro-Abonnenten verfügbar.",
-        upgradeButton: "Jetzt upgraden",
-        loginRequired: "Anmeldung erforderlich"
     },
     en: {
         title: "Memorization Tool",
@@ -55,22 +53,17 @@ const content = {
         favoriteSaved: "Favorite saved",
         viewFavorites: "View Favorites",
         errorSaving: "Error saving favorite.",
-        proFeature: "This feature is available for Pro subscribers.",
-        upgradeButton: "Upgrade Now",
-        loginRequired: "Login Required"
     }
 }
 
-function MemorizationTool() {
+function MemorizationToolComponent() {
   const { language } = useLanguage();
   const c = content[language];
   const { toast } = useToast();
   const searchParams = useSearchParams();
   const initialRender = useRef(true);
 
-  const [user, authLoading] = useAuthState(auth);
-  const [hasAccess, setHasAccess] = useState(false);
-  const [loadingAccess, setLoadingAccess] = useState(true);
+  const [user] = useAuthState(auth);
 
   const [inputText, setInputText] = useState('');
   const [learningText, setLearningText] = useState('');
@@ -90,15 +83,7 @@ function MemorizationTool() {
         setLearningText(textFromParams);
         initialRender.current = false;
     }
-
-    if (!authLoading) {
-      canAccessFeature(user?.uid || null, 'memorization_tool').then(access => {
-          setHasAccess(access);
-          setLoadingAccess(false);
-      });
-    }
-  }, [searchParams, authLoading, user]);
-
+  }, [searchParams]);
 
   const handleStartLearning = () => {
     setLearningText(inputText);
@@ -164,52 +149,8 @@ function MemorizationTool() {
     }
   }, [audioUrl, playingAudio]);
 
-  if (authLoading || loadingAccess) {
-      return (
-          <div className="flex-grow flex items-center justify-center">
-              <Loader2 className="h-8 w-8 animate-spin" />
-          </div>
-      )
-  }
-
-  if (!user) {
-       return (
-        <div className="container mx-auto px-4 py-8 flex-grow flex items-center justify-center">
-            <Card className="max-w-md text-center">
-                <CardHeader>
-                    <CardTitle>{c.loginRequired}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                     <Button asChild>
-                        <Link href="/login">{c.loginToSave}</Link>
-                    </Button>
-                </CardContent>
-            </Card>
-        </div>
-       )
-  }
-  
-  if (!hasAccess) {
-       return (
-        <div className="container mx-auto px-4 py-8 flex-grow flex items-center justify-center">
-            <Card className="max-w-md text-center">
-                <CardHeader>
-                    <CardTitle>{c.proFeature}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <p className="text-muted-foreground">{c.proFeature}</p>
-                    <Button asChild>
-                        <Link href="/subscribe">{c.upgradeButton}</Link>
-                    </Button>
-                </CardContent>
-            </Card>
-        </div>
-       )
-  }
-
-
   return (
-    <div className="container mx-auto px-4 py-8">
+    <>
       {audioUrl && (
         <audio
           ref={audioRef}
@@ -217,12 +158,6 @@ function MemorizationTool() {
           onEnded={() => setPlayingAudio(false)}
         />
       )}
-      <Button asChild variant="ghost" className="mb-8">
-        <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {c.backToFeatures}
-        </Link>
-      </Button>
       <header className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight text-primary flex items-center justify-center gap-3">
             <BrainCircuit className="h-10 w-10" />
@@ -297,15 +232,27 @@ function MemorizationTool() {
             </CardContent>
         </Card>
       </div>
-    </div>
+    </>
   );
 }
 
 export default function MemorizationPage() {
+    const { loading, hasAccess, user } = useUserAccess('memorization');
+    const c = content[language] || content.de;
+
     return (
-        // Wrap with Suspense to handle query param reading
-        <React.Suspense fallback={<div className="flex-grow flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
-            <MemorizationTool />
-        </React.Suspense>
+        <div className="container mx-auto px-4 py-8">
+            <Button asChild variant="ghost" className="mb-8">
+                <Link href="/">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    {c.backToFeatures}
+                </Link>
+            </Button>
+             <React.Suspense fallback={<div className="flex-grow flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
+                <FeatureGate loading={loading} hasAccess={hasAccess} isLoggedIn={!!user}>
+                    <MemorizationToolComponent />
+                </FeatureGate>
+             </React.Suspense>
+        </div>
     )
 }

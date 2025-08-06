@@ -50,7 +50,7 @@ const content = {
         backToFeatures: "Back to Features",
         formTitle: "Create Your Dua",
         topicLabel: "Topic",
-        topicPlaceholder: "e.g. for success in an exam...",
+        topicPlaceholder: "e.g., for success in an exam...",
         lengthLabel: "Length",
         lengthShort: "Short",
         lengthMedium: "Medium",
