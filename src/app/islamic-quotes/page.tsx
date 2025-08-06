@@ -4,7 +4,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { RefreshCw, MessageSquareQuote, ArrowLeft, Loader2, Share2, Heart, Copy } from 'lucide-react';
+import { RefreshCw, MessageSquareQuote, ArrowLeft, Loader2, Share2, Heart, Copy, Moon } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -184,10 +184,8 @@ export default function IslamicQuotesPage() {
                     <CardFooter className="justify-center p-2">
                        <div className="relative inline-block">
                              <Link href="/" className="flex items-center gap-1 text-sm font-bold text-muted-foreground/80">
-                                
-                                Nejat
+                                <Moon className="h-4 w-4"/> Nejat
                              </Link>
-                            <Badge variant="default" className="absolute -top-3.5 -right-7 h-auto px-1.5 py-0.5 text-[10px] font-bold">Pro</Badge>
                         </div>
                     </CardFooter>
                 </Card>

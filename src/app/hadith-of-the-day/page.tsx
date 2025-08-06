@@ -4,7 +4,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { RefreshCw, BookOpen, Loader2, ArrowLeft, Share2, Copy, Heart, MessageSquareQuote } from 'lucide-react';
+import { RefreshCw, BookOpen, Loader2, ArrowLeft, Share2, Copy, Heart, MessageSquareQuote, Moon } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -198,8 +198,8 @@ export default function HadithOfTheDayPage() {
                              <div className="flex-grow" />
                              <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
-                                  
-                                  Nejat Pro
+                                  <Moon className="h-4 w-4" />
+                                  Nejat
                                 </Link>
                             </div>
                         </div>
