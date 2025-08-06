@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -87,7 +86,7 @@ export default function ProphetPostOfTheDayPage() {
     const { language } = useLanguage();
     const c = content[language];
     const { toast } = useToast();
-    const [user] = useAuthState(auth);
+    const [user, loadingAuth] = useAuthState(auth);
 
     const [post, setPost] = useState<Post | null>(null);
     const [isClient, setIsClient] = useState(false);
@@ -199,7 +198,7 @@ export default function ProphetPostOfTheDayPage() {
                                 <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
                                    <span className="font-bold">Nejat</span>
                                 </Link>
-                                 <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">
+                                 <Badge variant="outline" className="absolute -top-1 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">
                                     Pro
                                 </Badge>
                             </div>
