@@ -58,7 +58,7 @@ const content = {
 
 function MemorizationToolComponent() {
   const { language } = useLanguage();
-  const c = content[language];
+  const c = content[language as keyof typeof content];
   const { toast } = useToast();
   const searchParams = useSearchParams();
   const initialRender = useRef(true);
@@ -238,7 +238,8 @@ function MemorizationToolComponent() {
 
 export default function MemorizationPage() {
     const { loading, hasAccess, user } = useUserAccess('memorization');
-    const c = content[language] || content.de;
+    const { language } = useLanguage();
+    const c = content[language as keyof typeof content];
 
     return (
         <div className="container mx-auto px-4 py-8">
