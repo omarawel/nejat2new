@@ -1,17 +1,23 @@
+
 rules_version = '2';
 
-// Craft rules based on your app's needs
-// For more information, see: https://firebase.google.com/docs/storage/security
 service firebase.storage {
   match /b/{bucket}/o {
-    match /{allPaths=**} {
+    // Match any file in the 'ads' folder
+    match /ads/{adImage} {
+      // Anyone can read images in the ads folder
       allow read;
-      allow write: if false;
+
+      // Only authenticated users can upload images
+      // We also add some basic validation for the upload
+      allow write: if request.auth != null &&
+                      request.resource.size < 2 * 1024 * 1024 && // Max 2MB
+                      request.resource.contentType.matches('image/.*'); // Must be an image
     }
     
-    // Allow authenticated users to write to the 'ads' directory
-    match /ads/{allPaths=**} {
-        allow write: if request.auth != null;
+    // Default deny all other paths
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }
