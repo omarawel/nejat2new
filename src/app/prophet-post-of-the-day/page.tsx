@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -93,10 +94,15 @@ export default function ProphetPostOfTheDayPage() {
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
 
+    const selectDailyPost = useCallback(() => {
+        const dailyIndex = getDailyIndex(posts.length);
+        setPost(posts[dailyIndex]);
+    }, []);
+
     useEffect(() => {
         setIsClient(true);
         selectDailyPost();
-    }, []);
+    }, [selectDailyPost]);
 
     const showLoginToast = () => {
         toast({
@@ -105,11 +111,6 @@ export default function ProphetPostOfTheDayPage() {
             description: <Button variant="secondary" size="sm" asChild className="mt-2"><Link href="/login">Login</Link></Button>,
         });
     }
-
-    const selectDailyPost = useCallback(() => {
-        const dailyIndex = getDailyIndex(posts.length);
-        setPost(posts[dailyIndex]);
-    }, []);
 
      const handleShare = async () => {
         if (!postcardRef.current || !post) return;
@@ -198,7 +199,7 @@ export default function ProphetPostOfTheDayPage() {
                                 <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
                                    <span className="font-bold">Nejat</span>
                                 </Link>
-                                 <Badge variant="outline" className="absolute -top-1 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">
+                                 <Badge variant="outline" className="absolute top-4 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">
                                     Pro
                                 </Badge>
                             </div>
