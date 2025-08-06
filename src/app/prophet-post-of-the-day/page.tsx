@@ -199,7 +199,7 @@ export default function ProphetPostOfTheDayPage() {
                                 <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
                                    <div className="relative">
                                         <span className="font-bold">Nejat</span>
-                                        <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-1 py-0 text-[8px] text-primary border-primary rounded-sm">Pro</Badge>
+                                        <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-0.5 py-0 text-[7px] text-primary border-primary rounded-sm">Pro</Badge>
                                     </div>
                                 </Link>
                             </div>
