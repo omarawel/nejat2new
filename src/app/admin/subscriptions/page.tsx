@@ -255,13 +255,11 @@ export default function AdminSubscriptionsPage() {
                     <DialogTitle>{selectedPlan ? c.editPlan : c.addNewPlan}</DialogTitle>
                     <DialogDescription>{c.formDescription}</DialogDescription>
                 </DialogHeader>
-                <ScrollArea className="max-h-[80vh] mt-4">
-                    <div className="pr-6">
-                        <SubscriptionPlanForm 
-                            plan={selectedPlan}
-                            onFinished={() => setIsFormOpen(false)} 
-                        />
-                    </div>
+                <ScrollArea className="max-h-[80vh] mt-4 pr-6">
+                    <SubscriptionPlanForm 
+                        plan={selectedPlan}
+                        onFinished={() => setIsFormOpen(false)} 
+                    />
                 </ScrollArea>
             </DialogContent>
         </Dialog>
