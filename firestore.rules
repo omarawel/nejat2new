@@ -1,48 +1,74 @@
 {
   "rules": {
     "users": {
-      "$userId": {
-        // Allow a user to read their own document
-        "allow read": "if request.auth.uid == $userId || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true || exists(/databases/$(database)/documents/users/$(request.auth.uid));",
-        // Allow a user to write to their own document, or an admin to write to any user document
-        "allow write": "if request.auth.uid == $userId || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;",
+      "$uid": {
+        // Allow users to read and write their own data
+        ".read": "request.auth.uid == $uid",
+        ".write": "request.auth.uid == $uid",
 
-        "config": {
-          "allow read, write": "if request.auth.uid == $userId;"
-        },
-        "admin": {
-          "allow read, write": "if request.auth.uid == $userId || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;"
-        },
-        "favorites": {
-          "allow read, write": "if request.auth.uid == $userId;"
+        "subscriptions": {
+          "$subscriptionId": {
+            ".read": "request.auth.uid == $uid || exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true",
+             ".write": "request.auth.uid == $uid || exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
+          }
         },
         "diaryEntries": {
-          "allow read, write": "if request.auth.uid == $userId;"
+          "$entryId": {
+            ".read": "request.auth.uid == $uid",
+            ".write": "request.auth.uid == $uid"
+          }
         },
-        "subscriptions": {
-          "allow read": "if request.auth.uid == $userId;"
+        "config": {
+          "dashboard": {
+             ".read": "request.auth.uid == $uid",
+            ".write": "request.auth.uid == $uid"
+          }
+        },
+         "admin": {
+          "dashboard": {
+             ".read": "exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true",
+             ".write": "exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
+          }
         }
       }
     },
-    "ads": {
-      ".read": true,
-      ".write": "if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
-    },
-    "siteContent": {
-      ".read": true,
-       ".write": "if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
+    "subscriptionPlans": {
+      ".read": true, // Plans can be read by anyone to display on subscribe page
+      "$planId": {
+        // Only admins can write to subscription plans
+        ".write": "exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
+      }
     },
     "hatimGroups": {
-      ".read": true,
-      ".write": "if request.auth != null"
+        ".read": true, // Allow anyone to read Hatim groups
+      	"$groupId": {
+        	".write": "request.auth != null" // Allow any authenticated user to write (take/release juz)
+      	}
     },
-    "contactSubmissions": {
-      ".read": "if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true",
-      ".write": true
+    "config": {
+        "$docId": {
+           // Only admins can read/write global config
+          ".read": "exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true",
+          ".write": "exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
+        }
     },
-    "subscriptionPlans": {
-       ".read": true,
-       ".write": "if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
+     "contactSubmissions": {
+        "$submissionId": {
+          ".write": true, // Allow anyone to submit the form
+          ".read": "exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
+        }
+    },
+     "ads": {
+        ".read": true, // Ads are public
+      	"$adId": {
+           ".write": "exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
+        }
+    },
+    "siteContent": {
+      "$docId": {
+         ".read": true,
+         ".write": "exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
+      }
     }
   }
 }
