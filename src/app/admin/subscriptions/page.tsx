@@ -251,12 +251,12 @@ export default function AdminSubscriptionsPage() {
                 </Card>
             </div>
              <DialogContent className="sm:max-w-lg">
-                <DialogHeader>
-                    <DialogTitle>{selectedPlan ? c.editPlan : c.addNewPlan}</DialogTitle>
-                    <DialogDescription>{c.formDescription}</DialogDescription>
-                 </DialogHeader>
                  <div>
-                    <ScrollArea className="max-h-[80vh]">
+                    <DialogHeader>
+                        <DialogTitle>{selectedPlan ? c.editPlan : c.addNewPlan}</DialogTitle>
+                        <DialogDescription>{c.formDescription}</DialogDescription>
+                    </DialogHeader>
+                    <ScrollArea className="max-h-[80vh] mt-4">
                         <div className="pr-6">
                             <SubscriptionPlanForm 
                                 plan={selectedPlan}
