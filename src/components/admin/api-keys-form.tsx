@@ -122,13 +122,13 @@ export function ApiKeysForm() {
         try {
             const docRef = doc(db, 'config', 'apiKeys');
             
-            // Create a new object with only the fields that have a non-empty value
-            const dataToSave = Object.entries(values).reduce((acc, [key, value]) => {
-                if (value) {
-                    acc[key as keyof typeof values] = value;
+            const dataToSave: { [key: string]: string } = {};
+            for (const key in values) {
+                const typedKey = key as keyof typeof values;
+                if (values[typedKey]) {
+                    dataToSave[key] = values[typedKey]!;
                 }
-                return acc;
-            }, {} as Partial<z.infer<typeof formSchema>>);
+            }
             
             await setDoc(docRef, dataToSave, { merge: true });
             toast({ title: c.success });
@@ -137,7 +137,7 @@ export function ApiKeysForm() {
              const description = (error instanceof FirebaseError && error.code === 'invalid-argument') 
                 ? c.errorSavingDescription 
                 : c.errorSaving;
-             toast({ title: c.errorSaving, description, variant: 'destructive' });
+             toast({ title: c.errorSaving, description: description, variant: 'destructive' });
         } finally {
             setIsLoading(false);
         }
