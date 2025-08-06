@@ -157,10 +157,10 @@ export default function StripeApiPage() {
                                             <TableCell>
                                                 <p className="font-semibold">{plan.name}</p>
                                             </TableCell>
-                                            <TableCell><code className="text-xs">{plan.priceIds.monthly || '-'}</code></TableCell>
-                                            <TableCell><code className="text-xs">{plan.priceIds.yearly || '-'}</code></TableCell>
-                                            <TableCell><code className="text-xs truncate block max-w-xs">{plan.stripeLinks.monthly || '-'}</code></TableCell>
-                                            <TableCell><code className="text-xs truncate block max-w-xs">{plan.stripeLinks.yearly || '-'}</code></TableCell>
+                                            <TableCell><code className="text-xs">{plan.priceIds?.monthly || '-'}</code></TableCell>
+                                            <TableCell><code className="text-xs">{plan.priceIds?.yearly || '-'}</code></TableCell>
+                                            <TableCell><code className="text-xs truncate block max-w-xs">{plan.stripeLinks?.monthly || '-'}</code></TableCell>
+                                            <TableCell><code className="text-xs truncate block max-w-xs">{plan.stripeLinks?.yearly || '-'}</code></TableCell>
                                             <TableCell className="text-right">
                                                 <Button variant="ghost" size="icon" onClick={() => handleOpenForm(plan)}><Edit className="h-4 w-4" /></Button>
                                             </TableCell>
@@ -193,3 +193,5 @@ export default function StripeApiPage() {
         </Dialog>
     );
 }
+
+    
