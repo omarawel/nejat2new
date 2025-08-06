@@ -28,19 +28,26 @@ export function LanguageProvider({
   storageKey = "nejat-digital-language",
   ...props
 }: LanguageProviderProps) {
-  const [language, setLanguage] = useState<Language>(defaultLanguage);
+  const [language, setLanguage] = useState<Language>(() => {
+      if (typeof window === 'undefined') {
+          return defaultLanguage;
+      }
+      try {
+          return (localStorage.getItem(storageKey) as Language) || defaultLanguage;
+      } catch (e) {
+          console.error("Could not access local storage for language preference:", e);
+          return defaultLanguage;
+      }
+  });
 
   useEffect(() => {
-    const storedLanguage = localStorage.getItem(storageKey) as Language | null;
-    if (storedLanguage) {
-      setLanguage(storedLanguage);
+    try {
+        const root = window.document.documentElement
+        root.lang = language
+        localStorage.setItem(storageKey, language)
+    } catch (e) {
+        console.error("Could not set language preference in local storage:", e);
     }
-  }, [storageKey]);
-
-  useEffect(() => {
-    const root = window.document.documentElement
-    root.lang = language
-    localStorage.setItem(storageKey, language)
   }, [language, storageKey])
 
   const value = {
@@ -57,7 +64,7 @@ export function LanguageProvider({
   )
 }
 
-export const useLanguage = () => {
+export const useLanguage = (): LanguageProviderState => {
   const context = useContext(LanguageProviderContext)
 
   if (context === undefined)
