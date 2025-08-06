@@ -219,16 +219,17 @@ export default function VerseOfTheDayPage() {
                 >
                     <CardContent className="p-2">
                         <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-6 min-h-[300px] flex flex-col items-center justify-center text-center bg-transparent">
-                            {loading ? (
-                                <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                            ) : verse ? (
-                                <div className="space-y-6">
-                                    <p className="text-3xl font-quranic text-center tracking-wide leading-relaxed">{verse.verse_ar}</p>
-                                    <p className="text-lg leading-relaxed text-foreground/90">&quot;{language === 'de' ? verse.verse_de : verse.verse_en}&quot;</p>
-                                    <p className="text-sm text-muted-foreground">{c.surah} {language === 'de' ? verse.surah_de : verse.surah_en}, {verse.reference}</p>
-                                </div>
-                            ) : null}
-                            <div className="flex-grow" />
+                            <div className="flex-grow flex flex-col items-center justify-center">
+                                {loading ? (
+                                    <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                                ) : verse ? (
+                                    <div className="space-y-6">
+                                        <p className="text-3xl font-quranic text-center tracking-wide leading-relaxed">{verse.verse_ar}</p>
+                                        <p className="text-lg leading-relaxed text-foreground/90">&quot;{language === 'de' ? verse.verse_de : verse.verse_en}&quot;</p>
+                                        <p className="text-sm text-muted-foreground">{c.surah} {language === 'de' ? verse.surah_de : verse.surah_en}, {verse.reference}</p>
+                                    </div>
+                                ) : null}
+                            </div>
                              <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="inline-block relative">
                                    <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>

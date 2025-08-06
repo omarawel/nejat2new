@@ -183,17 +183,18 @@ export default function HadithOfTheDayPage() {
                 >
                     <CardContent className="p-2">
                         <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-6 min-h-[300px] flex flex-col items-center justify-center">
-                            <CardTitle className="text-xl font-bold mb-4">{c.title}</CardTitle>
-                            {loading ? (
-                                <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                            ) : quote ? (
-                                <div className="space-y-4">
-                                    <p className="text-2xl md:text-3xl font-quranic text-center tracking-wide leading-relaxed">{quote.arabic}</p>
-                                    <p className="text-base md:text-lg leading-relaxed text-foreground/90">&quot;{language === 'de' ? quote.text_de : quote.text_en}&quot;</p>
-                                    <p className="text-sm text-muted-foreground">{c.narrated} {language === 'de' ? quote.author_de : quote.author_en} [{quote.reference}]</p>
-                                </div>
-                            ) : null}
-                             <div className="flex-grow" />
+                           <div className="flex-grow flex flex-col items-center justify-center">
+                                <CardTitle className="text-xl font-bold mb-4">{c.title}</CardTitle>
+                                {loading ? (
+                                    <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                                ) : quote ? (
+                                    <div className="space-y-4">
+                                        <p className="text-2xl md:text-3xl font-quranic text-center tracking-wide leading-relaxed">{quote.arabic}</p>
+                                        <p className="text-base md:text-lg leading-relaxed text-foreground/90">&quot;{language === 'de' ? quote.text_de : quote.text_en}&quot;</p>
+                                        <p className="text-sm text-muted-foreground">{c.narrated} {language === 'de' ? quote.author_de : quote.author_en} [{quote.reference}]</p>
+                                    </div>
+                                ) : null}
+                            </div>
                              <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="inline-block relative">
                                     <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>

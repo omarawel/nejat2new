@@ -181,17 +181,18 @@ export default function ProphetPostOfTheDayPage() {
                 >
                     <CardContent className="p-2">
                         <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-8 min-h-[400px] flex flex-col items-center justify-center text-center bg-transparent">
-                            <h2 className="font-serif text-2xl font-bold mb-2 text-primary">{c.title}</h2>
-                            {loading ? (
-                                <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                            ) : post ? (
-                                <div className="space-y-4">
-                                    <h3 className="text-xl font-semibold text-foreground">{language === 'de' ? post.title_de : post.title_en}</h3>
-                                    <p className="text-base leading-relaxed text-muted-foreground">{language === 'de' ? post.content_de : post.content_en}</p>
-                                    <p className="text-sm text-muted-foreground/80 italic">Source: {language === 'de' ? post.source_de : post.source_en}</p>
-                                </div>
-                            ) : null}
-                            <div className="flex-grow" />
+                            <div className="flex-grow flex flex-col items-center justify-center">
+                                <h2 className="font-serif text-2xl font-bold mb-2 text-primary">{c.title}</h2>
+                                {loading ? (
+                                    <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                                ) : post ? (
+                                    <div className="space-y-4">
+                                        <h3 className="text-xl font-semibold text-foreground">{language === 'de' ? post.title_de : post.title_en}</h3>
+                                        <p className="text-base leading-relaxed text-muted-foreground">{language === 'de' ? post.content_de : post.content_en}</p>
+                                        <p className="text-sm text-muted-foreground/80 italic">Source: {language === 'de' ? post.source_de : post.source_en}</p>
+                                    </div>
+                                ) : null}
+                            </div>
                              <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="inline-block relative">
                                     <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>

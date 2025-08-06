@@ -167,27 +167,27 @@ export default function IslamicQuotesPage() {
                 >
                      <CardContent className="p-2">
                         <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-8 min-h-[300px] flex flex-col items-center justify-center">
-                            <MessageSquareQuote className="h-12 w-12 text-amber-600 dark:text-amber-400 mb-4" />
-                            {loading ? (
-                                <div className="space-y-4 w-full">
-                                    <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
-                                </div>
-                            ) : quote ? (
-                                <blockquote className="space-y-4">
-                                    <p className="text-xl md:text-2xl leading-relaxed text-foreground/90">&quot;{language === 'de' ? quote.text_de : quote.text_en}&quot;</p>
-                                    <footer className="text-base text-muted-foreground">- {language === 'de' ? quote.author_de : quote.author_en}</footer>
-                                </blockquote>
-                            ) : null}
+                            <div className="flex-grow flex flex-col items-center justify-center">
+                                <MessageSquareQuote className="h-12 w-12 text-amber-600 dark:text-amber-400 mb-4" />
+                                {loading ? (
+                                    <div className="space-y-4 w-full">
+                                        <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
+                                    </div>
+                                ) : quote ? (
+                                    <blockquote className="space-y-4">
+                                        <p className="text-xl md:text-2xl leading-relaxed text-foreground/90">&quot;{language === 'de' ? quote.text_de : quote.text_en}&quot;</p>
+                                        <footer className="text-base text-muted-foreground">- {language === 'de' ? quote.author_de : quote.author_en}</footer>
+                                    </blockquote>
+                                ) : null}
+                            </div>
+                             <div className="relative pt-4 mt-auto">
+                                <Link href="/" className="inline-block relative">
+                                    <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>
+                                    <Badge variant="outline" className="absolute -top-2.5 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
+                                </Link>
+                            </div>
                         </div>
                     </CardContent>
-                    <CardFooter className="justify-center p-2">
-                       <div className="relative inline-block">
-                             <Link href="/" className="inline-block relative">
-                                <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>
-                                <Badge variant="outline" className="absolute -top-2.5 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
-                             </Link>
-                        </div>
-                    </CardFooter>
                 </Card>
                 
                 <div className="w-full mt-4 grid grid-cols-3 gap-2">
