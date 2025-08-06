@@ -1,23 +1,10 @@
-
 rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    // Match any file in the 'ads' folder
-    match /ads/{adImage} {
-      // Anyone can read images in the ads folder
-      allow read;
-
-      // Only authenticated users can upload images
-      // We also add some basic validation for the upload
-      allow write: if request.auth != null &&
-                      request.resource.size < 2 * 1024 * 1024 && // Max 2MB
-                      request.resource.contentType.matches('image/.*'); // Must be an image
-    }
-    
-    // Default deny all other paths
+    // Admins can read and write all files by checking their user document in Firestore.
     match /{allPaths=**} {
-      allow read, write: if false;
+      allow read, write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
   }
 }
