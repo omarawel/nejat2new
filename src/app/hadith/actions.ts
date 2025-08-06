@@ -37,6 +37,11 @@ export interface HadithApiResponse {
 }
 
 const getApiKey = async (): Promise<string | null> => {
+    // In production, use environment variables. In development, you can still use Firestore for easy changes.
+    if (process.env.NODE_ENV === 'production') {
+        return process.env.HADITH_API_KEY || null;
+    }
+    
     try {
         const docRef = doc(db, 'config', 'apiKeys');
         const docSnap = await getDoc(docRef);
@@ -55,7 +60,7 @@ export async function getHadiths(page: number = 1, query: string = ''): Promise<
     try {
         const apiKey = await getApiKey();
         if (!apiKey) {
-            return { error: 'API Key for Hadith API is not configured in the admin panel.' };
+            return { error: 'API Key for Hadith API is not configured.' };
         }
         
         const url = new URL('https://hadithapi.com/api/hadiths');
@@ -82,4 +87,3 @@ export async function getHadiths(page: number = 1, query: string = ''): Promise<
         }
         return { error: 'An unknown error occurred while fetching hadiths.' };
     }
-}
