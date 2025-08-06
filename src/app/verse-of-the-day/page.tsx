@@ -113,14 +113,19 @@ export default function VerseOfTheDayPage() {
     const [user, loadingAuth] = useAuthState(auth);
 
     const [verse, setVerse] = useState<Verse | null>(null);
-    const [isClient, setIsClient] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        setIsClient(true);
-        selectDailyVerse();
+    const selectDailyVerse = useCallback(() => {
+        const dailyIndex = getDailyIndex(verses.length);
+        setVerse(verses[dailyIndex]);
+        setLoading(false);
     }, []);
+
+    useEffect(() => {
+        selectDailyVerse();
+    }, [selectDailyVerse]);
 
     const showLoginToast = () => {
         toast({
@@ -129,11 +134,6 @@ export default function VerseOfTheDayPage() {
             description: <Button variant="secondary" size="sm" asChild className="mt-2"><Link href="/login">Login</Link></Button>,
         });
     }
-
-    const selectDailyVerse = useCallback(() => {
-        const dailyIndex = getDailyIndex(verses.length);
-        setVerse(verses[dailyIndex]);
-    }, []);
 
     const handleShare = async () => {
         if (!postcardRef.current || !verse) return;
@@ -222,7 +222,7 @@ export default function VerseOfTheDayPage() {
                 >
                     <CardContent className="p-2">
                         <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-6 min-h-[300px] flex flex-col items-center justify-center text-center bg-transparent">
-                            {!isClient ? (
+                            {loading ? (
                                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
                             ) : verse ? (
                                 <div className="space-y-6">
@@ -233,12 +233,10 @@ export default function VerseOfTheDayPage() {
                             ) : null}
                             <div className="flex-grow" />
                              <div className="relative pt-4 mt-auto">
-                                <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
-                                   <span className="font-bold">Nejat</span>
+                                <Link href="/" className="inline-block relative">
+                                   <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>
+                                   <Badge variant="outline" className="absolute -top-3.5 -right-7 h-auto px-1 py-0 text-[10px] text-primary border-primary">Pro</Badge>
                                 </Link>
-                                <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">
-                                    Pro
-                                </Badge>
                             </div>
                         </div>
                     </CardContent>

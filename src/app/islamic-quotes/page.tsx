@@ -75,14 +75,9 @@ export default function IslamicQuotesPage() {
     const [user, loadingAuth] = useAuthState(auth);
 
     const [quote, setQuote] = useState<Quote | null>(null);
-    const [isClient, setIsClient] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        setIsClient(true);
-        selectDailyQuote();
-    }, []);
 
     const showLoginToast = () => {
         toast({
@@ -95,7 +90,12 @@ export default function IslamicQuotesPage() {
     const selectDailyQuote = useCallback(() => {
         const dailyIndex = getDailyIndex(quotes.length);
         setQuote(quotes[dailyIndex]);
+        setLoading(false);
     }, []);
+
+    useEffect(() => {
+        selectDailyQuote();
+    }, [selectDailyQuote]);
 
 
     const handleShare = async () => {
@@ -171,7 +171,7 @@ export default function IslamicQuotesPage() {
                      <CardContent className="p-2">
                         <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-8 min-h-[300px] flex flex-col items-center justify-center">
                             <MessageSquareQuote className="h-12 w-12 text-amber-600 dark:text-amber-400 mb-4" />
-                            {!isClient ? (
+                            {loading ? (
                                 <div className="space-y-4 w-full">
                                     <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
                                 </div>
@@ -185,12 +185,10 @@ export default function IslamicQuotesPage() {
                     </CardContent>
                     <CardFooter className="justify-center p-2">
                        <div className="relative inline-block">
-                             <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
-                                <span className="font-bold">Nejat</span>
+                             <Link href="/" className="inline-block relative">
+                                <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>
+                                <Badge variant="outline" className="absolute -top-3.5 -right-7 h-auto px-1 py-0 text-[10px] text-primary border-primary">Pro</Badge>
                              </Link>
-                             <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">
-                                Pro
-                            </Badge>
                         </div>
                     </CardFooter>
                 </Card>

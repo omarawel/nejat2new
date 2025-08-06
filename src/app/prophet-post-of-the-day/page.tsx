@@ -90,17 +90,17 @@ export default function ProphetPostOfTheDayPage() {
     const [user] = useAuthState(auth);
 
     const [post, setPost] = useState<Post | null>(null);
-    const [isClient, setIsClient] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
 
     const selectDailyPost = useCallback(() => {
         const dailyIndex = getDailyIndex(posts.length);
         setPost(posts[dailyIndex]);
+        setLoading(false);
     }, []);
 
     useEffect(() => {
-        setIsClient(true);
         selectDailyPost();
     }, [selectDailyPost]);
 
@@ -185,7 +185,7 @@ export default function ProphetPostOfTheDayPage() {
                     <CardContent className="p-2">
                         <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-8 min-h-[400px] flex flex-col items-center justify-center text-center bg-transparent">
                             <h2 className="font-serif text-2xl font-bold mb-2 text-primary">{c.title}</h2>
-                            {!isClient ? (
+                            {loading ? (
                                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
                             ) : post ? (
                                 <div className="space-y-4">
@@ -196,11 +196,9 @@ export default function ProphetPostOfTheDayPage() {
                             ) : null}
                             <div className="flex-grow" />
                              <div className="relative pt-4 mt-auto">
-                                <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
-                                   <div className="relative">
-                                        <span className="font-bold">Nejat</span>
-                                        <Badge variant="outline" className="absolute -top-3.5 -right-7 h-auto px-1 py-0 text-[10px] text-primary border-primary">Pro</Badge>
-                                    </div>
+                                <Link href="/" className="inline-block relative">
+                                    <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>
+                                    <Badge variant="outline" className="absolute -top-3.5 -right-7 h-auto px-1 py-0 text-[10px] text-primary border-primary">Pro</Badge>
                                 </Link>
                             </div>
                         </div>

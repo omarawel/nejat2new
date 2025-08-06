@@ -77,14 +77,18 @@ export function HadithOfTheDayCard() {
     const c = content[language];
     
     const [quote, setQuote] = useState<Quote | null>(null);
-    const [isClient, setIsClient] = useState(false);
+    const [loading, setLoading] = useState(true);
     const postcardRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        setIsClient(true);
+    const selectDailyQuote = useCallback(() => {
         const dailyIndex = getDailyIndex(quotes.length);
         setQuote(quotes[dailyIndex]);
+        setLoading(false);
     }, []);
+
+    useEffect(() => {
+        selectDailyQuote();
+    }, [selectDailyQuote]);
 
 
     return (
@@ -97,7 +101,7 @@ export function HadithOfTheDayCard() {
             </CardHeader>
             <CardContent className="p-2">
                 <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-6 min-h-[250px] flex flex-col items-center justify-center">
-                    {!isClient ? (
+                    {loading ? (
                         <Loader2 className="h-10 w-10 animate-spin text-primary" />
                     ) : quote ? (
                         <div className="space-y-4">
@@ -108,12 +112,10 @@ export function HadithOfTheDayCard() {
                     ) : null}
                      <div className="flex-grow" />
                     <div className="relative pt-4 mt-auto">
-                        <Link href="/" className="flex items-center gap-2 text-sm font-bold text-muted-foreground/80">
-                           <span className="font-bold">Nejat</span>
+                        <Link href="/" className="inline-block relative">
+                           <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>
+                            <Badge variant="outline" className="absolute -top-3.5 -right-7 h-auto px-1 py-0 text-[10px] text-primary border-primary">Pro</Badge>
                         </Link>
-                         <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">
-                            Pro
-                        </Badge>
                     </div>
                 </div>
             </CardContent>

@@ -258,7 +258,7 @@ export default function AdminSubscriptionsPage() {
                  <ScrollArea className="max-h-[80vh]">
                     <div className="pr-6">
                         <SubscriptionPlanForm 
-                            plan={selectedPlan} 
+ plan={selectedPlan}
                             onFinished={() => setIsFormOpen(false)} 
                         />
                     </div>
