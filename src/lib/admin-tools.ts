@@ -14,10 +14,10 @@ export const allAdminTools: AdminTool[] = [
         href: "/admin/users"
     },
     {
-        key: "subscription_plans",
-        name: "Subscription Plans",
-        description: "Manage Stripe plans and prices.",
-        href: "/admin/subscriptions"
+        key: "stripe_api",
+        name: "Stripe API",
+        description: "Manage Stripe Price IDs and Payment Links.",
+        href: "/admin/stripeApi"
     },
     {
         key: "ad_management",
