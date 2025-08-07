@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Terminal, Search, Eye, EyeOff, Play, Pause, Loader, ArrowLeft, Star } from "lucide-react"
-import { useEffect, useState, useMemo, FormEvent, useRef } from "react"
+import { useEffect, useState, useMemo, FormEvent, useRef, useCallback } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
@@ -50,6 +50,7 @@ const content = {
         toastFavoriteSaved: "Favorit gespeichert!",
         toastErrorSaving: "Fehler beim Speichern.",
         loginToSave: "Anmelden zum Speichern",
+        save: "Speichern",
         collection: "Sammlung",
         selectCollection: "Wähle eine Sammlung",
         loadingCollections: "Lade Sammlungen..."
@@ -72,6 +73,7 @@ const content = {
         toastFavoriteSaved: "Favorite saved!",
         toastErrorSaving: "Error saving favorite.",
         loginToSave: "Login to save",
+        save: "Save",
         collection: "Collection",
         selectCollection: "Select a Collection",
         loadingCollections: "Loading collections..."
@@ -86,7 +88,14 @@ const HadithContent = ({ hadith, collectionName }: { hadith: Hadith, collectionN
     const [isSaving, setIsSaving] = useState(false);
     
     const handleSaveFavorite = async () => {
-        if (!user) return;
+        if (!user) {
+             toast({
+                title: c.loginToSave,
+                description: "You need to be logged in to save favorites.",
+                variant: 'destructive'
+            });
+            return;
+        }
         setIsSaving(true);
         const textToSave = `Hadith ${hadith.hadithnumber} (${collectionName})\n\n${hadith.text}`;
         try {
@@ -107,9 +116,9 @@ const HadithContent = ({ hadith, collectionName }: { hadith: Hadith, collectionN
         <div className="space-y-4 text-base">
             <p className="text-foreground/90">{hadith.text}</p>
             <div className="flex justify-end pt-2 border-t">
-                <Button variant="ghost" size="sm" onClick={handleSaveFavorite} disabled={!user || isSaving}>
+                <Button variant="ghost" size="sm" onClick={handleSaveFavorite} disabled={isSaving}>
                     {isSaving ? <Loader className="mr-2 h-4 w-4 animate-spin"/> : <Star className="mr-2 h-4 w-4"/>}
-                    {c.loginToSave}
+                    {user ? c.save : c.loginToSave}
                 </Button>
             </div>
         </div>
