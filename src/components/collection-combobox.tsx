@@ -20,6 +20,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import type { EditionInfo } from "@/app/hadith/types"
+import { Info } from 'lucide-react';
 
 interface CollectionComboboxProps {
     editions: EditionInfo[];
@@ -30,12 +31,13 @@ interface CollectionComboboxProps {
 export function CollectionCombobox({ editions, value, onChange }: CollectionComboboxProps) {
   const [open, setOpen] = React.useState(false)
 
-  const getCollectionDisplayName = (edition: EditionInfo) => {
+  const getCollectionDisplayName = (edition?: EditionInfo) => {
     if (!edition || !edition.collection?.[0]?.name || !edition.language) {
-      // Fallback for when the full edition info isn't found yet or is incomplete
       return value || "Select collection..."
     }
-    return `${edition.collection[0].name} (${edition.language.toUpperCase()})`
+    const totalHadiths = edition.collection?.[0]?.total;
+    const totalStr = totalHadiths ? ` (${totalHadiths.toLocaleString()})` : '';
+    return `${edition.collection[0].name} (${edition.language.toUpperCase()})${totalStr}`
   }
   
   return (
@@ -47,9 +49,9 @@ export function CollectionCombobox({ editions, value, onChange }: CollectionComb
           aria-expanded={open}
           className="w-full justify-between"
         >
-          {value
-            ? getCollectionDisplayName(editions.find((edition) => edition.name === value) as EditionInfo)
-            : "Select collection..."}
+         <span className="truncate">
+          {getCollectionDisplayName(editions.find((edition) => edition.name === value))}
+         </span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -74,7 +76,7 @@ export function CollectionCombobox({ editions, value, onChange }: CollectionComb
                       value === edition.name ? "opacity-100" : "opacity-0"
                     )}
                   />
-                  {getCollectionDisplayName(edition)}
+                   <span className="truncate">{getCollectionDisplayName(edition)}</span>
                 </CommandItem>
               ))}
             </CommandGroup>

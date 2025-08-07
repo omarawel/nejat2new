@@ -21,7 +21,12 @@ export interface HadithCollection {
 
 export interface EditionInfo {
     name: string;
-    collection: { name: string; hasBooks: boolean; hasSections: boolean }[];
+    collection: { 
+        name: string; 
+        hasBooks: boolean; 
+        hasSections: boolean;
+        total: number;
+    }[];
     language: string;
     direction: string;
     author: string | null;
