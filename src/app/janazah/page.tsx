@@ -7,7 +7,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
 import { ArrowLeft, BookHeart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -96,16 +96,20 @@ const content = {
                 transliteration: "Allahummagh-fir lahu warhamh, wa `afihi wa`fu `anh, wa akrim nuzulah, wa wassi` mudkhalah, waghsilhu bil-ma`i wath-thalji wal-barad, wa naqqihi minal-khataya kama naqqaytath-thawbal-abyada minad-danas...",
                 translation: "O Allah, vergib ihm und erbarme Dich seiner, schenke ihm Wohlbefinden und verzeihe ihm. Ehre seinen Aufenthalt und mache seinen Eingang weit. Wasche ihn mit Wasser, Schnee und Hagel und reinige ihn von Sünden, wie Du ein weißes Gewand von Schmutz reinigst..."
             },
-             {
+            {
                 title: "Nach der Beisetzung",
                 arabic: "اللَّهُمَّ اغْفِرْ لَهُ اللَّهُمَّ ثَبِّتْهُ",
                 transliteration: "Allahumma-ghfir lahu. Allahumma-thabbit-hu.",
                 translation: "O Allah, vergib ihm. O Allah, mache ihn standhaft."
             },
-             {
+            {
                 title: "Empfohlene Koranverse zur Rezitation",
                 quran: "Es wird empfohlen, Verse zu rezitieren, die an die Barmherzigkeit Allahs, die Realität des Jenseits und die Belohnung der Geduldigen erinnern. Insbesondere die Sure Al-Mulk (Kapitel 67) wird oft mit dem Schutz im Grab in Verbindung gebracht."
             },
+            {
+                title: "Eine Anmerkung zu Sure Yasin und Al-Fatiha",
+                quran: "Das Rezitieren von Surah Yasin für Sterbende und das Rezitieren von Al-Fatiha für die Seelen der Verstorbenen sind weit verbreitete Praktiken. Obwohl die allgemeine Koranrezitation eine gute Tat ist, gibt es keine starken, authentischen Hadithe, die diese spezifischen Handlungen eindeutig vorschreiben. Die am besten belegten Handlungen zum Nutzen des Verstorbenen sind aufrichtige Bittgebete (Dua) um Vergebung, das Spenden von Almosen (Sadaqa) in seinem Namen und die Durchführung von Hajj oder Umrah für ihn. Das Wichtigste ist, Allah auf die Weise anzubeten, die Er und Sein Gesandter (ﷺ) uns gelehrt haben."
+            }
         ]
     }
   },
@@ -201,6 +205,10 @@ const content = {
                 title: "Recommended Quranic Verses for Recitation",
                 quran: "It is recommended to recite verses that remind of Allah's mercy, the reality of the Hereafter, and the reward of the patient. In particular, Surah Al-Mulk (Chapter 67) is often associated with protection in the grave."
             },
+             {
+                title: "A Note on Surah Yasin & Al-Fatiha",
+                quran: "Reciting Surah Yasin for those who are dying and reciting Al-Fatiha for the souls of the deceased are widespread practices. While general recitation of the Quran is a good deed, there are no strong, authentic hadiths that explicitly prescribe these specific actions. The most well-established actions to benefit the deceased are making sincere supplication (Dua) for their forgiveness, giving charity (Sadaqa) in their name, and performing Hajj or Umrah for them. The most important thing is to worship Allah in the way that He and His Messenger (ﷺ) have taught us."
+            }
         ]
     }
   }
