@@ -131,6 +131,8 @@ const content = {
         proFeature: "Pro-Funktion",
         proFeatureDescription: "Erhalte Offline-Zugriff und unterstütze die App mit einem Upgrade.",
         upgradeNow: "Jetzt upgraden",
+        audioProFeature: "Text-to-Speech ist eine Pro-Funktion.",
+        loginForAudio: "Melde dich an, um die Audio-Funktion zu nutzen."
     },
     en: {
         title: "The Holy Quran",
@@ -167,12 +169,14 @@ const content = {
         proFeature: "Pro Feature",
         proFeatureDescription: "Get offline access and support the app by upgrading.",
         upgradeNow: "Upgrade Now",
+        audioProFeature: "Text-to-speech is a Pro feature.",
+        loginForAudio: "Please log in to use the audio feature."
     }
 }
 
 const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, languageEdition: LanguageEdition, c: typeof content['de'] | typeof content['en'] }) => {
   const { toast } = useToast();
-  const [user] = useAuthState(auth);
+  const [user, loadingAuth] = useAuthState(auth);
 
   const [detail, setDetail] = useState<{ arabic: SurahDetail, translation: SurahDetail, transliteration: SurahDetail } | null>(null)
   const [loading, setLoading] = useState(true)
@@ -182,12 +186,33 @@ const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, langu
   const [activeAudio, setActiveAudio] = useState<{ ayahNumber: number, audio: HTMLAudioElement } | null>(null);
   const [loadingAudio, setLoadingAudio] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState<number | null>(null);
+  const [hasTtsAccess, setHasTtsAccess] = useState(false);
+
+  useEffect(() => {
+      if (!loadingAuth) {
+          canAccessFeature(user?.uid || null, 'text_to_speech').then(setHasTtsAccess);
+      }
+  }, [user, loadingAuth]);
 
   const toggleAyahVisibility = (ayahNumber: number) => {
     setHiddenAyahs(prev => ({ ...prev, [ayahNumber]: !prev[ayahNumber] }));
   };
 
   const handlePlayAudio = async (ayahText: string, ayahNumber: number) => {
+    if (!user) {
+        toast({ title: c.loginForAudio, variant: "destructive" });
+        return;
+    }
+    if (!hasTtsAccess) {
+        toast({
+            title: c.proFeature,
+            description: c.audioProFeature,
+            variant: "destructive",
+            action: <Button asChild><Link href="/subscribe">{c.upgradeNow}</Link></Button>,
+        });
+        return;
+    }
+
     if (activeAudio?.ayahNumber === ayahNumber) {
         activeAudio.audio.pause();
         setActiveAudio(null);
@@ -338,7 +363,7 @@ ${detail.translation.ayahs[index].text}`;
       }
     }
     fetchSurahDetail()
-  }, [surah, languageEdition, c.errorSurahDetails, c.errorInvalidData, c.errorAudio])
+  }, [surah, languageEdition, c.errorSurahDetails, c.errorInvalidData])
   
    useEffect(() => {
     if (detail) {
@@ -391,7 +416,7 @@ ${detail.translation.ayahs[index].text}`;
                 <div className="flex justify-between items-start">
                     <p className={cn("text-2xl font-quranic text-right tracking-wide leading-relaxed flex-1", isHidden ? "opacity-0" : "opacity-100")}>{arabicText}</p>
                     <div className="flex items-center ml-4">
-                        <Button variant="ghost" size="icon" onClick={() => handlePlayAudio(arabicText, ayahNumber)} disabled={isLoadingAudio}>
+                        <Button variant="ghost" size="icon" onClick={() => handlePlayAudio(arabicText, ayahNumber)} disabled={isLoadingAudio || loadingAuth}>
                             {isLoadingAudio ? <Loader className="h-5 w-5 animate-spin" /> : (isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />)}
                         </Button>
                         <Button variant="ghost" size="icon" onClick={() => toggleAyahVisibility(ayahNumber)}>
@@ -443,8 +468,8 @@ export default function QuranPage() {
 
     useEffect(() => {
         checkDownloadStatus();
-        if (!loadingAuth && user) {
-            canAccessFeature(user.uid, 'quran').then(setHasAccess);
+        if (!loadingAuth) {
+            canAccessFeature(user?.uid || null, 'quran_offline').then(setHasAccess);
         }
          setLoadingAccess(false);
     }, [checkDownloadStatus, user, loadingAuth]);
@@ -724,5 +749,3 @@ export default function QuranPage() {
         </div>
     )
 }
-
-    
