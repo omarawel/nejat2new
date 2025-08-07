@@ -33,7 +33,8 @@ export function CollectionCombobox({ editions, value, onChange }: CollectionComb
 
   const getCollectionDisplayName = (edition?: EditionInfo) => {
     if (!edition || !edition.collection?.[0]?.name || !edition.language) {
-      return value || "Select collection..."
+      // If edition info is not found (e.g., during initial load), show a generic message
+      return "Select collection...";
     }
     const totalHadiths = edition.collection?.[0]?.total;
     const totalStr = totalHadiths ? ` (${totalHadiths.toLocaleString()})` : '';
