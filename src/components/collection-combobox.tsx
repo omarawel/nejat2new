@@ -31,6 +31,10 @@ export function CollectionCombobox({ editions, value, onChange }: CollectionComb
   const [open, setOpen] = React.useState(false)
 
   const getCollectionDisplayName = (edition: EditionInfo) => {
+    if (!edition || !edition.collection?.[0]?.name || !edition.language) {
+      // Fallback for when the full edition info isn't found yet or is incomplete
+      return value || "Select collection..."
+    }
     return `${edition.collection[0].name} (${edition.language.toUpperCase()})`
   }
   
@@ -44,7 +48,7 @@ export function CollectionCombobox({ editions, value, onChange }: CollectionComb
           className="w-full justify-between"
         >
           {value
-            ? getCollectionDisplayName(editions.find((edition) => edition.name === value) ?? { collection: [{ name: value }] } as EditionInfo)
+            ? getCollectionDisplayName(editions.find((edition) => edition.name === value) as EditionInfo)
             : "Select collection..."}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
