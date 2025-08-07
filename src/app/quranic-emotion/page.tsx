@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Wand2, Loader2, AlertTriangle, Sparkles } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
@@ -23,7 +23,8 @@ const content = {
         pageTitle: "Quranische Emotion",
         pageDescription: "Finde Trost und Führung im Koran, basierend auf deinen Gefühlen.",
         backToFeatures: "Zurück zu den Funktionen",
-        selectEmotion: "Wähle deine Emotion",
+        selectEmotion: "Gib deine Emotion ein",
+        emotionPlaceholder: "z.B. Glücklich, Traurig, Dankbar...",
         findVerse: "Vers finden",
         findingVerse: "Vers wird gesucht...",
         resultsTitle: "Ein Vers für dich",
@@ -32,20 +33,13 @@ const content = {
         upgradeButton: "Jetzt upgraden",
         loginRequired: "Anmeldung erforderlich",
         loginToUse: "Bitte melde dich an, um diese Funktion zu nutzen.",
-        emotions: {
-            "Happy": "Glücklich",
-            "Sad": "Traurig",
-            "Grateful": "Dankbar",
-            "Anxious": "Ängstlich",
-            "Hopeful": "Hoffnungsvoll",
-            "Angry": "Wütend"
-        }
     },
     en: {
         pageTitle: "Quranic Emotion",
         pageDescription: "Find comfort and guidance in the Quran based on your feelings.",
         backToFeatures: "Back to Features",
-        selectEmotion: "Select your emotion",
+        selectEmotion: "Enter your emotion",
+        emotionPlaceholder: "e.g., Happy, Sad, Grateful...",
         findVerse: "Find Verse",
         findingVerse: "Finding verse...",
         resultsTitle: "A Verse for You",
@@ -54,14 +48,6 @@ const content = {
         upgradeButton: "Upgrade Now",
         loginRequired: "Login Required",
         loginToUse: "Please log in to use this feature.",
-        emotions: {
-            "Happy": "Happy",
-            "Sad": "Sad",
-            "Grateful": "Grateful",
-            "Anxious": "Anxious",
-            "Hopeful": "Hopeful",
-            "Angry": "Angry"
-        }
     }
 };
 
@@ -118,16 +104,15 @@ function QuranicEmotionComponent() {
                     <CardDescription className="text-lg">{c.pageDescription}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <Select onValueChange={setEmotion} value={emotion}>
-                        <SelectTrigger>
-                            <SelectValue placeholder={c.selectEmotion} />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {Object.entries(c.emotions).map(([key, value]) => (
-                                <SelectItem key={key} value={key}>{value}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    <div className="space-y-2">
+                        <label htmlFor="emotion-input">{c.selectEmotion}</label>
+                        <Input
+                            id="emotion-input"
+                            placeholder={c.emotionPlaceholder}
+                            value={emotion}
+                            onChange={(e) => setEmotion(e.target.value)}
+                        />
+                    </div>
                      <UpgradeInlineAlert quota={quota} isLoggedIn={!!user} />
                     <Button className="w-full" disabled={isLoading || !emotion || !canSubmit} onClick={handleFindVerse}>
                         {isLoading ? (
