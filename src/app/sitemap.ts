@@ -29,7 +29,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/dua-generator',
     '/dua',
     '/nikah',
-    '/reminders',
     '/food-rules',
     '/finances',
     '/prayer-on-time',

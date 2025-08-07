@@ -17,7 +17,6 @@ export const allTools = [
     { key: "dua_generator", icon: "🪄", de: "Dua-Generator", en: "Dua Generator", href: "/dua-generator", type: 'pro' },
     { key: "dua", icon: "🤲", de: "Dua", en: "Dua", href: "/dua" },
     { key: "nikah", icon: "💍", de: "Ehe (Nikah)", en: "Marriage (Nikah)", href: "/nikah" },
-    { key: "reminders", icon: "🔔", de: "Erinnerungen", en: "Reminders", href: "/reminders" },
     { key: "food_rules", icon: "🍽️", de: "Essensregeln", en: "Food Rules", href: "/food-rules" },
     { key: "finance", icon: "💰", de: "Finanzen", en: "Finances", href: "/finances" },
     { key: "prayer_on_time", icon: "⏳", de: "Gebet pünktlich", en: "Prayer on Time", href: "/prayer-on-time" },
