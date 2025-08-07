@@ -202,6 +202,7 @@ export default function HadithPage() {
                     {c.title}
                 </h1>
                 <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
+                {collection && <p className="font-semibold mt-1">{c.collection}: {collection.metadata.name}</p>}
             </header>
 
             <div className="max-w-xl mx-auto mb-8 space-y-4">
