@@ -197,22 +197,22 @@ export default function HadithPage() {
                  </div>
              </div>
              
-             <div className="max-w-4xl mx-auto my-8">
+             <div className="max-w-xl mx-auto my-8">
                 <AdBanner slotId="hadith-page-bottom" />
             </div>
 
             {loading ? (
-                 <div className="space-y-4 max-w-3xl mx-auto">
+                 <div className="space-y-4 max-w-xl mx-auto">
                     {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
                  </div>
             ) : error ? (
-                <Alert variant="destructive" className="max-w-3xl mx-auto">
+                <Alert variant="destructive" className="max-w-xl mx-auto">
                     <Terminal className="h-4 w-4" />
                     <AlertTitle>{c.errorLoading}</AlertTitle>
                     <AlertDescription>{error}</AlertDescription>
                 </Alert>
             ) : collection && filteredHadiths.length > 0 ? (
-                 <div className="max-w-3xl mx-auto">
+                 <div className="max-w-xl mx-auto">
                      <Accordion type="single" collapsible className="w-full">
                          {filteredHadiths.slice(0, 100).map((hadith: Hadith) => ( // Limiting to 100 for performance
                             <AccordionItem value={hadith.hadithnumber.toString()} key={hadith.hadithnumber}>
@@ -234,4 +234,3 @@ export default function HadithPage() {
         </div>
     );
 }
-
