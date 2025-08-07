@@ -1,29 +1,85 @@
+import { MetadataRoute } from 'next'
+ 
+export default function sitemap(): MetadataRoute.Sitemap {
+  const baseUrl = 'https://nejat.com';
 
-"use client"
-
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
-
-export default function HijriConverterPage() {
-    return (
-        <div className="container mx-auto px-4 py-8">
-             <Button asChild variant="ghost" className="mb-8">
-                <Link href="/">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Features
-                </Link>
-            </Button>
-            <Card className="text-center">
-                <CardHeader>
-                    <CardTitle>Hijri Converter (Deprecated)</CardTitle>
-                    <CardDescription>This page is no longer in use.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p>Please use the <Link href="/hijri-calendar" className="text-primary underline">Hijri Calendar</Link>.</p>
-                </CardContent>
-            </Card>
-        </div>
-    );
+  // Assuming allTools is the source of truth for your feature pages
+  const featureUrls = [
+    '/',
+    '/about',
+    '/contact',
+    '/subscribe',
+    '/privacy',
+    '/terms',
+    '/imprint',
+    '/prophets',
+    '/arabic-basics',
+    '/arabic-numbers',
+    '/ar-qibla',
+    '/arkan-al-iman',
+    '/arkan-al-islam',
+    '/asma-ul-husna',
+    '/memorization',
+    '/azan',
+    '/islam-meaning',
+    '/community',
+    '/favorites',
+    '/dhikr',
+    '/rays-of-islam',
+    '/dua-generator',
+    '/dua',
+    '/nikah',
+    '/food-rules',
+    '/finances',
+    '/prayer-on-time',
+    '/wudu',
+    '/ghusul',
+    '/prayer-times',
+    '/greeting-card',
+    '/akhlaq',
+    '/hajj-umrah',
+    '/hadith-of-the-day',
+    '/hadith',
+    '/halal-haram-checker',
+    '/hatim',
+    '/quran',
+    '/hereafter',
+    '/hisnul-muslim',
+    '/islamic-education',
+    '/islamic-stories',
+    '/islamic-fashion',
+    '/islamic-months',
+    '/islamic-names',
+    '/islamic-quotes',
+    '/insights',
+    '/khutbah-of-the-week',
+    '/reverts-corner',
+    '/verse-of-the-day',
+    '/quranic-emotion',
+    '/janazah',
+    '/prophet-post-of-the-day',
+    '/prophetic-medicine',
+    '/quran-miracles',
+    '/quiz',
+    '/radio',
+    '/travel-etiquette',
+    '/sahaba',
+    '/donations',
+    '/tasbih-counter',
+    '/types-of-salah',
+    '/verse-finder',
+    '/zakat-calculator',
+    '/civilization',
+    '/diary',
+    '/islamic-library'
+  ].map((path) => ({
+    url: `${baseUrl}${path}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly' as const,
+    priority: path === '/' ? 1 : 0.8,
+  }));
+ 
+  return [
+    ...featureUrls
+  ];
 }

@@ -67,7 +67,7 @@ export const allTools = [
     { key: "zakat_calculator", icon: "💸", de: "Zakat-Rechner", en: "Zakat Calculator", href: "/zakat-calculator" },
     { key: "civilization", icon: "🏛️", de: "Zivilisation", en: "Civilization", href: "/civilization" },
     { key: "diary", icon: "📔", de: "Tagebuch", en: "Diary", href: "/diary"},
-    { key: "hijri_calendar", icon: "📅", de: "Hijri-Kalender", en: "Hijri Calendar", href: "/hijri-calendar" },
     { key: "islamic_library", icon: "📚", de: "Islamische Bibliothek", en: "Islamic Library", href: "/islamic-library" },
 ];
+
 
