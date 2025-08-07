@@ -13,7 +13,7 @@ import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
-import { Moon } from 'lucide-react';
+import { Logo } from '@/components/icons';
 
 interface Quote {
   text_de: string;
@@ -62,7 +62,6 @@ const content = {
 }
 
 const getDailyIndex = (arrayLength: number) => {
-    if (typeof window === 'undefined') return 0;
     const today = new Date();
     const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
     return dayOfYear % arrayLength;
@@ -88,12 +87,15 @@ export default function IslamicQuotesPage() {
         });
     }
 
-    useEffect(() => {
+    const selectDailyQuote = useCallback(() => {
         const dailyIndex = getDailyIndex(quotes.length);
         setQuote(quotes[dailyIndex]);
-        setLoading(false);
     }, []);
 
+    useEffect(() => {
+        selectDailyQuote();
+        setLoading(false);
+    }, [selectDailyQuote]);
 
     const handleShare = async () => {
         if (!postcardRef.current || !quote) return;
@@ -167,30 +169,33 @@ export default function IslamicQuotesPage() {
                 >
                      <CardContent className="p-2">
                         <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-8 min-h-[300px] flex flex-col items-center justify-center">
-                            <div className="flex-grow flex flex-col items-center justify-center">
-                                <MessageSquareQuote className="h-12 w-12 text-amber-600 dark:text-amber-400 mb-4" />
-                                {loading ? (
-                                    <div className="space-y-4 w-full">
-                                        <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
-                                    </div>
-                                ) : quote ? (
-                                    <blockquote className="space-y-4">
-                                        <p className="text-xl md:text-2xl leading-relaxed text-foreground/90">&quot;{language === 'de' ? quote.text_de : quote.text_en}&quot;</p>
-                                        <footer className="text-base text-muted-foreground">- {language === 'de' ? quote.author_de : quote.author_en}</footer>
-                                    </blockquote>
-                                ) : null}
-                            </div>
-                             <div className="relative pt-4 mt-auto">
-                                <Link href="/" className="inline-block relative">
-                                    <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>
-                                    <Badge variant="outline" className="absolute -top-2.5 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
-                                </Link>
-                            </div>
+                            <MessageSquareQuote className="h-12 w-12 text-amber-600 dark:text-amber-400 mb-4" />
+                            {loading ? (
+                                <div className="space-y-4 w-full">
+                                    <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
+                                </div>
+                            ) : quote ? (
+                                <blockquote className="space-y-4">
+                                    <p className="text-xl md:text-2xl leading-relaxed text-foreground/90">&quot;{language === 'de' ? quote.text_de : quote.text_en}&quot;</p>
+                                    <footer className="text-base text-muted-foreground">- {language === 'de' ? quote.author_de : quote.author_en}</footer>
+                                </blockquote>
+                            ) : null}
                         </div>
                     </CardContent>
+                    <CardFooter className="justify-center p-2">
+                       <div className="relative inline-block">
+                             <Link href="/" className="flex items-center gap-1 text-sm font-bold text-muted-foreground/80">
+                                <Logo className="h-4 w-4"/> Nejat
+                             </Link>
+                            <Badge variant="default" className="absolute -top-3.5 -right-7 h-auto px-1.5 py-0.5 text-[10px] font-bold">Pro</Badge>
+                        </div>
+                    </CardFooter>
                 </Card>
                 
-                <div className="w-full mt-4 grid grid-cols-3 gap-2">
+                <div className="w-full mt-4 grid grid-cols-4 gap-2">
+                    <Button variant="outline" aria-label="New Quote" onClick={selectDailyQuote}>
+                        <RefreshCw className="h-5 w-5" />
+                    </Button>
                     <Button variant="outline" aria-label="Share" onClick={handleShare}>
                         <Share2 className="h-5 w-5" />
                     </Button>
