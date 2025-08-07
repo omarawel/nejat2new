@@ -1,121 +1,235 @@
+"use client"
 
-      
-'use server'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import {
+  Card,
+  CardContent,
+} from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import { Terminal, Search, Eye, EyeOff, Play, Pause, Loader, ArrowLeft, Star } from "lucide-react"
+import { useEffect, useState, useMemo, FormEvent, useRef } from "react"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { cn } from "@/lib/utils"
+import Link from "next/link"
+import { useLanguage } from "@/components/language-provider"
+import { useAuthState } from "react-firebase-hooks/auth"
+import { auth } from "@/lib/firebase"
+import { useToast } from "@/hooks/use-toast"
+import { addFavorite } from "@/lib/favorites"
+import { AdBanner } from "@/components/ad-banner"
+import { setLastRead } from "@/lib/progress"
 
-import { db } from "@/lib/firebase";
-import { doc, getDoc } from "firebase/firestore";
-
-// 1. STANDARD INTERFACE
-// This is the single, standardized format the frontend will use.
 export interface Hadith {
-  hadithNumber: string;
-  narrator: string;
+  hadithnumber: number;
   text: string;
-  arabicText: string;
-  chapterNumber: string;
-  chapterTitle: string;
-  bookName: string;
+  grades: { name: string; grade: string }[];
 }
 
-export interface HadithApiResponse {
-    hadiths: Hadith[];
-    total: number;
-    currentPage: number;
-    lastPage: number;
+export interface HadithCollection {
+  metadata: {
+    name: string;
+    sections: Record<string, string>;
+    section_details: Record<string, {
+      hadithnumber_first: number;
+      hadithnumber_last: number;
+      arabicnumber_first: number;
+      arabicnumber_last: number;
+    }>
+  };
+  hadiths: Hadith[];
 }
 
 
-// 2. API-SPECIFIC FETCHER & MAPPER for hadithapi.com
-async function getFromHadithApi(apiKey: string, page: number, query: string): Promise<HadithApiResponse | null> {
-    const url = new URL('https://hadithapi.com/api/hadiths');
-    url.searchParams.append('page', page.toString());
-    url.searchParams.append('apiKey', apiKey);
-    if (query) {
-        url.searchParams.append('hadith', query);
+const content = {
+    de: {
+        title: "Hadith-Sammlung",
+        description: "Anleitung aus dem Leben und den Aussprüchen des Propheten Muhammad (ﷺ).",
+        searchCollection: "Sammlung durchsuchen",
+        searchPlaceholder: "z.B. Gebet, Fasten...",
+        chapter: "Kapitel",
+        showing: "Zeige",
+        to: "bis",
+        of: "von",
+        hadiths: "Hadithe",
+        goToPage: "Gehe zu",
+        errorLoading: "Fehler beim Laden der Hadithe",
+        searchErrorTitle: "Suchfehler",
+        noHadithsFound: "Keine Hadithe gefunden.",
+        backToFeatures: "Zurück zu den Funktionen",
+        toastFavoriteSaved: "Favorit gespeichert!",
+        toastErrorSaving: "Fehler beim Speichern.",
+        loginToSave: "Anmelden zum Speichern",
+        collection: "Sammlung"
+    },
+    en: {
+        title: "Collection of Hadith",
+        description: "Guidance from the life and sayings of the Prophet Muhammad (ﷺ).",
+        searchCollection: "Search collection",
+        searchPlaceholder: "e.g. prayer, fasting...",
+        chapter: "Chapter",
+        showing: "Showing",
+        to: "to",
+        of: "of",
+        hadiths: "hadiths",
+        goToPage: "Go",
+        errorLoading: "Error Loading Hadiths",
+        searchErrorTitle: "Search Error",
+        noHadithsFound: "No hadiths found.",
+        backToFeatures: "Back to Features",
+        toastFavoriteSaved: "Favorite saved!",
+        toastErrorSaving: "Error saving favorite.",
+        loginToSave: "Login to save",
+        collection: "Collection"
     }
-    
-    const response = await fetch(url.toString());
-    if (!response.ok) return null;
-    const data = await response.json();
-
-    // Map the response to our standard format
-    const mappedHadiths: Hadith[] = data.hadiths.data.map((item: any) => ({
-        hadithNumber: item.hadithNumber,
-        narrator: item.englishNarrator,
-        text: item.hadithEnglish,
-        arabicText: item.hadithArabic,
-        chapterNumber: item.chapter.chapterNumber,
-        chapterTitle: item.chapter.chapterEnglish,
-        bookName: item.book.bookName,
-    }));
-    
-    return {
-        hadiths: mappedHadiths,
-        total: data.hadiths.total,
-        currentPage: data.hadiths.current_page,
-        lastPage: data.hadiths.last_page,
-    };
 }
 
-// 3. API-SPECIFIC FETCHER & MAPPER for sunnah.com
-async function getFromSunnahCom(apiKey: string, page: number, query: string): Promise<HadithApiResponse | null> {
-    const url = new URL('https://api.sunnah.com/v1/collections/bukhari/hadiths');
-    url.searchParams.append('page', page.toString());
-    url.searchParams.append('limit', '10');
-    if (query) {
-        url.searchParams.append('q', query);
-    }
+const HadithContent = ({ hadith, collectionName }: { hadith: Hadith, collectionName: string }) => {
+    const { language } = useLanguage();
+    const c = content[language];
+    const [user] = useAuthState(auth);
+    const { toast } = useToast();
+    const [isSaving, setIsSaving] = useState(false);
     
-    const response = await fetch(url.toString(), { headers: { 'X-API-Key': apiKey } });
-    if (!response.ok) return null;
-    const data = await response.json();
-    
-    // Map the response to our standard format
-    const mappedHadiths: Hadith[] = data.data.map((item: any) => ({
-        hadithNumber: item.hadithNumber,
-        narrator: item.englishNarrator,
-        text: item.hadithText,
-        arabicText: item.arabicText,
-        chapterNumber: item.chapter.chapterNumber,
-        chapterTitle: item.chapter.chapterEnglish,
-        bookName: item.bookName,
-    }));
-    
-    return {
-        hadiths: mappedHadiths,
-        total: data.total,
-        currentPage: page,
-        lastPage: data.total > 0 ? Math.ceil(data.total / 10) : 1,
-    };
-}
-
-
-// 4. MAIN CONTROLLER FUNCTION
-export async function getHadiths(page: number = 1, query: string = ''): Promise<{ data?: HadithApiResponse, error?: string }> {
-    try {
-        const docRef = doc(db, 'config', 'apiKeys');
-        const docSnap = await getDoc(docRef);
-        const apiKeys = docSnap.exists() ? docSnap.data() : {};
-
-        // Prioritize sunnah.com if its key exists, otherwise fall back to hadithapi.com
-        if (apiKeys.sunnahComApiKey) {
-            const result = await getFromSunnahCom(apiKeys.sunnahComApiKey, page, query);
-            if(result) return { data: result };
-        } 
-        
-        if (apiKeys.hadithApiKey) {
-            const result = await getFromHadithApi(apiKeys.hadithApiKey, page, query);
-            if(result) return { data: result };
+    const handleSaveFavorite = async () => {
+        if (!user) return;
+        setIsSaving(true);
+        const textToSave = `Hadith ${hadith.hadithnumber} (${collectionName})\n\n${hadith.text}`;
+        try {
+            await addFavorite(user.uid, textToSave);
+            toast({ title: c.toastFavoriteSaved });
+        } catch (error) {
+            toast({ title: c.toastErrorSaving, variant: 'destructive' });
+        } finally {
+            setIsSaving(false);
         }
-        
-        return { error: 'No valid Hadith API key is configured in System Settings.' };
-
-    } catch (err) {
-        if (err instanceof Error) {
-            return { error: err.message };
-        }
-        return { error: 'An unknown error occurred while fetching hadiths.' };
     }
+    
+    useEffect(() => {
+        setLastRead('hadith', { collection: collectionName, hadithNumber: hadith.hadithnumber.toString() });
+    }, [hadith, collectionName]);
+
+    return (
+        <div className="space-y-4 text-base">
+            <p className="text-foreground/90">{hadith.text}</p>
+            <div className="flex justify-end pt-2 border-t">
+                <Button variant="ghost" size="sm" onClick={handleSaveFavorite} disabled={!user || isSaving}>
+                    {isSaving ? <Loader className="mr-2 h-4 w-4 animate-spin"/> : <Star className="mr-2 h-4 w-4"/>}
+                    {c.loginToSave}
+                </Button>
+            </div>
+        </div>
+    )
 }
 
-    
+export default function HadithPage() {
+    const { language } = useLanguage();
+    const c = content[language];
+    const [collection, setCollection] = useState<HadithCollection | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [filter, setFilter] = useState('');
+
+    useEffect(() => {
+        const fetchHadithCollection = async () => {
+            setLoading(true);
+            setError(null);
+            try {
+                // Using Sahih Bukhari in English as an example
+                const response = await fetch('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-bukhari.json');
+                if (!response.ok) {
+                    throw new Error(c.errorLoading);
+                }
+                const data: HadithCollection = await response.json();
+                setCollection(data);
+            } catch (err) {
+                setError(err instanceof Error ? err.message : 'An unknown error occurred');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchHadithCollection();
+    }, [c.errorLoading]);
+
+    const filteredHadiths = useMemo(() => {
+        if (!collection) return [];
+        if (!filter) return collection.hadiths;
+        
+        return collection.hadiths.filter(hadith =>
+            hadith.text.toLowerCase().includes(filter.toLowerCase()) ||
+            hadith.hadithnumber.toString().includes(filter)
+        );
+    }, [collection, filter]);
+
+    return (
+        <div className="container mx-auto px-4 py-8">
+             <Button asChild variant="ghost" className="mb-8">
+                <Link href="/">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    {c.backToFeatures}
+                </Link>
+            </Button>
+            <header className="text-center mb-12">
+                <h1 className="text-4xl font-bold tracking-tight text-primary">
+                    {c.title}
+                </h1>
+                <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
+                {collection && <p className="font-semibold mt-1">{c.collection}: {collection.metadata.name}</p>}
+            </header>
+
+             <div className="max-w-xl mx-auto mb-8">
+                 <div className="flex gap-2">
+                    <Input 
+                        placeholder={c.searchPlaceholder}
+                        value={filter}
+                        onChange={(e) => setFilter(e.target.value)}
+                        disabled={loading}
+                    />
+                 </div>
+             </div>
+             
+             <div className="max-w-4xl mx-auto my-8">
+                <AdBanner slotId="hadith-page-bottom" />
+            </div>
+
+            {loading ? (
+                 <div className="space-y-4 max-w-3xl mx-auto">
+                    {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
+                 </div>
+            ) : error ? (
+                <Alert variant="destructive" className="max-w-3xl mx-auto">
+                    <Terminal className="h-4 w-4" />
+                    <AlertTitle>{c.errorLoading}</AlertTitle>
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
+            ) : collection && filteredHadiths.length > 0 ? (
+                 <div className="max-w-3xl mx-auto">
+                     <Accordion type="single" collapsible className="w-full">
+                         {filteredHadiths.slice(0, 100).map((hadith: Hadith) => ( // Limiting to 100 for performance
+                            <AccordionItem value={hadith.hadithnumber.toString()} key={hadith.hadithnumber}>
+                                <AccordionTrigger className="text-left hover:no-underline">
+                                    <span className="font-semibold mr-4">Hadith {hadith.hadithnumber}</span>
+                                    <span className="text-sm text-muted-foreground truncate">{hadith.text.substring(0, 50)}...</span>
+                                </AccordionTrigger>
+                                <AccordionContent className="px-4">
+                                   <HadithContent hadith={hadith} collectionName={collection.metadata.name} />
+                                </AccordionContent>
+                            </AccordionItem>
+                         ))}
+                     </Accordion>
+                      {filteredHadiths.length > 100 && <p className="text-center text-muted-foreground mt-4">Showing first 100 results of {filteredHadiths.length}.</p>}
+                 </div>
+            ) : (
+                <p className="text-center text-muted-foreground">{c.noHadithsFound}</p>
+            )}
+        </div>
+    );
+}

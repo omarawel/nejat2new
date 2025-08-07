@@ -1,5 +1,4 @@
 
-      
 "use client"
 
 import {
@@ -15,15 +14,13 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Terminal, ChevronLeft, ChevronRight, Search, Eye, EyeOff, Play, Pause, Loader, ArrowLeft, Star } from "lucide-react"
+import { Terminal, Search, Eye, EyeOff, Play, Pause, Loader, ArrowLeft, Star } from "lucide-react"
 import { useEffect, useState, useMemo, FormEvent, useRef } from "react"
-import { Hadith, getHadiths, HadithApiResponse } from "./actions";
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
-import { textToSpeech } from "@/ai/flows/text-to-speech"
-import { useLanguage } from "@/components/language-provider"
 import Link from "next/link"
+import { useLanguage } from "@/components/language-provider"
 import { useAuthState } from "react-firebase-hooks/auth"
 import { auth } from "@/lib/firebase"
 import { useToast } from "@/hooks/use-toast"
@@ -31,12 +28,33 @@ import { addFavorite } from "@/lib/favorites"
 import { AdBanner } from "@/components/ad-banner"
 import { setLastRead } from "@/lib/progress"
 
+export interface Hadith {
+  hadithnumber: number;
+  text: string;
+  grades: { name: string; grade: string }[];
+}
+
+export interface HadithCollection {
+  metadata: {
+    name: string;
+    sections: Record<string, string>;
+    section_details: Record<string, {
+      hadithnumber_first: number;
+      hadithnumber_last: number;
+      arabicnumber_first: number;
+      arabicnumber_last: number;
+    }>
+  };
+  hadiths: Hadith[];
+}
+
+
 const content = {
     de: {
         title: "Hadith-Sammlung",
         description: "Anleitung aus dem Leben und den Aussprüchen des Propheten Muhammad (ﷺ).",
         searchCollection: "Sammlung durchsuchen",
-        searchPlaceholder: "z.B. prayer, fasting...",
+        searchPlaceholder: "z.B. Gebet, Fasten...",
         chapter: "Kapitel",
         showing: "Zeige",
         to: "bis",
@@ -50,6 +68,7 @@ const content = {
         toastFavoriteSaved: "Favorit gespeichert!",
         toastErrorSaving: "Fehler beim Speichern.",
         loginToSave: "Anmelden zum Speichern",
+        collection: "Sammlung"
     },
     en: {
         title: "Collection of Hadith",
@@ -69,10 +88,11 @@ const content = {
         toastFavoriteSaved: "Favorite saved!",
         toastErrorSaving: "Error saving favorite.",
         loginToSave: "Login to save",
+        collection: "Collection"
     }
 }
 
-const HadithContent = ({ hadith }: { hadith: Hadith }) => {
+const HadithContent = ({ hadith, collectionName }: { hadith: Hadith, collectionName: string }) => {
     const { language } = useLanguage();
     const c = content[language];
     const [user] = useAuthState(auth);
@@ -82,7 +102,7 @@ const HadithContent = ({ hadith }: { hadith: Hadith }) => {
     const handleSaveFavorite = async () => {
         if (!user) return;
         setIsSaving(true);
-        const textToSave = `Hadith ${hadith.hadithNumber} (${hadith.bookName})\n\n${hadith.text}`;
+        const textToSave = `Hadith ${hadith.hadithnumber} (${collectionName})\n\n${hadith.text}`;
         try {
             await addFavorite(user.uid, textToSave);
             toast({ title: c.toastFavoriteSaved });
@@ -94,13 +114,11 @@ const HadithContent = ({ hadith }: { hadith: Hadith }) => {
     }
     
     useEffect(() => {
-        setLastRead('hadith', { collection: hadith.bookName, hadithNumber: hadith.hadithNumber });
-    }, [hadith]);
+        setLastRead('hadith', { collection: collectionName, hadithNumber: hadith.hadithnumber.toString() });
+    }, [hadith, collectionName]);
 
     return (
         <div className="space-y-4 text-base">
-            <p className="font-quranic text-xl text-right leading-relaxed">{hadith.arabicText}</p>
-            <p className="italic text-muted-foreground">{hadith.narrator}</p>
             <p className="text-foreground/90">{hadith.text}</p>
             <div className="flex justify-end pt-2 border-t">
                 <Button variant="ghost" size="sm" onClick={handleSaveFavorite} disabled={!user || isSaving}>
@@ -115,35 +133,42 @@ const HadithContent = ({ hadith }: { hadith: Hadith }) => {
 export default function HadithPage() {
     const { language } = useLanguage();
     const c = content[language];
-    const [hadithsData, setHadithsData] = useState<HadithApiResponse | null>(null);
+    const [collection, setCollection] = useState<HadithCollection | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [page, setPage] = useState(1);
-    const [query, setQuery] = useState('');
-
-    const fetchAndSetHadiths = async (pageNum: number, searchQuery: string) => {
-        setLoading(true);
-        setError(null);
-        const result = await getHadiths(pageNum, searchQuery);
-        if (result.error) {
-            setError(result.error);
-        } else {
-            setHadithsData(result.data || null);
-        }
-        setLoading(false);
-    }
+    const [filter, setFilter] = useState('');
 
     useEffect(() => {
-        fetchAndSetHadiths(page, query);
-    }, [page]);
-    
-    const handleSearch = (e: FormEvent) => {
-        e.preventDefault();
-        setPage(1);
-        fetchAndSetHadiths(1, query);
-    }
-    
-    const totalPages = hadithsData?.lastPage || 1;
+        const fetchHadithCollection = async () => {
+            setLoading(true);
+            setError(null);
+            try {
+                // Using Sahih Bukhari in English as an example
+                const response = await fetch('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-bukhari.json');
+                if (!response.ok) {
+                    throw new Error(c.errorLoading);
+                }
+                const data: HadithCollection = await response.json();
+                setCollection(data);
+            } catch (err) {
+                setError(err instanceof Error ? err.message : 'An unknown error occurred');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchHadithCollection();
+    }, [c.errorLoading]);
+
+    const filteredHadiths = useMemo(() => {
+        if (!collection) return [];
+        if (!filter) return collection.hadiths;
+        
+        return collection.hadiths.filter(hadith =>
+            hadith.text.toLowerCase().includes(filter.toLowerCase()) ||
+            hadith.hadithnumber.toString().includes(filter)
+        );
+    }, [collection, filter]);
 
     return (
         <div className="container mx-auto px-4 py-8">
@@ -158,19 +183,18 @@ export default function HadithPage() {
                     {c.title}
                 </h1>
                 <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
+                {collection && <p className="font-semibold mt-1">{c.collection}: {collection.metadata.name}</p>}
             </header>
 
              <div className="max-w-xl mx-auto mb-8">
-                 <form onSubmit={handleSearch} className="flex gap-2">
+                 <div className="flex gap-2">
                     <Input 
                         placeholder={c.searchPlaceholder}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
+                        value={filter}
+                        onChange={(e) => setFilter(e.target.value)}
+                        disabled={loading}
                     />
-                    <Button type="submit" disabled={loading}>
-                        <Search className="h-4 w-4"/>
-                    </Button>
-                 </form>
+                 </div>
              </div>
              
              <div className="max-w-4xl mx-auto my-8">
@@ -179,7 +203,7 @@ export default function HadithPage() {
 
             {loading ? (
                  <div className="space-y-4 max-w-3xl mx-auto">
-                    {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
+                    {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
                  </div>
             ) : error ? (
                 <Alert variant="destructive" className="max-w-3xl mx-auto">
@@ -187,32 +211,22 @@ export default function HadithPage() {
                     <AlertTitle>{c.errorLoading}</AlertTitle>
                     <AlertDescription>{error}</AlertDescription>
                 </Alert>
-            ) : hadithsData && hadithsData.hadiths.length > 0 ? (
+            ) : collection && filteredHadiths.length > 0 ? (
                  <div className="max-w-3xl mx-auto">
                      <Accordion type="single" collapsible className="w-full">
-                         {hadithsData.hadiths.map((hadith: Hadith, index: number) => (
-                            <AccordionItem value={`hadith-${index}`} key={`hadith-${index}`}>
+                         {filteredHadiths.slice(0, 100).map((hadith: Hadith) => ( // Limiting to 100 for performance
+                            <AccordionItem value={hadith.hadithnumber.toString()} key={hadith.hadithnumber}>
                                 <AccordionTrigger className="text-left hover:no-underline">
-                                    <span className="font-semibold mr-4">{hadith.bookName} {hadith.hadithNumber}</span>
-                                    <span className="text-sm text-muted-foreground truncate">{hadith.chapterTitle}</span>
+                                    <span className="font-semibold mr-4">Hadith {hadith.hadithnumber}</span>
+                                    <span className="text-sm text-muted-foreground truncate">{hadith.text.substring(0, 50)}...</span>
                                 </AccordionTrigger>
                                 <AccordionContent className="px-4">
-                                   <HadithContent hadith={hadith} />
+                                   <HadithContent hadith={hadith} collectionName={collection.metadata.name} />
                                 </AccordionContent>
                             </AccordionItem>
                          ))}
                      </Accordion>
-                      <div className="flex items-center justify-between mt-8 gap-2">
-                        <Button variant="outline" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>
-                           <ChevronLeft className="h-4 w-4" /> Previous
-                        </Button>
-                        <div className="flex items-center gap-2">
-                             <span className="text-sm text-muted-foreground whitespace-nowrap">Page {page} of {totalPages}</span>
-                        </div>
-                        <Button variant="outline" onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}>
-                           Next <ChevronRight className="h-4 w-4" />
-                        </Button>
-                     </div>
+                      {filteredHadiths.length > 100 && <p className="text-center text-muted-foreground mt-4">Showing first 100 results of {filteredHadiths.length}.</p>}
                  </div>
             ) : (
                 <p className="text-center text-muted-foreground">{c.noHadithsFound}</p>
@@ -221,4 +235,3 @@ export default function HadithPage() {
     );
 }
 
-    
