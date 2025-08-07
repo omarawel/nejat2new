@@ -22,12 +22,6 @@ const content = {
         descriptionLabel: "Beschreibung",
         priceLabel: "Preis (Anzeige)",
         pricePlaceholder: "z.B. 4,99€/Monat",
-        priceIdMonthlyLabel: "Stripe Preis-ID (Monatlich)",
-        priceIdYearlyLabel: "Stripe Preis-ID (Jährlich)",
-        priceIdPlaceholder: "price_123abc...",
-        stripeLinkMonthlyLabel: "Stripe Zahlungslink (Monatlich)",
-        stripeLinkYearlyLabel: "Stripe Zahlungslink (Jährlich)",
-        stripeLinkPlaceholder: "https://buy.stripe.com/...",
         featuresLabel: "Features (eins pro Zeile)",
         featuresPlaceholder: "Exklusive KI-Funktionen\nWerbefrei\n...",
         aiRequestLimitLabel: "KI-Anfragen-Limit (monatlich)",
@@ -45,12 +39,6 @@ const content = {
         descriptionLabel: "Description",
         priceLabel: "Price (Display)",
         pricePlaceholder: "e.g., €4.99/month",
-        priceIdMonthlyLabel: "Stripe Price ID (Monthly)",
-        priceIdYearlyLabel: "Stripe Price ID (Yearly)",
-        priceIdPlaceholder: "price_123abc...",
-        stripeLinkMonthlyLabel: "Stripe Payment Link (Monthly)",
-        stripeLinkYearlyLabel: "Stripe Payment Link (Yearly)",
-        stripeLinkPlaceholder: "https://buy.stripe.com/...",
         featuresLabel: "Features (one per line)",
         featuresPlaceholder: "Exclusive AI features\nAd-free experience\n...",
         aiRequestLimitLabel: "AI Request Limit (monthly)",
@@ -69,14 +57,6 @@ const formSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters."),
   description: z.string().optional(),
   price: z.string().min(1, "Price is required."),
-  priceIds: z.object({
-    monthly: z.string().startsWith('price_', "Must be a valid Stripe Price ID").optional().or(z.literal('')),
-    yearly: z.string().startsWith('price_', "Must be a valid Stripe Price ID").optional().or(z.literal('')),
-  }),
-  stripeLinks: z.object({
-    monthly: z.string().url("Must be a valid Stripe payment link.").optional().or(z.literal('')),
-    yearly: z.string().url("Must be a valid Stripe payment link.").optional().or(z.literal('')),
-  }),
   features: z.string().min(1, "At least one feature is required."),
   aiRequestLimit: z.coerce.number().int().min(0, "AI request limit must be a positive number."),
   active: z.boolean().default(true),
@@ -100,14 +80,6 @@ export function SubscriptionPlanForm({ plan, onFinished }: SubscriptionPlanFormP
             name: plan?.name || "",
             description: plan?.description || "",
             price: plan?.price || "",
-            priceIds: {
-                monthly: plan?.priceIds?.monthly || "",
-                yearly: plan?.priceIds?.yearly || "",
-            },
-            stripeLinks: {
-                monthly: plan?.stripeLinks?.monthly || "",
-                yearly: plan?.stripeLinks?.yearly || "",
-            },
             features: plan?.features.join('\n') || "",
             aiRequestLimit: plan?.aiRequestLimit ?? 0,
             active: plan?.active ?? true,
@@ -120,14 +92,6 @@ export function SubscriptionPlanForm({ plan, onFinished }: SubscriptionPlanFormP
             name: values.name,
             description: values.description,
             price: values.price,
-            priceIds: {
-                monthly: values.priceIds.monthly || null,
-                yearly: values.priceIds.yearly || null,
-            },
-            stripeLinks: {
-                monthly: values.stripeLinks.monthly || null,
-                yearly: values.stripeLinks.yearly || null,
-            },
             features: values.features.split('\n').filter(f => f.trim() !== ''),
             aiRequestLimit: values.aiRequestLimit,
             active: values.active,
@@ -165,10 +129,6 @@ export function SubscriptionPlanForm({ plan, onFinished }: SubscriptionPlanFormP
                     <FormField control={form.control} name="price" render={({ field }) => ( <FormItem> <FormLabel>{c.priceLabel}</FormLabel> <FormControl><Input placeholder={c.pricePlaceholder} {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                     <FormField control={form.control} name="aiRequestLimit" render={({ field }) => ( <FormItem> <FormLabel>{c.aiRequestLimitLabel}</FormLabel> <FormControl><Input type="number" {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                  </div>
-                <FormField control={form.control} name="priceIds.monthly" render={({ field }) => ( <FormItem> <FormLabel>{c.priceIdMonthlyLabel}</FormLabel> <FormControl><Input placeholder={c.priceIdPlaceholder} {...field} /></FormControl> <FormMessage /> </FormItem> )} />
-                <FormField control={form.control} name="priceIds.yearly" render={({ field }) => ( <FormItem> <FormLabel>{c.priceIdYearlyLabel}</FormLabel> <FormControl><Input placeholder={c.priceIdPlaceholder} {...field} /></FormControl> <FormMessage /> </FormItem> )} />
-                <FormField control={form.control} name="stripeLinks.monthly" render={({ field }) => ( <FormItem> <FormLabel>{c.stripeLinkMonthlyLabel}</FormLabel> <FormControl><Input placeholder={c.stripeLinkPlaceholder} {...field} /></FormControl> <FormMessage /> </FormItem> )} />
-                <FormField control={form.control} name="stripeLinks.yearly" render={({ field }) => ( <FormItem> <FormLabel>{c.stripeLinkYearlyLabel}</FormLabel> <FormControl><Input placeholder={c.stripeLinkPlaceholder} {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                 <FormField control={form.control} name="features" render={({ field }) => ( <FormItem> <FormLabel>{c.featuresLabel}</FormLabel> <FormControl><Textarea rows={4} placeholder={c.featuresPlaceholder} {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                 <FormField control={form.control} name="active" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <div className="space-y-0.5"> <FormLabel>{c.activeLabel}</FormLabel> </div> <FormControl> <Switch checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )} />
                 <Button type="submit" className="w-full !mt-6" disabled={isSubmitting}>
@@ -178,4 +138,3 @@ export function SubscriptionPlanForm({ plan, onFinished }: SubscriptionPlanFormP
         </Form>
     );
 }
-

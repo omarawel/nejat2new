@@ -45,7 +45,7 @@ export const getSubscriptionPlans = (callback: (plans: SubscriptionPlan[]) => vo
 };
 
 // Add a new subscription plan
-export const addSubscriptionPlan = (id: string, plan: Omit<SubscriptionPlan, 'id' | 'createdAt'>) => {
+export const addSubscriptionPlan = (id: string, plan: Omit<SubscriptionPlan, 'id' | 'createdAt' | 'priceIds' | 'stripeLinks'> & { priceIds?: any, stripeLinks?: any }) => {
   if (!id || !plan.name || !plan.price) {
     throw new Error('Plan data is incomplete');
   }
@@ -53,6 +53,8 @@ export const addSubscriptionPlan = (id: string, plan: Omit<SubscriptionPlan, 'id
   
   return setDoc(doc(plansCol, id), {
     ...plan,
+    priceIds: plan.priceIds || { monthly: null, yearly: null },
+    stripeLinks: plan.stripeLinks || { monthly: null, yearly: null },
     createdAt: Timestamp.now(),
   });
 };
