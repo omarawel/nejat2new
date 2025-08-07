@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button"
 import { Terminal, Search, Eye, EyeOff, Play, Loader, Pause, ArrowLeft, Download, WifiOff, Star, Sparkles, Loader2 } from "lucide-react"
 import { useEffect, useState, useMemo, FormEvent, useRef, useCallback } from "react"
 import { cn } from "@/lib/utils"
-import { textToSpeech } from "@/ai/flows/text-to-speech"
+import { textToSpeech } from "./actions"
 import type { TextToSpeechInput, TextToSpeechOutput } from "@/ai/flows/text-to-speech-types";
 import Link from "next/link"
 import { useLanguage } from "@/components/language-provider"
