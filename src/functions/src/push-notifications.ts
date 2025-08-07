@@ -5,7 +5,9 @@ import * as webpush from 'web-push';
 import { getFirestore } from 'firebase-admin/firestore';
 
 try {
-  admin.initializeApp();
+  if (admin.apps.length === 0) {
+    admin.initializeApp();
+  }
 } catch (e) {
   console.info("Firebase already initialized.");
 }
@@ -29,6 +31,7 @@ const getVapidKeys = async () => {
     };
 };
 
+let webPushConfigured: Promise<boolean> | null = null;
 const configureWebPush = async () => {
     try {
         const vapidKeys = await getVapidKeys();
@@ -44,7 +47,7 @@ const configureWebPush = async () => {
     }
 }
 
-let webPushConfigured = configureWebPush();
+webPushConfigured = configureWebPush();
 
 // Function to save a push subscription to Firestore
 export const saveSubscription = functions.https.onCall(async (data, context) => {
@@ -76,7 +79,7 @@ export const saveSubscription = functions.https.onCall(async (data, context) => 
   try {
     await webpush.sendNotification(subscription, JSON.stringify({
         title: 'Nejat Reminders',
-        body: `You are now subscribed to ${topic} reminders!`,
+        body: `You are now subscribed to ${topic.replace(/_/g, ' ')} reminders!`,
         icon: '/icons/icon-192x192.png',
     }));
   } catch(error) {

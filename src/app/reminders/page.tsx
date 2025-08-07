@@ -14,7 +14,7 @@ import Link from 'next/link';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, functions, db } from '@/lib/firebase';
 import { httpsCallable } from 'firebase/functions';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 
 const content = {
     de: {
@@ -108,7 +108,20 @@ export default function RemindersPage() {
                 (err) => console.log('Service Worker registration failed: ', err)
             );
         }
-    }, []);
+
+        if(user) {
+            const subsRef = collection(db, 'users', user.uid, 'subscriptionsByTopic');
+            const unsubscribe = onSnapshot(subsRef, (snapshot) => {
+                const activeSubs: SubscriptionState = {};
+                snapshot.forEach(doc => {
+                    activeSubs[doc.id] = true;
+                });
+                setSubscriptions(activeSubs);
+            });
+            return () => unsubscribe();
+        }
+
+    }, [user]);
 
     const handleSubscriptionChange = async (topicKey: string, checked: boolean) => {
         if (!user || !vapidKey) {
@@ -139,7 +152,7 @@ export default function RemindersPage() {
                 });
                 
                 const saveSub = httpsCallable(functions, 'saveSubscription');
-                await saveSub({ subscription, topic: topicKey });
+                await saveSub({ subscription: subscription.toJSON(), topic: topicKey });
 
                 setSubscriptions(prev => ({ ...prev, [topicKey]: true }));
                 toast({ title: c.toastEnabled, description: c.reminders.find(r => r.key === topicKey)?.title });
@@ -149,6 +162,11 @@ export default function RemindersPage() {
             }
         } else { // Unsubscribe
              try {
+                const subscription = await swRegistration.pushManager.getSubscription();
+                if (subscription) {
+                    await subscription.unsubscribe();
+                }
+
                 const unsubscribeFn = httpsCallable(functions, 'unsubscribe');
                 await unsubscribeFn({ topic: topicKey });
                  setSubscriptions(prev => ({ ...prev, [topicKey]: false }));
