@@ -143,7 +143,7 @@ export default function HadithPage() {
             setFilter('');
 
             try {
-                const response = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ger-bukhari.json`);
+                const response = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-bukhari.json`);
                 if (!response.ok) {
                     throw new Error(c.errorLoading);
                 }
@@ -232,3 +232,5 @@ export default function HadithPage() {
         </div>
     );
 }
+
+    
