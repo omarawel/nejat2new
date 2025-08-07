@@ -75,3 +75,30 @@ export const manualUpdateUserSubscription = (userId: string, data: { planId: str
     const subDocRef = doc(db, 'users', userId, 'subscriptions', 'current');
     return setDoc(subDocRef, subscriptionData, { merge: true });
 }
+
+// Toggle Pro subscription for a user
+export const toggleUserProSubscription = async (userId: string) => {
+    const subDocRef = doc(db, 'users', userId, 'subscriptions', 'current');
+    const subDoc = await getDoc(subDocRef);
+
+    if (subDoc.exists() && subDoc.data().planId === 'pro' && subDoc.data().status === 'active') {
+        // If user has active pro plan, cancel it
+        return updateDoc(subDocRef, {
+            status: 'canceled',
+            updatedAt: Timestamp.now()
+        });
+    } else {
+        // Otherwise, give them a pro plan for 1 year
+        const endDate = new Date();
+        endDate.setFullYear(endDate.getFullYear() + 1);
+        
+        const subscriptionData = {
+            planId: 'pro',
+            status: 'active',
+            current_period_end: Timestamp.fromDate(endDate),
+            manualUpdate: true,
+            updatedAt: Timestamp.now()
+        };
+        return setDoc(subDocRef, subscriptionData, { merge: true });
+    }
+}

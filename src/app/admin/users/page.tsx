@@ -12,7 +12,7 @@ import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getUsers, type UserProfile } from '@/lib/users';
+import { getUsers, type UserProfile, toggleUserProSubscription } from '@/lib/users';
 import { getSubscriptionPlans, type SubscriptionPlan } from '@/lib/subscriptions';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +20,7 @@ import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { ManageUserSubscriptionForm } from '@/components/admin/manage-user-subscription-form';
+import { Switch } from '@/components/ui/switch';
 
 const content = {
     de: {
@@ -39,7 +40,10 @@ const content = {
         noUsers: "Keine Benutzer gefunden.",
         noSubscription: "Kein Abo",
         manageSubscriptionTitle: "Abonnement verwalten für",
-        formDescription: "Ändere den Plan, den Status oder das Ablaufdatum für diesen Benutzer."
+        formDescription: "Ändere den Plan, den Status oder das Ablaufdatum für diesen Benutzer.",
+        proAccess: "Pro-Zugang",
+        subscriptionUpdated: "Abonnement aktualisiert",
+        errorUpdating: "Fehler beim Aktualisieren des Abonnements."
     },
     en: {
         title: "User Management",
@@ -58,7 +62,10 @@ const content = {
         noUsers: "No users found.",
         noSubscription: "No Subscription",
         manageSubscriptionTitle: "Manage Subscription for",
-        formDescription: "Change the plan, status, or expiration date for this user."
+        formDescription: "Change the plan, status, or expiration date for this user.",
+        proAccess: "Pro Access",
+        subscriptionUpdated: "Subscription Updated",
+        errorUpdating: "Error updating subscription."
     }
 };
 
@@ -75,6 +82,7 @@ export default function AdminUsersPage() {
     const [users, setUsers] = useState<UserProfile[]>([]);
     const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
     const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
+    const [updatingUsers, setUpdatingUsers] = useState<string[]>([]);
     
     useEffect(() => {
         if (loadingAuth) return;
@@ -98,6 +106,25 @@ export default function AdminUsersPage() {
             }
         });
     }, [user, loadingAuth, router]);
+    
+    const handleTogglePro = async (targetUser: UserProfile) => {
+        setUpdatingUsers(prev => [...prev, targetUser.id]);
+        try {
+            await toggleUserProSubscription(targetUser.id);
+            toast({
+                title: c.subscriptionUpdated
+            });
+        } catch(e) {
+            console.error(e);
+            toast({
+                variant: 'destructive',
+                title: "Error",
+                description: c.errorUpdating
+            })
+        } finally {
+            setUpdatingUsers(prev => prev.filter(id => id !== targetUser.id));
+        }
+    }
 
 
     if (loadingAuth || loading) {
@@ -152,34 +179,45 @@ export default function AdminUsersPage() {
                                     <TableHead className="w-[25%]">{c.user}</TableHead>
                                     <TableHead className="w-[20%]">{c.createdAt}</TableHead>
                                     <TableHead className="w-[20%]">{c.subscription}</TableHead>
-                                    <TableHead className="text-right w-[15%]">{c.actions}</TableHead>
+                                    <TableHead className="w-[15%]">{c.proAccess}</TableHead>
+                                    <TableHead className="text-right w-[10%]">{c.actions}</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {users.length > 0 ? (
-                                    users.map(u => (
-                                        <TableRow key={u.id}>
-                                            <TableCell>
-                                                <div className="font-medium">{u.displayName}</div>
-                                                <div className="text-sm text-muted-foreground">{u.email}</div>
-                                            </TableCell>
-                                            <TableCell>
-                                                {format(u.createdAt.toDate(), 'PP', { locale: language === 'de' ? de : enUS })}
-                                            </TableCell>
-                                             <TableCell>
-                                                {u.subscription ? (
-                                                    <Badge variant={u.subscription.status === 'active' ? 'default' : 'secondary'}>
-                                                        {u.subscription.planId} ({u.subscription.status})
-                                                    </Badge>
-                                                ) : (
-                                                    <Badge variant="outline">{c.noSubscription}</Badge>
-                                                )}
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                               <Button variant="outline" size="sm" onClick={() => setSelectedUser(u)}>{c.manage}</Button>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
+                                    users.map(u => {
+                                        const isPro = u.subscription?.planId === 'pro' && u.subscription?.status === 'active';
+                                        return (
+                                            <TableRow key={u.id}>
+                                                <TableCell>
+                                                    <div className="font-medium">{u.displayName}</div>
+                                                    <div className="text-sm text-muted-foreground">{u.email}</div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    {format(u.createdAt.toDate(), 'PP', { locale: language === 'de' ? de : enUS })}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {u.subscription ? (
+                                                        <Badge variant={u.subscription.status === 'active' ? 'default' : 'secondary'}>
+                                                            {u.subscription.planId} ({u.subscription.status})
+                                                        </Badge>
+                                                    ) : (
+                                                        <Badge variant="outline">{c.noSubscription}</Badge>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Switch
+                                                        checked={isPro}
+                                                        onCheckedChange={() => handleTogglePro(u)}
+                                                        disabled={updatingUsers.includes(u.id)}
+                                                    />
+                                                </TableCell>
+                                                <TableCell className="text-right">
+                                                <Button variant="outline" size="sm" onClick={() => setSelectedUser(u)}>{c.manage}</Button>
+                                                </TableCell>
+                                            </TableRow>
+                                        )
+                                    })
                                 ) : (
                                     <TableRow>
                                         <TableCell colSpan={5} className="h-24 text-center">
