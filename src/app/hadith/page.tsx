@@ -16,7 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Terminal, Search, Eye, EyeOff, Play, Loader, Pause, ArrowLeft, Star } from "lucide-react"
+import { Terminal, Search, Eye, EyeOff, Play, Loader, Pause, ArrowLeft, Star, Info } from "lucide-react"
 import { useEffect, useState, useMemo, FormEvent, useRef, useCallback } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -53,8 +53,8 @@ const content = {
         loginToSave: "Anmelden zum Speichern",
         save: "Speichern",
         collection: "Sammlung",
-        selectCollection: "Wähle eine Sammlung",
-        loadingCollections: "Lade Sammlungen..."
+        languageNoticeTitle: "Sprachhinweis",
+        languageNotice: "Bitte beachte: Die Hadith-Sammlungen sind derzeit nur auf Englisch verfügbar. Wir arbeiten daran, in Zukunft deutsche Übersetzungen hinzuzufügen."
     },
     en: {
         title: "Collection of Hadith",
@@ -76,8 +76,8 @@ const content = {
         loginToSave: "Login to save",
         save: "Save",
         collection: "Collection",
-        selectCollection: "Select a Collection",
-        loadingCollections: "Loading collections..."
+        languageNoticeTitle: "Language Notice",
+        languageNotice: "Please note: The Hadith collections are currently only available in English. We are working on adding German translations in the future."
     }
 }
 
@@ -143,6 +143,7 @@ export default function HadithPage() {
             setFilter('');
 
             try {
+                // Fetching the english version as german is not available from this API
                 const response = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-bukhari.json`);
                 if (!response.ok) {
                     throw new Error(c.errorLoading);
@@ -186,6 +187,13 @@ export default function HadithPage() {
             </header>
 
             <div className="max-w-xl mx-auto mb-8 space-y-4">
+                 <Alert>
+                    <Info className="h-4 w-4" />
+                    <AlertTitle>{c.languageNoticeTitle}</AlertTitle>
+                    <AlertDescription>
+                        {c.languageNotice}
+                    </AlertDescription>
+                </Alert>
                  <div className="flex gap-2">
                     <Input 
                         placeholder={c.searchPlaceholder}
@@ -232,5 +240,3 @@ export default function HadithPage() {
         </div>
     );
 }
-
-    
