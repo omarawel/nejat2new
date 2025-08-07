@@ -22,7 +22,8 @@ const content = {
         permissionError: "Sensorzugriff benötigt",
         permissionErrorDesc: "Bitte erlaube den Zugriff auf Kamera, Standort und Bewegungssensoren.",
         calculating: "Berechne Qibla-Richtung...",
-        alignDevice: "Gerät ausrichten"
+        alignDevice: "Gerät ausrichten",
+        qiblaFound: "Qibla gefunden!",
     },
     en: {
         pageTitle: "AR Qibla Finder",
@@ -35,7 +36,8 @@ const content = {
         permissionError: "Sensor Access Needed",
         permissionErrorDesc: "Please allow access to camera, location, and motion sensors.",
         calculating: "Calculating Qibla direction...",
-        alignDevice: "Align Device"
+        alignDevice: "Align Device",
+        qiblaFound: "Qibla Found!",
     }
 }
 
@@ -180,7 +182,7 @@ export default function ARQiblaPage() {
                                 )} 
                                 style={rotationStyle}
                             />
-                            <p className="mt-4 text-2xl font-bold">{isAligned ? 'Qibla Found!' : c.pageDescription}</p>
+                            <p className="mt-4 text-2xl font-bold">{isAligned ? c.qiblaFound : c.pageDescription}</p>
                             {heading !== null && qiblaDirection !== null && (
                                 <p className="text-sm text-white/70">
                                     Your Heading: {Math.round(heading)}° / Qibla: {Math.round(qiblaDirection)}°
