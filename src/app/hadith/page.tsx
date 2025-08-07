@@ -52,6 +52,10 @@ export interface HadithCollection {
 export interface EditionInfo {
     name: string;
     collection: { name: string; hasBooks: boolean; hasSections: boolean }[];
+    language: string;
+    direction: string;
+    author: string | null;
+    comments: string;
 }
 
 const content = {
@@ -158,10 +162,8 @@ export default function HadithPage() {
                     throw new Error('Could not fetch editions list');
                 }
                 const data: Record<string, EditionInfo> = await response.json();
-                const editionsArray = Object.values(data);
-                // Filter for English editions for now
-                const englishEditions = editionsArray.filter(e => e.name.startsWith('eng-'));
-                setAllEditions(englishEditions);
+                const editionsArray = Object.values(data).filter(e => e.language === 'en' || e.language === 'de');
+                setAllEditions(editionsArray);
             } catch (err) {
                  setError(err instanceof Error ? err.message : 'An unknown error occurred');
             }
@@ -234,7 +236,7 @@ export default function HadithPage() {
                         <SelectContent>
                             {allEditions.map(edition => (
                                 <SelectItem key={edition.name} value={edition.name}>
-                                    {edition.collection[0].name}
+                                    {edition.collection[0].name} ({edition.language})
                                 </SelectItem>
                             ))}
                         </SelectContent>
