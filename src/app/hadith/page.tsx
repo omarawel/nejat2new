@@ -30,8 +30,6 @@ import { addFavorite } from "@/lib/favorites"
 import { AdBanner } from "@/components/ad-banner"
 import { setLastRead } from "@/lib/progress"
 import type { Hadith, HadithCollection, EditionInfo } from './types';
-import { CollectionCombobox } from "@/components/collection-combobox"
-
 
 const content = {
     de: {
@@ -133,30 +131,14 @@ export default function HadithPage() {
     const { language } = useLanguage();
     const c = content[language];
     
-    const [allEditions, setAllEditions] = useState<EditionInfo[]>([]);
-    const [selectedEdition, setSelectedEdition] = useState('eng-bukhari');
     const [collection, setCollection] = useState<HadithCollection | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [filter, setFilter] = useState('');
-
-    useEffect(() => {
-        const fetchEditions = async () => {
-             try {
-                const res = await fetch('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions.json');
-                const data = await res.json();
-                setAllEditions(Object.values(data));
-            } catch (err) {
-                 setError(c.errorLoading);
-            }
-        };
-        fetchEditions();
-    }, [c.errorLoading]);
+    const selectedEdition = 'eng-bukhari'; // Default collection
 
     useEffect(() => {
         const fetchHadithCollection = async () => {
-            if (!selectedEdition) return;
-
             setLoading(true);
             setError(null);
             setCollection(null);
@@ -177,7 +159,7 @@ export default function HadithPage() {
         };
 
         fetchHadithCollection();
-    }, [selectedEdition, c.errorLoading]);
+    }, [c.errorLoading]);
 
     const filteredHadiths = useMemo(() => {
         if (!collection) return [];
@@ -204,16 +186,16 @@ export default function HadithPage() {
                 <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
                  {collection && <p className="font-semibold mt-1">{c.collection}: {collection.metadata.name}</p>}
             </header>
+            
+            <Alert className="max-w-3xl mx-auto mb-8">
+              <Info className="h-4 w-4" />
+              <AlertTitle>{c.languageNoticeTitle}</AlertTitle>
+              <AlertDescription>
+                {c.languageNotice}
+              </AlertDescription>
+            </Alert>
 
-            <div className="max-w-xl mx-auto mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <div>
-                    <Label htmlFor="collection-select">{c.chooseCollection}</Label>
-                    <CollectionCombobox 
-                        editions={allEditions}
-                        value={selectedEdition}
-                        onChange={setSelectedEdition}
-                    />
-                 </div>
+             <div className="max-w-xl mx-auto mb-8">
                  <div>
                      <Label htmlFor="search-input">{c.searchCollection}</Label>
                     <Input 
@@ -262,4 +244,3 @@ export default function HadithPage() {
         </div>
     );
 }
-    
