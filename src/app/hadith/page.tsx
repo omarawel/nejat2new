@@ -27,6 +27,7 @@ import { useToast } from "@/hooks/use-toast"
 import { addFavorite } from "@/lib/favorites"
 import { AdBanner } from "@/components/ad-banner"
 import { setLastRead } from "@/lib/progress"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 export interface Hadith {
   hadithnumber: number;
@@ -48,13 +49,17 @@ export interface HadithCollection {
   hadiths: Hadith[];
 }
 
+export interface EditionInfo {
+    name: string;
+    collection: { name: string; hasBooks: boolean; hasSections: boolean }[];
+}
 
 const content = {
     de: {
         title: "Hadith-Sammlung",
         description: "Anleitung aus dem Leben und den Aussprüchen des Propheten Muhammad (ﷺ).",
         searchCollection: "Sammlung durchsuchen",
-        searchPlaceholder: "z.B. Gebet, Fasten...",
+        searchPlaceholder: "z.B. Gebet, 23, Fasten...",
         chapter: "Kapitel",
         showing: "Zeige",
         to: "bis",
@@ -68,13 +73,15 @@ const content = {
         toastFavoriteSaved: "Favorit gespeichert!",
         toastErrorSaving: "Fehler beim Speichern.",
         loginToSave: "Anmelden zum Speichern",
-        collection: "Sammlung"
+        collection: "Sammlung",
+        selectCollection: "Wähle eine Sammlung",
+        loadingCollections: "Lade Sammlungen..."
     },
     en: {
         title: "Collection of Hadith",
         description: "Guidance from the life and sayings of the Prophet Muhammad (ﷺ).",
         searchCollection: "Search collection",
-        searchPlaceholder: "e.g. prayer, fasting...",
+        searchPlaceholder: "e.g. prayer, 23, fasting...",
         chapter: "Chapter",
         showing: "Showing",
         to: "to",
@@ -88,7 +95,9 @@ const content = {
         toastFavoriteSaved: "Favorite saved!",
         toastErrorSaving: "Error saving favorite.",
         loginToSave: "Login to save",
-        collection: "Collection"
+        collection: "Collection",
+        selectCollection: "Select a Collection",
+        loadingCollections: "Loading collections..."
     }
 }
 
@@ -133,18 +142,44 @@ const HadithContent = ({ hadith, collectionName }: { hadith: Hadith, collectionN
 export default function HadithPage() {
     const { language } = useLanguage();
     const c = content[language];
+    
+    const [allEditions, setAllEditions] = useState<EditionInfo[]>([]);
+    const [selectedEdition, setSelectedEdition] = useState<string>('eng-bukhari');
     const [collection, setCollection] = useState<HadithCollection | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [filter, setFilter] = useState('');
 
     useEffect(() => {
+        const fetchEditions = async () => {
+            try {
+                const response = await fetch('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions.json');
+                 if (!response.ok) {
+                    throw new Error('Could not fetch editions list');
+                }
+                const data: Record<string, EditionInfo> = await response.json();
+                const editionsArray = Object.values(data);
+                // Filter for English editions for now
+                const englishEditions = editionsArray.filter(e => e.name.startsWith('eng-'));
+                setAllEditions(englishEditions);
+            } catch (err) {
+                 setError(err instanceof Error ? err.message : 'An unknown error occurred');
+            }
+        };
+        fetchEditions();
+    }, []);
+
+    useEffect(() => {
+        if (!selectedEdition) return;
+
         const fetchHadithCollection = async () => {
             setLoading(true);
             setError(null);
+            setCollection(null);
+            setFilter('');
+
             try {
-                // Using Sahih Bukhari in English as an example
-                const response = await fetch('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-bukhari.json');
+                const response = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${selectedEdition}.json`);
                 if (!response.ok) {
                     throw new Error(c.errorLoading);
                 }
@@ -158,7 +193,7 @@ export default function HadithPage() {
         };
 
         fetchHadithCollection();
-    }, [c.errorLoading]);
+    }, [selectedEdition, c.errorLoading]);
 
     const filteredHadiths = useMemo(() => {
         if (!collection) return [];
@@ -183,16 +218,34 @@ export default function HadithPage() {
                     {c.title}
                 </h1>
                 <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
-                {collection && <p className="font-semibold mt-1">{c.collection}: {collection.metadata.name}</p>}
             </header>
 
-             <div className="max-w-xl mx-auto mb-8">
+            <div className="max-w-xl mx-auto mb-8 space-y-4">
+                 <div>
+                    <Label htmlFor="collection-select">{c.selectCollection}</Label>
+                    <Select
+                        value={selectedEdition}
+                        onValueChange={setSelectedEdition}
+                        disabled={allEditions.length === 0}
+                    >
+                        <SelectTrigger id="collection-select">
+                            <SelectValue placeholder={c.loadingCollections} />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {allEditions.map(edition => (
+                                <SelectItem key={edition.name} value={edition.name}>
+                                    {edition.collection[0].name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                 </div>
                  <div className="flex gap-2">
                     <Input 
                         placeholder={c.searchPlaceholder}
                         value={filter}
                         onChange={(e) => setFilter(e.target.value)}
-                        disabled={loading}
+                        disabled={loading || !collection}
                     />
                  </div>
              </div>
@@ -214,7 +267,7 @@ export default function HadithPage() {
             ) : collection && filteredHadiths.length > 0 ? (
                  <div className="max-w-3xl mx-auto">
                      <Accordion type="single" collapsible className="w-full">
-                         {filteredHadiths.slice(0, 100).map((hadith: Hadith) => ( // Limiting to 100 for performance
+                         {filteredHadiths.slice(0, 100).map((hadith: Hadith) => (
                             <AccordionItem value={hadith.hadithnumber.toString()} key={hadith.hadithnumber}>
                                 <AccordionTrigger className="text-left hover:no-underline">
                                     <span className="font-semibold mr-4">Hadith {hadith.hadithnumber}</span>
