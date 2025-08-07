@@ -56,7 +56,8 @@ export default function HijriCalendarPage() {
           en: English,
           ar: Arabic
         };
-        return new DateObject({ date: selectedDate, calendar: new Gregorian(), locale: locales[language] }).convert(new Islamic());
+        const currentLocale = locales[language] || English;
+        return new DateObject({ date: selectedDate, calendar: new Gregorian(), locale: currentLocale }).convert(new Islamic());
     }, [selectedDate, language]);
 
 
