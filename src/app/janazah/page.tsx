@@ -1,4 +1,3 @@
-
 "use client"
 
 import {
@@ -8,9 +7,10 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { useLanguage } from '@/components/language-provider';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, BookHeart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { Card } from '@/components/ui/card';
 
 const content = {
   de: {
@@ -73,7 +73,40 @@ const content = {
           'Eine Witwe muss eine spezielle Wartezeit (Iddah) von vier Monaten und zehn Tagen einhalten. Während dieser Zeit darf sie nicht erneut heiraten und sollte ihr Haus nur aus Notwendigkeit verlassen.'
         ]
       }
-    ]
+    ],
+    duas: {
+        title: "Wichtige Bittgebete & Koranverse",
+        items: [
+            {
+                title: "Bei einem Unglück (und beim Empfang der Todesnachricht)",
+                arabic: "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي، وَأَخْلِفْ لِي خَيْرًا مِنْهَا",
+                transliteration: "Inna lillahi wa inna ilayhi raji`un. Allahumma-jurni fi musibati, wa akhlif li khayran minha.",
+                translation: "Wahrlich, wir gehören Allah, und zu Ihm werden wir zurückkehren. O Allah, belohne mich für mein Unglück und ersetze es mir durch etwas Besseres."
+            },
+            {
+                title: "Beim Schließen der Augen des Verstorbenen",
+                arabic: "اللَّهُمَّ اغْفِرْ لِفُلاَنٍ (بِاسْمِهِ) وَارْفَعْ دَرَجَتَهُ فِي الْمَهْدِيِّينَ، وَاخْلُفْهُ فِي عَقِبِهِ فِي الْغَابِرِينَ، وَاغْفِرْ لَنَا وَلَهُ يَا رَبَّ الْعَالَمِينَ، وَافْسَحْ لَهُ فِي قَبْرِهِ وَنَوِّرْ لَهُ فِيهِ",
+                transliteration: "Allahummagh-fir li [Name der Person], warfa` darajatahu fil-mahdiyyin, wakhlufhu fi `aqibihi fil-ghabirin, waghfir lana wa lahu ya rabbal-`alamin, wafsah lahu fi qabrihi wa nawwir lahu fih.",
+                translation: "O Allah, vergib [Name der Person] und erhöhe seinen Rang unter den Rechtgeleiteten und sei sein Nachfolger unter denen, die zurückbleiben. Und vergib uns und ihm, o Herr der Welten. Mache sein Grab geräumig und erleuchte es für ihn."
+            },
+            {
+                title: "Haupt-Bittgebet im Totengebet (Salat al-Janazah)",
+                arabic: "اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ، وَوَسِّعْ مُدْخَلَهُ، وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِ مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الْأَبْيَضَ مِنَ الدَّنَسِ...",
+                transliteration: "Allahummagh-fir lahu warhamh, wa `afihi wa`fu `anh, wa akrim nuzulah, wa wassi` mudkhalah, waghsilhu bil-ma`i wath-thalji wal-barad, wa naqqihi minal-khataya kama naqqaytath-thawbal-abyada minad-danas...",
+                translation: "O Allah, vergib ihm und erbarme Dich seiner, schenke ihm Wohlbefinden und verzeihe ihm. Ehre seinen Aufenthalt und mache seinen Eingang weit. Wasche ihn mit Wasser, Schnee und Hagel und reinige ihn von Sünden, wie Du ein weißes Gewand von Schmutz reinigst..."
+            },
+             {
+                title: "Nach der Beisetzung",
+                arabic: "اللَّهُمَّ اغْفِرْ لَهُ اللَّهُمَّ ثَبِّتْهُ",
+                transliteration: "Allahumma-ghfir lahu. Allahumma-thabbit-hu.",
+                translation: "O Allah, vergib ihm. O Allah, mache ihn standhaft."
+            },
+             {
+                title: "Empfohlene Koranverse zur Rezitation",
+                quran: "Es wird empfohlen, Verse zu rezitieren, die an die Barmherzigkeit Allahs, die Realität des Jenseits und die Belohnung der Geduldigen erinnern. Insbesondere die Sure Al-Mulk (Kapitel 67) wird oft mit dem Schutz im Grab in Verbindung gebracht."
+            },
+        ]
+    }
   },
   en: {
     title: 'Death & Burial (Janazah)',
@@ -135,7 +168,40 @@ const content = {
           'A widow must observe a special waiting period (Iddah) of four months and ten days. During this time, she may not remarry and should only leave her house out of necessity.'
         ]
       }
-    ]
+    ],
+     duas: {
+        title: "Important Supplications & Quran Verses",
+        items: [
+            {
+                title: "Upon calamity (and receiving news of death)",
+                arabic: "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي، وَأَخْلِفْ لِي خَيْرًا مِنْهَا",
+                transliteration: "Inna lillahi wa inna ilayhi raji`un. Allahumma-jurni fi musibati, wa akhlif li khayran minha.",
+                translation: "Indeed, to Allah we belong, and to Him we shall return. O Allah, reward me in my calamity and replace it with something better."
+            },
+            {
+                title: "When closing the eyes of the deceased",
+                arabic: "اللَّهُمَّ اغْفِرْ لِفُلاَنٍ (بِاسْمِهِ) وَارْفَعْ دَرَجَتَهُ فِي الْمَهْدِيِّينَ، وَاخْلُفْهُ فِي عَقِبِهِ فِي الْغَابِرِينَ، وَاغْفِرْ لَنَا وَلَهُ يَا رَبَّ الْعَالَمِينَ، وَافْسَحْ لَهُ فِي قَبْرِهِ وَنَوِّرْ لَهُ فِيهِ",
+                transliteration: "Allahummagh-fir li [Name of person], warfa` darajatahu fil-mahdiyyin, wakhlufhu fi `aqibihi fil-ghabirin, waghfir lana wa lahu ya rabbal-`alamin, wafsah lahu fi qabrihi wa nawwir lahu fih.",
+                translation: "O Allah, forgive [Name of person] and elevate his station among those who are guided. And be his successor among those who are left behind. And forgive us and him, O Lord of the worlds. Make his grave spacious and illuminate it for him."
+            },
+            {
+                title: "Main supplication in the funeral prayer (Salat al-Janazah)",
+                arabic: "اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ، وَوَسِّعْ مُدْخَلَهُ، وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِ مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الْأَبْيَضَ مِنَ الدَّنَسِ...",
+                transliteration: "Allahummagh-fir lahu warhamh, wa `afihi wa`fu `anh, wa akrim nuzulah, wa wassi` mudkhalah, waghsilhu bil-ma`i wath-thalji wal-barad, wa naqqihi minal-khataya kama naqqaytath-thawbal-abyada minad-danas...",
+                translation: "O Allah, forgive him and have mercy on him, keep him safe and sound and pardon him. Honour his stay and make his entrance wide. Wash him with water, snow, and hail, and cleanse him from sin as a white garment is cleansed from filth..."
+            },
+            {
+                title: "After the burial",
+                arabic: "اللَّهُمَّ اغْفِرْ لَهُ اللَّهُمَّ ثَبِّتْهُ",
+                transliteration: "Allahumma-ghfir lahu. Allahumma-thabbit-hu.",
+                translation: "O Allah, forgive him. O Allah, make him steadfast."
+            },
+            {
+                title: "Recommended Quranic Verses for Recitation",
+                quran: "It is recommended to recite verses that remind of Allah's mercy, the reality of the Hereafter, and the reward of the patient. In particular, Surah Al-Mulk (Chapter 67) is often associated with protection in the grave."
+            },
+        ]
+    }
   }
 };
 
@@ -166,12 +232,33 @@ export default function JanazahPage() {
                 <AccordionContent className="text-base px-4">
                     <ul className="list-disc list-inside space-y-3">
                         {item.points.map((point, pIndex) => (
-                            <li key={pIndex} dangerouslySetInnerHTML={{ __html: point }}></li>
+                            <li key={pIndex}>{point}</li>
                         ))}
                     </ul>
                 </AccordionContent>
             </AccordionItem>
             ))}
+            <AccordionItem value="item-dua">
+                <AccordionTrigger className="text-xl text-left hover:no-underline">
+                     <div className="flex items-center gap-3">
+                        <BookHeart className="h-6 w-6 text-primary" />
+                        <span>{c.duas.title}</span>
+                    </div>
+                </AccordionTrigger>
+                 <AccordionContent className="text-base px-4 space-y-4">
+                   {c.duas.items.map((dua, index) => (
+                        <Card key={index} className="bg-muted/50">
+                            <CardContent className="p-4 space-y-2">
+                                <h4 className="font-semibold">{dua.title}</h4>
+                                {dua.arabic && <p className="font-quranic text-lg text-right">{dua.arabic}</p>}
+                                {dua.transliteration && <p className="text-sm italic text-muted-foreground">{dua.transliteration}</p>}
+                                {dua.translation && <p className="text-sm">&quot;{dua.translation}&quot;</p>}
+                                {dua.quran && <p className="text-sm">{dua.quran}</p>}
+                            </CardContent>
+                        </Card>
+                   ))}
+                </AccordionContent>
+            </AccordionItem>
         </Accordion>
       </div>
     </div>
