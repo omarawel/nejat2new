@@ -21,12 +21,12 @@ const content = {
       {
         title: 'Unmittelbar nach dem Tod',
         points: [
-          '**Augen schließen:** Die Augen des Verstorbenen sollten sanft geschlossen werden.',
-          '**Kiefer binden:** Der Unterkiefer sollte mit einem Tuch angebunden werden, um den Mund geschlossen zu halten.',
-          '**Gelenke lockern:** Die Gelenke sollten gelockert werden, bevor die Totenstarre eintritt.',
-          '**Bedecken:** Der gesamte Körper sollte mit einem sauberen Tuch bedeckt werden.',
-          '**Dua sprechen:** Man sollte Bittgebete für den Verstorbenen sprechen und um Allahs Vergebung für ihn bitten.',
-          '**Schulden begleichen:** Die Schulden des Verstorbenen sollten so schnell wie möglich aus seinem Nachlass beglichen werden.'
+          'Augen schließen: Die Augen des Verstorbenen sollten sanft geschlossen werden.',
+          'Kiefer binden: Der Unterkiefer sollte mit einem Tuch angebunden werden, um den Mund geschlossen zu halten.',
+          'Gelenke lockern: Die Gelenke sollten gelockert werden, bevor die Totenstarre eintritt.',
+          'Bedecken: Der gesamte Körper sollte mit einem sauberen Tuch bedeckt werden.',
+          'Dua sprechen: Man sollte Bittgebete für den Verstorbenen sprechen und um Allahs Vergebung für ihn bitten.',
+          'Schulden begleichen: Die Schulden des Verstorbenen sollten so schnell wie möglich aus seinem Nachlass beglichen werden.'
         ]
       },
       {
@@ -83,12 +83,12 @@ const content = {
       {
         title: 'Immediately After Death',
         points: [
-          '**Closing the eyes:** The deceased\'s eyes should be gently closed.',
-          '**Binding the jaw:** The lower jaw should be tied with a cloth to keep the mouth closed.',
-          '**Loosening the joints:** The joints should be loosened before rigor mortis sets in.',
-          '**Covering:** The entire body should be covered with a clean cloth.',
-          '**Making Dua:** One should make supplications for the deceased and ask for Allah\'s forgiveness for them.',
-          '**Settling debts:** The deceased\'s debts should be settled as soon as possible from their estate.'
+          'Closing the eyes: The deceased\'s eyes should be gently closed.',
+          'Binding the jaw: The lower jaw should be tied with a cloth to keep the mouth closed.',
+          'Loosening the joints: The joints should be loosened before rigor mortis sets in.',
+          'Covering: The entire body should be covered with a clean cloth.',
+          'Making Dua: One should make supplications for the deceased and ask for Allah\'s forgiveness for them.',
+          'Settling debts: The deceased\'s debts should be settled as soon as possible from their estate.'
         ]
       },
       {
