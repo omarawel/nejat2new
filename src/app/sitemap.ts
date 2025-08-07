@@ -1,3 +1,4 @@
+
 import { MetadataRoute } from 'next'
  
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -71,7 +72,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/zakat-calculator',
     '/civilization',
     '/diary',
-    '/hijri-calendar'
+    '/hijri-calendar',
+    '/islamic-library'
   ].map((path) => ({
     url: `${baseUrl}${path}`,
     lastModified: new Date(),
