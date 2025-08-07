@@ -44,7 +44,7 @@ export function CollectionCombobox({ editions, value, onChange }: CollectionComb
           className="w-full justify-between"
         >
           {value
-            ? getCollectionDisplayName(editions.find((edition) => edition.name === value)!)
+            ? getCollectionDisplayName(editions.find((edition) => edition.name === value) ?? { collection: [{ name: value }] } as EditionInfo)
             : "Select collection..."}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
