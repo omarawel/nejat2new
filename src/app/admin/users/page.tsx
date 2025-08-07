@@ -12,7 +12,7 @@ import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getUsers, type UserProfile, toggleUserProSubscription } from '@/lib/users';
+import { getUsers, type UserProfile, manualUpdateUserSubscriptionPlan } from '@/lib/users';
 import { getSubscriptionPlans, type SubscriptionPlan } from '@/lib/subscriptions';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
@@ -43,7 +43,10 @@ const content = {
         formDescription: "Ändere den Plan, den Status oder das Ablaufdatum für diesen Benutzer.",
         proAccess: "Pro-Zugang",
         subscriptionUpdated: "Abonnement aktualisiert",
-        errorUpdating: "Fehler beim Aktualisieren des Abonnements."
+        errorUpdating: "Fehler beim Aktualisieren des Abonnements.",
+        supporter: "Unterstützer",
+        pro: "Pro",
+        patron: "Patron"
     },
     en: {
         title: "User Management",
@@ -65,9 +68,14 @@ const content = {
         formDescription: "Change the plan, status, or expiration date for this user.",
         proAccess: "Pro Access",
         subscriptionUpdated: "Subscription Updated",
-        errorUpdating: "Error updating subscription."
+        errorUpdating: "Error updating subscription.",
+        supporter: "Supporter",
+        pro: "Pro",
+        patron: "Patron"
     }
 };
+
+type PlanKey = 'supporter' | 'pro' | 'patron';
 
 export default function AdminUsersPage() {
     const { language } = useLanguage();
@@ -107,10 +115,16 @@ export default function AdminUsersPage() {
         });
     }, [user, loadingAuth, router]);
     
-    const handleTogglePro = async (targetUser: UserProfile) => {
+    const handleTogglePlan = async (targetUser: UserProfile, plan: PlanKey) => {
         setUpdatingUsers(prev => [...prev, targetUser.id]);
         try {
-            await toggleUserProSubscription(targetUser.id);
+            const currentPlan = targetUser.subscription?.planId;
+            const currentStatus = targetUser.subscription?.status;
+            
+            // If the toggled plan is already active, turn it off. Otherwise, turn it on.
+            const newPlan = (currentPlan === plan && currentStatus === 'active') ? null : plan;
+            
+            await manualUpdateUserSubscriptionPlan(targetUser.id, newPlan);
             toast({
                 title: c.subscriptionUpdated
             });
@@ -177,9 +191,11 @@ export default function AdminUsersPage() {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead className="w-[25%]">{c.user}</TableHead>
-                                    <TableHead className="w-[20%]">{c.createdAt}</TableHead>
-                                    <TableHead className="w-[20%]">{c.subscription}</TableHead>
-                                    <TableHead className="w-[15%]">{c.proAccess}</TableHead>
+                                    <TableHead className="w-[15%]">{c.createdAt}</TableHead>
+                                    <TableHead className="w-[15%]">{c.subscription}</TableHead>
+                                    <TableHead className="w-[10%] text-center">{c.supporter}</TableHead>
+                                    <TableHead className="w-[10%] text-center">{c.pro}</TableHead>
+                                    <TableHead className="w-[10%] text-center">{c.patron}</TableHead>
                                     <TableHead className="text-right w-[10%]">{c.actions}</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -187,6 +203,9 @@ export default function AdminUsersPage() {
                                 {users.length > 0 ? (
                                     users.map(u => {
                                         const isPro = u.subscription?.planId === 'pro' && u.subscription?.status === 'active';
+                                        const isSupporter = u.subscription?.planId === 'supporter' && u.subscription?.status === 'active';
+                                        const isPatron = u.subscription?.planId === 'patron' && u.subscription?.status === 'active';
+                                        
                                         return (
                                             <TableRow key={u.id}>
                                                 <TableCell>
@@ -205,10 +224,24 @@ export default function AdminUsersPage() {
                                                         <Badge variant="outline">{c.noSubscription}</Badge>
                                                     )}
                                                 </TableCell>
-                                                <TableCell>
+                                                <TableCell className="text-center">
+                                                    <Switch
+                                                        checked={isSupporter}
+                                                        onCheckedChange={() => handleTogglePlan(u, 'supporter')}
+                                                        disabled={updatingUsers.includes(u.id)}
+                                                    />
+                                                </TableCell>
+                                                <TableCell className="text-center">
                                                     <Switch
                                                         checked={isPro}
-                                                        onCheckedChange={() => handleTogglePro(u)}
+                                                        onCheckedChange={() => handleTogglePlan(u, 'pro')}
+                                                        disabled={updatingUsers.includes(u.id)}
+                                                    />
+                                                </TableCell>
+                                                 <TableCell className="text-center">
+                                                    <Switch
+                                                        checked={isPatron}
+                                                        onCheckedChange={() => handleTogglePlan(u, 'patron')}
                                                         disabled={updatingUsers.includes(u.id)}
                                                     />
                                                 </TableCell>
@@ -220,7 +253,7 @@ export default function AdminUsersPage() {
                                     })
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="h-24 text-center">
+                                        <TableCell colSpan={7} className="h-24 text-center">
                                             {c.noUsers}
                                         </TableCell>
                                     </TableRow>

@@ -2,7 +2,7 @@
 "use client"
 
 import { db } from "./firebase";
-import { collection, onSnapshot, query, doc, setDoc, Timestamp, orderBy, getDocs, getDoc } from 'firebase/firestore';
+import { collection, onSnapshot, query, doc, setDoc, Timestamp, orderBy, getDocs, getDoc, updateDoc } from 'firebase/firestore';
 
 export interface UserProfile {
   id: string;
@@ -76,29 +76,35 @@ export const manualUpdateUserSubscription = (userId: string, data: { planId: str
     return setDoc(subDocRef, subscriptionData, { merge: true });
 }
 
-// Toggle Pro subscription for a user
-export const toggleUserProSubscription = async (userId: string) => {
+// Grant a specific subscription plan to a user for one year, or cancel their current plan.
+export const manualUpdateUserSubscriptionPlan = async (userId: string, planId: 'supporter' | 'pro' | 'patron' | null) => {
     const subDocRef = doc(db, 'users', userId, 'subscriptions', 'current');
-    const subDoc = await getDoc(subDocRef);
-
-    if (subDoc.exists() && subDoc.data().planId === 'pro' && subDoc.data().status === 'active') {
-        // If user has active pro plan, cancel it
-        return updateDoc(subDocRef, {
-            status: 'canceled',
-            updatedAt: Timestamp.now()
-        });
-    } else {
-        // Otherwise, give them a pro plan for 1 year
-        const endDate = new Date();
-        endDate.setFullYear(endDate.getFullYear() + 1);
-        
-        const subscriptionData = {
-            planId: 'pro',
-            status: 'active',
-            current_period_end: Timestamp.fromDate(endDate),
-            manualUpdate: true,
-            updatedAt: Timestamp.now()
-        };
-        return setDoc(subDocRef, subscriptionData, { merge: true });
+    
+    if (planId === null) {
+        // If planId is null, it means we want to cancel the subscription.
+        // We set the status to 'canceled' but keep the plan details for historical reference.
+        const subDoc = await getDoc(subDocRef);
+        if (subDoc.exists()) {
+             return updateDoc(subDocRef, {
+                status: 'canceled',
+                updatedAt: Timestamp.now(),
+                manualUpdate: true,
+             });
+        }
+        // If no subscription exists, do nothing.
+        return;
     }
+
+    // If a planId is provided, grant that plan for one year.
+    const endDate = new Date();
+    endDate.setFullYear(endDate.getFullYear() + 1);
+    
+    const subscriptionData = {
+        planId: planId,
+        status: 'active',
+        current_period_end: Timestamp.fromDate(endDate),
+        manualUpdate: true,
+        updatedAt: Timestamp.now()
+    };
+    return setDoc(subDocRef, subscriptionData, { merge: true });
 }
