@@ -27,7 +27,7 @@ import { useToast } from "@/hooks/use-toast"
 import { addFavorite } from "@/lib/favorites"
 import { AdBanner } from "@/components/ad-banner"
 import { setLastRead } from "@/lib/progress"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { CollectionCombobox } from "@/components/collection-combobox"
 
 export interface Hadith {
   hadithnumber: number;
@@ -162,7 +162,7 @@ export default function HadithPage() {
                     throw new Error('Could not fetch editions list');
                 }
                 const data: Record<string, EditionInfo> = await response.json();
-                const editionsArray = Object.values(data).filter(e => e.language === 'en' || e.language === 'de');
+                const editionsArray = Object.values(data);
                 setAllEditions(editionsArray);
             } catch (err) {
                  setError(err instanceof Error ? err.message : 'An unknown error occurred');
@@ -225,22 +225,11 @@ export default function HadithPage() {
             <div className="max-w-xl mx-auto mb-8 space-y-4">
                  <div>
                     <Label htmlFor="collection-select">{c.selectCollection}</Label>
-                    <Select
+                    <CollectionCombobox
+                        editions={allEditions}
                         value={selectedEdition}
-                        onValueChange={setSelectedEdition}
-                        disabled={allEditions.length === 0}
-                    >
-                        <SelectTrigger id="collection-select">
-                            <SelectValue placeholder={c.loadingCollections} />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {allEditions.map(edition => (
-                                <SelectItem key={edition.name} value={edition.name}>
-                                    {edition.collection[0].name} ({edition.language})
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                        onChange={setSelectedEdition}
+                    />
                  </div>
                  <div className="flex gap-2">
                     <Input 
@@ -252,7 +241,7 @@ export default function HadithPage() {
                  </div>
              </div>
              
-             <div className="max-w-xl mx-auto my-8">
+             <div className="max-w-3xl mx-auto my-8">
                 <AdBanner slotId="hadith-page-bottom" />
             </div>
 
