@@ -29,7 +29,8 @@ import { useToast } from "@/hooks/use-toast"
 import { addFavorite } from "@/lib/favorites"
 import { AdBanner } from "@/components/ad-banner"
 import { setLastRead } from "@/lib/progress"
-import type { Hadith, HadithCollection } from './types';
+import type { Hadith, HadithCollection, EditionInfo } from './types';
+import { CollectionCombobox } from "@/components/collection-combobox"
 
 
 const content = {
@@ -54,7 +55,8 @@ const content = {
         save: "Speichern",
         collection: "Sammlung",
         languageNoticeTitle: "Sprachhinweis",
-        languageNotice: "Bitte beachte: Die Hadith-Sammlungen sind derzeit nur auf Englisch verfügbar. Wir arbeiten daran, in Zukunft deutsche Übersetzungen hinzuzufügen."
+        languageNotice: "Bitte beachte: Die Hadith-Sammlungen sind derzeit nur auf Englisch verfügbar. Wir arbeiten daran, in Zukunft deutsche Übersetzungen hinzuzufügen.",
+        chooseCollection: "Wähle eine Sammlung"
     },
     en: {
         title: "Collection of Hadith",
@@ -77,7 +79,8 @@ const content = {
         save: "Save",
         collection: "Collection",
         languageNoticeTitle: "Language Notice",
-        languageNotice: "Please note: The Hadith collections are currently only available in English. We are working on adding German translations in the future."
+        languageNotice: "Please note: The Hadith collections are currently only available in English. We are working on adding German translations in the future.",
+        chooseCollection: "Choose a Collection"
     }
 }
 
@@ -130,21 +133,37 @@ export default function HadithPage() {
     const { language } = useLanguage();
     const c = content[language];
     
+    const [allEditions, setAllEditions] = useState<EditionInfo[]>([]);
+    const [selectedEdition, setSelectedEdition] = useState('eng-bukhari');
     const [collection, setCollection] = useState<HadithCollection | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [filter, setFilter] = useState('');
 
     useEffect(() => {
+        const fetchEditions = async () => {
+             try {
+                const res = await fetch('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions.json');
+                const data = await res.json();
+                setAllEditions(Object.values(data));
+            } catch (err) {
+                 setError(c.errorLoading);
+            }
+        };
+        fetchEditions();
+    }, [c.errorLoading]);
+
+    useEffect(() => {
         const fetchHadithCollection = async () => {
+            if (!selectedEdition) return;
+
             setLoading(true);
             setError(null);
             setCollection(null);
             setFilter('');
 
             try {
-                // Fetching the english version as german is not available from this API
-                const response = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-bukhari.json`);
+                const response = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${selectedEdition}.json`);
                 if (!response.ok) {
                     throw new Error(c.errorLoading);
                 }
@@ -158,7 +177,7 @@ export default function HadithPage() {
         };
 
         fetchHadithCollection();
-    }, [c.errorLoading]);
+    }, [selectedEdition, c.errorLoading]);
 
     const filteredHadiths = useMemo(() => {
         if (!collection) return [];
@@ -183,19 +202,22 @@ export default function HadithPage() {
                     {c.title}
                 </h1>
                 <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
-                {collection && <p className="font-semibold mt-1">{c.collection}: {collection.metadata.name}</p>}
+                 {collection && <p className="font-semibold mt-1">{c.collection}: {collection.metadata.name}</p>}
             </header>
 
-            <div className="max-w-xl mx-auto mb-8 space-y-4">
-                 <Alert>
-                    <Info className="h-4 w-4" />
-                    <AlertTitle>{c.languageNoticeTitle}</AlertTitle>
-                    <AlertDescription>
-                        {c.languageNotice}
-                    </AlertDescription>
-                </Alert>
-                 <div className="flex gap-2">
+            <div className="max-w-xl mx-auto mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div>
+                    <Label htmlFor="collection-select">{c.chooseCollection}</Label>
+                    <CollectionCombobox 
+                        editions={allEditions}
+                        value={selectedEdition}
+                        onChange={setSelectedEdition}
+                    />
+                 </div>
+                 <div>
+                     <Label htmlFor="search-input">{c.searchCollection}</Label>
                     <Input 
+                        id="search-input"
                         placeholder={c.searchPlaceholder}
                         value={filter}
                         onChange={(e) => setFilter(e.target.value)}
