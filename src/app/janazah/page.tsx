@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -6,11 +7,11 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { Card, CardContent } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
 import { ArrowLeft, BookHeart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Card } from '@/components/ui/card';
 
 const content = {
   de: {
