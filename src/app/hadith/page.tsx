@@ -16,7 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Terminal, Search, Eye, EyeOff, Play, Pause, Loader, ArrowLeft, Star } from "lucide-react"
+import { Terminal, Search, Eye, EyeOff, Play, Loader, Pause, ArrowLeft, Star } from "lucide-react"
 import { useEffect, useState, useMemo, FormEvent, useRef, useCallback } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -29,7 +29,6 @@ import { useToast } from "@/hooks/use-toast"
 import { addFavorite } from "@/lib/favorites"
 import { AdBanner } from "@/components/ad-banner"
 import { setLastRead } from "@/lib/progress"
-import { CollectionCombobox } from "@/components/collection-combobox"
 import type { Hadith, HadithCollection, EditionInfo } from './types';
 
 
@@ -131,33 +130,12 @@ export default function HadithPage() {
     const { language } = useLanguage();
     const c = content[language];
     
-    const [allEditions, setAllEditions] = useState<EditionInfo[]>([]);
-    const [selectedEdition, setSelectedEdition] = useState<string>('eng-bukhari');
     const [collection, setCollection] = useState<HadithCollection | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [filter, setFilter] = useState('');
 
     useEffect(() => {
-        const fetchEditions = async () => {
-            try {
-                const response = await fetch('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions.json');
-                 if (!response.ok) {
-                    throw new Error('Could not fetch editions list');
-                }
-                const data: Record<string, EditionInfo> = await response.json();
-                const editionsArray = Object.values(data);
-                setAllEditions(editionsArray);
-            } catch (err) {
-                 setError(err instanceof Error ? err.message : 'An unknown error occurred');
-            }
-        };
-        fetchEditions();
-    }, []);
-
-    useEffect(() => {
-        if (!selectedEdition) return;
-
         const fetchHadithCollection = async () => {
             setLoading(true);
             setError(null);
@@ -165,7 +143,7 @@ export default function HadithPage() {
             setFilter('');
 
             try {
-                const response = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${selectedEdition}.json`);
+                const response = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-bukhari.json`);
                 if (!response.ok) {
                     throw new Error(c.errorLoading);
                 }
@@ -179,7 +157,7 @@ export default function HadithPage() {
         };
 
         fetchHadithCollection();
-    }, [selectedEdition, c.errorLoading]);
+    }, [c.errorLoading]);
 
     const filteredHadiths = useMemo(() => {
         if (!collection) return [];
@@ -208,14 +186,6 @@ export default function HadithPage() {
             </header>
 
             <div className="max-w-xl mx-auto mb-8 space-y-4">
-                 <div>
-                    <Label htmlFor="collection-select">{c.selectCollection}</Label>
-                    <CollectionCombobox
-                        editions={allEditions}
-                        value={selectedEdition}
-                        onChange={setSelectedEdition}
-                    />
-                 </div>
                  <div className="flex gap-2">
                     <Input 
                         placeholder={c.searchPlaceholder}
