@@ -70,7 +70,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/verse-finder',
     '/zakat-calculator',
     '/civilization',
-    '/diary'
+    '/diary',
+    '/hijri-calendar'
   ].map((path) => ({
     url: `${baseUrl}${path}`,
     lastModified: new Date(),
