@@ -1,71 +1,151 @@
 
 "use client"
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Loader2, CameraOff } from 'lucide-react';
+import { ArrowLeft, Loader2, CameraOff, LocateFixed, Navigation } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 const content = {
     de: {
         pageTitle: "AR Qibla-Finder",
-        pageDescription: "Richte deine Kamera aus, um die Richtung nach Mekka zu finden.",
+        pageDescription: "Bewege dein Handy, um die Richtung nach Mekka zu finden.",
         backToFeatures: "Zurück zu den Funktionen",
         cameraAccessRequired: "Kamerazugriff erforderlich",
         allowCameraAccess: "Bitte erlaube den Kamerazugriff, um diese Funktion zu nutzen.",
         cameraError: "Kamerazugriff verweigert",
         cameraErrorDesc: "Bitte aktiviere die Kameraberechtigungen in deinen Browsereinstellungen, um diese App zu nutzen.",
+        permissionError: "Sensorzugriff benötigt",
+        permissionErrorDesc: "Bitte erlaube den Zugriff auf Kamera, Standort und Bewegungssensoren.",
+        calculating: "Berechne Qibla-Richtung...",
+        alignDevice: "Gerät ausrichten"
     },
     en: {
         pageTitle: "AR Qibla Finder",
-        pageDescription: "Align your camera to find the direction to Mecca.",
+        pageDescription: "Move your phone to find the direction to Mecca.",
         backToFeatures: "Back to Features",
         cameraAccessRequired: "Camera Access Required",
         allowCameraAccess: "Please allow camera access to use this feature.",
         cameraError: "Camera Access Denied",
         cameraErrorDesc: "Please enable camera permissions in your browser settings to use this app.",
+        permissionError: "Sensor Access Needed",
+        permissionErrorDesc: "Please allow access to camera, location, and motion sensors.",
+        calculating: "Calculating Qibla direction...",
+        alignDevice: "Align Device"
     }
 }
+
+const KAABA_LAT = 21.4225;
+const KAABA_LNG = 39.8262;
+
+function toRadians(degrees: number) {
+    return degrees * Math.PI / 180;
+}
+
+function toDegrees(radians: number) {
+    return radians * 180 / Math.PI;
+}
+
+interface CustomDeviceOrientationEvent extends DeviceOrientationEvent {
+  webkitCompassHeading?: number;
+}
+
 
 export default function ARQiblaPage() {
     const { language } = useLanguage();
     const c = content[language];
     const { toast } = useToast();
     const videoRef = useRef<HTMLVideoElement>(null);
-    const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+    
+    const [error, setError] = useState<string | null>(null);
+    const [status, setStatus] = useState<string>(c.calculating);
+    const [qiblaDirection, setQiblaDirection] = useState<number | null>(null);
+    const [heading, setHeading] = useState<number | null>(null);
+
+
+    const handleOrientation = (event: CustomDeviceOrientationEvent) => {
+        const alpha = event.alpha;
+        if (typeof event.webkitCompassHeading !== 'undefined') {
+            setHeading(event.webkitCompassHeading);
+        } else if (alpha !== null) {
+            setHeading(360 - alpha);
+        }
+    };
+    
+    const requestPermissions = useCallback(async () => {
+        setError(null);
+        setStatus(c.calculating);
+        try {
+            // Request Camera
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                 throw new Error(c.cameraErrorDesc);
+            }
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            if (videoRef.current) {
+                videoRef.current.srcObject = stream;
+            }
+
+            // Request Device Orientation for compass
+            if (typeof (DeviceOrientationEvent as any).requestPermission === 'function') {
+                const permission = await (DeviceOrientationEvent as any).requestPermission();
+                if (permission !== 'granted') {
+                    throw new Error(c.permissionErrorDesc);
+                }
+            }
+            window.addEventListener('deviceorientation', handleOrientation);
+
+
+            // Request Geolocation
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                     const userLatRad = toRadians(position.coords.latitude);
+                     const kaabaLatRad = toRadians(KAABA_LAT);
+                     const deltaLng = toRadians(KAABA_LNG - position.coords.longitude);
+                    
+                     const y = Math.sin(deltaLng) * Math.cos(kaabaLatRad);
+                     const x = Math.cos(userLatRad) * Math.sin(kaabaLatRad) - Math.sin(userLatRad) * Math.cos(kaabaLatRad) * Math.cos(deltaLng);
+                     const bearing = (toDegrees(Math.atan2(y, x)) + 360) % 360;
+                     
+                     setQiblaDirection(bearing);
+                     setStatus(c.alignDevice);
+                },
+                (geoError) => {
+                    console.error("Geolocation error:", geoError);
+                    throw new Error(c.permissionErrorDesc);
+                }
+            );
+
+        } catch (err) {
+            console.error('Error getting permissions:', err);
+            setError(err instanceof Error ? err.message : c.permissionErrorDesc);
+            setStatus(c.permissionError);
+        }
+
+    }, [c]);
 
     useEffect(() => {
-        const getCameraPermission = async () => {
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                setHasCameraPermission(false);
-                return;
-            }
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-                setHasCameraPermission(true);
-
-                if (videoRef.current) {
-                    videoRef.current.srcObject = stream;
-                }
-            } catch (error) {
-                console.error('Error accessing camera:', error);
-                setHasCameraPermission(false);
-                toast({
-                    variant: 'destructive',
-                    title: c.cameraError,
-                    description: c.cameraErrorDesc,
-                });
+        requestPermissions();
+        return () => {
+            window.removeEventListener('deviceorientation', handleOrientation);
+            if (videoRef.current && videoRef.current.srcObject) {
+                const stream = videoRef.current.srcObject as MediaStream;
+                stream.getTracks().forEach(track => track.stop());
             }
         };
+    }, [requestPermissions]);
 
-        getCameraPermission();
-    }, [c.cameraError, c.cameraErrorDesc, toast]);
+    const rotationStyle = qiblaDirection !== null && heading !== null
+        ? { transform: `rotate(${qiblaDirection - heading}deg)` }
+        : {};
+
+    const isAligned = qiblaDirection !== null && heading !== null && Math.abs(qiblaDirection - heading) < 5;
 
     return (
-        <div className="relative flex-grow flex flex-col items-center justify-center bg-black text-white p-4">
+        <div className="relative flex-grow flex flex-col items-center justify-center bg-black text-white p-4 overflow-hidden">
             <video ref={videoRef} className="absolute inset-0 w-full h-full object-cover" autoPlay muted playsInline />
             <div className="absolute inset-0 bg-black/30"></div>
             
@@ -80,22 +160,33 @@ export default function ARQiblaPage() {
                 </div>
                 
                 <div className="flex-grow flex flex-col items-center justify-center text-center p-4">
-                    {hasCameraPermission === null && <Loader2 className="h-10 w-10 animate-spin" />}
-                    
-                    {hasCameraPermission === false && (
-                         <Alert variant="destructive" className="bg-red-900/50 border-red-500 text-white max-w-sm">
-                            <CameraOff className="h-4 w-4" />
-                            <AlertTitle>{c.cameraAccessRequired}</AlertTitle>
-                            <AlertDescription>{c.allowCameraAccess}</AlertDescription>
+                    {error ? (
+                        <Alert variant="destructive" className="bg-red-900/50 border-red-500 text-white max-w-sm">
+                            <LocateFixed className="h-4 w-4" />
+                            <AlertTitle>{status}</AlertTitle>
+                            <AlertDescription>{error}</AlertDescription>
                         </Alert>
-                    )}
-
-                    {hasCameraPermission && (
-                        <div>
-                            {/* Qibla direction indicator will be implemented here */}
-                            <p className="text-2xl font-bold">{c.pageTitle}</p>
-                            <p className="text-lg">{c.pageDescription}</p>
+                    ) : qiblaDirection === null ? (
+                        <div className="flex flex-col items-center gap-2 text-lg">
+                           <Loader2 className="h-10 w-10 animate-spin" />
+                           <p>{status}</p>
                         </div>
+                    ) : (
+                         <div className="flex flex-col items-center transition-all duration-500" style={isAligned ? { transform: 'scale(1.1)', filter: 'drop-shadow(0 0 15px hsl(var(--primary)))' } : {}}>
+                            <Navigation 
+                                className={cn(
+                                    "h-48 w-48 transition-all duration-200",
+                                    isAligned ? 'text-primary' : 'text-white/80'
+                                )} 
+                                style={rotationStyle}
+                            />
+                            <p className="mt-4 text-2xl font-bold">{isAligned ? 'Qibla Found!' : c.pageDescription}</p>
+                            {heading !== null && qiblaDirection !== null && (
+                                <p className="text-sm text-white/70">
+                                    Your Heading: {Math.round(heading)}° / Qibla: {Math.round(qiblaDirection)}°
+                                </p>
+                            )}
+                         </div>
                     )}
                 </div>
             </div>
