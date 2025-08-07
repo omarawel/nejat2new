@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -16,6 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { Card, CardContent } from '../ui/card';
 
 const content = {
     de: {
@@ -93,13 +95,13 @@ export const ManageUserSubscriptionForm: React.FC<ManageUserSubscriptionFormProp
         <div className="space-y-4">
             <div className="grid gap-2">
                 <Label>{c.currentPlan}</Label>
-                <RadioGroup
+                 <RadioGroup
                     value={selectedPlanId}
                     onValueChange={setSelectedPlanId}
                     className="space-y-2"
                 >
                     {plans.map(plan => (
-                        <Label key={plan.id} htmlFor={plan.id} className="flex items-center space-x-2 border rounded-md p-3 has-[:checked]:bg-primary/10 has-[:checked]:border-primary">
+                        <Label key={plan.id} htmlFor={plan.id} className="flex items-center space-x-3 border rounded-md p-3 has-[:checked]:bg-primary/10 has-[:checked]:border-primary cursor-pointer">
                              <RadioGroupItem value={plan.id} id={plan.id} />
                             <div className="flex flex-col">
                                 <span>{plan.name}</span>
