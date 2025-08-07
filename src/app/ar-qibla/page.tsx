@@ -24,6 +24,8 @@ const content = {
         calculating: "Berechne Qibla-Richtung...",
         alignDevice: "Gerät ausrichten",
         qiblaFound: "Qibla gefunden!",
+        requestingPermissions: "Berechtigungen anfordern...",
+        start: "Start"
     },
     en: {
         pageTitle: "AR Qibla Finder",
@@ -38,6 +40,8 @@ const content = {
         calculating: "Calculating Qibla direction...",
         alignDevice: "Align Device",
         qiblaFound: "Qibla Found!",
+        requestingPermissions: "Requesting permissions...",
+        start: "Start"
     }
 }
 
@@ -64,23 +68,31 @@ export default function ARQiblaPage() {
     const videoRef = useRef<HTMLVideoElement>(null);
     
     const [error, setError] = useState<string | null>(null);
-    const [status, setStatus] = useState<string>(c.calculating);
+    const [status, setStatus] = useState<string>(c.requestingPermissions);
     const [qiblaDirection, setQiblaDirection] = useState<number | null>(null);
     const [heading, setHeading] = useState<number | null>(null);
+    const [permissionsGranted, setPermissionsGranted] = useState(false);
 
 
     const handleOrientation = (event: CustomDeviceOrientationEvent) => {
-        const alpha = event.alpha;
-        if (typeof event.webkitCompassHeading !== 'undefined') {
-            setHeading(event.webkitCompassHeading);
-        } else if (alpha !== null) {
-            setHeading(360 - alpha);
+        let currentHeading = null;
+        if (event.webkitCompassHeading) {
+            // iOS
+            currentHeading = event.webkitCompassHeading;
+        } else if (event.alpha !== null) {
+            // Android
+            currentHeading = 360 - event.alpha;
+        }
+        
+        if (currentHeading !== null) {
+            setHeading(currentHeading);
         }
     };
     
     const requestPermissions = useCallback(async () => {
         setError(null);
-        setStatus(c.calculating);
+        setStatus(c.requestingPermissions);
+
         try {
             // Request Camera
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -100,7 +112,6 @@ export default function ARQiblaPage() {
             }
             window.addEventListener('deviceorientation', handleOrientation);
 
-
             // Request Geolocation
             navigator.geolocation.getCurrentPosition(
                 (position) => {
@@ -114,23 +125,26 @@ export default function ARQiblaPage() {
                      
                      setQiblaDirection(bearing);
                      setStatus(c.alignDevice);
+                     setPermissionsGranted(true);
                 },
                 (geoError) => {
                     console.error("Geolocation error:", geoError);
                     throw new Error(c.permissionErrorDesc);
-                }
+                },
+                { enableHighAccuracy: true }
             );
 
         } catch (err) {
             console.error('Error getting permissions:', err);
             setError(err instanceof Error ? err.message : c.permissionErrorDesc);
             setStatus(c.permissionError);
+            setPermissionsGranted(false);
         }
 
     }, [c]);
 
     useEffect(() => {
-        requestPermissions();
+        // Clean up listeners and camera stream
         return () => {
             window.removeEventListener('deviceorientation', handleOrientation);
             if (videoRef.current && videoRef.current.srcObject) {
@@ -138,7 +152,7 @@ export default function ARQiblaPage() {
                 stream.getTracks().forEach(track => track.stop());
             }
         };
-    }, [requestPermissions]);
+    }, []);
 
     const rotationStyle = qiblaDirection !== null && heading !== null
         ? { transform: `rotate(${qiblaDirection - heading}deg)` }
@@ -162,7 +176,19 @@ export default function ARQiblaPage() {
                 </div>
                 
                 <div className="flex-grow flex flex-col items-center justify-center text-center p-4">
-                    {error ? (
+                    {!permissionsGranted ? (
+                        <div className="flex flex-col items-center gap-4">
+                            <p className="text-lg">{c.allowCameraAccess}</p>
+                            <Button onClick={requestPermissions}>{c.start}</Button>
+                            {error && (
+                                 <Alert variant="destructive" className="bg-red-900/50 border-red-500 text-white max-w-sm mt-4">
+                                    <LocateFixed className="h-4 w-4" />
+                                    <AlertTitle>{status}</AlertTitle>
+                                    <AlertDescription>{error}</AlertDescription>
+                                </Alert>
+                            )}
+                        </div>
+                    ) : error ? (
                         <Alert variant="destructive" className="bg-red-900/50 border-red-500 text-white max-w-sm">
                             <LocateFixed className="h-4 w-4" />
                             <AlertTitle>{status}</AlertTitle>
@@ -177,7 +203,7 @@ export default function ARQiblaPage() {
                          <div className="flex flex-col items-center transition-all duration-500" style={isAligned ? { transform: 'scale(1.1)', filter: 'drop-shadow(0 0 15px hsl(var(--primary)))' } : {}}>
                             <Navigation 
                                 className={cn(
-                                    "h-48 w-48 transition-all duration-200",
+                                    "h-32 w-32 transition-all duration-200",
                                     isAligned ? 'text-primary' : 'text-white/80'
                                 )} 
                                 style={rotationStyle}
