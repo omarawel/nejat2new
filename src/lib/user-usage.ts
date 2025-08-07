@@ -22,7 +22,7 @@ export interface UserQuota {
     remaining: number;
 }
 
-export type FeatureKey = (typeof allTools)[number]['key'] | 'text_to_speech';
+export type FeatureKey = (typeof allTools)[number]['key'] | 'text_to_speech' | 'quranic_emotion';
 
 const FREE_TIER_LIMIT = 3;
 
@@ -170,7 +170,7 @@ export const getUserQuota = async (userId: string | null): Promise<UserQuota> =>
 // Check for specific feature access
 export const canAccessFeature = async (userId: string | null, featureKey: FeatureKey): Promise<boolean> => {
     // For TTS, which isn't in allTools, we handle it separately
-    if (featureKey === 'text_to_speech') {
+    if (featureKey === 'text_to_speech' || featureKey === 'quranic_emotion') {
         if (!userId) return false;
         if (await isAdmin(userId)) return true;
         const subscription = await getUserSubscription(userId);

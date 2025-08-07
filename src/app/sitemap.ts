@@ -55,6 +55,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/khutbah-of-the-week',
     '/reverts-corner',
     '/verse-of-the-day',
+    '/quranic-emotion',
     '/janazah',
     '/prophet-post-of-the-day',
     '/prophetic-medicine',
