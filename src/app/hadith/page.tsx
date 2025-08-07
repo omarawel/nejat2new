@@ -29,7 +29,7 @@ import { useToast } from "@/hooks/use-toast"
 import { addFavorite } from "@/lib/favorites"
 import { AdBanner } from "@/components/ad-banner"
 import { setLastRead } from "@/lib/progress"
-import type { Hadith, HadithCollection, EditionInfo } from './types';
+import type { Hadith, HadithCollection } from './types';
 
 
 const content = {
@@ -143,7 +143,7 @@ export default function HadithPage() {
             setFilter('');
 
             try {
-                const response = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-bukhari.json`);
+                const response = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ger-bukhari.json`);
                 if (!response.ok) {
                     throw new Error(c.errorLoading);
                 }
