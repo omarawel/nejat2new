@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -94,18 +93,21 @@ export const ManageUserSubscriptionForm: React.FC<ManageUserSubscriptionFormProp
         <div className="space-y-4">
             <div className="grid gap-2">
                 <Label>{c.currentPlan}</Label>
-                <Select value={selectedPlanId} onValueChange={setSelectedPlanId}>
-                    <SelectTrigger>
-                        <SelectValue placeholder={c.selectPlan} />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {plans.map(plan => (
-                            <SelectItem key={plan.id} value={plan.id}>
-                                {plan.name} ({plan.price})
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                <RadioGroup
+                    value={selectedPlanId}
+                    onValueChange={setSelectedPlanId}
+                    className="space-y-2"
+                >
+                    {plans.map(plan => (
+                        <Label key={plan.id} htmlFor={plan.id} className="flex items-center space-x-2 border rounded-md p-3 has-[:checked]:bg-primary/10 has-[:checked]:border-primary">
+                             <RadioGroupItem value={plan.id} id={plan.id} />
+                            <div className="flex flex-col">
+                                <span>{plan.name}</span>
+                                <span className="text-xs text-muted-foreground">{plan.price}</span>
+                            </div>
+                        </Label>
+                    ))}
+                </RadioGroup>
             </div>
             <div className="grid gap-2">
                  <Label>{c.status}</Label>
