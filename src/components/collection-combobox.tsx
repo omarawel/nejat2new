@@ -19,7 +19,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { EditionInfo } from "@/app/hadith/page"
+import type { EditionInfo } from "@/app/hadith/types"
 
 interface CollectionComboboxProps {
     editions: EditionInfo[];
