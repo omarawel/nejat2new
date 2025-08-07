@@ -179,30 +179,40 @@ const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, langu
   const [error, setError] = useState<string | null>(null)
   const [hiddenAyahs, setHiddenAyahs] = useState<Record<number, boolean>>({});
   
-  const [playingAudio, setPlayingAudio] = useState<string | null>(null);
+  const [activeAudio, setActiveAudio] = useState<{ ayahNumber: number, audio: HTMLAudioElement } | null>(null);
   const [loadingAudio, setLoadingAudio] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState<number | null>(null);
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const toggleAyahVisibility = (ayahNumber: number) => {
     setHiddenAyahs(prev => ({ ...prev, [ayahNumber]: !prev[ayahNumber] }));
   };
 
   const handlePlayAudio = async (ayahText: string, ayahNumber: number) => {
-    if (playingAudio === `ayah-${ayahNumber}`) {
-        audioRef.current?.pause();
-        setPlayingAudio(null);
+    if (activeAudio?.ayahNumber === ayahNumber) {
+        activeAudio.audio.pause();
+        setActiveAudio(null);
         return;
     }
+
+    if (activeAudio) {
+        activeAudio.audio.pause();
+    }
+
     setLoadingAudio(ayahNumber);
-    setAudioUrl(null);
-    setPlayingAudio(null);
+    setError(null);
 
     try {
       const result = await textToSpeech(ayahText);
-      setAudioUrl(result.audio);
-      setPlayingAudio(`ayah-${ayahNumber}`);
+      const audio = new Audio(result.audio);
+      
+      audio.onended = () => setActiveAudio(null);
+      audio.play().catch(err => {
+          console.error("Audio play failed:", err);
+          setError(c.errorAudio);
+          setActiveAudio(null);
+      });
+
+      setActiveAudio({ ayahNumber, audio });
     } catch (err) {
       console.error("Failed to get audio", err);
       setError(c.errorAudio);
@@ -210,6 +220,7 @@ const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, langu
       setLoadingAudio(null);
     }
   };
+
 
   const handleSaveFavorite = async (index: number) => {
     if (!user || !detail) return;
@@ -230,12 +241,6 @@ ${detail.translation.ayahs[index].text}`;
         setIsSaving(null);
     }
   };
-
-  useEffect(() => {
-    if (audioUrl && audioRef.current) {
-        audioRef.current.play().catch(e => console.error("Audio play failed", e));
-    }
-  }, [audioUrl]);
 
 
   useEffect(() => {
@@ -372,19 +377,12 @@ ${detail.translation.ayahs[index].text}`;
 
   return (
     <div className="divide-y divide-border">
-       {audioUrl && (
-        <audio
-          ref={audioRef}
-          src={audioUrl}
-          onEnded={() => setPlayingAudio(null)}
-        />
-      )}
       {detail.arabic.ayahs.map((_, index) => {
         const ayahNumber = detail.arabic.ayahs[index].number;
         const isHidden = hiddenAyahs[ayahNumber];
         const arabicText = detail.arabic.ayahs[index].text;
 
-        const isPlaying = playingAudio === `ayah-${ayahNumber}`;
+        const isPlaying = activeAudio?.ayahNumber === ayahNumber;
         const isLoadingAudio = loadingAudio === ayahNumber;
         const isSavingFavorite = isSaving === ayahNumber;
 
@@ -726,3 +724,5 @@ export default function QuranPage() {
         </div>
     )
 }
+
+    
