@@ -28,8 +28,6 @@ import { Button } from "@/components/ui/button"
 import { Terminal, Search, Eye, EyeOff, Play, Loader, Pause, ArrowLeft, Download, WifiOff, Star, Sparkles, Loader2 } from "lucide-react"
 import { useEffect, useState, useMemo, FormEvent, useRef, useCallback } from "react"
 import { cn } from "@/lib/utils"
-import { textToSpeech } from "./actions"
-import type { TextToSpeechInput, TextToSpeechOutput } from "@/ai/flows/text-to-speech-types";
 import Link from "next/link"
 import { useLanguage } from "@/components/language-provider"
 import { getSurahList, storeSurahList, getSurahEdition, storeSurahEdition, isQuranDownloaded, clearOfflineQuranData } from "@/lib/quran-offline"
@@ -114,7 +112,7 @@ const content = {
         errorLoading: "Fehler beim Laden der Suren",
         errorSurahDetails: "Fehler beim Laden der Sure-Details",
         errorInvalidData: "Ungültige Daten von der API empfangen",
-        errorAudio: "Fehler beim Generieren des Audios für den Vers.",
+        errorAudio: "Fehler beim Abspielen des Audios.",
         searchError: "Suchanfrage fehlgeschlagen. Bitte versuche es erneut.",
         searchErrorTitle: "Suchfehler",
         offlineAccess: "Offline-Zugriff",
@@ -152,7 +150,7 @@ const content = {
         errorLoading: "Error Loading Surahs",
         errorSurahDetails: "Failed to fetch surah details",
         errorInvalidData: "Invalid data received from API",
-        errorAudio: "Failed to generate audio for the verse.",
+        errorAudio: "Failed to play audio.",
         searchError: "Search request failed. Please try again.",
         searchErrorTitle: "Search Error",
         offlineAccess: "Offline Access",
@@ -176,7 +174,7 @@ const content = {
 
 const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, languageEdition: LanguageEdition, c: typeof content['de'] | typeof content['en'] }) => {
   const { toast } = useToast();
-  const [user, loadingAuth] = useAuthState(auth);
+  const [user] = useAuthState(auth);
 
   const [detail, setDetail] = useState<{ arabic: SurahDetail, translation: SurahDetail, transliteration: SurahDetail } | null>(null)
   const [loading, setLoading] = useState(true)
@@ -186,34 +184,13 @@ const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, langu
   const [activeAudio, setActiveAudio] = useState<{ ayahNumber: number, audio: HTMLAudioElement } | null>(null);
   const [loadingAudio, setLoadingAudio] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState<number | null>(null);
-  const [hasTtsAccess, setHasTtsAccess] = useState(false);
-
-  useEffect(() => {
-      if (!loadingAuth) {
-          canAccessFeature(user?.uid || null, 'text_to_speech').then(setHasTtsAccess);
-      }
-  }, [user, loadingAuth]);
 
   const toggleAyahVisibility = (ayahNumber: number) => {
     setHiddenAyahs(prev => ({ ...prev, [ayahNumber]: !prev[ayahNumber] }));
   };
 
-  const handlePlayAudio = async (ayahText: string, ayahNumber: number) => {
-    if (!user) {
-        toast({ title: c.loginForAudio, variant: "destructive" });
-        return;
-    }
-    if (!hasTtsAccess) {
-        toast({
-            title: c.proFeature,
-            description: c.audioProFeature,
-            variant: "destructive",
-            action: <Button asChild><Link href="/subscribe">{c.upgradeNow}</Link></Button>,
-        });
-        return;
-    }
-
-    if (activeAudio?.ayahNumber === ayahNumber) {
+  const handlePlayAudio = async (ayahNumberGlobal: number) => {
+    if (activeAudio?.ayahNumber === ayahNumberGlobal) {
         activeAudio.audio.pause();
         setActiveAudio(null);
         return;
@@ -222,25 +199,27 @@ const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, langu
     if (activeAudio) {
         activeAudio.audio.pause();
     }
-
-    setLoadingAudio(ayahNumber);
+    
+    setLoadingAudio(ayahNumberGlobal);
     setError(null);
-
     try {
-      const result = await textToSpeech(ayahText);
-      const audio = new Audio(result.audio);
-      
-      audio.onended = () => setActiveAudio(null);
-      audio.play().catch(err => {
-          console.error("Audio play failed:", err);
-          setError(c.errorAudio);
-          setActiveAudio(null);
-      });
+        const audio = new Audio(`https://cdn.islamic.network/quran/audio/128/ar.alafasy/${ayahNumberGlobal}.mp3`);
+        
+        audio.onended = () => setActiveAudio(null);
+        audio.onerror = () => {
+             console.error("Audio play failed for URL:", audio.src);
+             setError(c.errorAudio);
+             setActiveAudio(null);
+             setLoadingAudio(null);
+        }
 
-      setActiveAudio({ ayahNumber, audio });
+        await audio.play();
+        setActiveAudio({ ayahNumber: ayahNumberGlobal, audio });
+
     } catch (err) {
-      console.error("Failed to get audio", err);
+      console.error("Failed to play audio", err);
       setError(c.errorAudio);
+      setActiveAudio(null);
     } finally {
       setLoadingAudio(null);
     }
@@ -251,11 +230,7 @@ const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, langu
     if (!user || !detail) return;
 
     setIsSaving(detail.arabic.ayahs[index].number);
-    const textToSave = `Surah ${detail.arabic.name} (${detail.arabic.englishName}), Ayah ${detail.arabic.ayahs[index].numberInSurah}
-
-${detail.arabic.ayahs[index].text}
-
-${detail.translation.ayahs[index].text}`;
+    const textToSave = `Surah ${detail.arabic.name} (${detail.arabic.englishName}), Ayah ${detail.arabic.ayahs[index].numberInSurah}\n\n${detail.arabic.ayahs[index].text}\n\n${detail.translation.ayahs[index].text}`;
 
     try {
         await addFavorite(user.uid, textToSave);
@@ -402,10 +377,10 @@ ${detail.translation.ayahs[index].text}`;
 
   return (
     <div className="divide-y divide-border">
-      {detail.arabic.ayahs.map((_, index) => {
-        const ayahNumber = detail.arabic.ayahs[index].number;
+      {detail.arabic.ayahs.map((ayah, index) => {
+        const ayahNumber = ayah.number;
         const isHidden = hiddenAyahs[ayahNumber];
-        const arabicText = detail.arabic.ayahs[index].text;
+        const arabicText = ayah.text;
 
         const isPlaying = activeAudio?.ayahNumber === ayahNumber;
         const isLoadingAudio = loadingAudio === ayahNumber;
@@ -413,10 +388,11 @@ ${detail.translation.ayahs[index].text}`;
 
         return (
             <div key={ayahNumber} className="px-6 py-4 space-y-3 relative">
+                 {error && <Alert variant="destructive">{error}</Alert>}
                 <div className="flex justify-between items-start">
                     <p className={cn("text-2xl font-quranic text-right tracking-wide leading-relaxed flex-1", isHidden ? "opacity-0" : "opacity-100")}>{arabicText}</p>
                     <div className="flex items-center ml-4">
-                        <Button variant="ghost" size="icon" onClick={() => handlePlayAudio(arabicText, ayahNumber)} disabled={isLoadingAudio || loadingAuth}>
+                        <Button variant="ghost" size="icon" onClick={() => handlePlayAudio(ayahNumber)} disabled={isLoadingAudio}>
                             {isLoadingAudio ? <Loader className="h-5 w-5 animate-spin" /> : (isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />)}
                         </Button>
                         <Button variant="ghost" size="icon" onClick={() => toggleAyahVisibility(ayahNumber)}>
