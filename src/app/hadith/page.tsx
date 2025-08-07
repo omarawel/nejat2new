@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -217,7 +218,6 @@ export default function HadithPage() {
                             <AccordionItem value={hadith.hadithnumber.toString()} key={hadith.hadithnumber}>
                                 <AccordionTrigger className="text-left hover:no-underline">
                                     <span className="font-semibold mr-4">Hadith {hadith.hadithnumber}</span>
-                                    <span className="text-sm text-muted-foreground truncate">{hadith.text.substring(0, 50)}...</span>
                                 </AccordionTrigger>
                                 <AccordionContent className="px-4">
                                    <HadithContent hadith={hadith} collectionName={collection.metadata.name} />
