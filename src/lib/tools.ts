@@ -57,9 +57,6 @@ export const allTools = [
     { key: "sahaba", icon: "👥", de: "Sahaba", en: "Sahaba", href: "/sahaba" },
     { key: "donations", icon: "💸", de: "Spenden", en: "Donations", href: "/donations" },
     { key: "tasbih_counter", icon: "📿", de: "Tasbih Zähler", en: "Tasbih Counter", href: "/tasbih-counter" },
-    { key: "janazah", icon: "⚰️", de: "Todesfall (Janazah)", en: "Death (Janazah)", href: "/janazah" },
-    { key: "dreams_in_islam", icon: "💤", de: "Träume im Islam", en: "Dreams in Islam", href: "/dreams-in-islam" },
-    { key: "missed_fasts", icon: "🗓️", de: "Verpasste Fastentage", en: "Missed Fasts", href: "/missed-fasts" },
     { key: "types_of_salah", icon: "🕌", de: "Arten des Gebets", en: "Types of Salah", href: "/types-of-salah" },
     { key: "verse_finder", icon: "🔎", de: "Vers-Finder", en: "Verse Finder", href: "/verse-finder", type: 'pro' },
     { key: "quran_miracles", icon: "✨", de: "Wunder des Korans", en: "Miracles of the Quran", href: "/quran-miracles" },
@@ -69,5 +66,3 @@ export const allTools = [
     { key: "diary", icon: "📔", de: "Tagebuch", en: "Diary", href: "/diary"},
     { key: "islamic_library", icon: "📚", de: "Islamische Bibliothek", en: "Islamic Library", href: "/islamic-library" },
 ];
-
-
