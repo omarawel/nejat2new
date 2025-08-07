@@ -52,8 +52,10 @@ export function Footer() {
     const { language } = useLanguage();
     const [dynamicContent, setDynamicContent] = useState<FooterContent | null>(null);
     const [loading, setLoading] = useState(true);
+    const [isMounted, setIsMounted] = useState(false);
 
     useEffect(() => {
+        setIsMounted(true); // Component has mounted on the client
         getFooterContentOnce().then(data => {
             if (data) {
                 setDynamicContent(data);
@@ -66,9 +68,49 @@ export function Footer() {
     }, []);
     
     const c = dynamicContent?.[language] || staticContent[language];
-    const socialLinks = dynamicContent?.socialLinks || [];
     const copyrightText = `© ${new Date().getFullYear()} Nejat Pro. Alle Rechte vorbehalten.`;
 
+    if (!isMounted) {
+      return (
+        <footer className="bg-card text-card-foreground border-t">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                    <div className="md:col-span-2 lg:col-span-2">
+                         <Skeleton className="h-8 w-24 mb-2" />
+                         <Skeleton className="h-20 w-full max-w-md" />
+                    </div>
+                     <div className="grid grid-cols-2 gap-8 md:col-span-1 lg:col-span-2">
+                        <div>
+                             <Skeleton className="h-6 w-20 mb-4" />
+                            <ul className="space-y-2">
+                                <li><Skeleton className="h-5 w-24" /></li>
+                                <li><Skeleton className="h-5 w-20" /></li>
+                                <li><Skeleton className="h-5 w-24" /></li>
+                            </ul>
+                        </div>
+                         <div>
+                            <Skeleton className="h-6 w-20 mb-4" />
+                            <ul className="space-y-2">
+                                <li><Skeleton className="h-5 w-16" /></li>
+                                <li><Skeleton className="h-5 w-24" /></li>
+                                <li><Skeleton className="h-5 w-20" /></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                 <div className="mt-12 pt-8 border-t flex flex-col sm:flex-row justify-between items-center gap-4">
+                     <Skeleton className="h-5 w-64 order-2 sm:order-1" />
+                    <div className="flex items-center gap-4 order-1 sm:order-2">
+                         <Skeleton className="h-5 w-20" />
+                        <div className="flex items-center gap-3">
+                           <Skeleton className="h-5 w-24" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+      )
+    }
 
     return (
         <footer className="bg-card text-card-foreground border-t">
