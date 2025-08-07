@@ -1,3 +1,4 @@
+
 "use client"
 
 import { db } from "./firebase";
@@ -88,6 +89,7 @@ export const manualUpdateUserSubscriptionPlan = async (userId: string, planId: '
                 status: 'canceled',
                 updatedAt: Timestamp.now(),
                 manualUpdate: true,
+                manualUpdateType: 'cancellation'
              });
         }
         // If no subscription exists, do nothing.
@@ -103,6 +105,7 @@ export const manualUpdateUserSubscriptionPlan = async (userId: string, planId: '
         status: 'active',
         current_period_end: Timestamp.fromDate(endDate),
         manualUpdate: true,
+        manualUpdateType: `upgrade_to_${planId}`,
         updatedAt: Timestamp.now()
     };
     return setDoc(subDocRef, subscriptionData, { merge: true });
