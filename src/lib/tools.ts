@@ -22,7 +22,7 @@ export const allTools = [
     { key: "finance", icon: "💰", de: "Finanzen", en: "Finances", href: "/finances" },
     { key: "prayer_on_time", icon: "⏳", de: "Gebet pünktlich", en: "Prayer on Time", href: "/prayer-on-time" },
     { key: "wudu", icon: "💧", de: "Gebetswaschung (Wudu)", en: "Ablution (Wudu)", href: "/wudu" },
-    { key: "ghusul", icon: "🚿", de: "Ganzkörperwaschung (Ghusl)", en: "Ritual Bath (Ghusl)", href: "/ghusul" },
+    { key: "ghusul", icon: "🚿", de: "Ghusl", en: "Ritual Bath (Ghusl)", href: "/ghusul" },
     { key: "prayer_times", icon: "🌙", de: "Gebetszeiten", en: "Prayer Times", href: "/prayer-times" },
     { key: "greeting_card", icon: "💌", de: "Grußkarte", en: "Greeting Card", href: "/greeting-card", type: 'pro' },
     { key: "akhlaq", icon: "😊", de: "Gute Manieren (Akhlaq)", en: "Good Manners (Akhlaq)", href: "/akhlaq" },
