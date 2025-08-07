@@ -4,7 +4,7 @@
 import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Calendar as CalendarIcon, ArrowLeft, ArrowRight, BookOpen } from 'lucide-react';
+import { Calendar as CalendarIcon, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { Calendar as ShadCalendar } from "@/components/ui/calendar"
@@ -13,13 +13,12 @@ import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
 import DateObject from "react-date-object";
-import gregorian from "react-date-object/calendars/gregorian";
-import hijri from "react-date-object/calendars/hijri";
-import gregorian_ar from "react-date-object/locales/gregorian_ar";
-import gregorian_de from "react-date-object/locales/gregorian_de";
-import hijri_ar from "react-date-object/locales/hijri_ar";
-import hijri_de from "react-date-object/locales/hijri_de";
-import hijri_en from "react-date-object/locales/hijri_en";
+import Gregorian from "react-date-object/calendars/gregorian"
+import Islamic from "react-date-object/calendars/islamic"
+import Arabic from "react-date-object/locales/ar"
+import German from "react-date-object/locales/de"
+import English from "react-date-object/locales/en"
+
 
 const content = {
     de: {
@@ -52,8 +51,14 @@ export default function HijriCalendarPage() {
 
     const hijriDate = useMemo(() => {
         if (!selectedDate) return null;
-        return new DateObject(selectedDate).convert(hijri, language === 'de' ? hijri_de : hijri_en);
+        const locales: { [key: string]: any } = {
+          de: German,
+          en: English,
+          ar: Arabic
+        };
+        return new DateObject({ date: selectedDate, calendar: new Gregorian(), locale: locales[language] }).convert(new Islamic());
     }, [selectedDate, language]);
+
 
     const handleDateSelect = (date: Date | undefined) => {
         if (date) {
@@ -110,7 +115,7 @@ export default function HijriCalendarPage() {
                     </CardHeader>
                      <CardContent className="text-center">
                         <p className="text-8xl font-bold text-primary">{hijriDate ? hijriDate.day : '...'}</p>
-                        <p className="text-xl text-muted-foreground">{hijriDate ? hijriDate.format("DDDD") : '...'}</p>
+                        <p className="text-xl text-muted-foreground">{hijriDate ? hijriDate.format("dddd") : '...'}</p>
                         <div className="mt-8 space-y-2 text-left">
                             <div>
                                 <h3 className="font-semibold">{c.hijriDate}</h3>
@@ -127,4 +132,3 @@ export default function HijriCalendarPage() {
         </div>
     );
 }
-
