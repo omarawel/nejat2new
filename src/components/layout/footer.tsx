@@ -68,6 +68,7 @@ export function Footer() {
     }, []);
     
     const c = dynamicContent?.[language] || staticContent[language];
+    const socialLinks = dynamicContent?.socialLinks || [];
     const copyrightText = `© ${new Date().getFullYear()} Nejat Pro. Alle Rechte vorbehalten.`;
 
     if (!isMounted) {
