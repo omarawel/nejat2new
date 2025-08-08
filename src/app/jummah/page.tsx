@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -16,25 +17,25 @@ const content = {
                 icon: Star,
                 title: "Die Bedeutung & Tugenden des Jumu'ah",
                 points: [
-                    "**Ein wöchentliches Fest:** Der Prophet (ﷺ) beschrieb den Freitag als einen 'Eid' (Festtag) für die Muslime.",
-                    "**Sündenvergebung:** 'Wer am Freitag die Ganzkörperwaschung (Ghusl) vollzieht, sich bestmöglich reinigt, sein Haar ölt, Parfüm benutzt, dann zur Moschee geht, nicht zwischen zwei Personen drängt, so viele Gebete verrichtet, wie für ihn bestimmt sind, und schweigt, während der Imam predigt, dem werden seine Sünden zwischen diesem und dem letzten Freitag vergeben.' (Bukhari)",
-                    "**Eine Stunde der Erhörung:** Am Freitag gibt es eine Stunde, in der Allah die Bittgebete Seines Dieners erhört, wenn dieser im Gebet steht und um etwas Gutes bittet.",
+                    "Ein wöchentliches Fest: Der Prophet (ﷺ) beschrieb den Freitag als einen 'Eid' (Festtag) für die Muslime.",
+                    "Sündenvergebung: 'Wer am Freitag die Ganzkörperwaschung (Ghusl) vollzieht, sich bestmöglich reinigt, sein Haar ölt, Parfüm benutzt, dann zur Moschee geht, nicht zwischen zwei Personen drängt, so viele Gebete verrichtet, wie für ihn bestimmt sind, und schweigt, während der Imam predigt, dem werden seine Sünden zwischen diesem und dem letzten Freitag vergeben.' (Bukhari)",
+                    "Eine Stunde der Erhörung: Am Freitag gibt es eine Stunde, in der Allah die Bittgebete Seines Dieners erhört, wenn dieser im Gebet steht und um etwas Gutes bittet.",
                 ]
             },
             {
                 icon: Droplets,
                 title: "Etikette & empfohlene Handlungen (Sunan)",
                 points: [
-                    "**Ghusl vollziehen:** Die Ganzkörperwaschung ist eine stark empfohlene Sunnah.",
-                    "**Saubere & beste Kleidung:** Ziehe deine beste und sauberste Kleidung an.",
-                    "**Parfüm (für Männer):** Benutze einen angenehmen, alkoholfreien Duft.",
-                    "**Miswak benutzen:** Reinige deine Zähne vor dem Gebet.",
-                    "**Früh zur Moschee gehen:** Für jeden Schritt zur Moschee gibt es eine große Belohnung.",
-                    "**Sura Al-Kahf lesen:** Es wird empfohlen, in der Nacht zum Freitag oder am Freitag selbst die Sure Al-Kahf zu rezitieren.",
-                    "**Vermeiden, über die Köpfe der Leute zu steigen:** Finde einen Platz, ohne andere zu stören.",
-                    "**Nafl-Gebete verrichten:** Bete freiwillige Gebete, bis der Imam die Kanzel betritt.",
-                    "**Schweigend der Khutbah zuhören:** Das Sprechen während der Predigt des Imams ist verboten und mindert den Lohn des Gebets.",
-                    "**Vermehrte Segenswünsche (Salawat) auf den Propheten (ﷺ):** Vermehre am Freitag die Segenswünsche auf den Propheten."
+                    "Ghusl vollziehen: Die Ganzkörperwaschung ist eine stark empfohlene Sunnah.",
+                    "Saubere & beste Kleidung: Ziehe deine beste und sauberste Kleidung an.",
+                    "Parfüm (für Männer): Benutze einen angenehmen, alkoholfreien Duft.",
+                    "Miswak benutzen: Reinige deine Zähne vor dem Gebet.",
+                    "Früh zur Moschee gehen: Für jeden Schritt zur Moschee gibt es eine große Belohnung.",
+                    "Sura Al-Kahf lesen: Es wird empfohlen, in der Nacht zum Freitag oder am Freitag selbst die Sure Al-Kahf zu rezitieren.",
+                    "Vermeiden, über die Köpfe der Leute zu steigen: Finde einen Platz, ohne andere zu stören.",
+                    "Nafl-Gebete verrichten: Bete freiwillige Gebete, bis der Imam die Kanzel betritt.",
+                    "Schweigend der Khutbah zuhören: Das Sprechen während der Predigt des Imams ist verboten und mindert den Lohn des Gebets.",
+                    "Vermehrte Segenswünsche (Salawat) auf den Propheten (ﷺ): Vermehre am Freitag die Segenswünsche auf den Propheten."
                 ]
             },
             {
@@ -58,25 +59,25 @@ const content = {
                 icon: Star,
                 title: "The Importance & Virtues of Jumu'ah",
                 points: [
-                    "**A Weekly Festival:** The Prophet (ﷺ) described Friday as an 'Eid' (festival) for Muslims.",
-                    "**Expiation of Sins:** 'Whoever takes a bath on Friday, purifies himself as much as he can, then uses his (hair) oil or perfumes himself with the scent of his house, then proceeds (for the Jumu`ah prayer) and does not separate two persons, and then prays as much as is written for him and remains silent while the Imam is delivering the sermon, his sins between the present and the last Friday will be forgiven.' (Bukhari)",
-                    "**An Hour of Acceptance:** 'On Friday there is an hour when, if a Muslim happens to pray at that time and ask Allah for something good, He will give it to him.'",
+                    "A Weekly Festival: The Prophet (ﷺ) described Friday as an 'Eid' (festival) for Muslims.",
+                    "Expiation of Sins: 'Whoever takes a bath on Friday, purifies himself as much as he can, then uses his (hair) oil or perfumes himself with the scent of his house, then proceeds (for the Jumu`ah prayer) and does not separate two persons, and then prays as much as is written for him and remains silent while the Imam is delivering the sermon, his sins between the present and the last Friday will be forgiven.' (Bukhari)",
+                    "An Hour of Acceptance: 'On Friday there is an hour when, if a Muslim happens to pray at that time and ask Allah for something good, He will give it to him.'",
                 ]
             },
             {
                 icon: Droplets,
                 title: "Etiquette & Recommended Acts (Sunan)",
                 points: [
-                    "**Performing Ghusl:** The full ritual bath is a highly recommended Sunnah.",
-                    "**Clean & Best Clothes:** Wear your best and cleanest clothes.",
-                    "**Perfume (for men):** Use a pleasant, non-alcoholic scent.",
-                    "**Using Miswak:** Clean your teeth before the prayer.",
-                    "**Going Early to the Mosque:** There is a great reward for every step taken towards the mosque.",
-                    "**Reading Surah Al-Kahf:** It is recommended to recite Surah Al-Kahf on the night of Friday or on Friday itself.",
-                    "**Avoid Stepping Over People:** Find a spot without disturbing others.",
-                    "**Performing Nafl Prayers:** Pray voluntary prayers until the Imam ascends the pulpit.",
-                    "**Listening Silently to the Khutbah:** Speaking during the Imam's sermon is forbidden and diminishes the reward of the prayer.",
-                    "**Increasing Blessings (Salawat) on the Prophet (ﷺ):** Increase the sending of blessings upon the Prophet on Friday."
+                    "Performing Ghusl: The full ritual bath is a highly recommended Sunnah.",
+                    "Clean & Best Clothes: Wear your best and cleanest clothes.",
+                    "Perfume (for men): Use a pleasant, non-alcoholic scent.",
+                    "Using Miswak: Clean your teeth before the prayer.",
+                    "Going Early to the Mosque: There is a great reward for every step taken towards the mosque.",
+                    "Reading Surah Al-Kahf: It is recommended to recite Surah Al-Kahf on the night of Friday or on Friday itself.",
+                    "Avoid Stepping Over People: Find a spot without disturbing others.",
+                    "Performing Nafl Prayers: Pray voluntary prayers until the Imam ascends the pulpit.",
+                    "Listening Silently to the Khutbah: Speaking during the Imam's sermon is forbidden and diminishes the reward of the prayer.",
+                    "Increasing Blessings (Salawat) on the Prophet (ﷺ): Increase the sending of blessings upon the Prophet on Friday."
                 ]
             },
             {
@@ -124,7 +125,7 @@ export default function JummahPage() {
                             {section.points && (
                                 <ul className="list-disc list-inside space-y-3">
                                     {section.points.map((point, pIndex) => (
-                                        <li key={pIndex} className="text-muted-foreground" dangerouslySetInnerHTML={{ __html: point }}></li>
+                                        <li key={pIndex} className="text-muted-foreground">{point}</li>
                                     ))}
                                 </ul>
                             )}
