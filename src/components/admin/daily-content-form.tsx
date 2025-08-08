@@ -5,19 +5,24 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Calendar as CalendarIcon, Loader2 } from 'lucide-react';
 import { addDailyContent, updateDailyContent, type DailyContentItem, type DailyContentType } from '@/lib/daily-content';
 import { ScrollArea } from '../ui/scroll-area';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { Calendar } from '../ui/calendar';
+import { Timestamp } from 'firebase/firestore';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
-  text_de: z.string().min(1, 'German text is required.'),
-  text_en: z.string().min(1, 'English text is required.'),
+  publishDate: z.date({ required_error: "A publish date is required."}),
+  text_de: z.string().optional(),
+  text_en: z.string().optional(),
   arabic: z.string().optional(),
   surah_de: z.string().optional(),
   surah_en: z.string().optional(),
@@ -30,6 +35,9 @@ const formSchema = z.object({
   content_en: z.string().optional(),
   source_de: z.string().optional(),
   source_en: z.string().optional(),
+}).refine(data => data.text_de || data.text_en || data.content_de || data.content_en, {
+    message: "At least one text or content field must be filled.",
+    path: ['text_de'] // you can pick any field here
 });
 
 interface DailyContentFormProps {
@@ -45,6 +53,7 @@ export function DailyContentForm({ contentType, contentItem, onFinished }: Daily
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
+            publishDate: contentItem?.publishDate?.toDate() || new Date(),
             text_de: contentItem?.text_de || "",
             text_en: contentItem?.text_en || "",
             arabic: contentItem?.arabic || "",
@@ -66,20 +75,8 @@ export function DailyContentForm({ contentType, contentItem, onFinished }: Daily
        setIsSubmitting(true);
        try {
            const dataToSave = {
-                text_de: values.text_de,
-                text_en: values.text_en,
-                ...(values.arabic && { arabic: values.arabic }),
-                ...(values.surah_de && { surah_de: values.surah_de }),
-                ...(values.surah_en && { surah_en: values.surah_en }),
-                ...(values.reference && { reference: values.reference }),
-                ...(values.author_de && { author_de: values.author_de }),
-                ...(values.author_en && { author_en: values.author_en }),
-                ...(values.title_de && { title_de: values.title_de }),
-                ...(values.title_en && { title_en: values.title_en }),
-                ...(values.content_de && { content_de: values.content_de }),
-                ...(values.content_en && { content_en: values.content_en }),
-                ...(values.source_de && { source_de: values.source_de }),
-                ...(values.source_en && { source_en: values.source_en }),
+                ...values,
+                publishDate: Timestamp.fromDate(values.publishDate),
            };
 
            if (contentItem) {
@@ -139,6 +136,47 @@ export function DailyContentForm({ contentType, contentItem, onFinished }: Daily
         <Form {...form}>
             <ScrollArea className="h-[70vh] pr-6">
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                     <FormField
+                        control={form.control}
+                        name="publishDate"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-col">
+                            <FormLabel>Publish Date</FormLabel>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                <FormControl>
+                                    <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                        "w-full pl-3 text-left font-normal",
+                                        !field.value && "text-muted-foreground"
+                                    )}
+                                    >
+                                    {field.value ? (
+                                        format(field.value, "PPP")
+                                    ) : (
+                                        <span>Pick a date</span>
+                                    )}
+                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                    </Button>
+                                </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar
+                                    mode="single"
+                                    selected={field.value}
+                                    onSelect={field.onChange}
+                                    disabled={(date) =>
+                                        date < new Date(new Date().setDate(new Date().getDate() - 1)) // disable past dates
+                                    }
+                                    initialFocus
+                                />
+                                </PopoverContent>
+                            </Popover>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
                     {renderFields()}
                     <Button type="submit" className="w-full !mt-6" disabled={isSubmitting}>
                         {isSubmitting ? (

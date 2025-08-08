@@ -14,7 +14,7 @@ import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { Logo } from '@/components/icons';
-import { getDailyContent, type DailyContentItem } from '@/lib/daily-content';
+import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
 
 
 const content = {
@@ -48,14 +48,6 @@ const content = {
     }
 }
 
-const getDailyIndex = (arrayLength: number) => {
-    if (arrayLength === 0) return 0;
-    const today = new Date();
-    const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
-    return dayOfYear % arrayLength;
-};
-
-
 export default function IslamicQuotesPage() {
     const { language } = useLanguage();
     const c = content[language];
@@ -67,20 +59,17 @@ export default function IslamicQuotesPage() {
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
 
-    const selectDailyQuote = useCallback((items: DailyContentItem[]) => {
-        const dailyIndex = getDailyIndex(items.length);
-        setQuote(items[dailyIndex]);
+    const fetchQuote = useCallback(() => {
+        setLoading(true);
+        getTodaysContent('quote').then(item => {
+            setQuote(item);
+            setLoading(false);
+        });
     }, []);
 
     useEffect(() => {
-        const unsubscribe = getDailyContent('quote', (items) => {
-            if (items.length > 0) {
-                selectDailyQuote(items);
-            }
-            setLoading(false);
-        });
-        return () => unsubscribe();
-    }, [selectDailyQuote]);
+        fetchQuote();
+    }, [fetchQuote]);
 
     const showLoginToast = () => {
         toast({
@@ -172,7 +161,7 @@ export default function IslamicQuotesPage() {
                                     <p className="text-xl md:text-2xl leading-relaxed text-foreground/90">&quot;{language === 'de' ? quote.text_de : quote.text_en}&quot;</p>
                                     <footer className="text-base text-muted-foreground">- {language === 'de' ? quote.author_de : quote.author_en}</footer>
                                 </blockquote>
-                            ) : <p className="text-muted-foreground">{c.noContent}</p>}
+                            ) :  <p className="text-muted-foreground">{c.noContent}</p>}
                         </div>
                     </CardContent>
                     <CardFooter className="justify-center p-2">
@@ -186,7 +175,7 @@ export default function IslamicQuotesPage() {
                 </Card>
                 
                 <div className="w-full mt-4 grid grid-cols-4 gap-2">
-                    <Button variant="outline" aria-label="New Quote" onClick={() => getDailyContent('quote', (items) => selectDailyQuote(items))}>
+                    <Button variant="outline" aria-label="New Quote" onClick={fetchQuote}>
                         <RefreshCw className="h-5 w-5" />
                     </Button>
                     <Button variant="outline" aria-label="Share" onClick={handleShare}>

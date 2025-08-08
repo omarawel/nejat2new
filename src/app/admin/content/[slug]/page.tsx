@@ -6,7 +6,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowLeft, PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { Loader2, ArrowLeft, PlusCircle, Edit, Trash2, Calendar } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
@@ -17,13 +17,15 @@ import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { getDailyContent, deleteDailyContent, DailyContentItem, DailyContentType } from '@/lib/daily-content';
 import { DailyContentForm } from '@/components/admin/daily-content-form';
+import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 
 const contentTypes: DailyContentType[] = ['verse', 'hadith', 'prophet-post', 'quote'];
 
 const content = {
     de: {
         title: "Tägliche Inhalte verwalten",
-        description: "Verwalte den Vers des Tages, Hadith des Tages und andere tägliche Beiträge.",
+        description: "Plane den Vers des Tages, Hadith des Tages und andere tägliche Beiträge im Voraus.",
         backToDashboard: "Zurück zum Admin Dashboard",
         accessDenied: "Zugriff verweigert",
         noAccess: "Du hast keine Berechtigung, auf diese Seite zuzugreifen.",
@@ -38,6 +40,7 @@ const content = {
         confirm: "Bestätigen",
         itemDeleted: "Eintrag gelöscht.",
         errorDeleting: "Fehler beim Löschen des Eintrags.",
+        publishDate: "Veröffentlichungsdatum",
         tabs: {
             verse: "Vers des Tages",
             hadith: "Hadith des Tages",
@@ -47,7 +50,7 @@ const content = {
     },
     en: {
         title: "Manage Daily Content",
-        description: "Manage the Verse of the Day, Hadith of the Day, and other daily posts.",
+        description: "Schedule the Verse of the Day, Hadith of the Day, and other daily posts in advance.",
         backToDashboard: "Back to Admin Dashboard",
         accessDenied: "Access Denied",
         noAccess: "You do not have permission to access this page.",
@@ -62,6 +65,7 @@ const content = {
         confirm: "Confirm",
         itemDeleted: "Item deleted.",
         errorDeleting: "Error deleting item.",
+        publishDate: "Publish Date",
         tabs: {
             verse: "Verse of the Day",
             hadith: "Hadith of the Day",
@@ -167,8 +171,14 @@ export default function AdminDailyContentPage() {
                                 <CardContent>
                                     <div className="space-y-4">
                                         {contentState[type].length > 0 ? contentState[type].map(item => (
-                                            <div key={item.id} className="border p-4 rounded-md flex justify-between items-start">
-                                                <p className="text-muted-foreground text-sm line-clamp-3 pr-4">{item.text_en || item.content_en}</p>
+                                            <div key={item.id} className="border p-4 rounded-md flex justify-between items-start gap-4">
+                                                <div>
+                                                    <p className="text-muted-foreground text-sm line-clamp-3 pr-4">{item.text_en || item.content_en}</p>
+                                                    <p className="text-xs text-primary font-semibold flex items-center gap-1 mt-2">
+                                                        <Calendar className="h-3 w-3" />
+                                                        {format(item.publishDate.toDate(), 'PPP', { locale: language === 'de' ? de : enUS })}
+                                                    </p>
+                                                </div>
                                                 <div className="flex gap-2">
                                                     <Button variant="ghost" size="icon" onClick={() => handleOpenForm(type, item)}><Edit className="h-4 w-4"/></Button>
                                                     <AlertDialog>

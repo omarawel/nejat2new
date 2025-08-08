@@ -14,7 +14,7 @@ import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { Moon } from 'lucide-react';
-import { getDailyContent, type DailyContentItem } from '@/lib/daily-content';
+import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
 
 const content = {
     de: {
@@ -49,14 +49,6 @@ const content = {
     }
 }
 
-const getDailyIndex = (arrayLength: number) => {
-    if (arrayLength === 0) return 0;
-    const today = new Date();
-    const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
-    return dayOfYear % arrayLength;
-};
-
-
 export default function VerseOfTheDayPage() {
     const { language } = useLanguage();
     const c = content[language];
@@ -69,14 +61,10 @@ export default function VerseOfTheDayPage() {
     const postcardRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const unsubscribe = getDailyContent('verse', (items) => {
-            if (items.length > 0) {
-                const dailyIndex = getDailyIndex(items.length);
-                setVerse(items[dailyIndex]);
-            }
+        getTodaysContent('verse').then(item => {
+            setVerse(item);
             setLoading(false);
         });
-        return () => unsubscribe();
     }, []);
 
     const showLoginToast = () => {
