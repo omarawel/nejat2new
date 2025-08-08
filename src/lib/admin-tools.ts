@@ -38,6 +38,12 @@ export const allAdminTools: AdminTool[] = [
         href: "/admin/donations"
     },
     {
+        key: "khutbah_of_week",
+        name: "Khutbah of the Week",
+        description: "Manage the weekly sermon.",
+        href: "/admin/khutbah"
+    },
+    {
         key: "quran_wonders",
         name: "Quran Wonders Content",
         description: "Content for the Quran Wonders page.",
@@ -108,12 +114,6 @@ export const allAdminTools: AdminTool[] = [
         name: "Tagebuch Content",
         description: "Manage diary entries or related content.",
         href: "/admin/content/diary"
-    },
-    {
-        key: "khutbah_of_week",
-        name: "Khutbah of the Week",
-        description: "Manage the weekly sermon.",
-        href: "/admin/content/khutbah"
     },
     {
         key: "footer_management",
