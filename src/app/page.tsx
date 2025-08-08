@@ -104,10 +104,6 @@ export default function Home() {
       <section className="mt-16 w-full max-w-4xl mx-auto">
         <HadithOfTheDayCard />
       </section>
-
-      <section className="mt-16 w-full max-w-4xl mx-auto">
-        <AdBanner slotId="homepage-bottom" />
-      </section>
       
        <section className="mt-16 w-full max-w-4xl mx-auto">
         <Card className="bg-transparent border-2 border-primary/20 shadow-xl">
@@ -128,6 +124,10 @@ export default function Home() {
               </Button>
           </CardContent>
         </Card>
+      </section>
+
+      <section className="mt-16 w-full max-w-4xl mx-auto">
+        <AdBanner slotId="homepage-bottom" />
       </section>
 
       <section className="mt-16 w-full max-w-4xl mx-auto">

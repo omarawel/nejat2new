@@ -4,9 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Play, Pause, Loader2, BrainCircuit } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
-import { useState, useRef, useEffect } from 'react';
 import {
-  Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
@@ -16,6 +14,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { canAccessFeature } from '@/lib/user-usage';
 import { useToast } from '@/hooks/use-toast';
+import { AzanInteractivePlayer } from '@/components/azan/AzanInteractivePlayer';
 
 export const metadata: Metadata = {
     title: 'Adhan & Iqamah: The Call to Prayer',

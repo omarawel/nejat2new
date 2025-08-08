@@ -1,13 +1,9 @@
 import { Metadata } from 'next';
-import { useEffect, useState, useCallback, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, LocateFixed, AlertTriangle, Loader2, CheckCircle, Navigation, Camera } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { cn } from '@/lib/utils';
-import { useToast } from '@/hooks/use-toast';
+import CompassInteractive from '@/components/compass/CompassInteractive';
 
 export const metadata: Metadata = {
     title: 'Qibla Compass',
