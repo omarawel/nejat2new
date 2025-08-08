@@ -1,4 +1,3 @@
-
 import { MetadataRoute } from 'next'
  
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -58,6 +57,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/verse-of-the-day',
     '/quranic-emotion',
     '/janazah',
+    '/jummah',
     '/prophet-post-of-the-day',
     '/prophetic-medicine',
     '/quran-miracles',
