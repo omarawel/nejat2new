@@ -21,7 +21,9 @@ const staticContent = {
         privacy: "Datenschutz",
         imprint: "Impressum",
         followUs: "Folge uns",
-        copyright: `© ${new Date().getFullYear()} Nejat Pro. Alle Rechte vorbehalten.`
+        copyright: `© ${new Date().getFullYear()} Nejat Pro. Alle Rechte vorbehalten.`,
+        blog: "Blog",
+        ambassador: "Ambassador",
     },
     en: {
         description: "Explore a comprehensive suite of tools for your spiritual journey: Quran and Hadith collections, a memorization tool, a Zakat calculator, and AI-powered features like a Dua generator and a scholar to answer your questions.",
@@ -34,7 +36,9 @@ const staticContent = {
         privacy: "Privacy",
         imprint: "Imprint",
         followUs: "Follow Us",
-        copyright: `© ${new Date().getFullYear()} Nejat Pro. All rights reserved.`
+        copyright: `© ${new Date().getFullYear()} Nejat Pro. All rights reserved.`,
+        blog: "Blog",
+        ambassador: "Ambassador",
     }
 }
 
@@ -68,6 +72,7 @@ export function Footer() {
     }, []);
     
     const c = dynamicContent?.[language] || staticContent[language];
+    const s = staticContent[language]; // for new static fields
     const socialLinks = dynamicContent?.socialLinks || [];
     const copyrightText = `© ${new Date().getFullYear()} Nejat Pro. Alle Rechte vorbehalten.`;
 
@@ -135,6 +140,8 @@ export function Footer() {
                                 <li><Link href="/about" className="text-muted-foreground hover:text-primary">{c.about}</Link></li>
                                 <li><Link href="/contact" className="text-muted-foreground hover:text-primary">{c.contact}</Link></li>
                                 <li><Link href="/support" className="text-muted-foreground hover:text-primary">{c.support}</Link></li>
+                                <li><Link href="/blog" className="text-muted-foreground hover:text-primary">{s.blog}</Link></li>
+                                <li><Link href="/ambassador" className="text-muted-foreground hover:text-primary">{s.ambassador}</Link></li>
                             </ul>
                         </div>
                          <div>

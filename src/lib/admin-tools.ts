@@ -32,6 +32,12 @@ export const allAdminTools: AdminTool[] = [
         href: "/admin/ads"
     },
     {
+        key: 'blog_management',
+        name: 'Blog Management',
+        description: 'Write, edit, and manage blog posts.',
+        href: '/admin/blog',
+    },
+    {
         key: "donation_projects",
         name: "Donation Page",
         description: "Manage the content of the donations page.",
