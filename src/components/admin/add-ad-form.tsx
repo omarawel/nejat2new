@@ -28,8 +28,8 @@ const adPlacements = [
 
 const content = {
     de: {
-        titleLabel: "Titel",
-        descriptionLabel: "Beschreibung",
+        titleLabel: "Titel (optional)",
+        descriptionLabel: "Beschreibung (optional)",
         slotIdsLabel: "Platzierungen (Slot IDs)",
         linkUrlLabel: "Link URL",
         actionButtonLabel: "Aktions-Button Text",
@@ -46,8 +46,8 @@ const content = {
         errorUpdating: "Fehler beim Aktualisieren der Anzeige",
     },
     en: {
-        titleLabel: "Title",
-        descriptionLabel: "Description",
+        titleLabel: "Title (optional)",
+        descriptionLabel: "Description (optional)",
         slotIdsLabel: "Placements (Slot IDs)",
         linkUrlLabel: "Link URL",
         actionButtonLabel: "Action Button Text",
@@ -66,13 +66,16 @@ const content = {
 }
 
 const formSchema = z.object({
-  title: z.string().min(1, "Title is required."),
+  title: z.string().optional(),
   description: z.string().optional(),
   slotIds: z.array(z.string()).min(1, "At least one placement is required."),
   linkUrl: z.string().url({ message: "Please enter a valid URL." }),
   actionButtonText: z.string().min(1, "Button text is required."),
-  imageUrl: z.string().url("A valid image URL is required."),
-  videoUrl: z.string().url().optional().or(z.literal('')),
+  imageUrl: z.string().url("A valid image URL is required if no video is provided.").optional().or(z.literal('')),
+  videoUrl: z.string().url("A valid video URL is required if no image is provided.").optional().or(z.literal('')),
+}).refine(data => data.imageUrl || data.videoUrl, {
+    message: "Either an Image URL or a Video URL must be provided.",
+    path: ["imageUrl"],
 });
 
 
@@ -108,7 +111,7 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
                type: values.videoUrl ? 'video' : 'image',
            } as Omit<Ad, 'id' | 'createdAt'>;
 
-           if (ad) {
+           if (ad && ad.id) {
                await updateAd(ad.id, adData);
                toast({ title: c.adUpdated });
            } else {
