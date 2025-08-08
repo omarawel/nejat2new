@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useEffect, useState } from 'react';
@@ -54,10 +55,14 @@ export default function SystemSettingsPage() {
             return;
         }
 
-        isAdmin(user.uid).then(isAdm => {
+        const checkAdmin = async () => {
+            const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             setLoading(false);
-        });
+        };
+        
+        checkAdmin();
+
     }, [user, loadingAuth, router]);
 
     if (loadingAuth || loading) {

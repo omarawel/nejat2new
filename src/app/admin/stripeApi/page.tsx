@@ -76,18 +76,25 @@ export default function StripeApiPage() {
             return;
         }
 
-        isAdmin(user.uid).then(isAdm => {
+        const checkAdminAndFetchData = async () => {
+            const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if (isAdm) {
                  const unsubscribe = getSubscriptionPlans((plans) => {
                     setPlans(plans);
                     setLoading(false);
                 });
-                return () => unsubscribe();
+                return unsubscribe;
             } else {
                 setLoading(false);
+                return () => {};
             }
-        });
+        };
+
+        const unsubscribePromise = checkAdminAndFetchData();
+        return () => {
+             unsubscribePromise.then(unsub => unsub()).catch(err => console.error("Failed to unsubscribe", err));
+        }
     }, [user, loadingAuth, router]);
 
     const handleOpenForm = (plan: SubscriptionPlan) => {

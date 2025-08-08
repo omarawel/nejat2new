@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useEffect, useState } from 'react';
@@ -85,7 +86,8 @@ export default function AdminFooterPage() {
             return;
         }
 
-        isAdmin(user.uid).then(isAdm => {
+        const checkAdminAndFetchData = async () => {
+            const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if (isAdm) {
                  const unsubscribe = getFooterContent((data) => {
@@ -94,11 +96,17 @@ export default function AdminFooterPage() {
                     }
                     setLoading(false);
                 });
-                return () => unsubscribe();
+                return unsubscribe;
             } else {
                 setLoading(false);
+                return () => {};
             }
-        });
+        };
+
+        const unsubscribePromise = checkAdminAndFetchData();
+        return () => {
+            unsubscribePromise.then(unsub => unsub()).catch(err => console.error("Failed to unsubscribe", err));
+        }
     }, [user, loadingAuth, router]);
 
     const handleInputChange = (lang: 'de' | 'en', field: string, value: string) => {

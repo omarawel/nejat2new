@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useEffect, useState } from 'react';
@@ -92,26 +93,36 @@ export default function AdminUsersPage() {
     const [updatingUsers, setUpdatingUsers] = useState<string[]>([]);
     
     useEffect(() => {
-        if (loadingAuth) return;
+        if (loadingAuth) {
+            return;
+        }
         if (!user) {
             router.push('/login');
             return;
         }
 
-        isAdmin(user.uid).then(isAdm => {
+        const checkAdminAndFetchData = async () => {
+            const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if (isAdm) {
-                 const unsubUsers = getUsers(setUsers);
-                 const unsubPlans = getSubscriptionPlans(setPlans);
-                 setLoading(false);
-                 return () => {
-                     unsubUsers();
-                     unsubPlans();
-                 };
+                const unsubUsers = getUsers(setUsers);
+                const unsubPlans = getSubscriptionPlans(setPlans);
+                setLoading(false);
+                return () => {
+                    unsubUsers();
+                    unsubPlans();
+                };
             } else {
                 setLoading(false);
+                return () => {}; // Return an empty unsubscribe function
             }
-        });
+        };
+
+        const unsubscribePromise = checkAdminAndFetchData();
+
+        return () => {
+            unsubscribePromise.then(unsub => unsub()).catch(err => console.error("Failed to unsubscribe", err));
+        };
     }, [user, loadingAuth, router]);
     
     const handleTogglePlan = async (targetUser: UserProfile, plan: PlanKey) => {

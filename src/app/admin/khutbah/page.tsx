@@ -53,17 +53,24 @@ export default function AdminKhutbahPage() {
             return;
         }
 
-        isAdmin(user.uid).then(isAdm => {
+        const checkAdminAndFetchData = async () => {
+            const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if (isAdm) {
-                getWeeklyKhutbahOnce().then(data => {
+                try {
+                    const data = await getWeeklyKhutbahOnce();
                     setKhutbah(data);
+                } catch(e) {
+                    console.error("Failed to fetch khutbah", e);
+                } finally {
                     setLoadingData(false);
-                });
+                }
             } else {
                 setLoadingData(false);
             }
-        });
+        };
+
+        checkAdminAndFetchData();
     }, [user, loadingAuth, router]);
 
 

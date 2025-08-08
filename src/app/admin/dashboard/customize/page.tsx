@@ -68,18 +68,26 @@ export default function CustomizeAdminDashboardPage() {
             return;
         }
 
-        isAdmin(user.uid).then(isAdm => {
+        const checkAdminAndLoadDashboard = async () => {
+            const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if(isAdm) {
                 const unsubscribe = getUserDashboard(user.uid, (config) => {
                     setSelectedTools(config?.selectedTools || []);
                     setLoadingSettings(false);
                 }, true); // Use isAdmin flag
-                return () => unsubscribe();
+                return unsubscribe;
             } else {
                 setLoadingSettings(false);
+                return () => {}; // Return an empty unsubscribe function
             }
-        });
+        };
+
+        const unsubscribePromise = checkAdminAndLoadDashboard();
+        
+        return () => {
+            unsubscribePromise.then(unsub => unsub()).catch(err => console.error("Failed to unsubscribe", err));
+        };
     }, [user, loadingAuth, router]);
     
     const handleToggleTool = (toolKey: string) => {
