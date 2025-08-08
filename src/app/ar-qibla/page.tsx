@@ -1,4 +1,4 @@
-import { Metadata } from 'next';
+
 "use client"
 
 import { useEffect, useState, useRef, useCallback } from 'react';
@@ -10,10 +10,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
-export const metadata: Metadata = {
-    title: 'AR Qibla Finder',
-    description: 'Use our Augmented Reality Qibla finder to see the direction of the Kaaba in Mecca using your device\'s camera. Accurate and easy to use.',
-}
+
 
 const content = {
     de: {

@@ -104,7 +104,6 @@ export default function AmbassadorPage() {
     
     useEffect(() => {
         if(user) {
-            form.setValue('email', user.email || '');
             const nameParts = user.displayName?.split(' ') || [];
             form.setValue('firstName', nameParts[0] || '');
             form.setValue('lastName', nameParts.slice(1).join(' ') || '');
@@ -195,7 +194,7 @@ export default function AmbassadorPage() {
                         <FormField control={form.control} name="firstName" render={({ field }) => ( <FormItem><FormLabel>{c.firstName}</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
                         <FormField control={form.control} name="lastName" render={({ field }) => ( <FormItem><FormLabel>{c.lastName}</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
                     </div>
-                     <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>{c.email}</FormLabel><FormControl><Input type="email" {...field} disabled={!!user} /></FormControl><FormMessage /></FormItem> )} />
+                     <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>{c.email}</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     <FormField control={form.control} name="why" render={({ field }) => ( <FormItem><FormLabel>{c.why}</FormLabel><FormControl><textarea className="w-full p-2 border rounded-md" placeholder={c.whyPlaceholder} {...field} rows={4}></textarea></FormControl><FormMessage /></FormItem> )} />
 
                     <div>
@@ -247,5 +246,3 @@ export default function AmbassadorPage() {
         </div>
     );
 }
-
-    
