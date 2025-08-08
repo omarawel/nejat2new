@@ -98,38 +98,20 @@ export default function HadithPage() {
     const { language } = useLanguage();
     const c = content[language];
     
-    const [editions, setEditions] = useState<EditionInfo[]>([]);
-    const [selectedEdition, setSelectedEdition] = useState('eng-bukhari');
     const [collection, setCollection] = useState<HadithCollection | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [filter, setFilter] = useState('');
     
     useEffect(() => {
-        const fetchEditions = async () => {
-            try {
-                const response = await fetch('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions.json');
-                const data = await response.json();
-                const englishEditions = Object.values(data).filter((e: any) => e.language === 'en') as EditionInfo[];
-                setEditions(englishEditions);
-            } catch (err) {
-                 console.error("Failed to fetch editions:", err);
-            }
-        };
-        fetchEditions();
-    }, []);
-
-    useEffect(() => {
         const fetchHadithCollection = async () => {
-            if (!selectedEdition) return;
-
             setLoading(true);
             setError(null);
             setCollection(null);
             setFilter('');
 
             try {
-                const response = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${selectedEdition}.json`);
+                const response = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-bukhari.json`);
                 if (!response.ok) {
                     throw new Error(c.errorLoading);
                 }
@@ -143,7 +125,7 @@ export default function HadithPage() {
         };
 
         fetchHadithCollection();
-    }, [selectedEdition, c.errorLoading]);
+    }, [c.errorLoading]);
 
     const filteredHadiths = useMemo(() => {
         if (!collection) return [];
@@ -224,20 +206,7 @@ export default function HadithPage() {
               </AlertDescription>
             </Alert>
 
-             <div className="max-w-xl mx-auto mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <div>
-                    <Label htmlFor="collection-select">{c.chooseCollection}</Label>
-                    <Select value={selectedEdition} onValueChange={setSelectedEdition}>
-                        <SelectTrigger id="collection-select">
-                            <SelectValue placeholder="Select a collection" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {editions.map(e => (
-                                <SelectItem key={e.name} value={e.name}>{e.collection[0].name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                 </div>
+             <div className="max-w-xl mx-auto mb-8">
                  <div>
                      <Label htmlFor="search-input">{c.searchCollection}</Label>
                     <Input 
