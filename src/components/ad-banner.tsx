@@ -18,18 +18,20 @@ interface AdBannerProps {
   className?: string;
 }
 
-const transformDropboxUrl = (url?: string): string | undefined => {
-    if (!url) return undefined;
+const transformDropboxUrl = (url?: string): string => {
+    if (!url) return "https://placehold.co/100x50.png"; // Return a placeholder if no URL
     try {
         const urlObject = new URL(url);
+        // Handle www.dropbox.com?dl=0 links
         if (urlObject.hostname.includes('dropbox.com')) {
-            urlObject.searchParams.set('raw', '1');
+             urlObject.searchParams.set('raw', '1');
             return urlObject.toString();
         }
+        // Handle dl.dropboxusercontent.com links (already direct)
         return url;
     } catch (e) {
         console.error("Invalid URL for transformation:", url);
-        return url;
+        return url; // Return original URL if it's invalid
     }
 };
 
@@ -68,14 +70,6 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
         // If user is not logged in, or has no ad-free plan, fetch and show the ad
         setShouldShowAd(true);
         const unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
-          if (fetchedAd) {
-              if (fetchedAd.imageUrl) {
-                fetchedAd.imageUrl = transformDropboxUrl(fetchedAd.imageUrl);
-              }
-              if (fetchedAd.videoUrl) {
-                fetchedAd.videoUrl = transformDropboxUrl(fetchedAd.videoUrl);
-              }
-          }
           setAd(fetchedAd);
           setLoadingAd(false);
         });
@@ -103,23 +97,26 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
     return null;
   }
 
+  const mediaUrl = ad.type === 'video' ? transformDropboxUrl(ad.videoUrl) : transformDropboxUrl(ad.imageUrl);
+
+
   return (
     <div className={className}>
         <Card className="bg-muted/50 overflow-hidden">
              <CardContent className="p-4 flex items-center gap-4">
-                <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-black rounded-md">
-                   {ad.type === 'video' && ad.videoUrl ? (
+                <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-muted rounded-md">
+                   {ad.type === 'video' && mediaUrl ? (
                         <video 
-                            src={ad.videoUrl}
+                            src={mediaUrl}
                             autoPlay
                             loop
                             muted
                             playsInline
-                            className="w-full h-full object-contain rounded-md"
+                            className="w-full h-full object-cover rounded-md"
                         />
-                   ) : ad.imageUrl ? (
+                   ) : ad.type === 'image' && mediaUrl ? (
                         <Image 
-                            src={ad.imageUrl}
+                            src={mediaUrl}
                             alt={ad.title}
                             fill
                             className="object-contain rounded-md"

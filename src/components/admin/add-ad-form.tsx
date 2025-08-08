@@ -140,22 +140,6 @@ interface AddAdFormProps {
     onFinished: () => void;
 }
 
-const transformDropboxUrl = (url?: string): string | undefined => {
-    if (!url) return undefined;
-    try {
-        const urlObject = new URL(url);
-        if (urlObject.hostname === 'www.dropbox.com' || urlObject.hostname === 'dropbox.com') {
-            urlObject.hostname = 'dl.dropboxusercontent.com';
-            urlObject.search = ''; // Remove query params like ?dl=0
-            return urlObject.toString();
-        }
-        return url;
-    } catch (e) {
-        console.error("Invalid URL for transformation:", url);
-        return url;
-    }
-};
-
 export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
     const { language } = useLanguage();
     const c = content[language];
@@ -190,13 +174,13 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
                    const uploadResult = await uploadBytes(storageRef, imageFile);
                    finalImageUrl = await getDownloadURL(uploadResult.ref);
                } else if (values.imageSource === 'url' && values.imageUrl) {
-                   finalImageUrl = transformDropboxUrl(values.imageUrl) || null;
+                   finalImageUrl = values.imageUrl;
                } else if (ad?.imageUrl) {
                    finalImageUrl = ad.imageUrl;
                }
            } else { // video
                 if (values.videoUrl) {
-                    finalVideoUrl = transformDropboxUrl(values.videoUrl) || null;
+                    finalVideoUrl = values.videoUrl;
                 }
            }
            

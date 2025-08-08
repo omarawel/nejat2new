@@ -41,7 +41,7 @@ export const addAd = (ad: Omit<Ad, 'id' | 'createdAt'>) => {
   if (!ad.slotIds || ad.slotIds.length === 0 || !ad.linkUrl || !ad.actionButtonText || !ad.title) {
     throw new Error('Ad data is incomplete. Title, slots, link URL, and button text are required.');
   }
-   if (ad.type === 'image' && !ad.imageUrl) {
+  if (ad.type === 'image' && !ad.imageUrl) {
     throw new Error('Image ad must have an image URL.');
   }
   if (ad.type === 'video' && !ad.videoUrl) {

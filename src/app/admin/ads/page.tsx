@@ -69,6 +69,21 @@ const content = {
     }
 };
 
+const transformDropboxUrl = (url?: string): string => {
+    if (!url) return "https://placehold.co/100x50.png";
+    try {
+        const urlObject = new URL(url);
+        if (urlObject.hostname.includes('dropbox.com')) {
+            urlObject.searchParams.set('raw', '1');
+            return urlObject.toString();
+        }
+        return url;
+    } catch (e) {
+        console.error("Invalid URL for transformation:", url);
+        return url;
+    }
+};
+
 export default function AdManagementPage() {
     const { language } = useLanguage();
     const c = content[language];
@@ -188,7 +203,7 @@ export default function AdManagementPage() {
                                         <TableRow key={ad.id}>
                                             <TableCell>
                                                 <Image 
-                                                    src={ad.imageUrl || "https://placehold.co/100x50.png"}
+                                                    src={transformDropboxUrl(ad.imageUrl)}
                                                     alt={ad.title}
                                                     width={100}
                                                     height={50}
