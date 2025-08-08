@@ -2,20 +2,24 @@
 "use client"
 
 import { useAuthState } from 'react-firebase-hooks/auth';
-import { auth } from '@/lib/firebase';
-import { Loader2, UserCircle, KeyRound, Save, Mail, Palette, Star, LifeBuoy } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { auth, db } from '@/lib/firebase';
+import { Loader2, UserCircle, KeyRound, Save, Mail, Palette, Star, LifeBuoy, Handshake, Share2, Download } from 'lucide-react';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLanguage } from '@/components/language-provider';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "firebase/auth";
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { doc, getDoc } from 'firebase/firestore';
+import { toBlob } from 'html-to-image';
+import { Logo } from '@/components/icons';
+import { Badge } from '@/components/ui/badge';
 
 const content = {
     de: {
@@ -56,7 +60,17 @@ const content = {
         manageSubButton: "Abonnement verwalten",
         contactSupport: "Support kontaktieren",
         contactSupportDescription: "Brauchst du Hilfe? Wende dich an unser Support-Team.",
-        contactButton: "Zur Kontaktseite"
+        contactButton: "Zur Kontaktseite",
+        ambassadorDashboard: "Ambassador Dashboard",
+        ambassadorDescription: "Dein Empfehlungslink und deine Statistiken.",
+        referralLink: "Dein Empfehlungslink:",
+        copyLink: "Link kopieren",
+        badge: "Badge",
+        downloadBadge: "Badge herunterladen",
+        shareBadge: "Badge teilen",
+        copied: "Link kopiert!",
+        shareError: "Teilen fehlgeschlagen.",
+        downloadError: "Download fehlgeschlagen."
     },
     en: {
         title: "Your Profile",
@@ -96,7 +110,17 @@ const content = {
         manageSubButton: "Manage Subscription",
         contactSupport: "Contact Support",
         contactSupportDescription: "Need help? Contact our support team.",
-        contactButton: "Go to Contact Page"
+        contactButton: "Go to Contact Page",
+        ambassadorDashboard: "Ambassador Dashboard",
+        ambassadorDescription: "Your referral link and statistics.",
+        referralLink: "Your Referral Link:",
+        copyLink: "Copy Link",
+        badge: "Badge",
+        downloadBadge: "Download Badge",
+        shareBadge: "Share Badge",
+        copied: "Link copied!",
+        shareError: "Sharing failed.",
+        downloadError: "Download failed."
     }
 }
 
@@ -107,10 +131,14 @@ export default function ProfilePage() {
     const { toast } = useToast();
     const router = useRouter();
     const { theme, setTheme } = useTheme();
+    const badgeRef = useRef<HTMLDivElement>(null);
 
     const [user, loadingAuth] = useAuthState(auth);
     const [name, setName] = useState('');
     const [isUpdatingName, setIsUpdatingName] = useState(false);
+    const [isAmbassador, setIsAmbassador] = useState(false);
+    const [referralCode, setReferralCode] = useState<string | null>(null);
+    const [linkCopied, setLinkCopied] = useState(false);
 
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
@@ -122,6 +150,15 @@ export default function ProfilePage() {
     useEffect(() => {
         if (user) {
             setName(user.displayName || '');
+            const checkAmbassadorStatus = async () => {
+                const ambassadorDocRef = doc(db, 'users', user.uid, 'private', 'ambassador');
+                const docSnap = await getDoc(ambassadorDocRef);
+                if (docSnap.exists() && docSnap.data().status === 'approved') {
+                    setIsAmbassador(true);
+                    setReferralCode(docSnap.data().referralCode);
+                }
+            };
+            checkAmbassadorStatus();
         }
          if (!loadingAuth && !user) {
             router.push('/login');
@@ -180,6 +217,52 @@ export default function ProfilePage() {
         toast({ title: c.themeSaved });
     }
 
+    const handleCopyLink = () => {
+        if (!referralCode) return;
+        const link = `${window.location.origin}/signup?ref=${referralCode}`;
+        navigator.clipboard.writeText(link);
+        setLinkCopied(true);
+        toast({description: c.copied});
+        setTimeout(() => setLinkCopied(false), 2000);
+    }
+    
+    const handleShareBadge = async () => {
+        if (!badgeRef.current) return;
+        try {
+            const blob = await toBlob(badgeRef.current, { pixelRatio: 2 });
+            if (!blob) return;
+
+            const file = new File([blob], `nejat-ambassador-badge.png`, { type: 'image/png' });
+             if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    files: [file],
+                    title: 'Nejat Ambassador',
+                    text: `Ich bin jetzt ein Nejat Ambassador!`,
+                });
+            } else {
+                toast({ variant: 'destructive', description: c.shareError });
+            }
+        } catch (e) {
+             console.error(e);
+             toast({ variant: 'destructive', description: c.shareError });
+        }
+    };
+    
+    const handleDownloadBadge = async () => {
+        if (!badgeRef.current) return;
+        try {
+            const dataUrl = await toBlob(badgeRef.current, { pixelRatio: 2 });
+            if (!dataUrl) return;
+            const link = document.createElement('a');
+            link.download = 'nejat-ambassador-badge.png';
+            link.href = URL.createObjectURL(dataUrl);
+            link.click();
+        } catch(e) {
+            console.error(e);
+            toast({ variant: 'destructive', description: c.downloadError });
+        }
+    };
+
 
     if (loadingAuth || !user) {
         return (
@@ -197,6 +280,37 @@ export default function ProfilePage() {
             </header>
 
             <div className="space-y-8">
+                 {isAmbassador && (
+                    <Card id="ambassador">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Handshake /> {c.ambassadorDashboard}</CardTitle>
+                            <CardDescription>{c.ambassadorDescription}</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                           <div>
+                               <Label>{c.referralLink}</Label>
+                               <div className="flex gap-2">
+                                   <Input readOnly value={`${window.location.origin}/signup?ref=${referralCode}`} />
+                                   <Button onClick={handleCopyLink}>{c.copyLink}</Button>
+                               </div>
+                           </div>
+                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                               <div>
+                                   <Label>{c.badge}</Label>
+                                    <div ref={badgeRef} className="p-4 bg-background rounded-lg border flex flex-col items-center justify-center gap-2">
+                                        <Logo className="h-16 w-16 text-primary" />
+                                        <h3 className="font-bold text-lg">{user.displayName}</h3>
+                                        <Badge>Nejat Ambassador</Badge>
+                                    </div>
+                               </div>
+                               <div className="flex flex-col gap-2">
+                                   <Button onClick={handleDownloadBadge} variant="outline"><Download className="mr-2 h-4 w-4"/> {c.downloadBadge}</Button>
+                                   <Button onClick={handleShareBadge} variant="outline"><Share2 className="mr-2 h-4 w-4"/> {c.shareBadge}</Button>
+                               </div>
+                           </div>
+                        </CardContent>
+                    </Card>
+                )}
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><UserCircle /> {c.updateProfile}</CardTitle>
