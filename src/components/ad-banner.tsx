@@ -37,11 +37,14 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   const [user, loadingAuth] = useAuthState(auth);
   const [ad, setAd] = useState<Ad | null>(null);
   const [loadingAd, setLoadingAd] = useState(true);
-  const [showAd, setShowAd] = useState(false);
+  const [shouldShowAd, setShouldShowAd] = useState(false);
 
   useEffect(() => {
     const checkSubscriptionAndFetchAd = async () => {
-        if(loadingAuth) return;
+        if (loadingAuth) {
+            // Wait until authentication state is resolved
+            return;
+        }
 
         let hasAdFreePlan = false;
         if (user) {
@@ -50,20 +53,20 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
                 hasAdFreePlan = true;
             } else {
                 const subscription = await getUserSubscription(user.uid);
-                if(subscription?.status === 'active' && (subscription.planId === 'pro' || subscription.planId === 'patron')) {
+                if (subscription?.status === 'active' && (subscription.planId === 'pro' || subscription.planId === 'patron')) {
                     hasAdFreePlan = true;
                 }
             }
         }
 
         if (hasAdFreePlan) {
-            setShowAd(false);
+            setShouldShowAd(false);
             setLoadingAd(false);
             return;
         }
 
-        // If user is not logged in, or has no ad-free plan, show the ad
-        setShowAd(true);
+        // If user is not logged in, or has no ad-free plan, fetch and show the ad
+        setShouldShowAd(true);
         const unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
           if (fetchedAd) {
               if (fetchedAd.imageUrl) {
@@ -88,8 +91,8 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
       return <Skeleton className="w-full h-28" />;
   }
 
-  if (!showAd) {
-      return <div style={{ display: 'none' }} />;
+  if (!shouldShowAd) {
+      return null;
   }
   
   if (loadingAd) {
@@ -97,7 +100,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   }
 
   if (!ad) {
-    return <div style={{ display: 'none' }} />;
+    return null;
   }
 
   return (
