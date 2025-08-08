@@ -21,6 +21,20 @@ const initialState: ThemeProviderState = {
   setTheme: () => null,
 }
 
+// This script is injected into the head to prevent FOUC (Flash of Unstyled Content)
+const themeScript = (storageKey: string, defaultTheme: Theme) => `
+  (function() {
+    try {
+      const theme = localStorage.getItem('${storageKey}') || '${defaultTheme}';
+      const root = window.document.documentElement;
+      root.classList.add(theme);
+    } catch (e) {
+      console.error('Failed to set theme from localStorage', e);
+    }
+  })();
+`;
+
+
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
 
 export function ThemeProvider({
@@ -29,20 +43,19 @@ export function ThemeProvider({
   storageKey = "nejat-digital-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(defaultTheme);
-
-  useEffect(() => {
-    const storedTheme = localStorage.getItem(storageKey) as Theme | null;
-    if (storedTheme) {
-      setTheme(storedTheme);
+  const [theme, setTheme] = useState<Theme>(() => {
+     if (typeof window === 'undefined') {
+      return defaultTheme;
     }
-  }, [storageKey]);
-
+    return (localStorage.getItem(storageKey) as Theme | null) || defaultTheme
+  });
 
   useEffect(() => {
     const root = window.document.documentElement
+    
     root.classList.remove("light", "dark", "rose", "blue", "black", "teal");
     root.classList.add(theme);
+
     localStorage.setItem(storageKey, theme);
   }, [theme, storageKey]);
 
@@ -56,6 +69,11 @@ export function ThemeProvider({
 
   return (
     <ThemeProviderContext.Provider {...props} value={value}>
+       <script
+        dangerouslySetInnerHTML={{
+          __html: themeScript(storageKey, defaultTheme),
+        }}
+      />
       {children}
     </ThemeProviderContext.Provider>
   )
