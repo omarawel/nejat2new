@@ -47,7 +47,7 @@ export const allTools = [
     { key: "ladies_special", icon: "🧕🏻", de: "Ladies Special", en: "Ladies Special", href: "/ladies-special" },
     { key: "learning_path_generator", icon: "👨‍🎓", de: "Lernpfad-Generator", en: "Learning Path Generator", href: "/learning-path", type: 'pro' },
     { key: "mosque_finder", icon: "🕌", de: "Moscheefinder", en: "Mosque Finder", href: "/mosque-finder" },
-    { key: "support", icon: "❤️", de: "Plattform unterstützen", en: "Support Platform", href: "/subscribe" },
+    { key: "subscription", icon: "⭐", de: "Abonnement", en: "Subscription", href: "/subscribe" },
     { key: "prophet_post_of_the_day", icon: "𓆩ﷺ𓆪", de: "Post über den Propheten", en: "Post about the Prophet", href: "/prophet-post-of-the-day" },
     { key: "prophetic_medicine", icon: "🌿", de: "Prophetische Medizin", en: "Prophetic Medicine", href: "/prophetic-medicine" },
     { key: "qibla", icon: "🧭", de: "Qibla Kompass", en: "Qibla Compass", href: "/compass" },
