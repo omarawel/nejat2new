@@ -117,7 +117,7 @@ const formSchema = z.object({
   actionButtonText: z.string().min(1, "Button text is required."),
   type: z.enum(['image', 'video']),
   imageSource: z.enum(['upload', 'url']),
-  imageFile: z.any().optional(),
+  imageFile: z.instanceof(File).optional(),
   imageUrl: z.string().optional(),
   videoUrl: z.string().optional(),
 }).refine(data => {
@@ -220,6 +220,7 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
 
     const adType = form.watch('type');
     const imageSource = form.watch('imageSource');
+    const { ref: imageFileRef, ...imageFileRest } = form.register('imageFile');
 
     return (
         <Form {...form}>
@@ -386,27 +387,23 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
                             )}
                         />
                         {imageSource === 'upload' ? (
-                            <FormField
-                                control={form.control}
-                                name="imageFile"
-                                render={({ field: { onChange, value, ...rest } }) => (
-                                    <FormItem>
-                                        <FormLabel>{c.imageLabel}</FormLabel>
-                                        <FormControl>
-                                            <Input 
-                                                type="file" 
-                                                accept="image/png, image/jpeg, image/webp"
-                                                onChange={(e) => {
-                                                    const file = e.target.files?.[0];
-                                                    if (file) onChange(file);
-                                                }}
-                                                className="pt-2"
-                                            />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
+                            <FormItem>
+                                <FormLabel>{c.imageLabel}</FormLabel>
+                                <FormControl>
+                                    <Input 
+                                        type="file" 
+                                        accept="image/png, image/jpeg, image/webp"
+                                        {...imageFileRest}
+                                        ref={imageFileRef}
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (file) form.setValue('imageFile', file);
+                                        }}
+                                        className="pt-2"
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
                         ) : (
                             <FormField
                                 control={form.control}
