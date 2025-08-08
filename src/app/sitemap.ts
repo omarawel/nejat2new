@@ -15,7 +15,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/prophets',
     '/arabic-basics',
     '/arabic-numbers',
-    '/ar-qibla',
     '/arkan-al-iman',
     '/arkan-al-islam',
     '/asma-ul-husna',

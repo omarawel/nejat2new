@@ -189,15 +189,6 @@ export default function CompassPage() {
                     </Button>
                 </div>
                 
-                 <div className="absolute top-4 right-4">
-                    <Button asChild variant="outline" className="bg-background/50 hover:bg-accent hover:text-accent-foreground">
-                        <Link href="/ar-qibla">
-                            <Camera className="mr-2 h-4 w-4" />
-                            {c.arQibla}
-                        </Link>
-                    </Button>
-                </div>
-
                 <header className="my-8">
                     <h1 className="text-3xl font-bold">{c.pageTitle}</h1>
                     <p className="text-muted-foreground mt-1">{c.pageDescription}</p>
