@@ -151,44 +151,37 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
 
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
        setIsSubmitting(true);
-       let finalImageUrl: string | null = null;
-       let finalVideoUrl: string | null = null;
+       let finalImageUrl: string | null = ad?.imageUrl || null;
+       let finalVideoUrl: string | null = ad?.videoUrl || null;
 
        try {
-            if (values.type === 'image') {
-               if (values.imageSource === 'upload') {
-                   if (!imageFile && !ad?.imageUrl) {
-                        form.setError("imageUrl", { type: "manual", message: "An image file is required for upload."});
-                        setIsSubmitting(false);
-                        return;
-                   }
-                   if (imageFile) {
-                       const storageRef = ref(storage, `ads/${Date.now()}-${imageFile.name}`);
-                       const uploadResult = await uploadBytes(storageRef, imageFile);
-                       finalImageUrl = await getDownloadURL(uploadResult.ref);
-                   } else {
-                       finalImageUrl = ad!.imageUrl!;
-                   }
-               } else { // URL source
-                   if (!values.imageUrl) {
-                        form.setError("imageUrl", { type: "manual", message: "Image URL is required."});
-                        setIsSubmitting(false);
-                        return;
-                   }
-                   finalImageUrl = values.imageUrl;
-               }
-           } else { // video
-                if (!values.videoUrl) {
-                    form.setError("videoUrl", { type: "manual", message: "Video URL is required."});
+           if (values.type === 'image') {
+                finalVideoUrl = null; // Clear video url if type is image
+                if (values.imageSource === 'upload' && imageFile) {
+                    const storageRef = ref(storage, `ads/${Date.now()}-${imageFile.name}`);
+                    const uploadResult = await uploadBytes(storageRef, imageFile);
+                    finalImageUrl = await getDownloadURL(uploadResult.ref);
+                } else if (values.imageSource === 'url') {
+                    finalImageUrl = values.imageUrl || null;
+                }
+                if (!finalImageUrl) {
+                    form.setError("imageUrl", { type: "manual", message: "An image is required." });
                     setIsSubmitting(false);
                     return;
                 }
-                finalVideoUrl = values.videoUrl;
-           }
+            } else { // Video
+                finalImageUrl = null; // Clear image url if type is video
+                finalVideoUrl = values.videoUrl || null;
+                 if (!finalVideoUrl) {
+                    form.setError("videoUrl", { type: "manual", message: "A video URL is required." });
+                    setIsSubmitting(false);
+                    return;
+                }
+            }
            
            const adData = {
                slotIds: values.slotIds,
-               title: values.title || '',
+               title: values.title,
                description: values.description || '',
                linkUrl: values.linkUrl,
                actionButtonText: values.actionButtonText,
@@ -448,4 +441,3 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
         </Form>
     );
 }
-
