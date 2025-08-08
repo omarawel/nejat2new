@@ -110,7 +110,7 @@ const content = {
 }
 
 const formSchema = z.object({
-  title: z.string().optional(),
+  title: z.string().min(1, "Title is required."),
   description: z.string().optional(),
   slotIds: z.array(z.string()).min(1, "At least one placement is required."),
   linkUrl: z.string().url({ message: "Please enter a valid URL." }),
@@ -129,7 +129,7 @@ const formSchema = z.object({
     if (data.type === 'video') {
          return !!data.videoUrl && z.string().url().safeParse(data.videoUrl).success;
     }
-    return false; // Should be either image or video
+    return false;
 }, {
     message: "Please provide a valid file or URL for the selected ad type.",
     path: ['imageFile']
@@ -144,8 +144,9 @@ const transformDropboxUrl = (url?: string): string | undefined => {
     if (!url) return undefined;
     try {
         const urlObject = new URL(url);
-        if (urlObject.hostname.includes('dropbox.com') && urlObject.searchParams.has('dl')) {
-            urlObject.searchParams.set('dl', '1');
+        if (urlObject.hostname === 'www.dropbox.com' || urlObject.hostname === 'dropbox.com') {
+            urlObject.hostname = 'dl.dropboxusercontent.com';
+            urlObject.search = ''; // Remove query params like ?dl=0
             return urlObject.toString();
         }
         return url;
@@ -321,7 +322,7 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
                         name="title"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>{c.titleLabel} (optional)</FormLabel>
+                                <FormLabel>{c.titleLabel}</FormLabel>
                                 <FormControl>
                                     <Input placeholder={c.titlePlaceholder} {...field} />
                                 </FormControl>
