@@ -14,59 +14,7 @@ import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { Moon } from 'lucide-react';
-
-interface Verse {
-  verse_en: string;
-  verse_de: string;
-  verse_ar: string;
-  surah_en: string;
-  surah_de: string;
-  reference: string;
-}
-
-const verses: Verse[] = [
-  {
-    verse_en: "And We have certainly made the Qur'an easy for remembrance, so is there any who will remember?",
-    verse_de: "Und Wir haben den Koran ja leicht zum Bedenken gemacht. Aber gibt es jemanden, der bedenkt?",
-    verse_ar: "وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ",
-    surah_en: "Al-Qamar",
-    surah_de: "Al-Qamar",
-    reference: "54:17"
-  },
-  {
-    verse_en: "So remember Me; I will remember you. And be grateful to Me and do not deny Me.",
-    verse_de: "So gedenkt Meiner, damit Ich eurer gedenke, und seid Mir dankbar und verleugnet Mich nicht.",
-    verse_ar: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ",
-    surah_en: "Al-Baqarah",
-    surah_de: "Al-Baqara",
-    reference: "2:152"
-  },
-  {
-    verse_en: "Indeed, in the remembrance of Allah do hearts find rest.",
-    verse_de: "Wahrlich, im Gedenken an Allah finden die Herzen Ruhe.",
-    verse_ar: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
-    surah_en: "Ar-Ra'd",
-    surah_de: "Ar-Ra'd",
-    reference: "13:28"
-  },
-   {
-    verse_en: "And seek help through patience and prayer, and indeed, it is difficult except for the humbly submissive [to Allah].",
-    verse_de: "Und sucht Hilfe in der Geduld und im Gebet, und wahrlich, es ist schwer, außer für die Demütigen.",
-    verse_ar: "وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ وَإِنَّهَا لَكَبِيرَةٌ إِلَّا عَلَى الْخَاشِعِينَ",
-    surah_en: "Al-Baqarah",
-    surah_de: "Al-Baqara",
-    reference: "2:45"
-  },
-  {
-    verse_en: "Allah does not charge a soul except [with that within] its capacity.",
-    verse_de: "Allah erlegt keiner Seele mehr auf, als sie zu leisten vermag.",
-    verse_ar: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
-    surah_en: "Al-Baqarah",
-    surah_de: "Al-Baqara",
-    reference: "2:286"
-  }
-];
-
+import { getDailyContent, type DailyContentItem } from '@/lib/daily-content';
 
 const content = {
     de: {
@@ -81,7 +29,8 @@ const content = {
         favoriteSaved: "Als Favorit gespeichert!",
         loginToSave: "Anmelden, um Favoriten zu speichern.",
         errorSaving: "Fehler beim Speichern des Favoriten.",
-        copyImage: "Bild kopieren"
+        copyImage: "Bild kopieren",
+        noContent: "Heute ist kein Vers verfügbar. Bitte schaue morgen wieder vorbei."
     },
     en: {
         title: "Verse of the Day",
@@ -95,11 +44,13 @@ const content = {
         favoriteSaved: "Saved to favorites!",
         loginToSave: "Login to save favorites.",
         errorSaving: "Error saving favorite.",
-        copyImage: "Copy Image"
+        copyImage: "Copy Image",
+        noContent: "No verse is available today. Please check back tomorrow."
     }
 }
 
 const getDailyIndex = (arrayLength: number) => {
+    if (arrayLength === 0) return 0;
     const today = new Date();
     const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
     return dayOfYear % arrayLength;
@@ -112,15 +63,20 @@ export default function VerseOfTheDayPage() {
     const { toast } = useToast();
     const [user, loadingAuth] = useAuthState(auth);
 
-    const [verse, setVerse] = useState<Verse | null>(null);
+    const [verse, setVerse] = useState<DailyContentItem | null>(null);
     const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const dailyIndex = getDailyIndex(verses.length);
-        setVerse(verses[dailyIndex]);
-        setLoading(false);
+        const unsubscribe = getDailyContent('verse', (items) => {
+            if (items.length > 0) {
+                const dailyIndex = getDailyIndex(items.length);
+                setVerse(items[dailyIndex]);
+            }
+            setLoading(false);
+        });
+        return () => unsubscribe();
     }, []);
 
     const showLoginToast = () => {
@@ -142,7 +98,7 @@ export default function VerseOfTheDayPage() {
             const shareData = {
                 files: [file],
                 title: c.title,
-                text: `"${language === 'de' ? verse.verse_de : verse.verse_en}" - Quran ${verse.reference}`
+                text: `"${language === 'de' ? verse.text_de : verse.text_en}" - Quran ${verse.reference}`
             };
 
             if (navigator.share && navigator.canShare(shareData)) {
@@ -190,7 +146,7 @@ export default function VerseOfTheDayPage() {
         }
         if (!verse) return;
         setIsSaving(true);
-        const textToSave = `Quran, ${c.surah} ${language === 'de' ? verse.surah_de : verse.surah_en}, ${verse.reference}\n\n"${language === 'de' ? verse.verse_de : verse.verse_en}"`;
+        const textToSave = `Quran, ${c.surah} ${language === 'de' ? verse.surah_de : verse.surah_en}, ${verse.reference}\n\n"${language === 'de' ? verse.text_de : verse.text_en}"`;
         try {
             await addFavorite(user.uid, textToSave);
             toast({ title: c.favoriteSaved });
@@ -223,11 +179,11 @@ export default function VerseOfTheDayPage() {
                                     <Loader2 className="h-12 w-12 animate-spin text-primary" />
                                 ) : verse ? (
                                     <div className="space-y-6">
-                                        <p className="text-3xl font-quranic text-center tracking-wide leading-relaxed">{verse.verse_ar}</p>
-                                        <p className="text-lg leading-relaxed text-foreground/90">&quot;{language === 'de' ? verse.verse_de : verse.verse_en}&quot;</p>
+                                        <p className="text-3xl font-quranic text-center tracking-wide leading-relaxed">{verse.arabic}</p>
+                                        <p className="text-lg leading-relaxed text-foreground/90">&quot;{language === 'de' ? verse.text_de : verse.text_en}&quot;</p>
                                         <p className="text-sm text-muted-foreground">{c.surah} {language === 'de' ? verse.surah_de : verse.surah_en}, {verse.reference}</p>
                                     </div>
-                                ) : null}
+                                ) : <p className="text-muted-foreground">{c.noContent}</p>}
                             </div>
                              <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="inline-block relative">

@@ -14,42 +14,7 @@ import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { Moon } from 'lucide-react';
-
-interface Post {
-  title_de: string;
-  title_en: string;
-  content_de: string;
-  content_en: string;
-  source_de: string;
-  source_en: string;
-}
-
-const posts: Post[] = [
-  {
-    title_de: "Barmherzigkeit für alle Welten",
-    title_en: "Mercy to all Worlds",
-    content_de: "Entgegen der falschen Vorstellung eines strengen Führers war der Prophet Muhammad (ﷺ) die Verkörperung von Barmherzigkeit. Allah beschreibt ihn im Koran nicht als Barmherzigkeit nur für Muslime, sondern für 'alle Welten' (21:107). Seine Nachbarn, seine Familie, seine Gefährten, ja sogar seine erbittertsten Feinde erfuhren seine Sanftmut und Vergebung. In Ta'if, als er mit Steinen beworfen und blutig geschlagen wurde, betete er für die Rechtleitung seiner Peiniger, anstatt Rache zu fordern.",
-    content_en: "Contrary to the misconception of a stern leader, Prophet Muhammad (ﷺ) was the embodiment of mercy. Allah describes him in the Quran not as a mercy for Muslims only, but for 'all the worlds' (21:107). His neighbors, his family, his companions, and even his staunchest enemies experienced his gentleness and forgiveness. In Ta'if, when he was pelted with stones and beaten until he bled, he prayed for the guidance of his tormentors instead of seeking revenge.",
-    source_de: "Koran, 21:107 & Hadith-Überlieferungen",
-    source_en: "Quran, 21:107 & Hadith Narrations"
-  },
-  {
-    title_de: "Kein Zwang im Glauben",
-    title_en: "No Compulsion in Religion",
-    content_de: "Das Bild eines Propheten, der den Islam mit dem Schwert verbreitete, ist historisch falsch und widerspricht dem Koran. Der grundlegende Vers 'Es gibt keinen Zwang im Glauben' (2:256) ist das Fundament der islamischen Lehre zur Religionsfreiheit. Der Prophet (ﷺ) schloss Verträge mit jüdischen und christlichen Stämmen, garantierte ihnen Schutz und die Freiheit, ihre Religion auszuüben. Kriege wurden hauptsächlich zur Verteidigung gegen Angriffe geführt, nicht zur erzwungenen Konversion.",
-    content_en: "The image of a prophet who spread Islam by the sword is historically false and contradicts the Quran. The fundamental verse 'There is no compulsion in religion' (2:256) is the foundation of Islamic teaching on religious freedom. The Prophet (ﷺ) made treaties with Jewish and Christian tribes, guaranteeing them protection and the freedom to practice their religion. Wars were fought mainly in self-defense against aggression, not for forced conversion.",
-    source_de: "Koran, 2:256",
-    source_en: "Quran, 2:256"
-  },
-  {
-    title_de: "Rechte und Ehrung der Frauen",
-    title_en: "Rights and Honor for Women",
-    content_de: "In einer Zeit, in der Frauen oft als Besitz betrachtet wurden, revolutionierte der Prophet Muhammad (ﷺ) ihren Status. Er verankerte ihre Rechte auf Bildung, Erbe und die Zustimmung zur Ehe. Er selbst war im Haushalt behilflich, nähte seine Kleidung und behandelte seine Ehefrauen mit größter Liebe und Respekt. Sein berühmter Ausspruch 'Die besten von euch sind diejenigen, die am besten zu ihren Frauen sind' setzte einen neuen Maßstab für die Behandlung von Frauen.",
-    content_en: "In an era where women were often regarded as property, Prophet Muhammad (ﷺ) revolutionized their status. He established their rights to education, inheritance, and consent in marriage. He himself helped with household chores, mended his own clothes, and treated his wives with the utmost love and respect. His famous saying, 'The best of you are those who are best to their wives,' set a new standard for the treatment of women.",
-    source_de: "Hadith-Überlieferungen",
-    source_en: "Hadith Narrations"
-  },
-];
+import { getDailyContent, type DailyContentItem } from '@/lib/daily-content';
 
 
 const content = {
@@ -62,7 +27,8 @@ const content = {
         favoriteSaved: "Als Favorit gespeichert!",
         loginToSave: "Anmelden, um Favoriten zu speichern.",
         errorSaving: "Fehler beim Speichern des Favoriten.",
-        copyImage: "Bild kopieren"
+        copyImage: "Bild kopieren",
+        noContent: "Heute ist kein Beitrag verfügbar. Bitte schaue morgen wieder vorbei."
     },
     en: {
         title: "Post about the Prophet (ﷺ)",
@@ -73,11 +39,13 @@ const content = {
         favoriteSaved: "Saved to favorites!",
         loginToSave: "Login to save favorites.",
         errorSaving: "Error saving favorite.",
-        copyImage: "Copy Image"
+        copyImage: "Copy Image",
+        noContent: "No post is available today. Please check back tomorrow."
     }
 }
 
 const getDailyIndex = (arrayLength: number) => {
+    if (arrayLength === 0) return 0;
     if (typeof window === 'undefined') return 0;
     const today = new Date();
     const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
@@ -90,15 +58,20 @@ export default function ProphetPostOfTheDayPage() {
     const { toast } = useToast();
     const [user] = useAuthState(auth);
 
-    const [post, setPost] = useState<Post | null>(null);
+    const [post, setPost] = useState<DailyContentItem | null>(null);
     const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const dailyIndex = getDailyIndex(posts.length);
-        setPost(posts[dailyIndex]);
-        setLoading(false);
+        const unsubscribe = getDailyContent('prophet-post', (items) => {
+            if (items.length > 0) {
+                const dailyIndex = getDailyIndex(items.length);
+                setPost(items[dailyIndex]);
+            }
+            setLoading(false);
+        });
+        return () => unsubscribe();
     }, []);
 
     const showLoginToast = () => {
@@ -153,7 +126,7 @@ export default function ProphetPostOfTheDayPage() {
         }
         if (!post) return;
         setIsSaving(true);
-        const textToSave = `**${language === 'de' ? post.title_de : post.title_en}**\n\n${language === 'de' ? post.content_de : post.content_en}\n\n*Quelle: ${language === 'de' ? post.source_de : post.source_en}*`;
+        const textToSave = `**${language === 'de' ? post.title_de : post.title_en}**\n\n${language === 'de' ? post.content_de : post.content_en}\n\n*Source: ${language === 'de' ? post.source_de : post.source_en}*`;
         try {
             await addFavorite(user.uid, textToSave);
             toast({ title: c.favoriteSaved });
@@ -191,7 +164,7 @@ export default function ProphetPostOfTheDayPage() {
                                         <p className="text-base leading-relaxed text-muted-foreground">{language === 'de' ? post.content_de : post.content_en}</p>
                                         <p className="text-sm text-muted-foreground/80 italic">Source: {language === 'de' ? post.source_de : post.source_en}</p>
                                     </div>
-                                ) : null}
+                                ) : <p className="text-muted-foreground">{c.noContent}</p>}
                             </div>
                              <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="inline-block relative">

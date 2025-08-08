@@ -14,22 +14,7 @@ import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { Logo } from '@/components/icons';
-
-interface Quote {
-  text_de: string;
-  text_en: string;
-  author_de: string;
-  author_en: string;
-}
-
-const quotes: Quote[] = [
-  { text_de: "Geduld ist nicht nur die Fähigkeit zu warten, sondern die Fähigkeit, beim Warten eine gute Einstellung zu bewahren.", author_de: "Imam Ali (ra)", text_en: "Patience is not just the ability to wait, but the ability to keep a good attitude while waiting.", author_en: "Imam Ali (ra)" },
-  { text_de: "Die Welt ist ein Gefängnis für den Gläubigen und ein Paradies für den Ungläubigen.", author_de: "Prophet Muhammad (ﷺ)", text_en: "The world is a prison for the believer and a paradise for the disbeliever.", author_en: "Prophet Muhammad (ﷺ)" },
-  { text_de: "Reichtum besteht nicht im Überfluss an Gütern, sondern im Reichtum der Seele.", author_de: "Prophet Muhammad (ﷺ)", text_en: "Richness is not in the abundance of wealth; rather, richness is the richness of the soul.", author_en: "Prophet Muhammad (ﷺ)" },
-  { text_de: "Spreche Gutes oder schweige.", author_de: "Prophet Muhammad (ﷺ)", text_en: "Speak good or remain silent.", author_en: "Prophet Muhammad (ﷺ)" },
-  { text_de: "Der Starke ist nicht der, der im Ringen siegt, sondern der, der sich im Zorn beherrschen kann.", author_de: "Prophet Muhammad (ﷺ)", text_en: "The strong man is not the one who wrestles, but the strong man is in fact the one who controls himself in a fit of rage.", author_en: "Prophet Muhammad (ﷺ)" },
-  { text_de: "Wenn Allah Gutes für jemanden will, gibt Er ihm Verständnis für die Religion.", author_de: "Prophet Muhammad (ﷺ)", text_en: "When Allah wishes good for someone, He gives him understanding of the religion.", author_en: "Prophet Muhammad (ﷺ)" }
-];
+import { getDailyContent, type DailyContentItem } from '@/lib/daily-content';
 
 
 const content = {
@@ -44,7 +29,8 @@ const content = {
         favoriteSaved: "Als Favorit gespeichert!",
         loginToSave: "Anmelden, um Favoriten zu speichern.",
         errorSaving: "Fehler beim Speichern des Favoriten.",
-        copyImage: "Bild kopieren"
+        copyImage: "Bild kopieren",
+        noContent: "Heute ist kein Zitat verfügbar. Bitte schaue morgen wieder vorbei."
     },
     en: {
         title: "Inspirational Quotes",
@@ -57,11 +43,13 @@ const content = {
         favoriteSaved: "Saved to favorites!",
         loginToSave: "Login to save favorites.",
         errorSaving: "Error saving favorite.",
-        copyImage: "Copy Image"
+        copyImage: "Copy Image",
+        noContent: "No quote is available today. Please check back tomorrow."
     }
 }
 
 const getDailyIndex = (arrayLength: number) => {
+    if (arrayLength === 0) return 0;
     const today = new Date();
     const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
     return dayOfYear % arrayLength;
@@ -74,10 +62,25 @@ export default function IslamicQuotesPage() {
     const { toast } = useToast();
     const [user, loadingAuth] = useAuthState(auth);
 
-    const [quote, setQuote] = useState<Quote | null>(null);
+    const [quote, setQuote] = useState<DailyContentItem | null>(null);
     const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
+
+    const selectDailyQuote = useCallback((items: DailyContentItem[]) => {
+        const dailyIndex = getDailyIndex(items.length);
+        setQuote(items[dailyIndex]);
+    }, []);
+
+    useEffect(() => {
+        const unsubscribe = getDailyContent('quote', (items) => {
+            if (items.length > 0) {
+                selectDailyQuote(items);
+            }
+            setLoading(false);
+        });
+        return () => unsubscribe();
+    }, [selectDailyQuote]);
 
     const showLoginToast = () => {
         toast({
@@ -86,16 +89,6 @@ export default function IslamicQuotesPage() {
             description: <Button variant="secondary" size="sm" asChild className="mt-2"><Link href="/login">Login</Link></Button>,
         });
     }
-
-    const selectDailyQuote = useCallback(() => {
-        const dailyIndex = getDailyIndex(quotes.length);
-        setQuote(quotes[dailyIndex]);
-    }, []);
-
-    useEffect(() => {
-        selectDailyQuote();
-        setLoading(false);
-    }, [selectDailyQuote]);
 
     const handleShare = async () => {
         if (!postcardRef.current || !quote) return;
@@ -179,7 +172,7 @@ export default function IslamicQuotesPage() {
                                     <p className="text-xl md:text-2xl leading-relaxed text-foreground/90">&quot;{language === 'de' ? quote.text_de : quote.text_en}&quot;</p>
                                     <footer className="text-base text-muted-foreground">- {language === 'de' ? quote.author_de : quote.author_en}</footer>
                                 </blockquote>
-                            ) : null}
+                            ) : <p className="text-muted-foreground">{c.noContent}</p>}
                         </div>
                     </CardContent>
                     <CardFooter className="justify-center p-2">
@@ -193,7 +186,7 @@ export default function IslamicQuotesPage() {
                 </Card>
                 
                 <div className="w-full mt-4 grid grid-cols-4 gap-2">
-                    <Button variant="outline" aria-label="New Quote" onClick={selectDailyQuote}>
+                    <Button variant="outline" aria-label="New Quote" onClick={() => getDailyContent('quote', (items) => selectDailyQuote(items))}>
                         <RefreshCw className="h-5 w-5" />
                     </Button>
                     <Button variant="outline" aria-label="Share" onClick={handleShare}>

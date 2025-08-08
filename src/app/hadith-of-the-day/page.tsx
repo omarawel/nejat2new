@@ -14,43 +14,7 @@ import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { Moon } from 'lucide-react';
-
-interface Quote {
-  text_de: string;
-  text_en: string;
-  author_de: string;
-  author_en: string;
-  arabic: string;
-  reference: string;
-}
-
-const quotes: Quote[] = [
-    { 
-        text_de: "Wahrlich, die Taten sind entsprechend den Absichten, und wahrlich, jeder Mensch bekommt nur das, was er beabsichtigt hat.", 
-        text_en: "Verily, actions are by intentions, and for every person is what he intended.", 
-        author_de: "Prophet Muhammad (ﷺ)", 
-        author_en: "Prophet Muhammad (ﷺ)", 
-        arabic: "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى", 
-        reference: "Sahih al-Bukhari 1" 
-    },
-    { 
-        text_de: "Der Starke ist nicht der, der im Ringen siegt, sondern der, der sich im Zorn beherrschen kann.",
-        text_en: "The strong man is not the one who is good at wrestling, but the strong man is the one who controls himself when he is angry.",
-        author_de: "Prophet Muhammad (ﷺ)", 
-        author_en: "Prophet Muhammad (ﷺ)", 
-        arabic: "لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ، إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ", 
-        reference: "Sahih al-Bukhari 6114"
-    },
-    { 
-        text_de: "Sprecht Gutes oder schweigt.",
-        text_en: "Speak good or remain silent.",
-        author_de: "Prophet Muhammad (ﷺ)", 
-        author_en: "Prophet Muhammad (ﷺ)", 
-        arabic: "فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ", 
-        reference: "Sahih al-Bukhari 6018"
-    }
-];
-
+import { getDailyContent, type DailyContentItem } from '@/lib/daily-content';
 
 const content = {
     de: {
@@ -63,7 +27,8 @@ const content = {
         favoriteSaved: "Als Favorit gespeichert!",
         loginToSave: "Anmelden, um Favoriten zu speichern.",
         errorSaving: "Fehler beim Speichern des Favoriten.",
-        copyImage: "Bild kopieren"
+        copyImage: "Bild kopieren",
+        noContent: "Heute ist kein Hadith verfügbar. Bitte schaue morgen wieder vorbei."
     },
     en: {
         title: "Hadith of the Day",
@@ -75,11 +40,13 @@ const content = {
         favoriteSaved: "Saved to favorites!",
         loginToSave: "Login to save favorites.",
         errorSaving: "Error saving favorite.",
-        copyImage: "Copy Image"
+        copyImage: "Copy Image",
+        noContent: "No hadith is available today. Please check back tomorrow."
     }
 }
 
 const getDailyIndex = (arrayLength: number) => {
+    if (arrayLength === 0) return 0;
     const today = new Date();
     const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
     return dayOfYear % arrayLength;
@@ -91,15 +58,20 @@ export default function HadithOfTheDayPage() {
     const { toast } = useToast();
     const [user] = useAuthState(auth);
 
-    const [quote, setQuote] = useState<Quote | null>(null);
+    const [hadith, setHadith] = useState<DailyContentItem | null>(null);
     const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
     
     useEffect(() => {
-        const dailyIndex = getDailyIndex(quotes.length);
-        setQuote(quotes[dailyIndex]);
-        setLoading(false);
+        const unsubscribe = getDailyContent('hadith', (items) => {
+            if (items.length > 0) {
+                const dailyIndex = getDailyIndex(items.length);
+                setHadith(items[dailyIndex]);
+            }
+            setLoading(false);
+        });
+        return () => unsubscribe();
     }, []);
 
     const showLoginToast = () => {
@@ -111,12 +83,12 @@ export default function HadithOfTheDayPage() {
     }
 
     const handleShare = async () => {
-        if (!postcardRef.current || !quote) return;
+        if (!postcardRef.current || !hadith) return;
         try {
             const blob = await toBlob(postcardRef.current, { pixelRatio: 2 });
             if (!blob) return;
 
-            const file = new File([blob], `hadith-${quote.reference}.png`, { type: 'image/png' });
+            const file = new File([blob], `hadith-${hadith.reference}.png`, { type: 'image/png' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 await navigator.share({
                     files: [file],
@@ -135,7 +107,7 @@ export default function HadithOfTheDayPage() {
     };
     
     const handleCopyImage = async () => {
-        if (!postcardRef.current || !quote) return;
+        if (!postcardRef.current || !hadith) return;
         try {
             const blob = await toBlob(postcardRef.current, { pixelRatio: 2 });
             if (!blob) return;
@@ -152,9 +124,9 @@ export default function HadithOfTheDayPage() {
             showLoginToast();
             return;
         }
-        if (!quote) return;
+        if (!hadith) return;
         setIsSaving(true);
-        const textToSave = `"${language === 'de' ? quote.text_de : quote.text_en}" - ${quote.author_en} (${quote.reference})`;
+        const textToSave = `"${language === 'de' ? hadith.text_de : hadith.text_en}" - ${language === 'de' ? hadith.author_de : hadith.author_en} (${hadith.reference})`;
         try {
             await addFavorite(user.uid, textToSave);
             toast({ title: c.favoriteSaved });
@@ -186,13 +158,13 @@ export default function HadithOfTheDayPage() {
                                 <CardTitle className="text-xl font-bold mb-4">{c.title}</CardTitle>
                                 {loading ? (
                                     <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                                ) : quote ? (
+                                ) : hadith ? (
                                     <div className="space-y-4">
-                                        <p className="text-2xl md:text-3xl font-quranic text-center tracking-wide leading-relaxed">{quote.arabic}</p>
-                                        <p className="text-base md:text-lg leading-relaxed text-foreground/90">&quot;{language === 'de' ? quote.text_de : quote.text_en}&quot;</p>
-                                        <p className="text-sm text-muted-foreground">{c.narrated} {language === 'de' ? quote.author_de : quote.author_en} [{quote.reference}]</p>
+                                        <p className="text-2xl md:text-3xl font-quranic text-center tracking-wide leading-relaxed">{hadith.arabic}</p>
+                                        <p className="text-base md:text-lg leading-relaxed text-foreground/90">&quot;{language === 'de' ? hadith.text_de : hadith.text_en}&quot;</p>
+                                        <p className="text-sm text-muted-foreground">{c.narrated} {language === 'de' ? hadith.author_de : hadith.author_en} [{hadith.reference}]</p>
                                     </div>
-                                ) : null}
+                                ) : <p className="text-muted-foreground">{c.noContent}</p>}
                             </div>
                              <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="inline-block relative">
