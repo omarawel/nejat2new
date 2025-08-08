@@ -23,9 +23,9 @@ const transformDropboxUrl = (url?: string): string => {
     try {
         const urlObject = new URL(url);
         // Handle www.dropbox.com?dl=0 links
-        if (urlObject.hostname.includes('dropbox.com')) {
-             urlObject.searchParams.set('raw', '1');
-            return urlObject.toString();
+        if (urlObject.hostname.includes('www.dropbox.com')) {
+            urlObject.searchParams.set('raw', '1');
+            return urlObject.toString().replace('www.dropbox.com', 'dl.dropboxusercontent.com');
         }
         // Handle dl.dropboxusercontent.com links (already direct)
         return url;
@@ -34,6 +34,7 @@ const transformDropboxUrl = (url?: string): string => {
         return url; // Return original URL if it's invalid
     }
 };
+
 
 export function AdBanner({ slotId, className }: AdBannerProps) {
   const [user, loadingAuth] = useAuthState(auth);
@@ -107,6 +108,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
                 <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-muted rounded-md">
                    {ad.type === 'video' && mediaUrl ? (
                         <video 
+                            key={mediaUrl} // Add key to force re-render on URL change
                             src={mediaUrl}
                             autoPlay
                             loop

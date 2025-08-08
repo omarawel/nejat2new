@@ -38,15 +38,19 @@ export const getAds = (callback: (ads: Ad[]) => void) => {
 
 // Add a new ad
 export const addAd = (ad: Omit<Ad, 'id' | 'createdAt'>) => {
-  if (!ad.slotIds || ad.slotIds.length === 0 || !ad.linkUrl || !ad.actionButtonText || !ad.title) {
-    throw new Error('Ad data is incomplete. Title, slots, link URL, and button text are required.');
+  if (!ad.slotIds || ad.slotIds.length === 0) {
+    throw new Error('Ad must have at least one slot ID.');
   }
-  if (ad.type === 'image' && !ad.imageUrl) {
+   if (!ad.linkUrl || !ad.actionButtonText || !ad.title) {
+    throw new Error('Title, link URL, and button text are required.');
+  }
+   if (ad.type === 'image' && !ad.imageUrl) {
     throw new Error('Image ad must have an image URL.');
   }
   if (ad.type === 'video' && !ad.videoUrl) {
     throw new Error('Video ad must have a video URL.');
   }
+
   const adsCol = collection(db, 'ads');
   return addDoc(adsCol, {
     ...ad,
@@ -61,7 +65,17 @@ export const updateAd = (adId: string, data: Partial<Omit<Ad, 'id' | 'createdAt'
         throw new Error("Ad ID is required for update.");
     }
     const adDoc = doc(db, 'ads', adId);
-    return updateDoc(adDoc, data);
+    
+    const updateData: Record<string, any> = { ...data };
+
+    // Ensure that if the type changes, the other media URL is cleared.
+    if (data.type === 'image') {
+        updateData.videoUrl = null;
+    } else if (data.type === 'video') {
+        updateData.imageUrl = null;
+    }
+
+    return updateDoc(adDoc, updateData);
 };
 
 // Delete an ad

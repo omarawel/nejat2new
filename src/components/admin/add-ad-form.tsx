@@ -53,9 +53,6 @@ const content = {
         linkUrlPlaceholder: "https://example.com/learn-islam",
         actionButtonLabel: "Aktions-Button Text",
         actionButtonPlaceholder: "z.B. 'Jetzt lernen'",
-        imageSource: "Bildquelle",
-        upload: "Hochladen",
-        fromUrl: "Von URL",
         imageLabel: "Bilddatei",
         imageSubtext: "PNG, JPG, WEBP bis zu 2MB",
         imageUrlLabel: "Bild-URL",
@@ -85,9 +82,6 @@ const content = {
         linkUrlPlaceholder: "https://example.com/learn-islam",
         actionButtonLabel: "Action Button Text",
         actionButtonPlaceholder: "e.g. 'Learn Now'",
-        imageSource: "Image Source",
-        upload: "Upload",
-        fromUrl: "From URL",
         imageLabel: "Image File",
         imageSubtext: "PNG, JPG, WEBP up to 2MB",
         imageUrlLabel: "Image URL",
@@ -116,9 +110,15 @@ const formSchema = z.object({
   linkUrl: z.string().url({ message: "Please enter a valid URL." }),
   actionButtonText: z.string().min(1, "Button text is required."),
   type: z.enum(['image', 'video']),
-  imageSource: z.enum(['upload', 'url']),
   imageUrl: z.string().optional().or(z.literal('')),
   videoUrl: z.string().optional().or(z.literal('')),
+}).refine(data => {
+    if (data.type === 'image' && !data.imageUrl) return false;
+    if (data.type === 'video' && !data.videoUrl) return false;
+    return true;
+}, {
+    message: "An Image URL is required for image ads, and a Video URL is required for video ads.",
+    path: ['imageUrl'], // You can associate the error with one of the fields.
 });
 
 
@@ -143,7 +143,6 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
             linkUrl: ad?.linkUrl || "",
             actionButtonText: ad?.actionButtonText || "",
             type: ad?.type || 'image',
-            imageSource: ad?.imageUrl ? 'url' : 'upload',
             imageUrl: ad?.imageUrl || "",
             videoUrl: ad?.videoUrl || "",
         },
@@ -151,34 +150,21 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
 
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
        setIsSubmitting(true);
-       let finalImageUrl: string | null = ad?.imageUrl || null;
-       let finalVideoUrl: string | null = ad?.videoUrl || null;
-
        try {
-           if (values.type === 'image') {
-                finalVideoUrl = null; // Clear video url if type is image
-                if (values.imageSource === 'upload' && imageFile) {
-                    const storageRef = ref(storage, `ads/${Date.now()}-${imageFile.name}`);
-                    const uploadResult = await uploadBytes(storageRef, imageFile);
-                    finalImageUrl = await getDownloadURL(uploadResult.ref);
-                } else if (values.imageSource === 'url') {
-                    finalImageUrl = values.imageUrl || null;
-                }
-                if (!finalImageUrl) {
-                    form.setError("imageUrl", { type: "manual", message: "An image is required." });
-                    setIsSubmitting(false);
-                    return;
-                }
-            } else { // Video
-                finalImageUrl = null; // Clear image url if type is video
-                finalVideoUrl = values.videoUrl || null;
-                 if (!finalVideoUrl) {
-                    form.setError("videoUrl", { type: "manual", message: "A video URL is required." });
-                    setIsSubmitting(false);
-                    return;
-                }
-            }
+           let mediaUrl = values.type === 'image' ? values.imageUrl : values.videoUrl;
            
+           if (imageFile) {
+                const storageRef = ref(storage, `ads/${Date.now()}-${imageFile.name}`);
+                const uploadResult = await uploadBytes(storageRef, imageFile);
+                mediaUrl = await getDownloadURL(uploadResult.ref);
+           }
+           
+           if (!mediaUrl) {
+               form.setError(values.type === 'image' ? 'imageUrl' : 'videoUrl', { message: 'A media source is required.' });
+               setIsSubmitting(false);
+               return;
+           }
+
            const adData = {
                slotIds: values.slotIds,
                title: values.title,
@@ -186,8 +172,8 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
                linkUrl: values.linkUrl,
                actionButtonText: values.actionButtonText,
                type: values.type,
-               imageUrl: finalImageUrl,
-               videoUrl: finalVideoUrl,
+               imageUrl: values.type === 'image' ? mediaUrl : null,
+               videoUrl: values.type === 'video' ? mediaUrl : null,
            };
 
            if (ad) {
@@ -214,7 +200,6 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
    };
 
     const adType = form.watch('type');
-    const imageSource = form.watch('imageSource');
     
     return (
         <Form {...form}>
@@ -349,71 +334,34 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
                         )}
                     />
                     
-                    {adType === 'image' && (
+                    {adType === 'image' ? (
                         <>
+                         <FormItem>
+                            <FormLabel>{c.imageLabel}</FormLabel>
+                            <FormControl>
+                                <Input
+                                    type="file"
+                                    accept="image/png, image/jpeg, image/webp"
+                                    onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                                />
+                            </FormControl>
+                             <FormMessage />
+                        </FormItem>
                         <FormField
                             control={form.control}
-                            name="imageSource"
+                            name="imageUrl"
                             render={({ field }) => (
-                                <FormItem className="pt-2">
-                                    <FormLabel>{c.imageSource}</FormLabel>
+                                <FormItem>
+                                    <FormLabel>{c.imageUrlLabel}</FormLabel>
                                     <FormControl>
-                                        <RadioGroup
-                                        onValueChange={field.onChange}
-                                        defaultValue={field.value}
-                                        className="flex space-x-4 pt-2"
-                                        >
-                                        <FormItem className="flex items-center space-x-2 space-y-0">
-                                            <FormControl>
-                                            <RadioGroupItem value="upload" />
-                                            </FormControl>
-                                            <FormLabel className="font-normal">{c.upload}</FormLabel>
-                                        </FormItem>
-                                        <FormItem className="flex items-center space-x-2 space-y-0">
-                                            <FormControl>
-                                            <RadioGroupItem value="url" />
-                                            </FormControl>
-                                            <FormLabel className="font-normal">{c.fromUrl}</FormLabel>
-                                        </FormItem>
-                                        </RadioGroup>
+                                        <Input placeholder={c.imageUrlPlaceholder} {...field} />
                                     </FormControl>
+                                     <FormMessage />
                                 </FormItem>
                             )}
                         />
-                        {imageSource === 'upload' ? (
-                            <FormItem>
-                                <FormLabel>{c.imageLabel}</FormLabel>
-                                <FormControl>
-                                    <Input
-                                        type="file"
-                                        accept="image/png, image/jpeg, image/webp"
-                                        onChange={(event) => {
-                                            const file = event.target.files?.[0];
-                                            setImageFile(file || null);
-                                        }}
-                                        className="pt-2"
-                                    />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        ) : (
-                            <FormField
-                                control={form.control}
-                                name="imageUrl"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>{c.imageUrlLabel}</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder={c.imageUrlPlaceholder} {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                        )}
                         </>
-                    )}
-                    {adType === 'video' && (
+                    ) : (
                         <FormField
                             control={form.control}
                             name="videoUrl"
