@@ -8,6 +8,82 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Check, Heart, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useLanguage } from '@/components/language-provider';
+
+
+const content = {
+  de: {
+    pageTitle: "Wähle deinen Plan",
+    pageDescription: "Schalte mit Nejat Pro exklusive KI-Funktionen und eine werbefreie Erfahrung frei und unterstütze die Weiterentwicklung der App.",
+    free: "Kostenlos",
+    freePrice: "€0.00",
+    supporter: "Unterstützer",
+    supporterPrice: "€2.99",
+    pro: "Pro",
+    proPrice: "€4.99",
+    patron: "Patron",
+    patronPrice: "€9.99",
+    createAccount: "Konto erstellen",
+    choosePlan: "Plan wählen",
+    getStarted: "Jetzt starten",
+    allFreeFeatures: "Alle kostenlosen Features, plus:",
+    allSupporterFeatures: "Alle Unterstützer-Features, plus:",
+    allProFeatures: "Alle Pro-Features, plus:",
+    directInfluence: "Direkter Einfluss auf die Entwicklung",
+    compareTitle: "Vergleiche die Pläne",
+    compareDescription: "Finde den perfekten Plan für deine Bedürfnisse.",
+    feature: "Feature",
+    featuresData: [
+        { key: 'quran_hadith_access', text: 'Vollständiger Koran & Hadith-Zugriff' },
+        { key: 'basic_tools', text: 'Grundlegende Tools (Qibla, Gebetszeiten etc.)' },
+        { key: 'ai_requests', text: 'KI-Anfragen / Monat' },
+        { key: 'ad_free', text: 'Werbefreie Erfahrung' },
+        { key: 'memorization_tool', text: 'Auswendiglern-Tool' },
+        { key: 'quran_offline', text: 'Koran Offline-Zugriff' },
+        { key: 'early_access', text: 'Früher Zugriff auf neue Features' },
+        { key: 'support_dev', text: 'Entwicklung unterstützen' },
+    ]
+  },
+  en: {
+    pageTitle: "Choose Your Plan",
+    pageDescription: "Unlock exclusive AI features and an ad-free experience with Nejat Pro, and support the continued development of the app.",
+    free: "Free",
+    freePrice: "€0.00",
+    supporter: "Supporter",
+    supporterPrice: "€2.99",
+    pro: "Pro",
+    proPrice: "€4.99",
+    patron: "Patron",
+    patronPrice: "€9.99",
+    createAccount: "Create Account",
+    choosePlan: "Choose Plan",
+    getStarted: "Get Started",
+    allFreeFeatures: "All free features, plus:",
+    allSupporterFeatures: "All Supporter features, plus:",
+    allProFeatures: "All Pro features, plus:",
+    directInfluence: "Direct influence on development",
+    compareTitle: "Compare Plans",
+    compareDescription: "Find the perfect plan for your needs.",
+    feature: "Feature",
+    featuresData: [
+      { key: 'quran_hadith_access', text: 'Full Quran & Hadith Access' },
+      { key: 'basic_tools', text: 'Basic Tools (Qibla, Prayer Times, etc.)' },
+      { key: 'ai_requests', text: 'AI Requests / Month' },
+      { key: 'ad_free', text: 'Ad-free Experience' },
+      { key: 'memorization_tool', text: 'Memorization Tool' },
+      { key: 'quran_offline', text: 'Quran Offline Access' },
+      { key: 'early_access', text: 'Early Access to New Features' },
+      { key: 'support_dev', text: 'Support Development' },
+    ]
+  }
+}
+
+const planFeatureValues: Record<string, Record<string, string | number | boolean>> = {
+  Free: { quran_hadith_access: true, basic_tools: true, ai_requests: 3, ad_free: false, memorization_tool: false, quran_offline: false, early_access: false, support_dev: false },
+  Supporter: { quran_hadith_access: true, basic_tools: true, ai_requests: 15, ad_free: false, memorization_tool: false, quran_offline: false, early_access: false, support_dev: true },
+  Pro: { quran_hadith_access: true, basic_tools: true, ai_requests: 30, ad_free: true, memorization_tool: true, quran_offline: true, early_access: false, support_dev: true },
+  Patron: { quran_hadith_access: true, basic_tools: true, ai_requests: 75, ad_free: true, memorization_tool: true, quran_offline: true, early_access: true, support_dev: true },
+};
 
 
 const Feature = ({ text, isIncluded, value }: { text: string; isIncluded: boolean; value?: string | number }) => (
@@ -25,7 +101,7 @@ const Feature = ({ text, isIncluded, value }: { text: string; isIncluded: boolea
 interface PlanCardProps {
   name: string;
   price: string;
- features: { text: string; included: boolean; value?: string | number }[];
+  features: { text: string; included: boolean; value?: string | number }[];
   buttonText: string | React.ReactNode;
   buttonVariant: 'default' | 'outline';
   stripeLink?: string;
@@ -65,94 +141,70 @@ const PlanCard: React.FC<PlanCardProps> = ({ name, price, features, buttonText, 
   );
 };
 
-const featuresData = [
-  { key: 'quran_hadith_access', text: 'Vollständiger Koran & Hadith-Zugriff' },
-  { key: 'basic_tools', text: 'Grundlegende Tools (Qibla, Gebetszeiten etc.)' },
-  { key: 'ai_requests', text: 'KI-Anfragen / Monat' },
-  { key: 'ad_free', text: 'Werbefreie Erfahrung' },
-  { key: 'memorization_tool', text: 'Auswendiglern-Tool' },
-  { key: 'quran_offline', text: 'Koran Offline-Zugriff' },
-  { key: 'early_access', text: 'Früher Zugriff auf neue Features' },
-  { key: 'support_dev', text: 'Entwicklung unterstützen' },
-];
-
-const planFeatureValues: Record<string, Record<string, string | number | boolean>> = {
-  Kostenlos: { quran_hadith_access: true, basic_tools: true, ai_requests: 3, ad_free: false, memorization_tool: false, quran_offline: false, early_access: false, support_dev: false },
-  Unterstützer: { quran_hadith_access: true, basic_tools: true, ai_requests: 15, ad_free: false, memorization_tool: false, quran_offline: false, early_access: false, support_dev: true },
-  Pro: { quran_hadith_access: true, basic_tools: true, ai_requests: 30, ad_free: true, memorization_tool: true, quran_offline: true, early_access: false, support_dev: true },
-  Patron: { quran_hadith_access: true, basic_tools: true, ai_requests: 75, ad_free: true, memorization_tool: true, quran_offline: true, early_access: true, support_dev: true },
-};
-
 
 const SubscribePage: React.FC = () => {
+  const { language } = useLanguage();
+  const c = content[language];
+
+  const getFeaturesForPlan = (planName: keyof typeof planFeatureValues) => {
+    const planValues = planFeatureValues[planName];
+    const features = c.featuresData.map(feature => ({
+        text: feature.text,
+        included: !!planValues[feature.key],
+        value: typeof planValues[feature.key] === 'number' ? planValues[feature.key] : undefined
+    }));
+    if (planName === 'Supporter') return [{ text: c.allFreeFeatures, included: true}, ...features.filter(f => !planFeatureValues['Free'][f.key] && f.included)];
+    if (planName === 'Pro') return [{ text: c.allSupporterFeatures, included: true}, ...features.filter(f => !planFeatureValues['Supporter'][f.key] && f.included)];
+    if (planName === 'Patron') return [{ text: c.allProFeatures, included: true}, {text: c.directInfluence, included: true}, ...features.filter(f => !planFeatureValues['Pro'][f.key] && f.included)];
+    return features;
+  };
+  
   const plans: PlanCardProps[] = [
     {
-      name: 'Kostenlos',
-      price: '€0.00',
-      features: [
-        { text: 'Vollständiger Koran & Hadith-Zugriff', included: true },
-        { text: 'Grundlegende Tools (Qibla, Gebetszeiten etc.)', included: true },
-        { text: 'KI-Anfragen / Monat', included: true, value: 3 },
-        { text: 'Werbefreie Erfahrung', included: false },
-        { text: 'Auswendiglern-Tool', included: false },
-        { text: 'Koran Offline-Zugriff', included: false },
-        { text: 'Früher Zugriff auf neue Features', included: false },
-        { text: 'Entwicklung unterstützen', included: false },
-      ],
-      buttonText: 'Konto erstellen',
+      name: c.free,
+      price: c.freePrice,
+      features: getFeaturesForPlan('Free'),
+      buttonText: c.createAccount,
       buttonVariant: 'outline',
     },
     {
-      name: 'Unterstützer',
-      price: '€2.99',
-      features: [
-        { text: 'Alle kostenlosen Features, plus:', included: true },
-        { text: 'KI-Anfragen / Monat', included: true, value: 15 },
-        { text: 'Werbefreie Erfahrung', included: false },
-        { text: 'Auswendiglern-Tool', included: false },
-        { text: 'Koran Offline-Zugriff', included: false },
-        { text: 'Entwicklung unterstützen', included: true },
-      ],
-      buttonText: 'Plan wählen',
+      name: c.supporter,
+      price: c.supporterPrice,
+      features: getFeaturesForPlan('Supporter'),
+      buttonText: c.choosePlan,
       buttonVariant: 'outline',
       stripeLink: 'https://buy.stripe.com/14AfZh79VgpV2mM4SfabK09',
     },
     {
-      name: 'Pro',
-      price: '€4.99',
+      name: c.pro,
+      price: c.proPrice,
       isRecommended: true,
-      features: [
-        { text: 'Alle Unterstützer-Features, plus:', included: true },
-        { text: 'KI-Anfragen / Monat', included: true, value: 30 },
-        { text: 'Werbefreie Erfahrung', included: true },
-        { text: 'Auswendiglern-Tool', included: true },
-        { text: 'Koran Offline-Zugriff', included: true },
-      ],
-      buttonText: 'Jetzt starten',
+      features: getFeaturesForPlan('Pro'),
+      buttonText: c.getStarted,
       buttonVariant: 'default',
       stripeLink: 'https://buy.stripe.com/aFacN58dZ8Xt9Pe1G3abK07',
     },
     {
-      name: 'Patron',
-      price: '€9.99',
-      features: [
-        { text: 'Alle Pro-Features, plus:', included: true },
-        { text: 'KI-Anfragen / Monat', included: true, value: 75 },
-        { text: 'Früher Zugriff auf neue Features', included: true },
-        { text: 'Direkter Einfluss auf die Entwicklung', included: true },
-      ],
-      buttonText: 'Plan wählen',
+      name: c.patron,
+      price: c.patronPrice,
+      features: getFeaturesForPlan('Patron'),
+      buttonText: c.choosePlan,
       buttonVariant: 'outline',
       stripeLink: 'https://buy.stripe.com/7sY28rbqbehN5yY4SfabK08',
     },
   ];
 
+  const planNames = {
+    de: ["Kostenlos", "Unterstützer", "Pro", "Patron"],
+    en: ["Free", "Supporter", "Pro", "Patron"],
+  }
+
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-5xl mx-auto text-center mb-12">
-        <h1 className="text-3xl md:text-4xl font-bold mb-4">Wähle deinen Plan</h1>
+        <h1 className="text-3xl md:text-4xl font-bold mb-4">{c.pageTitle}</h1>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Schalte mit Nejat Pro exklusive KI-Funktionen und eine werbefreie Erfahrung frei und unterstütze die Weiterentwicklung der App.
+          {c.pageDescription}
         </p>
       </div>
 
@@ -163,9 +215,9 @@ const SubscribePage: React.FC = () => {
       </div>
 
       <div className="mt-16">
-        <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">Vergleiche die Pläne</h2>
+        <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">{c.compareTitle}</h2>
         <p className="text-lg text-muted-foreground mb-8 text-center max-w-2xl mx-auto">
-          Finde den perfekten Plan für deine Bedürfnisse.
+          {c.compareDescription}
         </p>
 
         <Card>
@@ -173,16 +225,16 @@ const SubscribePage: React.FC = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[30%] text-base text-left">Feature</TableHead>
-                  {Object.keys(planFeatureValues).map(planName => (
-                    <TableHead key={planName} className={cn('text-center text-base', planName === 'Pro' && 'text-primary')}>
+                  <TableHead className="w-[30%] text-base text-left">{c.feature}</TableHead>
+                  {planNames[language].map(planName => (
+                    <TableHead key={planName} className={cn('text-center text-base', (planName === 'Pro' || planName === "Pro") && 'text-primary')}>
                       {planName}
                     </TableHead>
                   ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {featuresData.map(feature => (
+                {c.featuresData.map(feature => (
                   <TableRow key={feature.key}>
                     <TableCell className="font-medium text-left">{feature.text}</TableCell>
                     {Object.keys(planFeatureValues).map(planName => (
@@ -206,3 +258,5 @@ const SubscribePage: React.FC = () => {
 };
 
 export default SubscribePage;
+
+    
