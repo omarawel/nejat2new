@@ -121,19 +121,23 @@ const formSchema = z.object({
   imageUrl: z.string().optional(),
   videoUrl: z.string().optional(),
 }).refine(data => {
-    if (data.type === 'image') {
-        if (data.imageSource === 'upload') return !!data.imageFile;
-        if (data.imageSource === 'url') return !!data.imageUrl && z.string().url().safeParse(data.imageUrl).success;
-        return false;
-    }
     if (data.type === 'video') {
-         return !!data.videoUrl && z.string().url().safeParse(data.videoUrl).success;
+        return !!data.videoUrl && z.string().url().safeParse(data.videoUrl).success;
+    }
+    if (data.type === 'image') {
+        if (data.imageSource === 'upload') {
+            return data.imageFile instanceof File;
+        }
+        if (data.imageSource === 'url') {
+            return !!data.imageUrl && z.string().url().safeParse(data.imageUrl).success;
+        }
     }
     return false;
 }, {
-    message: "Please provide a valid file or URL for the selected ad type.",
-    path: ['imageFile']
+    message: "A valid media source is required. Please provide a file or a valid URL for the selected ad type.",
+    path: ["imageFile"], // You can associate the error with a specific field
 });
+
 
 interface AddAdFormProps {
     ad?: Ad | null;
@@ -387,23 +391,28 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
                             )}
                         />
                         {imageSource === 'upload' ? (
-                            <FormItem>
-                                <FormLabel>{c.imageLabel}</FormLabel>
-                                <FormControl>
-                                    <Input 
-                                        type="file" 
-                                        accept="image/png, image/jpeg, image/webp"
-                                        {...imageFileRest}
-                                        ref={imageFileRef}
-                                        onChange={(e) => {
-                                            const file = e.target.files?.[0];
-                                            if (file) form.setValue('imageFile', file);
-                                        }}
-                                        className="pt-2"
-                                    />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
+                             <FormField
+                                control={form.control}
+                                name="imageFile"
+                                render={({ field: { onChange, ...fieldProps } }) => (
+                                    <FormItem>
+                                        <FormLabel>{c.imageLabel}</FormLabel>
+                                        <FormControl>
+                                            <Input
+                                                type="file"
+                                                accept="image/png, image/jpeg, image/webp"
+                                                {...fieldProps}
+                                                onChange={(event) => {
+                                                    const file = event.target.files?.[0];
+                                                    onChange(file);
+                                                }}
+                                                className="pt-2"
+                                            />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
                         ) : (
                             <FormField
                                 control={form.control}
