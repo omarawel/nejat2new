@@ -1,6 +1,4 @@
 import { Metadata } from 'next';
-"use client"
-
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Users } from "lucide-react";

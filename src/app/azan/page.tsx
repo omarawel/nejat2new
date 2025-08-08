@@ -1,6 +1,4 @@
 import { Metadata } from 'next';
-"use client"
-
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Play, Pause, Loader2, BrainCircuit } from 'lucide-react';

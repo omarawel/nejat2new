@@ -1,6 +1,4 @@
 import { Metadata } from 'next';
-"use client"
-
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
 import { Hand, Landmark, Star, Moon, Plane, ArrowLeft, BrainCircuit } from 'lucide-react';
