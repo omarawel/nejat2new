@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A flow that converts text to speech.
@@ -77,5 +78,6 @@ export async function textToSpeech(
   input: TextToSpeechInput
 ): Promise<TextToSpeechOutput> {
   // This function can now be directly used as a Server Action
-  return textToSpeechFlow(input);
+  const result = await textToSpeechFlow(input);
+  return result;
 }

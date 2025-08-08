@@ -1,10 +1,11 @@
+
 "use client"
 
 import { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Eye, EyeOff, Play, Pause, Loader, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, Play, Pause, Loader2, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { cn } from '@/lib/utils';
 import { textToSpeech } from "@/ai/flows/text-to-speech";
@@ -105,7 +106,6 @@ export function ArabicBasicsComponent() {
 
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
   const [loadingAudio, setLoadingAudio] = useState<string | null>(null);
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const toggleRowVisibility = (id: string) => {
@@ -114,18 +114,27 @@ export function ArabicBasicsComponent() {
 
   const handlePlayAudio = async (textToPlay: string, id: string) => {
     if (playingAudio === id) {
-        audioRef.current?.pause();
+        if(audioRef.current) {
+            audioRef.current.pause();
+        }
         setPlayingAudio(null);
         return;
     }
+
+    if (audioRef.current && playingAudio) {
+      audioRef.current.pause();
+    }
+
     setLoadingAudio(id);
-    setAudioUrl(null);
     setPlayingAudio(null);
 
     try {
       const result = await textToSpeech(textToPlay);
-      setAudioUrl(result.audio);
-      setPlayingAudio(id);
+      if(audioRef.current) {
+        audioRef.current.src = result.audio;
+        audioRef.current.play().catch(e => console.error("Audio play failed", e));
+        setPlayingAudio(id);
+      }
     } catch (err) {
       console.error("Failed to get audio", err);
     } finally {
@@ -134,20 +143,17 @@ export function ArabicBasicsComponent() {
   };
 
   useEffect(() => {
-    if (audioUrl && audioRef.current) {
-        audioRef.current.play().catch(e => console.error("Audio play failed", e));
+    const audioEl = audioRef.current;
+    const onEnded = () => setPlayingAudio(null);
+    audioEl?.addEventListener('ended', onEnded);
+    return () => {
+      audioEl?.removeEventListener('ended', onEnded);
     }
-  }, [audioUrl]);
+  }, [])
     
   return (
     <div className="container mx-auto px-4 py-8">
-       {audioUrl && (
-        <audio
-          ref={audioRef}
-          src={audioUrl}
-          onEnded={() => setPlayingAudio(null)}
-        />
-      )}
+       <audio ref={audioRef} />
       <Button asChild variant="ghost" className="mb-8">
         <Link href="/">
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -194,7 +200,7 @@ export function ArabicBasicsComponent() {
                     <TableCell className={cn("text-2xl font-quranic", isHidden && 'opacity-0')}>{char.forms.isolated}</TableCell>
                     <TableCell>
                          <Button variant="ghost" size="icon" onClick={() => handlePlayAudio(name, id)} disabled={isLoading}>
-                            {isLoading ? <Loader className="h-5 w-5 animate-spin" /> : (isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />)}
+                            {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : (isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />)}
                         </Button>
                     </TableCell>
                     <TableCell>
@@ -239,7 +245,7 @@ export function ArabicBasicsComponent() {
                                             <TableCell>{sound}</TableCell>
                                             <TableCell className="text-right">
                                                 <Button variant="ghost" size="icon" onClick={() => handlePlayAudio(item.name, id)} disabled={isLoading}>
-                                                     {isLoading ? <Loader className="h-5 w-5 animate-spin" /> : (isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />)}
+                                                     {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : (isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />)}
                                                 </Button>
                                             </TableCell>
                                         </TableRow>

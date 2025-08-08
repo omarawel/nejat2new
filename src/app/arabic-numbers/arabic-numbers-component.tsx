@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
@@ -148,7 +149,6 @@ export function ArabicNumbersComponent() {
   const [result, setResult] = useState<{ numeral: string, transliteration: string, original: number } | null>(null);
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
   const [loadingAudio, setLoadingAudio] = useState<string | null>(null);
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [conversionError, setConversionError] = useState<string | null>(null);
   const [hiddenRows, setHiddenRows] = useState<Record<string, boolean>>({});
@@ -178,18 +178,27 @@ export function ArabicNumbersComponent() {
 
   const handlePlayAudio = async (textToPlay: string, id: string) => {
     if (playingAudio === id) {
-        audioRef.current?.pause();
+        if(audioRef.current) {
+          audioRef.current.pause();
+        }
         setPlayingAudio(null);
         return;
     }
+    
+    if (audioRef.current && playingAudio) {
+      audioRef.current.pause();
+    }
+
     setLoadingAudio(id);
-    setAudioUrl(null);
     setPlayingAudio(null);
 
     try {
       const { audio } = await textToSpeech(textToPlay);
-      setAudioUrl(audio);
-      setPlayingAudio(id);
+       if(audioRef.current) {
+        audioRef.current.src = audio;
+        audioRef.current.play().catch(e => console.error("Audio play failed", e));
+        setPlayingAudio(id);
+      }
     } catch (err) {
       console.error("Failed to get audio", err);
     } finally {
@@ -198,10 +207,13 @@ export function ArabicNumbersComponent() {
   };
 
   useEffect(() => {
-    if (audioUrl && audioRef.current) {
-        audioRef.current.play().catch(e => console.error("Audio play failed", e));
+    const audioEl = audioRef.current;
+    const onEnded = () => setPlayingAudio(null);
+    audioEl?.addEventListener('ended', onEnded);
+    return () => {
+      audioEl?.removeEventListener('ended', onEnded);
     }
-  }, [audioUrl]);
+  }, [])
 
   const toggleRowVisibility = (id: string) => {
     setHiddenRows(prev => ({ ...prev, [id]: !prev[id] }));
@@ -209,13 +221,7 @@ export function ArabicNumbersComponent() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-       {audioUrl && (
-        <audio
-          ref={audioRef}
-          src={audioUrl}
-          onEnded={() => setPlayingAudio(null)}
-        />
-      )}
+       <audio ref={audioRef} />
       <Button asChild variant="ghost" className="mb-8">
         <Link href="/">
             <ArrowLeft className="mr-2 h-4 w-4" />
