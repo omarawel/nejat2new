@@ -63,4 +63,5 @@ export const allTools = [
     { key: "civilization", icon: "🏛️", de: "Zivilisation", en: "Civilization", href: "/civilization" },
     { key: "diary", icon: "📔", de: "Tagebuch", en: "Diary", href: "/diary"},
     { key: "islamic_library", icon: "📚", de: "Islamische Bibliothek", en: "Islamic Library", href: "/islamic-library" },
+    { key: "ambassador", icon: "🤝", de: "Ambassador", en: "Ambassador", href: "/ambassador" },
 ];
