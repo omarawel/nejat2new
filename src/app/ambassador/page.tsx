@@ -20,8 +20,8 @@ import { collection, addDoc, query, where, getDocs, doc, onSnapshot } from "fire
 
 const content = {
     de: {
-        pageTitle: "Nejat Ambassador Programm",
-        pageDescription: "Werde Teil unserer Mission, den Islam zugänglicher zu machen, und erhalte exklusive Vorteile.",
+        pageTitle: "Werde bezahlt, um zu teilen!",
+        pageDescription: "Das Nejat Ambassador Programm ermöglicht es dir, unser Netzwerk zu teilen UND 15% Provision auf die Verkäufe zu erhalten. Ja, du hast richtig gelesen: Werde bezahlt, um deinen Freunden einen Deal zu geben!",
         backToFeatures: "Zurück zu den Funktionen",
         formTitle: "Werde ein Nejat Ambassador",
         formDescription: "Wir suchen leidenschaftliche Muslime, die uns helfen, unsere Botschaft zu verbreiten. Fülle das Formular aus, um dich zu bewerben.",
@@ -40,10 +40,11 @@ const content = {
         isAmbassador: "Willkommen im Programm!",
         isAmbassadorDesc: "Du bist bereits ein Nejat Ambassador. Besuche dein Dashboard, um deinen Fortschritt zu sehen.",
         dashboard: "Zum Ambassador Dashboard",
+        alreadyAmbassadorLogin: "Bereits Ambassador? Anmelden"
     },
     en: {
-        pageTitle: "Nejat Ambassador Program",
-        pageDescription: "Become part of our mission to make Islam more accessible and receive exclusive benefits.",
+        pageTitle: "Ready to get paid?",
+        pageDescription: "The Nejat Ambassador program allows you to share to your network, AND get paid 15% of those shares. Yes, you read that right: Get paid to give your friends a deal!",
         backToFeatures: "Back to Features",
         formTitle: "Become a Nejat Ambassador",
         formDescription: "We are looking for passionate Muslims to help us spread our message. Fill out the form to apply.",
@@ -62,6 +63,7 @@ const content = {
         isAmbassador: "Welcome to the Program!",
         isAmbassadorDesc: "You are already a Nejat Ambassador. Visit your dashboard to see your progress.",
         dashboard: "Go to Ambassador Dashboard",
+        alreadyAmbassadorLogin: "Already an ambassador? Login"
     }
 };
 
@@ -226,6 +228,9 @@ export default function AmbassadorPage() {
             <header className="text-center mb-12">
                 <h1 className="text-4xl font-bold tracking-tight text-primary">{c.pageTitle}</h1>
                 <p className="text-muted-foreground mt-2 text-lg max-w-3xl mx-auto">{c.pageDescription}</p>
+                <Button variant="link" asChild className="mt-2">
+                    <Link href="/login">{c.alreadyAmbassadorLogin}</Link>
+                </Button>
             </header>
 
             <div className="max-w-2xl mx-auto">
