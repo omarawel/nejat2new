@@ -117,24 +117,21 @@ const formSchema = z.object({
   actionButtonText: z.string().min(1, "Button text is required."),
   type: z.enum(['image', 'video']),
   imageSource: z.enum(['upload', 'url']),
-  imageFile: z.instanceof(File).optional(),
+  imageFile: z.any().optional(),
   imageUrl: z.string().optional(),
   videoUrl: z.string().optional(),
 }).refine(data => {
     if (data.type === 'image') {
-        if (data.imageSource === 'upload') {
-            return !!data.imageFile || !!data.imageUrl;
-        }
-        if (data.imageSource === 'url') {
-            return !!data.imageUrl && z.string().url().safeParse(data.imageUrl).success;
-        }
+        if (data.imageSource === 'upload') return !!data.imageFile;
+        if (data.imageSource === 'url') return !!data.imageUrl && z.string().url().safeParse(data.imageUrl).success;
+        return false;
     }
     if (data.type === 'video') {
          return !!data.videoUrl && z.string().url().safeParse(data.videoUrl).success;
     }
-    return true;
+    return false; // Should be either image or video
 }, {
-    message: "Please provide a valid file or URL based on the ad type.",
+    message: "Please provide a valid file or URL for the selected ad type.",
     path: ['imageFile']
 });
 
@@ -419,7 +416,6 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
                                                     if (file) onChange(file);
                                                 }}
                                                 className="pt-2"
-                                                {...rest}
                                             />
                                         </FormControl>
                                         <FormMessage />
