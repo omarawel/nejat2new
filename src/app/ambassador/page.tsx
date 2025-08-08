@@ -17,6 +17,12 @@ import { useState, useEffect } from 'react';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db } from '@/lib/firebase';
 import { collection, addDoc, query, where, getDocs, doc, onSnapshot } from "firebase/firestore";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 
 const content = {
     de: {
@@ -40,7 +46,14 @@ const content = {
         isAmbassador: "Willkommen im Programm!",
         isAmbassadorDesc: "Du bist bereits ein Nejat Ambassador. Besuche dein Dashboard, um deinen Fortschritt zu sehen.",
         dashboard: "Zum Ambassador Dashboard",
-        alreadyAmbassadorLogin: "Bereits Ambassador? Anmelden"
+        alreadyAmbassadorLogin: "Bereits Ambassador? Anmelden",
+        faqTitle: "Häufig gestellte Fragen (FAQ)",
+        faqs: [
+            { q: "Wie viel kann ich verdienen?", a: "Du erhältst eine Provision von 15% auf alle qualifizierten Verkäufe, die über deinen persönlichen Empfehlungslink generiert werden." },
+            { q: "Wie werde ich bezahlt?", a: "Auszahlungen erfolgen monatlich über PayPal, sobald ein Mindestbetrag von 50€ erreicht ist." },
+            { q: "Wie verfolge ich meine Empfehlungen?", a: "Nach deiner Genehmigung erhältst du Zugang zu deinem persönlichen Ambassador-Dashboard, auf dem du deine Klicks, Anmeldungen und Einnahmen in Echtzeit verfolgen kannst." },
+            { q: "Gibt es Kosten für die Teilnahme?", a: "Nein, die Teilnahme am Nejat Ambassador-Programm ist völlig kostenlos." }
+        ]
     },
     en: {
         pageTitle: "Ready to get paid?",
@@ -63,7 +76,14 @@ const content = {
         isAmbassador: "Welcome to the Program!",
         isAmbassadorDesc: "You are already a Nejat Ambassador. Visit your dashboard to see your progress.",
         dashboard: "Go to Ambassador Dashboard",
-        alreadyAmbassadorLogin: "Already an ambassador? Login"
+        alreadyAmbassadorLogin: "Already an ambassador? Login",
+        faqTitle: "Frequently Asked Questions (FAQ)",
+        faqs: [
+            { q: "How much can I earn?", a: "You will receive a 15% commission on all qualifying sales generated through your personal referral link." },
+            { q: "How do I get paid?", a: "Payouts are made monthly via PayPal once a minimum threshold of €50 is reached." },
+            { q: "How do I track my referrals?", a: "Upon approval, you will gain access to your personal Ambassador Dashboard where you can track your clicks, sign-ups, and earnings in real-time." },
+            { q: "Is there any cost to join?", a: "No, joining the Nejat Ambassador program is completely free." }
+        ]
     }
 };
 
@@ -243,6 +263,22 @@ export default function AmbassadorPage() {
                     </CardContent>
                 </Card>
             </div>
+
+            <div className="max-w-2xl mx-auto mt-12">
+                <h2 className="text-2xl font-bold text-center mb-6">{c.faqTitle}</h2>
+                <Accordion type="single" collapsible className="w-full">
+                    {c.faqs.map((faq, index) => (
+                        <AccordionItem value={`item-${index}`} key={index}>
+                            <AccordionTrigger>{faq.q}</AccordionTrigger>
+                            <AccordionContent>
+                                {faq.a}
+                            </AccordionContent>
+                        </AccordionItem>
+                    ))}
+                </Accordion>
+            </div>
         </div>
     );
 }
+
+    
