@@ -78,7 +78,8 @@ export default function AdminDashboardPage() {
 
     }, [user, loadingAuth, router]);
 
-    const displayedTools = allAdminTools.filter(tool => dashboardConfig?.selectedTools.includes(tool.key))
+    const displayedTools = allAdminTools
+        .filter(tool => dashboardConfig?.selectedTools?.includes(tool.key))
         .map(tool => ({ ...tool, name: tool.name, description: tool.description }))
         .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -154,3 +155,5 @@ export default function AdminDashboardPage() {
         </div>
     )
 }
+
+    

@@ -20,6 +20,12 @@ export const allAdminTools: AdminTool[] = [
         href: '/admin/subscriptions',
     },
     {
+        key: 'ambassador_program',
+        name: 'Ambassador Program',
+        description: 'Review and manage ambassador applications.',
+        href: '/admin/ambassadors'
+    },
+    {
         key: "stripe_api",
         name: "Stripe API",
         description: "Manage Stripe Price IDs and Payment Links.",
@@ -140,3 +146,5 @@ export const allAdminTools: AdminTool[] = [
         href: "/admin/content/sharia"
     }
 ];
+
+    
