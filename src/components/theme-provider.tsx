@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { createContext, useContext, useEffect, useState } from "react"
@@ -29,15 +30,15 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window !== 'undefined') {
-        try {
-            return (localStorage.getItem(storageKey) as Theme) || defaultTheme;
-        } catch (e) {
-            console.error("Could not access local storage:", e);
-            return defaultTheme;
-        }
+    if (typeof window === 'undefined') {
+      return defaultTheme;
     }
-    return defaultTheme;
+    try {
+      return (localStorage.getItem(storageKey) as Theme) || defaultTheme
+    } catch (e) {
+      console.error("Could not access local storage for theme:", e);
+      return defaultTheme
+    }
   });
 
   useEffect(() => {

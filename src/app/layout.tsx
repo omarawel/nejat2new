@@ -21,20 +21,6 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
 };
 
-const NoFlash = () => {
-    const script = `
-        (function() {
-            try {
-                const theme = localStorage.getItem('nejat-digital-theme') || 'dark';
-                const root = document.documentElement;
-                root.classList.remove('light', 'dark', 'rose', 'blue', 'black', 'teal');
-                root.classList.add(theme);
-            } catch (e) {}
-        })();
-    `;
-    return <script dangerouslySetInnerHTML={{ __html: script }} />;
-};
-
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -55,7 +41,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-          <NoFlash />
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
