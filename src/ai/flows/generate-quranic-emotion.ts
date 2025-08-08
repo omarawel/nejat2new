@@ -40,23 +40,16 @@ const generateQuranicEmotionFlow = ai.defineFlow(
         outputSchema: GenerateQuranicEmotionOutputSchema,
     },
     async (input) => {
-        const { output } = await ai.generate({
-            prompt: verseGenerationPrompt.prompt,
-            input: input,
-            model: verseGenerationPrompt.model,
-            output: {
-                schema: verseGenerationPrompt.output.schema
-            }
-        });
-
+        const { output } = await verseGenerationPrompt(input);
+        
         if (output) {
             return output;
         }
 
-        // If no structured output, retry with a request to simplify.
-        // This provides a fallback if the initial, more complex prompt fails.
+        // Fallback if structured output fails
+        console.warn("Structured output failed, retrying with a simpler prompt.");
         const { output: retryOutput } = await ai.generate({
-            prompt: `The user provided the emotion "{{emotion}}". Please find a relevant Quran verse. If the emotion is complex, choose a verse about a core concept like patience, gratitude, or trust in Allah.`,
+            prompt: `The user provided the emotion "{{emotion}}". Please find a relevant Quran verse about a core concept like patience, gratitude, or trust in Allah. Respond ONLY with the structured data.`,
             input: input,
             model: verseGenerationPrompt.model,
             output: {
@@ -65,7 +58,7 @@ const generateQuranicEmotionFlow = ai.defineFlow(
         });
 
         if (!retryOutput) {
-            console.error("AI failed to generate a response after two attempts.");
+            console.error("AI failed to generate a response after retry.");
             throw new Error("AI failed to generate a response after two attempts.");
         }
 
