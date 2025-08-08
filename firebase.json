@@ -17,7 +17,8 @@
     "database": "(default)"
   },
   "functions": {
-    "source": "functions"
+    "source": "functions",
+    "runtime": "nodejs20"
   },
   "emulators": {
     "firestore": {
@@ -51,8 +52,7 @@
       ".git",
       "firebase-debug.log",
       "firebase-debug.*.log",
-      "functions",
-      "nejat333"
+      "functions"
     ]
   }
 }

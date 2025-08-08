@@ -2,36 +2,65 @@
 import * as functions from 'firebase-functions';
 import * as admin from 'firebase-admin';
 import * as webpush from 'web-push';
+import { getFirestore } from 'firebase-admin/firestore';
 
 try {
-  admin.initializeApp();
+  if (admin.apps.length === 0) {
+    admin.initializeApp();
+  }
 } catch (e) {
   console.info("Firebase already initialized.");
 }
 
-const db = admin.firestore();
+const db = getFirestore();
 
-// Configure web-push with VAPID keys
-// In a real application, fetch these from a secure location (e.g., Firebase secret manager or environment config)
-const vapidKeys = {
-  publicKey: functions.config().vapid?.public_key || process.env.VAPID_PUBLIC_KEY || '',
-  privateKey: functions.config().vapid?.private_key || process.env.VAPID_PRIVATE_KEY || '',
+// Function to get VAPID keys dynamically from Firestore
+const getVapidKeys = async () => {
+    const docRef = db.collection('config').doc('apiKeys');
+    const doc = await docRef.get();
+    if (!doc.exists) {
+        throw new Error('VAPID configuration not found in Firestore.');
+    }
+    const data = doc.data();
+    if (!data?.vapidPublicKey || !data?.vapidPrivateKey) {
+         throw new Error('VAPID keys are missing from Firestore configuration.');
+    }
+    return {
+        publicKey: data.vapidPublicKey,
+        privateKey: data.vapidPrivateKey
+    };
 };
 
-if (!vapidKeys.publicKey || !vapidKeys.privateKey) {
-    console.error("VAPID keys are not configured. Please set them in Firebase environment config or .env file.");
-} else {
-    webpush.setVapidDetails(
-      'mailto:support@nejat.com',
-      vapidKeys.publicKey,
-      vapidKeys.privateKey
-    );
+let webPushConfigured: Promise<boolean> | null = null;
+const configureWebPush = async () => {
+    try {
+        const vapidKeys = await getVapidKeys();
+        webpush.setVapidDetails(
+            'mailto:support@nejat.com',
+            vapidKeys.publicKey,
+            vapidKeys.privateKey
+        );
+        return true;
+    } catch (error) {
+        console.error("Failed to configure web-push:", error);
+        return false;
+    }
 }
+
+webPushConfigured = configureWebPush();
 
 // Function to save a push subscription to Firestore
 export const saveSubscription = functions.https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated.');
+  }
+  
+  if (!await webPushConfigured) {
+      // Trying to re-configure in case it failed on initial load
+      webPushConfigured = configureWebPush();
+      if (!await webPushConfigured) {
+        throw new functions.https.HttpsError('internal', 'VAPID keys are not configured on the server.');
+      }
   }
 
   const subscription = data.subscription;
@@ -50,7 +79,7 @@ export const saveSubscription = functions.https.onCall(async (data, context) => 
   try {
     await webpush.sendNotification(subscription, JSON.stringify({
         title: 'Nejat Reminders',
-        body: `You are now subscribed to ${topic} reminders!`,
+        body: `You are now subscribed to ${topic.replace(/_/g, ' ')} reminders!`,
         icon: '/icons/icon-192x192.png',
     }));
   } catch(error) {
