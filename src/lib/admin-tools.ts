@@ -33,8 +33,8 @@ export const allAdminTools: AdminTool[] = [
     },
     {
         key: "donation_projects",
-        name: "Donation Projects",
-        description: "Manage fundraising campaigns.",
+        name: "Donation Page",
+        description: "Manage the content of the donations page.",
         href: "/admin/donations"
     },
     {
