@@ -76,36 +76,6 @@ export default function DonationsPage() {
                 <Link href="/zakat-calculator">{c.calculateZakat}</Link>
             </Button>
         </div>
-
-      <div>
-        <h2 className="text-3xl font-bold text-center mb-8">{c.projectsTitle}</h2>
-        <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
-            {c.projects.map(project => (
-                <Card key={project.name} className="flex flex-col">
-                    <CardHeader>
-                        <div className="aspect-video relative w-full mb-4">
-                             <Image 
-                                src={project.image} 
-                                alt={project.description} 
-                                fill
-                                className="rounded-md object-cover"
-                                data-ai-hint={project.hint}
-                            />
-                        </div>
-                        <CardTitle>{project.name}</CardTitle>
-                        <CardDescription>{project.description}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-grow flex items-end">
-                        <Button asChild className="w-full">
-                            <a href={project.link} target="_blank" rel="noopener noreferrer">
-                                Spenden <ExternalLink className="ml-2 h-4 w-4" />
-                            </a>
-                        </Button>
-                    </CardContent>
-                </Card>
-            ))}
-        </div>
-      </div>
     </div>
   );
 }
