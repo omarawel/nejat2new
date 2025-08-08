@@ -40,8 +40,36 @@ const generateQuranicEmotionFlow = ai.defineFlow(
         outputSchema: GenerateQuranicEmotionOutputSchema,
     },
     async (input) => {
-        const { output } = await verseGenerationPrompt(input);
-        return output!;
+        const { output, history } = await ai.generate({
+            prompt: verseGenerationPrompt.prompt,
+            input: input,
+            history: [],
+            output: {
+                schema: verseGenerationPrompt.output.schema,
+            },
+            model: verseGenerationPrompt.model,
+        });
+
+        if (output) {
+            return output;
+        }
+
+        // If no structured output, retry with a request to simplify.
+        const { output: retryOutput } = await ai.generate({
+            prompt: `The user provided the emotion "{{emotion}}". Please find a relevant Quran verse. If the emotion is complex, choose a verse about a core concept like patience, gratitude, or trust in Allah.`,
+            input: input,
+            history: history, // Provide history for context
+            output: {
+                schema: verseGenerationPrompt.output.schema,
+            },
+             model: verseGenerationPrompt.model,
+        });
+
+        if (!retryOutput) {
+            throw new Error("AI failed to generate a response after two attempts.");
+        }
+
+        return retryOutput;
     }
 );
 
