@@ -117,25 +117,8 @@ const formSchema = z.object({
   actionButtonText: z.string().min(1, "Button text is required."),
   type: z.enum(['image', 'video']),
   imageSource: z.enum(['upload', 'url']),
-  imageFile: z.instanceof(File).optional(),
-  imageUrl: z.string().optional(),
-  videoUrl: z.string().optional(),
-}).refine(data => {
-    if (data.type === 'video') {
-        return !!data.videoUrl && z.string().url().safeParse(data.videoUrl).success;
-    }
-    if (data.type === 'image') {
-        if (data.imageSource === 'upload') {
-            return data.imageFile instanceof File;
-        }
-        if (data.imageSource === 'url') {
-            return !!data.imageUrl && z.string().url().safeParse(data.imageUrl).success;
-        }
-    }
-    return false;
-}, {
-    message: "A valid media source is required. Please provide a file or a valid URL for the selected ad type.",
-    path: ["imageFile"], // You can associate the error with a specific field
+  imageUrl: z.string().optional().or(z.literal('')),
+  videoUrl: z.string().optional().or(z.literal('')),
 });
 
 
@@ -149,6 +132,7 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
     const c = content[language];
     const { toast } = useToast();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [imageFile, setImageFile] = useState<File | null>(null);
     
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -171,21 +155,35 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
        let finalVideoUrl: string | null = null;
 
        try {
-           if (values.type === 'image') {
-               if (values.imageSource === 'upload' && values.imageFile) {
-                   const imageFile = values.imageFile;
-                   const storageRef = ref(storage, `ads/${Date.now()}-${imageFile.name}`);
-                   const uploadResult = await uploadBytes(storageRef, imageFile);
-                   finalImageUrl = await getDownloadURL(uploadResult.ref);
-               } else if (values.imageSource === 'url' && values.imageUrl) {
+            if (values.type === 'image') {
+               if (values.imageSource === 'upload') {
+                   if (!imageFile && !ad?.imageUrl) {
+                        form.setError("imageUrl", { type: "manual", message: "An image file is required for upload."});
+                        setIsSubmitting(false);
+                        return;
+                   }
+                   if (imageFile) {
+                       const storageRef = ref(storage, `ads/${Date.now()}-${imageFile.name}`);
+                       const uploadResult = await uploadBytes(storageRef, imageFile);
+                       finalImageUrl = await getDownloadURL(uploadResult.ref);
+                   } else {
+                       finalImageUrl = ad!.imageUrl!;
+                   }
+               } else { // URL source
+                   if (!values.imageUrl) {
+                        form.setError("imageUrl", { type: "manual", message: "Image URL is required."});
+                        setIsSubmitting(false);
+                        return;
+                   }
                    finalImageUrl = values.imageUrl;
-               } else if (ad?.imageUrl) {
-                   finalImageUrl = ad.imageUrl;
                }
            } else { // video
-                if (values.videoUrl) {
-                    finalVideoUrl = values.videoUrl;
+                if (!values.videoUrl) {
+                    form.setError("videoUrl", { type: "manual", message: "Video URL is required."});
+                    setIsSubmitting(false);
+                    return;
                 }
+                finalVideoUrl = values.videoUrl;
            }
            
            const adData = {
@@ -224,8 +222,7 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
 
     const adType = form.watch('type');
     const imageSource = form.watch('imageSource');
-    const { ref: imageFileRef, ...imageFileRest } = form.register('imageFile');
-
+    
     return (
         <Form {...form}>
             <ScrollArea className="h-[60vh] pr-6">
@@ -391,28 +388,21 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
                             )}
                         />
                         {imageSource === 'upload' ? (
-                             <FormField
-                                control={form.control}
-                                name="imageFile"
-                                render={({ field: { onChange, ...fieldProps } }) => (
-                                    <FormItem>
-                                        <FormLabel>{c.imageLabel}</FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                type="file"
-                                                accept="image/png, image/jpeg, image/webp"
-                                                {...fieldProps}
-                                                onChange={(event) => {
-                                                    const file = event.target.files?.[0];
-                                                    onChange(file);
-                                                }}
-                                                className="pt-2"
-                                            />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
+                            <FormItem>
+                                <FormLabel>{c.imageLabel}</FormLabel>
+                                <FormControl>
+                                    <Input
+                                        type="file"
+                                        accept="image/png, image/jpeg, image/webp"
+                                        onChange={(event) => {
+                                            const file = event.target.files?.[0];
+                                            setImageFile(file || null);
+                                        }}
+                                        className="pt-2"
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
                         ) : (
                             <FormField
                                 control={form.control}
@@ -458,3 +448,4 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
         </Form>
     );
 }
+
