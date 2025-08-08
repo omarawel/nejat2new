@@ -12,53 +12,30 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { addAd, updateAd, type Ad } from '@/lib/ads';
-import { storage } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Textarea } from '../ui/textarea';
-import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Checkbox } from '../ui/checkbox';
 import { ScrollArea } from '../ui/scroll-area';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 
 const adPlacements = [
-    'homepage-top-banner',
-    'homepage-bottom',
-    'homepage-sidebar',
-    'quran-page-bottom',
-    'hadith-page-bottom',
-    'feature-page-sidebar',
-    'feature-page-top-banner',
-    'feature-page-bottom',
-    'profile-page-sidebar',
-    'dashboard-page-banner',
-    'prophets-page-banner',
-    'sahaba-page-banner',
-    'dua-page-banner',
-    'stories-page-inline',
-    'prayer-times-bottom',
-    'zakat-calculator-bottom',
-    'tasbih-counter-bottom',
-    'hisnul-muslim-top',
-    'prophetic-medicine-inline',
-    'reverts-corner-banner',
+    'homepage-top-banner', 'homepage-bottom', 'quran-page-bottom', 
+    'hadith-page-bottom', 'feature-page-top-banner', 'feature-page-bottom',
+    'prophets-page-banner', 'sahaba-page-banner', 'dua-page-banner',
+    'stories-page-inline', 'prayer-times-bottom', 'zakat-calculator-bottom',
+    'tasbih-counter-bottom', 'hisnul-muslim-top', 'prophetic-medicine-inline',
+    'reverts-corner-banner', 'islamic-art-page-banner'
 ];
 
 const content = {
     de: {
         titleLabel: "Titel",
-        titlePlaceholder: "z.B. Lerne die Grundlagen des Islam",
         descriptionLabel: "Beschreibung",
-        descriptionPlaceholder: "Eine kurze Beschreibung für die Anzeige...",
         slotIdsLabel: "Platzierungen (Slot IDs)",
         linkUrlLabel: "Link URL",
-        linkUrlPlaceholder: "https://example.com/learn-islam",
         actionButtonLabel: "Aktions-Button Text",
-        actionButtonPlaceholder: "z.B. 'Jetzt lernen'",
-        imageLabel: "Bilddatei",
-        imageSubtext: "PNG, JPG, WEBP bis zu 2MB",
         imageUrlLabel: "Bild-URL",
         imageUrlPlaceholder: "https://example.com/image.png",
-        videoUrlLabel: "Video-URL",
-        videoUrlPlaceholder: "https://example.com/video.mp4",
+        videoUrlLabel: "Video-URL (optional)",
         createAd: "Anzeige erstellen",
         updateAd: "Anzeige aktualisieren",
         creatingAd: "Wird erstellt...",
@@ -67,27 +44,16 @@ const content = {
         adUpdated: "Anzeige erfolgreich aktualisiert",
         errorCreating: "Fehler beim Erstellen der Anzeige",
         errorUpdating: "Fehler beim Aktualisieren der Anzeige",
-        errorUploading: "Fehler beim Hochladen des Bildes",
-        adType: "Anzeigentyp",
-        image: "Bild",
-        video: "Video",
     },
     en: {
         titleLabel: "Title",
-        titlePlaceholder: "e.g. Learn the Basics of Islam",
         descriptionLabel: "Description",
-        descriptionPlaceholder: "A short description for the ad...",
         slotIdsLabel: "Placements (Slot IDs)",
         linkUrlLabel: "Link URL",
-        linkUrlPlaceholder: "https://example.com/learn-islam",
         actionButtonLabel: "Action Button Text",
-        actionButtonPlaceholder: "e.g. 'Learn Now'",
-        imageLabel: "Image File",
-        imageSubtext: "PNG, JPG, WEBP up to 2MB",
         imageUrlLabel: "Image URL",
         imageUrlPlaceholder: "https://example.com/image.png",
-        videoUrlLabel: "Video URL",
-        videoUrlPlaceholder: "https://example.com/video.mp4",
+        videoUrlLabel: "Video URL (optional)",
         createAd: "Create Ad",
         updateAd: "Update Ad",
         creatingAd: "Creating...",
@@ -96,10 +62,6 @@ const content = {
         adUpdated: "Ad updated successfully",
         errorCreating: "Error creating ad",
         errorUpdating: "Error updating ad",
-        errorUploading: "Error uploading image",
-        adType: "Ad Type",
-        image: "Image",
-        video: "Video",
     }
 }
 
@@ -109,16 +71,8 @@ const formSchema = z.object({
   slotIds: z.array(z.string()).min(1, "At least one placement is required."),
   linkUrl: z.string().url({ message: "Please enter a valid URL." }),
   actionButtonText: z.string().min(1, "Button text is required."),
-  type: z.enum(['image', 'video']),
-  imageUrl: z.string().optional().or(z.literal('')),
-  videoUrl: z.string().optional().or(z.literal('')),
-}).refine(data => {
-    if (data.type === 'image' && !data.imageUrl) return false;
-    if (data.type === 'video' && !data.videoUrl) return false;
-    return true;
-}, {
-    message: "An Image URL is required for image ads, and a Video URL is required for video ads.",
-    path: ['imageUrl'], // You can associate the error with one of the fields.
+  imageUrl: z.string().url("A valid image URL is required."),
+  videoUrl: z.string().url().optional().or(z.literal('')),
 });
 
 
@@ -132,7 +86,6 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
     const c = content[language];
     const { toast } = useToast();
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [imageFile, setImageFile] = useState<File | null>(null);
     
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -142,7 +95,6 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
             slotIds: ad?.slotIds || [],
             linkUrl: ad?.linkUrl || "",
             actionButtonText: ad?.actionButtonText || "",
-            type: ad?.type || 'image',
             imageUrl: ad?.imageUrl || "",
             videoUrl: ad?.videoUrl || "",
         },
@@ -151,36 +103,16 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
        setIsSubmitting(true);
        try {
-           let mediaUrl = values.type === 'image' ? values.imageUrl : values.videoUrl;
-           
-           if (imageFile) {
-                const storageRef = ref(storage, `ads/${Date.now()}-${imageFile.name}`);
-                const uploadResult = await uploadBytes(storageRef, imageFile);
-                mediaUrl = await getDownloadURL(uploadResult.ref);
-           }
-           
-           if (!mediaUrl) {
-               form.setError(values.type === 'image' ? 'imageUrl' : 'videoUrl', { message: 'A media source is required.' });
-               setIsSubmitting(false);
-               return;
-           }
-
            const adData = {
-               slotIds: values.slotIds,
-               title: values.title,
-               description: values.description || '',
-               linkUrl: values.linkUrl,
-               actionButtonText: values.actionButtonText,
-               type: values.type,
-               imageUrl: values.type === 'image' ? mediaUrl : null,
-               videoUrl: values.type === 'video' ? mediaUrl : null,
-           };
+               ...values,
+               type: values.videoUrl ? 'video' : 'image',
+           } as Omit<Ad, 'id' | 'createdAt'>;
 
            if (ad) {
                await updateAd(ad.id, adData);
                toast({ title: c.adUpdated });
            } else {
-               await addAd(adData as Omit<Ad, 'id' | 'createdAt'>);
+               await addAd(adData);
                toast({ title: c.adCreated });
            }
 
@@ -198,13 +130,89 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
            setIsSubmitting(false);
        }
    };
-
-    const adType = form.watch('type');
     
     return (
         <Form {...form}>
-            <ScrollArea className="h-[60vh] pr-6">
+            <ScrollArea className="h-[70vh] pr-6">
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                     <FormField
+                        control={form.control}
+                        name="title"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>{c.titleLabel}</FormLabel>
+                                <FormControl>
+                                    <Input {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="description"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>{c.descriptionLabel}</FormLabel>
+                                <FormControl>
+                                    <Textarea {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="linkUrl"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>{c.linkUrlLabel}</FormLabel>
+                                <FormControl>
+                                    <Input type="url" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="actionButtonText"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>{c.actionButtonLabel}</FormLabel>
+                                <FormControl>
+                                    <Input {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="imageUrl"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>{c.imageUrlLabel}</FormLabel>
+                                <FormControl>
+                                    <Input type="url" placeholder={c.imageUrlPlaceholder} {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="videoUrl"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>{c.videoUrlLabel}</FormLabel>
+                                <FormControl>
+                                    <Input type="url" placeholder="https://example.com/video.mp4" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
                     <FormField
                         control={form.control}
                         name="slotIds"
@@ -252,130 +260,7 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
                             </FormItem>
                         )}
                         />
-                    <FormField
-                        control={form.control}
-                        name="type"
-                        render={({ field }) => (
-                            <FormItem className="space-y-3">
-                                <FormLabel>{c.adType}</FormLabel>
-                                <FormControl>
-                                    <RadioGroup
-                                    onValueChange={field.onChange}
-                                    defaultValue={field.value}
-                                    className="flex space-x-4"
-                                    >
-                                    <FormItem className="flex items-center space-x-2 space-y-0">
-                                        <FormControl>
-                                        <RadioGroupItem value="image" />
-                                        </FormControl>
-                                        <FormLabel className="font-normal">{c.image}</FormLabel>
-                                    </FormItem>
-                                    <FormItem className="flex items-center space-x-2 space-y-0">
-                                        <FormControl>
-                                        <RadioGroupItem value="video" />
-                                        </FormControl>
-                                        <FormLabel className="font-normal">{c.video}</FormLabel>
-                                    </FormItem>
-                                    </RadioGroup>
-                                </FormControl>
-                            </FormItem>
-                        )}
-                        />
-                    <FormField
-                        control={form.control}
-                        name="title"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>{c.titleLabel}</FormLabel>
-                                <FormControl>
-                                    <Input placeholder={c.titlePlaceholder} {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="description"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>{c.descriptionLabel}</FormLabel>
-                                <FormControl>
-                                    <Textarea placeholder={c.descriptionPlaceholder} {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="linkUrl"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>{c.linkUrlLabel}</FormLabel>
-                                <FormControl>
-                                    <Input placeholder={c.linkUrlPlaceholder} {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="actionButtonText"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>{c.actionButtonLabel}</FormLabel>
-                                <FormControl>
-                                    <Input placeholder={c.actionButtonPlaceholder} {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
                     
-                    {adType === 'image' ? (
-                        <>
-                         <FormItem>
-                            <FormLabel>{c.imageLabel}</FormLabel>
-                            <FormControl>
-                                <Input
-                                    type="file"
-                                    accept="image/png, image/jpeg, image/webp"
-                                    onChange={(e) => setImageFile(e.target.files?.[0] || null)}
-                                />
-                            </FormControl>
-                             <FormMessage />
-                        </FormItem>
-                        <FormField
-                            control={form.control}
-                            name="imageUrl"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>{c.imageUrlLabel}</FormLabel>
-                                    <FormControl>
-                                        <Input placeholder={c.imageUrlPlaceholder} {...field} />
-                                    </FormControl>
-                                     <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        </>
-                    ) : (
-                        <FormField
-                            control={form.control}
-                            name="videoUrl"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>{c.videoUrlLabel}</FormLabel>
-                                    <FormControl>
-                                        <Input placeholder={c.videoUrlPlaceholder} {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    )}
                     <Button type="submit" className="w-full !mt-6" disabled={isSubmitting}>
                         {isSubmitting ? (
                             <>
