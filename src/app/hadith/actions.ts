@@ -16,7 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Terminal, Search, Eye, EyeOff, Play, Loader, Pause, ArrowLeft, Star, Info } from "lucide-react"
+import { Terminal, Search, Eye, EyeOff, Play, Loader2, Pause, ArrowLeft, Star, Info } from "lucide-react"
 import { useEffect, useState, useMemo, FormEvent, useRef, useCallback } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -30,7 +30,6 @@ import { addFavorite } from "@/lib/favorites"
 import { AdBanner } from "@/components/ad-banner"
 import { setLastRead } from "@/lib/progress"
 import type { Hadith, HadithCollection, EditionInfo } from './types';
-import { CollectionCombobox } from "@/components/collection-combobox"
 
 
 const content = {
@@ -84,79 +83,18 @@ const content = {
     }
 }
 
-const HadithContent = ({ hadith, collectionName }: { hadith: Hadith, collectionName: string }) => {
-    const { language } = useLanguage();
-    const c = content[language];
-    const [user] = useAuthState(auth);
-    const { toast } = useToast();
-    const [isSaving, setIsSaving] = useState(false);
-    
-    const handleSaveFavorite = async () => {
-        if (!user) {
-             toast({
-                title: c.loginToSave,
-                description: "You need to be logged in to save favorites.",
-                variant: 'destructive'
-            });
-            return;
-        }
-        setIsSaving(true);
-        const textToSave = `Hadith ${hadith.hadithnumber} (${collectionName})\n\n${hadith.text}`;
-        try {
-            await addFavorite(user.uid, textToSave);
-            toast({ title: c.toastFavoriteSaved });
-        } catch (error) {
-            toast({ title: c.toastErrorSaving, variant: 'destructive' });
-        } finally {
-            setIsSaving(false);
-        }
-    };
-    
-    useEffect(() => {
-        setLastRead('hadith', { collection: collectionName, hadithNumber: hadith.hadithnumber.toString() });
-    }, [hadith, collectionName]);
-
-    return (
-        <div className="space-y-4 text-base">
-            <p className="text-foreground/90">{hadith.text}</p>
-            <div className="flex justify-end pt-2 border-t">
-                <Button variant="ghost" size="sm" onClick={handleSaveFavorite} disabled={isSaving}>
-                    {isSaving ? <Loader className="mr-2 h-4 w-4 animate-spin"/> : <Star className="mr-2 h-4 w-4"/>}
-                    {user ? c.save : c.loginToSave}
-                </Button>
-            </div>
-        </div>
-    );
-}
-
-export default function HadithPage() {
+export default function HadithPageClient() {
     const { language } = useLanguage();
     const c = content[language];
     
-    const [allEditions, setAllEditions] = useState<EditionInfo[]>([]);
-    const [selectedEdition, setSelectedEdition] = useState('eng-bukhari');
     const [collection, setCollection] = useState<HadithCollection | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [filter, setFilter] = useState('');
-
-    useEffect(() => {
-        const fetchEditions = async () => {
-             try {
-                const res = await fetch('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions.json');
-                const data = await res.json();
-                setAllEditions(Object.values(data));
-            } catch (err) {
-                 setError(c.errorLoading);
-            }
-        };
-        fetchEditions();
-    }, [c.errorLoading]);
+    const selectedEdition = 'eng-bukhari'; // Default collection
 
     useEffect(() => {
         const fetchHadithCollection = async () => {
-            if (!selectedEdition) return;
-
             setLoading(true);
             setError(null);
             setCollection(null);
@@ -177,7 +115,7 @@ export default function HadithPage() {
         };
 
         fetchHadithCollection();
-    }, [selectedEdition, c.errorLoading]);
+    }, [c.errorLoading]);
 
     const filteredHadiths = useMemo(() => {
         if (!collection) return [];
@@ -188,6 +126,51 @@ export default function HadithPage() {
             hadith.hadithnumber.toString().includes(filter)
         );
     }, [collection, filter]);
+
+    const HadithContent = ({ hadith, collectionName }: { hadith: Hadith, collectionName: string }) => {
+        const { language } = useLanguage();
+        const c = content[language];
+        const [user] = useAuthState(auth);
+        const { toast } = useToast();
+        const [isSaving, setIsSaving] = useState(false);
+        
+        const handleSaveFavorite = async () => {
+            if (!user) {
+                 toast({
+                    title: c.loginToSave,
+                    description: "You need to be logged in to save favorites.",
+                    variant: 'destructive'
+                });
+                return;
+            }
+            setIsSaving(true);
+            const textToSave = `Hadith ${hadith.hadithnumber} (${collectionName})\n\n${hadith.text}`;
+            try {
+                await addFavorite(user.uid, textToSave);
+                toast({ title: c.toastFavoriteSaved });
+            } catch (error) {
+                toast({ title: c.toastErrorSaving, variant: 'destructive' });
+            } finally {
+                setIsSaving(false);
+            }
+        };
+        
+        useEffect(() => {
+            setLastRead('hadith', { collection: collectionName, hadithNumber: hadith.hadithnumber.toString() });
+        }, [hadith, collectionName]);
+    
+        return (
+            <div className="space-y-4 text-base">
+                <p className="text-foreground/90">{hadith.text}</p>
+                <div className="flex justify-end pt-2 border-t">
+                    <Button variant="ghost" size="sm" onClick={handleSaveFavorite} disabled={isSaving}>
+                        {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Star className="mr-2 h-4 w-4"/>}
+                        {user ? c.save : c.loginToSave}
+                    </Button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="container mx-auto px-4 py-8">
@@ -204,16 +187,16 @@ export default function HadithPage() {
                 <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
                  {collection && <p className="font-semibold mt-1">{c.collection}: {collection.metadata.name}</p>}
             </header>
+            
+            <Alert className="max-w-3xl mx-auto mb-8">
+              <Info className="h-4 w-4" />
+              <AlertTitle>{c.languageNoticeTitle}</AlertTitle>
+              <AlertDescription>
+                {c.languageNotice}
+              </AlertDescription>
+            </Alert>
 
-            <div className="max-w-xl mx-auto mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <div>
-                    <Label htmlFor="collection-select">{c.chooseCollection}</Label>
-                    <CollectionCombobox 
-                        editions={allEditions}
-                        value={selectedEdition}
-                        onChange={setSelectedEdition}
-                    />
-                 </div>
+             <div className="max-w-xl mx-auto mb-8">
                  <div>
                      <Label htmlFor="search-input">{c.searchCollection}</Label>
                     <Input 
