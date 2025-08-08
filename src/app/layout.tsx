@@ -11,7 +11,7 @@ import { Inter } from 'next/font/google';
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://nejat.com'),
+  metadataBase: new URL('https://nejatpro.com'),
   title: {
     default: 'Nejat Pro: Your Digital Islamic Companion',
     template: '%s | Nejat Pro',
@@ -25,10 +25,10 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'Nejat Pro',
-  url: 'https://nejat.com',
+  url: 'https://nejatpro.com',
   potentialAction: {
     '@type': 'SearchAction',
-    target: 'https://nejat.com/quran?q={search_term_string}',
+    target: 'https://nejatpro.com/quran?q={search_term_string}',
     'query-input': 'required name=search_term_string',
   },
 };

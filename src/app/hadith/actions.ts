@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -109,7 +110,7 @@ const HadithContent = ({ hadith, collectionName }: { hadith: Hadith, collectionN
         } finally {
             setIsSaving(false);
         }
-    }
+    };
     
     useEffect(() => {
         setLastRead('hadith', { collection: collectionName, hadithNumber: hadith.hadithnumber.toString() });
@@ -125,7 +126,7 @@ const HadithContent = ({ hadith, collectionName }: { hadith: Hadith, collectionN
                 </Button>
             </div>
         </div>
-    )
+    );
 }
 
 export default function HadithPage() {

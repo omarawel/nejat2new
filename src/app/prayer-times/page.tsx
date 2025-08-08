@@ -1,4 +1,4 @@
-
+import { Metadata } from 'next';
 "use client"
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
@@ -10,6 +10,11 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { format } from 'date-fns';
 import { AdBanner } from "@/components/ad-banner";
+
+export const metadata: Metadata = {
+    title: 'Islamic Prayer Times',
+    description: 'Get accurate daily prayer times (Salat) for your location. Find out the times for Fajr, Dhuhr, Asr, Maghrib, and Isha based on your city.',
+}
 
 const content = {
     de: {

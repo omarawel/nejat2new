@@ -1,6 +1,4 @@
-
-"use client"
-
+import { Metadata } from 'next';
 import {
   Accordion,
   AccordionContent,
@@ -12,6 +10,11 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { AdBanner } from '@/components/ad-banner';
+
+export const metadata: Metadata = {
+    title: 'Stories of the 25 Prophets in the Quran',
+    description: 'Learn about the lives, struggles, and messages of the 25 prophets mentioned in the Quran, from Adam (AS) to Muhammad (ﷺ).',
+}
 
 const prophetsData = {
   de: {
