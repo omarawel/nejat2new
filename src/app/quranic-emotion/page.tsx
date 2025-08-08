@@ -16,6 +16,7 @@ import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
 import { generateQuranicEmotion, type GenerateQuranicEmotionOutput } from '@/ai/flows/generate-quranic-emotion';
 import { useUserAccess } from '@/hooks/use-user-access';
 import { FeatureGate } from '@/components/feature-gate';
+import { useToast } from '@/hooks/use-toast';
 
 
 const content = {
@@ -33,6 +34,8 @@ const content = {
         upgradeButton: "Jetzt upgraden",
         loginRequired: "Anmeldung erforderlich",
         loginToUse: "Bitte melde dich an, um diese Funktion zu nutzen.",
+        comingSoonTitle: "Bald verfügbar",
+        comingSoonDescription: "Diese Funktion wird bald verfügbar sein. Wir arbeiten hart daran!",
     },
     en: {
         pageTitle: "Quranic Emotion",
@@ -48,12 +51,15 @@ const content = {
         upgradeButton: "Upgrade Now",
         loginRequired: "Login Required",
         loginToUse: "Please log in to use this feature.",
+        comingSoonTitle: "Coming Soon",
+        comingSoonDescription: "This feature will be available soon. We are working hard on it!",
     }
 };
 
 function QuranicEmotionComponent() {
     const { language } = useLanguage();
     const c = content[language];
+    const { toast } = useToast();
     
     const { user } = useUserAccess('quranic_emotion');
     const [quota, setQuota] = useState<UserQuota | null>(null);
@@ -70,28 +76,10 @@ function QuranicEmotionComponent() {
     }, [user]);
 
     const handleFindVerse = async () => {
-        if (!emotion) return;
-        setIsLoading(true);
-        setError(null);
-        setResult(null);
-        
-        const quotaResult = await checkAndDecrementQuota(user?.uid || null);
-        if (!quotaResult.success) {
-            setQuota(quotaResult.quota);
-            setIsLoading(false);
-            return;
-        }
-        setQuota(quotaResult.quota);
-
-        try {
-            const aiResult = await generateQuranicEmotion({ emotion });
-            setResult(aiResult);
-        } catch (e) {
-            console.error(e);
-            setError(c.errorFinding);
-        } finally {
-            setIsLoading(false);
-        }
+        toast({
+            title: c.comingSoonTitle,
+            description: c.comingSoonDescription,
+        });
     }
 
     const canSubmit = quota ? quota.remaining > 0 : true;
@@ -114,35 +102,12 @@ function QuranicEmotionComponent() {
                         />
                     </div>
                      <UpgradeInlineAlert quota={quota} isLoggedIn={!!user} />
-                    <Button className="w-full" disabled={isLoading || !emotion || !canSubmit} onClick={handleFindVerse}>
-                        {isLoading ? (
-                            <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                {c.findingVerse}
-                            </>
-                        ) : (
-                            <>
-                                <Wand2 className="mr-2 h-4 w-4" />
-                                {c.findVerse}
-                            </>
-                        )}
+                    <Button className="w-full" disabled={!emotion} onClick={handleFindVerse}>
+                        <Wand2 className="mr-2 h-4 w-4" />
+                        {c.findVerse}
                     </Button>
                 </CardContent>
             </Card>
-
-            {isLoading && (
-                <div className="flex items-center justify-center p-8 mt-8">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                </div>
-            )}
-
-            {error && (
-                <Alert variant="destructive" className="mt-8">
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{error}</AlertDescription>
-                </Alert>
-            )}
 
             {result && (
                 <Card className="mt-8">
