@@ -37,26 +37,15 @@ export const getAds = (callback: (ads: Ad[]) => void) => {
 };
 
 // Add a new ad
-export const addAd = async (ad: Omit<Ad, 'id' | 'createdAt'>) => {
-  try {
-    if (!ad.slotIds || ad.slotIds.length === 0 || !ad.linkUrl) {
-      console.error("Ad data is incomplete:", ad);
-      throw new Error('Ad data is incomplete. At least one slot and a link URL are required.');
-    }
-    
-    console.log("Attempting to add ad:", ad);
-    const adsCol = collection(db, 'ads');
-    const docRef = await addDoc(adsCol, {
-      ...ad,
-      createdAt: Timestamp.now(),
-    });
-    console.log("Ad created successfully with ID:", docRef.id);
-    return docRef;
-  } catch (error) {
-    console.error("Firestore error while adding ad:", error);
-    // This will re-throw the error so the calling component can catch it.
-    throw error;
+export const addAd = (ad: Omit<Ad, 'id' | 'createdAt'>) => {
+  if (!ad.slotIds || ad.slotIds.length === 0 || !ad.linkUrl || !ad.actionButtonText || !ad.title) {
+    throw new Error('Ad data is incomplete. Title, slots, link URL, and button text are required.');
   }
+  const adsCol = collection(db, 'ads');
+  return addDoc(adsCol, {
+    ...ad,
+    createdAt: Timestamp.now(),
+  });
 };
 
 
