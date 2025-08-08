@@ -1,4 +1,4 @@
-
+import { Metadata } from 'next';
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -6,6 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Calendar, Users, MessageSquare, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+    title: 'Nejat Community',
+    description: 'Join the Nejat community to connect with other Muslims, participate in online events and study groups, and grow in your faith together.',
+}
 
 const content = {
     de: {

@@ -1,10 +1,15 @@
-
+import { Metadata } from 'next';
 "use client"
 
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Users } from "lucide-react";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+    title: 'About Us',
+    description: 'Learn more about the mission and team behind Nejat Pro. Discover our vision for creating a digital companion for the global Muslim community.',
+}
 
 export default function AboutPage() {
     const { language } = useLanguage();

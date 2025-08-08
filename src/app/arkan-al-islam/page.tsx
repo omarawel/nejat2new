@@ -1,4 +1,4 @@
-
+import { Metadata } from 'next';
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -6,6 +6,11 @@ import { useLanguage } from '@/components/language-provider';
 import { Hand, Landmark, Star, Moon, Plane, ArrowLeft, BrainCircuit } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+    title: 'The 5 Pillars of Islam',
+    description: 'Learn about the five fundamental pillars of Islam: Shahada (Testimony of Faith), Salah (Prayer), Zakat (Charity), Sawm (Fasting), and Hajj (Pilgrimage).',
+}
 
 const content = {
     de: {

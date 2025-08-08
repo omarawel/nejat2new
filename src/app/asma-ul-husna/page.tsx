@@ -1,4 +1,4 @@
-
+import { Metadata } from 'next';
 "use client"
 
 import { useState, useRef, useEffect } from 'react';
@@ -9,6 +9,11 @@ import { useLanguage } from '@/components/language-provider';
 import { cn } from '@/lib/utils';
 import { textToSpeech } from "@/ai/flows/text-to-speech";
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+    title: 'Asma-ul-Husna: The 99 Names of Allah',
+    description: 'Learn and listen to the 99 most beautiful names of Allah, with their meanings in English and German. An interactive tool to help with memorization and understanding.',
+}
 
 const names = [
   { arabic: 'الرحمن', transliteration: 'Ar-Rahman', german: 'Der Allerbarmer', english: 'The All-Merciful' },

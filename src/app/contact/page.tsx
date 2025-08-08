@@ -1,4 +1,4 @@
-
+import { Metadata } from 'next';
 "use client"
 
 import { useLanguage } from "@/components/language-provider";
@@ -15,6 +15,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { addContactSubmission } from "@/lib/contact-submissions";
+
+export const metadata: Metadata = {
+    title: 'Contact Us',
+    description: 'Get in touch with the Nejat Pro team. Send us your questions, suggestions, or support requests through our contact form.',
+}
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),

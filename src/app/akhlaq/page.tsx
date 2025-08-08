@@ -1,4 +1,4 @@
-
+import { Metadata } from 'next';
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -6,6 +6,11 @@ import { useLanguage } from '@/components/language-provider';
 import { Heart, Smile, Users, MessageSquare, Hand, Brain, Shield, ArrowLeft, Handshake, Scale, History, UserCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+    title: 'Good Manners in Islam (Akhlaq)',
+    description: 'Learn about the key virtues and exemplary character traits in Islam, including sincerity (Ikhlas), patience (Sabr), kindness, and truthfulness.',
+}
 
 const content = {
     de: {

@@ -1,4 +1,4 @@
-
+import { Metadata } from 'next';
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -18,6 +18,11 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { canAccessFeature } from '@/lib/user-usage';
 import { useToast } from '@/hooks/use-toast';
+
+export const metadata: Metadata = {
+    title: 'Adhan & Iqamah: The Call to Prayer',
+    description: 'Learn the words, meaning, and etiquette of the Islamic call to prayer (Adhan) and the call to commence prayer (Iqamah).',
+}
 
 const content = {
     de: {
@@ -310,5 +315,3 @@ export default function AzanPage() {
     </div>
   );
 }
-
-    

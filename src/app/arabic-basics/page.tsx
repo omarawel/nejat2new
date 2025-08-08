@@ -1,4 +1,4 @@
-
+import { Metadata } from 'next';
 "use client"
 
 import { useState, useRef, useEffect } from 'react';
@@ -10,6 +10,11 @@ import { useLanguage } from '@/components/language-provider';
 import { cn } from '@/lib/utils';
 import { textToSpeech } from "@/ai/flows/text-to-speech";
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+    title: 'Learn Arabic Basics',
+    description: 'Learn the Arabic alphabet, including all letters and their forms (isolated, initial, medial, final), as well as vowels and other important marks for reading.',
+}
 
 const alphabet = [
   { letter: 'ا', name_de: 'Alif', name_en: 'Alif', forms: { isolated: 'ا', final: 'ـا', medial: 'ـا', initial: 'ا' } },

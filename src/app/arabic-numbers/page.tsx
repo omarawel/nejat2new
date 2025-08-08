@@ -1,3 +1,4 @@
+import { Metadata } from 'next';
 "use client"
 
 import { useState, useRef, useEffect } from 'react';
@@ -13,6 +14,11 @@ import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+    title: 'Learn Arabic Numbers',
+    description: 'Learn to read, write, and pronounce Arabic numbers. Use our interactive tool to convert any number into Eastern Arabic numerals and listen to the pronunciation.',
+}
 
 const content = {
     de: {

@@ -1,4 +1,4 @@
-
+import { Metadata } from 'next';
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -6,6 +6,11 @@ import { useLanguage } from '@/components/language-provider';
 import { Book, Users, Mail, GanttChartSquare, Milestone, Scale, ArrowLeft, BrainCircuit } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+    title: 'The 6 Pillars of Iman (Faith) in Islam',
+    description: 'Learn about the six fundamental articles of faith in Islam: belief in Allah, His Angels, His Books, His Messengers, the Last Day, and the Divine Decree.',
+}
 
 const content = {
     de: {

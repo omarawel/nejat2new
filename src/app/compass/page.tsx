@@ -1,4 +1,4 @@
-
+import { Metadata } from 'next';
 "use client"
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
@@ -10,6 +10,11 @@ import Link from 'next/link';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+
+export const metadata: Metadata = {
+    title: 'Qibla Compass',
+    description: 'Find the direction of the Qibla (Kaaba in Mecca) from your current location with our accurate online compass. Get the precise bearing and distance.',
+}
 
 interface Content {
     pageTitle: string;
