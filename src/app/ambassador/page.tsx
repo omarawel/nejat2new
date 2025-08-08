@@ -21,7 +21,7 @@ import { collection, addDoc, query, where, getDocs, doc, onSnapshot } from "fire
 const content = {
     de: {
         pageTitle: "Werde bezahlt, um zu teilen!",
-        pageDescription: "Das Nejat Ambassador Programm ermöglicht es dir, unser Netzwerk zu teilen UND 15% Provision auf die Verkäufe zu erhalten. Ja, du hast richtig gelesen: Werde bezahlt, um deinen Freunden einen Deal zu geben!",
+        pageDescription: "Werde Teil unserer Mission und verbreite das Gute (Khayr). Das Nejat Ambassador-Programm gibt dir die Möglichkeit, deine Geschwister im Glauben an wertvollem Wissen teilhaben zu lassen. Als Dank für deine Unterstützung belohnen wir dich mit einer Provision von 15% auf alle Verkäufe. Teile den Segen und werde dafür belohnt.",
         backToFeatures: "Zurück zu den Funktionen",
         formTitle: "Werde ein Nejat Ambassador",
         formDescription: "Wir suchen leidenschaftliche Muslime, die uns helfen, unsere Botschaft zu verbreiten. Fülle das Formular aus, um dich zu bewerben.",
