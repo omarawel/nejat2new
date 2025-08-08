@@ -29,17 +29,15 @@ export function ThemeProvider({
   storageKey = "nejat-digital-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window === 'undefined') {
-      return defaultTheme;
+  const [theme, setTheme] = useState<Theme>(defaultTheme);
+
+  useEffect(() => {
+    const storedTheme = localStorage.getItem(storageKey) as Theme | null;
+    if (storedTheme) {
+      setTheme(storedTheme);
     }
-    try {
-      return (localStorage.getItem(storageKey) as Theme) || defaultTheme
-    } catch (e) {
-      console.error("Could not access local storage for theme:", e);
-      return defaultTheme
-    }
-  });
+  }, [storageKey]);
+
 
   useEffect(() => {
     const root = window.document.documentElement
