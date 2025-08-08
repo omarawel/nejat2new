@@ -1,4 +1,4 @@
-import { Metadata } from 'next';
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -7,11 +7,6 @@ import { Building2, ArrowLeft, FlaskConical, Star, DraftingCompass, Telescope, S
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import Image from 'next/image';
-
-export const metadata: Metadata = {
-    title: 'The Golden Age of Islam',
-    description: 'Explore the vast contributions of Islamic civilization to science, medicine, mathematics, architecture, and more during its Golden Age.',
-}
 
 const content = {
     de: {
