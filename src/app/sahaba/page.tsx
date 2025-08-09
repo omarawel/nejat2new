@@ -1,4 +1,3 @@
-
 "use client"
 
 import {
@@ -12,6 +11,7 @@ import { Users, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { AdBanner } from '@/components/ad-banner';
+import { useRouter } from 'next/navigation';
 
 const content = {
   de: {
@@ -181,7 +181,7 @@ const content = {
         title: 'The First Ambassador of Islam',
         story: 'Mus\'ab came from a wealthy family in Mecca and was known for his fine style and appearance. After embracing Islam, his family disowned him. The Prophet (ﷺ) sent him as the first envoy to Medina to teach its people about Islam. Through his wisdom and noble character, many people in Medina embraced Islam, paving the way for the Hijra. He died as the standard-bearer in the Battle of Uhud.'
       },
-      {
+       {
         name: 'Anas ibn Malik (may Allah be pleased with him)',
         title: 'The Servant of the Prophet',
         story: 'When the Prophet (ﷺ) came to Medina, Anas\'s mother brought him and asked the Prophet to pray for him. Anas served the Prophet (ﷺ) for ten years, becoming an intimate authority on his habits and teachings. Due to the Prophet\'s prayer, Anas was blessed with a long life, abundant wealth, and numerous offspring. He became one of the most prolific narrators of Hadith.'
@@ -194,14 +194,13 @@ const content = {
 export default function SahabaPage() {
   const { language } = useLanguage();
   const c = content[language] || content.de;
+  const router = useRouter();
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <Button asChild variant="ghost" className="mb-8">
-        <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {c.backToFeatures}
-        </Link>
+      <Button variant="ghost" className="mb-8" onClick={() => router.back()}>
+        <ArrowLeft className="mr-2 h-4 w-4" />
+        {c.backToFeatures}
       </Button>
       <header className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight text-primary">

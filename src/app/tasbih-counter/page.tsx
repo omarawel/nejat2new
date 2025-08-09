@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -10,6 +9,7 @@ import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { AdBanner } from '@/components/ad-banner';
+import { useRouter } from 'next/navigation';
 
 const content = {
     de: {
@@ -35,6 +35,7 @@ export default function TasbihCounterPage() {
   const [count, setCount] = useState(0);
   const [target, setTarget] = useState(33);
   const [animate, setAnimate] = useState(false);
+  const router = useRouter();
 
   const handleCount = () => {
     const newCount = count + 1;
@@ -56,11 +57,9 @@ export default function TasbihCounterPage() {
   return (
     <div className="container mx-auto px-4 py-8 flex-grow flex flex-col items-center justify-center">
         <div className="w-full max-w-sm">
-            <Button asChild variant="ghost" className="mb-8 self-start">
-                <Link href="/">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.backToFeatures}
-                </Link>
+            <Button variant="ghost" className="mb-8 self-start" onClick={() => router.back()}>
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                {c.backToFeatures}
             </Button>
             <div className="flex flex-col items-center">
                 <CardHeader className="text-center">
@@ -80,7 +79,7 @@ export default function TasbihCounterPage() {
                      <button
                         onClick={handleCount}
                         className={cn(
-                            "w-full h-full rounded-full flex items-center justify-center select-none transition-colors duration-200",
+                            "w-full h-full rounded-full flex items-center justify-center select-none transition-all duration-200",
                             "bg-muted text-foreground shadow-inner",
                             "hover:bg-accent",
                             "active:bg-primary/20",
