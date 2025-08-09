@@ -1,9 +1,14 @@
+"use client";
+
 import { Metadata } from 'next';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import CompassInteractive from '@/components/compass/CompassInteractive';
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import { cn } from '@/lib/utils';
+
 
 export const metadata: Metadata = {
     title: 'Qibla Compass',

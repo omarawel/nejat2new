@@ -1,3 +1,5 @@
+"use client";
+
 import { Metadata } from 'next';
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";

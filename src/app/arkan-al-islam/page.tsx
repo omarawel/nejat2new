@@ -1,3 +1,5 @@
+"use client";
+
 import { Metadata } from 'next';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
