@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -19,6 +20,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { checkAndDecrementQuota, getUserQuota, UserQuota } from '@/lib/user-usage';
 import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
+import { useRouter } from 'next/navigation';
 
 
 const quizTopics = {
@@ -80,6 +82,7 @@ export default function QuizPage() {
   const { language } = useLanguage();
   const c = content[language] || content.de;
   const topics = quizTopics[language] || quizTopics.de;
+  const router = useRouter();
 
   const [user, authLoading] = useAuthState(auth);
   const [quota, setQuota] = useState<UserQuota | null>(null);
@@ -160,11 +163,9 @@ export default function QuizPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-        <Button asChild variant="ghost" className="mb-8">
-            <Link href="/">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Link>
+        <Button onClick={() => router.back()} variant="ghost" className="mb-8">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            {c.backToFeatures}
         </Button>
         <header className="text-center mb-12">
             <h1 className="text-4xl font-bold tracking-tight text-primary">
