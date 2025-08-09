@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "predev": "rm -rf .next",
-    "dev": "next dev",
+    "dev": "npm run predev && next dev",
     "genkit:dev": "genkit start",
     "genkit:watch": "genkit start --watch",
     "build": "next build",
