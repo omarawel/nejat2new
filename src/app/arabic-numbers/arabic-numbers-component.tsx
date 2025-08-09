@@ -14,6 +14,7 @@ import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 const content = {
     de: {
@@ -144,6 +145,7 @@ const FormSchema = z.object({
 
 export function ArabicNumbersComponent() {
   const { language } = useLanguage();
+  const router = useRouter();
   const c = content[language] || content.de;
 
   const [result, setResult] = useState<{ numeral: string, transliteration: string, original: number } | null>(null);
@@ -222,11 +224,9 @@ export function ArabicNumbersComponent() {
   return (
     <div className="container mx-auto px-4 py-8">
        <audio ref={audioRef} />
-      <Button asChild variant="ghost" className="mb-8">
-        <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {c.backToFeatures}
-        </Link>
+      <Button variant="ghost" className="mb-8" onClick={() => router.back()}>
+        <ArrowLeft className="mr-2 h-4 w-4" />
+        {c.backToFeatures}
       </Button>
       <header className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>

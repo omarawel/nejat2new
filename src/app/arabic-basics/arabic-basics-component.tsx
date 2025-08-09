@@ -10,6 +10,7 @@ import { useLanguage } from '@/components/language-provider';
 import { cn } from '@/lib/utils';
 import { textToSpeech } from "@/ai/flows/text-to-speech";
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 const alphabet = [
   { letter: 'ا', name_de: 'Alif', name_en: 'Alif', forms: { isolated: 'ا', final: 'ـا', medial: 'ـا', initial: 'ا' } },
@@ -101,6 +102,7 @@ const content = {
 
 export function ArabicBasicsComponent() {
   const { language } = useLanguage();
+  const router = useRouter();
   const c = content[language] || content.de;
   const [hiddenRows, setHiddenRows] = useState<Record<string, boolean>>({});
 
@@ -154,11 +156,9 @@ export function ArabicBasicsComponent() {
   return (
     <div className="container mx-auto px-4 py-8">
        <audio ref={audioRef} />
-      <Button asChild variant="ghost" className="mb-8">
-        <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {c.backToFeatures}
-        </Link>
+      <Button variant="ghost" className="mb-8" onClick={() => router.back()}>
+        <ArrowLeft className="mr-2 h-4 w-4" />
+        {c.backToFeatures}
       </Button>
       <header className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>

@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useRef, useEffect } from 'react';
@@ -8,6 +9,7 @@ import { useLanguage } from '@/components/language-provider';
 import { cn } from '@/lib/utils';
 import { textToSpeech } from "@/ai/flows/text-to-speech";
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 const names = [
   { arabic: 'الرحمن', transliteration: 'Ar-Rahman', german: 'Der Allerbarmer', english: 'The All-Merciful' },
@@ -132,6 +134,7 @@ const content = {
 
 export function AsmaUlHusnaComponent() {
   const { language } = useLanguage();
+  const router = useRouter();
   const c = content[language] || content.de;
 
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
@@ -173,11 +176,9 @@ export function AsmaUlHusnaComponent() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <Button asChild variant="ghost" className="mb-8">
-        <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {c.backToFeatures}
-        </Link>
+      <Button variant="ghost" className="mb-8" onClick={() => router.back()}>
+        <ArrowLeft className="mr-2 h-4 w-4" />
+        {c.backToFeatures}
       </Button>
       {audioUrl && (
         <audio
