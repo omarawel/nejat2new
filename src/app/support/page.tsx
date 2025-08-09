@@ -6,13 +6,15 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, LifeBuoy, HelpCircle, FileText, Users } from "lucide-react";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useRouter } from "next/navigation";
 
 export default function SupportPage() {
     const { language } = useLanguage();
+    const router = useRouter();
     // Assuming German as default for this static content
     const c = {
         title: "Unterstützung",
-        back: "Zurück zu den Funktionen",
+        back: "Zurück",
         helpAndSupport: "Hilfe und Support",
         helpAndSupportText: "Haben Sie Fragen zur Nutzung von Nejat oder technische Probleme? Unser Support-Team hilft Ihnen gerne:",
         supportEmail: "support@nejat.com",
@@ -32,11 +34,9 @@ export default function SupportPage() {
 
     return (
         <div className="container mx-auto px-4 py-8 max-w-4xl">
-            <Button asChild variant="ghost" className="mb-8">
-                <Link href="/#features">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.back}
-                </Link>
+            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                {c.back}
             </Button>
 
             <header className="text-center mb-12">

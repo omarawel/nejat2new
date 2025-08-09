@@ -23,6 +23,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { useRouter } from 'next/navigation';
 
 const content = {
     de: {
@@ -105,6 +106,7 @@ const formSchema = z.object({
 
 export default function AmbassadorPage() {
     const { language } = useLanguage();
+    const router = useRouter();
     const c = content[language] || content.de;
     const { toast } = useToast();
     const [user, loadingAuth] = useAuthState(auth);
@@ -238,11 +240,9 @@ export default function AmbassadorPage() {
 
     return (
         <div className="container mx-auto px-4 py-8">
-            <Button asChild variant="ghost" className="mb-8">
-                <Link href="/#features">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.backToFeatures}
-                </Link>
+            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                {c.backToFeatures}
             </Button>
             <header className="text-center mb-12">
                 <h1 className="text-4xl font-bold tracking-tight text-primary">{c.pageTitle}</h1>

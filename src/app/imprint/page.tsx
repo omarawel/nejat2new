@@ -5,13 +5,15 @@ import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function ImprintPage() {
     const { language } = useLanguage();
+    const router = useRouter();
     // Assuming German as default for this static content
     const c = {
         title: "Impressum",
-        back: "Zurück zu den Funktionen",
+        back: "Zurück",
         provider: "Anbieter",
         providerDetails: [
             "Nejat FinTech",
@@ -31,11 +33,9 @@ export default function ImprintPage() {
 
     return (
          <div className="container mx-auto px-4 py-8 max-w-4xl">
-            <Button asChild variant="ghost" className="mb-8">
-                <Link href="/#features">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.back}
-                </Link>
+            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                {c.back}
             </Button>
 
             <header className="text-center mb-12">

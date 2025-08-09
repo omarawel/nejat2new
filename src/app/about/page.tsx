@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Metadata } from 'next';
@@ -5,6 +6,7 @@ import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Users } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from 'next/navigation';
 
 export const metadata: Metadata = {
     title: 'About Us',
@@ -13,6 +15,7 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
     const { language } = useLanguage();
+    const router = useRouter();
     // Assuming German as default for this static content
     const c = {
         title: "Über uns",
@@ -34,11 +37,9 @@ export default function AboutPage() {
 
     return (
         <div className="container mx-auto px-4 py-8 max-w-4xl">
-            <Button asChild variant="ghost" className="mb-8">
-                <Link href="/#features">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.back}
-                </Link>
+            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                {c.back}
             </Button>
 
             <header className="text-center mb-12">
