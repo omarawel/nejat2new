@@ -106,6 +106,14 @@ export default function QuizPage() {
     }
   }, [user, authLoading]);
 
+  // Effect to shuffle questions only on the client side when a quiz starts
+  useEffect(() => {
+    if (quizStarted && selectedTopic && selectedTopic !== 'ai') {
+        const questions = staticQuizData[language][selectedTopic as keyof typeof staticQuizData['de']];
+        setCurrentQuizQuestions(shuffleArray(questions));
+    }
+  }, [quizStarted, selectedTopic, language]);
+
   const form = useForm<z.infer<typeof aiFormSchema>>({
     resolver: zodResolver(aiFormSchema),
     defaultValues: {
@@ -141,8 +149,6 @@ export default function QuizPage() {
   
   const handleStartQuiz = () => {
     if (selectedTopic && selectedTopic !== 'ai') {
-        const questions = staticQuizData[language][selectedTopic as keyof typeof staticQuizData['de']];
-        setCurrentQuizQuestions(shuffleArray(questions));
         setQuizStarted(true);
     }
   }
@@ -152,10 +158,6 @@ export default function QuizPage() {
     setSelectedTopic(null);
     setCurrentQuizQuestions(null);
   }
-
-  const quizData = selectedTopic === 'ai' 
-    ? aiQuiz 
-    : staticQuizData[language][selectedTopic as keyof typeof staticQuizData['de']];
 
     const canSubmitAi = quota ? quota.remaining > 0 : true;
 
