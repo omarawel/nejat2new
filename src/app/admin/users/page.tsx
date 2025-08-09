@@ -101,27 +101,26 @@ export default function AdminUsersPage() {
             return;
         }
 
+        let unsubUsers = () => {};
+        let unsubPlans = () => {};
+
         const checkAdminAndFetchData = async () => {
             const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if (isAdm) {
-                const unsubUsers = getUsers(setUsers);
-                const unsubPlans = getSubscriptionPlans(setPlans);
+                unsubUsers = getUsers(setUsers);
+                unsubPlans = getSubscriptionPlans(setPlans);
                 setLoading(false);
-                return () => {
-                    unsubUsers();
-                    unsubPlans();
-                };
             } else {
                 setLoading(false);
-                return () => {}; // Return an empty unsubscribe function
             }
         };
 
-        const unsubscribePromise = checkAdminAndFetchData();
+        checkAdminAndFetchData();
 
         return () => {
-            unsubscribePromise.then(unsub => unsub()).catch(err => console.error("Failed to unsubscribe", err));
+            unsubUsers();
+            unsubPlans();
         };
     }, [user, loadingAuth, router]);
     

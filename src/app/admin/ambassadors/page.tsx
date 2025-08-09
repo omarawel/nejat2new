@@ -95,13 +95,15 @@ export default function AdminAmbassadorsPage() {
             return;
         }
 
+        let unsubscribe = () => {};
+
         const checkAdminAndFetchData = async () => {
             const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if (isAdm) {
                  const appsRef = collection(db, "ambassadorApplications");
                  const q = query(appsRef, orderBy("createdAt", "desc"));
-                 const unsubscribe = onSnapshot(q, (snapshot) => {
+                 unsubscribe = onSnapshot(q, (snapshot) => {
                      const apps = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as AmbassadorApplication));
                      setApplications(apps);
                      setLoading(false);
@@ -109,17 +111,15 @@ export default function AdminAmbassadorsPage() {
                      console.error("Error fetching applications:", err);
                      setLoading(false);
                  });
-                return unsubscribe;
             } else {
                 setLoading(false);
-                return () => {};
             }
         };
 
-        const unsubscribe = checkAdminAndFetchData();
+        checkAdminAndFetchData();
 
         return () => {
-            unsubscribe.then(unsub => unsub()).catch(err => console.error("Failed to unsubscribe:", err));
+            unsubscribe();
         };
     }, [user, loadingAuth, router]);
 
