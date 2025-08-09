@@ -7,6 +7,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { Suspense } from 'react';
 import { Footer } from '@/components/layout/footer';
 import { Inter } from 'next/font/google';
+import { CookieBanner } from '@/components/cookie-banner';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
@@ -59,6 +60,7 @@ export default function RootLayout({
               <Footer />
             </div>
             <Toaster />
+            <CookieBanner />
           </LanguageProvider>
         </ThemeProvider>
       </body>
