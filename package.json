@@ -12,7 +12,6 @@
     "start": "npm run build && next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "deploy:functions": "cd functions && npm install && npm run build && cd .. && firebase deploy --only functions",
     "postinstall": "rm -rf .next"
   },
   "dependencies": {

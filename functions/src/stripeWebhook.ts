@@ -15,7 +15,7 @@ const db = getFirestore();
 
 // Function to get Stripe keys dynamically from Firestore
 const getStripeConfig = async () => {
-    const docRef = db.collection('config').doc('apiKeys');
+    const docRef = doc(db, 'config').doc('apiKeys');
     const doc = await docRef.get();
     if (!doc.exists) {
         throw new Error('Stripe configuration not found in Firestore.');
