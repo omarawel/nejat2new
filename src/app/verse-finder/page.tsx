@@ -13,6 +13,7 @@ import { auth } from '@/lib/firebase';
 import { checkAndDecrementQuota, canAccessFeature, getUserQuota, UserQuota } from '@/lib/user-usage';
 import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useRouter } from 'next/navigation';
 
 
 const content = {
@@ -52,6 +53,7 @@ const content = {
 export default function VerseFinderPage() {
   const { language } = useLanguage();
   const c = content[language] || content.de;
+  const router = useRouter();
 
   const [user, authLoading] = useAuthState(auth);
   const [hasAccess, setHasAccess] = useState(false);
@@ -202,11 +204,9 @@ export default function VerseFinderPage() {
   return (
     <div className="container mx-auto px-4 py-8 flex-grow">
         <div className="w-full max-w-2xl mx-auto">
-            <Button asChild variant="ghost" className="mb-8">
-                <Link href="/">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.backToFeatures}
-                </Link>
+            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                {c.backToFeatures}
             </Button>
             {renderContent()}
         </div>
