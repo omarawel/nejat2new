@@ -30,7 +30,7 @@ const FeatureCard = ({ icon, name, toolKey }: { icon: string, name: string, tool
 const content = {
   de: {
     title: "Dein digitaler Begleiter für den islamischen Alltag",
-    description: "Finde alles, was du für deine spirituelle Reise brauchst: den gesamten Koran, eine umfassende Hadith-Sammlung und einzigartige KI-Tools, die dein Wissen erweitern.",
+    description: "Finde alles, was du für deine spirituelle Reise brauchst: den gesamten Koran, Hisnul Muslim, ein Werkzeug zum Auswendiglernen des Korans und einzigartige KI-Tools, die dein Wissen erweitern.",
     button: "Registrieren",
     sectionTitle: "Entdecke mehr",
     sectionDescription: "Nützliche Werkzeuge für deinen Alltag.",
