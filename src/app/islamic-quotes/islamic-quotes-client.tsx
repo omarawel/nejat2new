@@ -13,9 +13,8 @@ import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
-import { Logo } from '@/components/icons';
+import { Moon } from 'lucide-react';
 import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
-
 
 const content = {
     de: {
@@ -52,7 +51,7 @@ export default function IslamicQuotesClientPage() {
     const { language } = useLanguage();
     const c = content[language];
     const { toast } = useToast();
-    const [user] = useAuthState(auth);
+    const [user, loadingAuth] = useAuthState(auth);
 
     const [quote, setQuote] = useState<DailyContentItem | null>(null);
     const [loading, setLoading] = useState(true);
@@ -102,7 +101,7 @@ export default function IslamicQuotesClientPage() {
             toast({ variant: 'destructive', description: c.shareError });
         }
     };
-
+    
     const handleCopyImage = async () => {
         if (!postcardRef.current || !quote) return;
         try {
@@ -167,7 +166,7 @@ export default function IslamicQuotesClientPage() {
                     <CardFooter className="justify-center p-2">
                        <div className="relative inline-block">
                              <Link href="/" className="flex items-center gap-1 text-sm font-bold text-muted-foreground/80">
-                                <Logo className="h-4 w-4"/> Nejat
+                                <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>
                              </Link>
                             <Badge variant="default" className="absolute -top-3.5 -right-7 h-auto px-1.5 py-0.5 text-[10px] font-bold">Pro</Badge>
                         </div>
