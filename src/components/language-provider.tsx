@@ -30,8 +30,10 @@ export function LanguageProvider({
   ...props
 }: LanguageProviderProps) {
   const [language, setLanguage] = useState<Language>(defaultLanguage);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
     const storedLanguage = localStorage.getItem(storageKey) as Language | null;
     if (storedLanguage) {
       setLanguage(storedLanguage);
@@ -39,20 +41,26 @@ export function LanguageProvider({
   }, [storageKey]);
 
   useEffect(() => {
-    try {
-        const root = window.document.documentElement
-        root.lang = language
-        localStorage.setItem(storageKey, language)
-    } catch (e) {
-        console.error("Could not set language preference in local storage:", e);
+    if (isMounted) {
+        try {
+            const root = window.document.documentElement
+            root.lang = language
+            localStorage.setItem(storageKey, language)
+        } catch (e) {
+            console.error("Could not set language preference in local storage:", e);
+        }
     }
-  }, [language, storageKey])
+  }, [language, storageKey, isMounted])
 
   const value = {
     language,
     setLanguage: (language: Language) => {
       setLanguage(language)
     },
+  }
+  
+  if (!isMounted) {
+      return null;
   }
 
   return (
