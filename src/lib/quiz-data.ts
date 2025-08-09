@@ -5,11 +5,15 @@ type StaticQuizData = {
         prophets: QuizQuestion[];
         quran: QuizQuestion[];
         sahaba: QuizQuestion[];
+        pillars: QuizQuestion[];
+        history: QuizQuestion[];
     },
     en: {
         prophets: QuizQuestion[];
         quran: QuizQuestion[];
         sahaba: QuizQuestion[];
+        pillars: QuizQuestion[];
+        history: QuizQuestion[];
     }
 }
 
@@ -65,6 +69,40 @@ export const staticQuizData: StaticQuizData = {
                 options: ["Aisha (ra)", "Hafsa (ra)", "Sawda (ra)", "Khadijah (ra)"],
                 correctAnswer: "Khadijah (ra)"
             }
+        ],
+        pillars: [
+            {
+                question: "Was ist die erste Säule des Islam?",
+                options: ["Gebet (Salah)", "Glaubensbekenntnis (Schahada)", "Fasten (Sawm)", "Pilgerfahrt (Haddsch)"],
+                correctAnswer: "Glaubensbekenntnis (Schahada)"
+            },
+            {
+                question: "Wie oft am Tag beten Muslime (Pflichtgebete)?",
+                options: ["3", "4", "5", "6"],
+                correctAnswer: "5"
+            },
+            {
+                question: "In welchem Monat fasten die Muslime?",
+                options: ["Shawwal", "Ramadan", "Muharram", "Rajab"],
+                correctAnswer: "Ramadan"
+            }
+        ],
+        history: [
+            {
+                question: "In welchem Jahr fand die Hidschra (Auswanderung) von Mekka nach Medina statt?",
+                options: ["610 n. Chr.", "622 n. Chr.", "630 n. Chr.", "632 n. Chr."],
+                correctAnswer: "622 n. Chr."
+            },
+            {
+                question: "Welche berühmte Schlacht fand im Jahr 624 n. Chr. (2 n.H.) statt?",
+                options: ["Schlacht von Uhud", "Grabenschlacht", "Schlacht von Badr", "Eroberung von Mekka"],
+                correctAnswer: "Schlacht von Badr"
+            },
+            {
+                question: "Wer war der Anführer der Muslime bei der Eroberung von Jerusalem im Jahr 637 n. Chr.?",
+                options: ["Abu Bakr as-Siddiq (ra)", "Uthman ibn Affan (ra)", "Ali ibn Abi Talib (ra)", "Umar ibn al-Khattab (ra)"],
+                correctAnswer: "Umar ibn al-Khattab (ra)"
+            }
         ]
     },
     en: {
@@ -117,6 +155,40 @@ export const staticQuizData: StaticQuizData = {
                 question: "Which female companion was the first wife of the Prophet (saws)?",
                 options: ["Aisha (ra)", "Hafsa (ra)", "Sawda (ra)", "Khadijah (ra)"],
                 correctAnswer: "Khadijah (ra)"
+            }
+        ],
+        pillars: [
+            {
+                question: "What is the first pillar of Islam?",
+                options: ["Prayer (Salah)", "Declaration of Faith (Shahada)", "Fasting (Sawm)", "Pilgrimage (Hajj)"],
+                correctAnswer: "Declaration of Faith (Shahada)"
+            },
+            {
+                question: "How many times a day do Muslims perform obligatory prayers?",
+                options: ["3", "4", "5", "6"],
+                correctAnswer: "5"
+            },
+            {
+                question: "In which month do Muslims fast?",
+                options: ["Shawwal", "Ramadan", "Muharram", "Rajab"],
+                correctAnswer: "Ramadan"
+            }
+        ],
+        history: [
+            {
+                question: "In which year did the Hijra (migration) from Mecca to Medina take place?",
+                options: ["610 AD", "622 AD", "630 AD", "632 AD"],
+                correctAnswer: "622 AD"
+            },
+            {
+                question: "Which famous battle took place in 624 AD (2 AH)?",
+                options: ["Battle of Uhud", "Battle of the Trench", "Battle of Badr", "Conquest of Mecca"],
+                correctAnswer: "Battle of Badr"
+            },
+            {
+                question: "Who was the leader of the Muslims during the conquest of Jerusalem in 637 AD?",
+                options: ["Abu Bakr as-Siddiq (ra)", "Uthman ibn Affan (ra)", "Ali ibn Abi Talib (ra)", "Umar ibn al-Khattab (ra)"],
+                correctAnswer: "Umar ibn al-Khattab (ra)"
             }
         ]
     }

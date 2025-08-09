@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { HelpCircle, ArrowLeft, BookOpen, User, Users, Wand2, Loader2, AlertTriangle, Sparkles } from 'lucide-react';
+import { HelpCircle, ArrowLeft, BookOpen, User, Users, Wand2, Loader2, AlertTriangle, Sparkles, Landmark, History } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
@@ -28,11 +28,15 @@ const quizTopics = {
         { key: "prophets", title: "Die Propheten", icon: Users },
         { key: "quran", title: "Der Koran", icon: BookOpen },
         { key: "sahaba", title: "Die Sahaba", icon: User },
+        { key: "pillars", title: "5 Säulen", icon: Landmark },
+        { key: "history", title: "Geschichte", icon: History },
     ],
     en: [
         { key: "prophets", title: "The Prophets", icon: Users },
         { key: "quran", title: "The Quran", icon: BookOpen },
         { key: "sahaba", title: "The Sahaba", icon: User },
+        { key: "pillars", title: "5 Pillars", icon: Landmark },
+        { key: "history", title: "History", icon: History },
     ]
 }
 
