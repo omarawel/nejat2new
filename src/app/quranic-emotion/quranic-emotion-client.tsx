@@ -118,7 +118,7 @@ function QuranicEmotionComponent() {
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <p className="text-2xl font-quranic text-right leading-relaxed">{result.arabic_verse}</p>
-                        <p className="text-lg text-muted-foreground">"{result.translation}"</p>
+                        <p className="text-lg text-muted-foreground">&quot;{result.translation}&quot;</p>
                     </CardContent>
                 </Card>
             )}
