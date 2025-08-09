@@ -12,7 +12,7 @@ export default function SupportPage() {
     // Assuming German as default for this static content
     const c = {
         title: "Unterstützung",
-        back: "Zurück",
+        back: "Zurück zu den Funktionen",
         helpAndSupport: "Hilfe und Support",
         helpAndSupportText: "Haben Sie Fragen zur Nutzung von Nejat oder technische Probleme? Unser Support-Team hilft Ihnen gerne:",
         supportEmail: "support@nejat.com",
@@ -33,7 +33,7 @@ export default function SupportPage() {
     return (
         <div className="container mx-auto px-4 py-8 max-w-4xl">
             <Button asChild variant="ghost" className="mb-8">
-                <Link href="/">
+                <Link href="/#features">
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     {c.back}
                 </Link>

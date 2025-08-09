@@ -11,7 +11,7 @@ export default function TermsPage() {
     // Assuming German as default for this static content
     const c = {
         title: "Allgemeine Geschäftsbedingungen",
-        back: "Zurück",
+        back: "Zurück zu den Funktionen",
         sections: [
             {
                 title: "1. Geltungsbereich",
@@ -47,7 +47,7 @@ export default function TermsPage() {
     return (
         <div className="container mx-auto px-4 py-8 max-w-4xl">
             <Button asChild variant="ghost" className="mb-8">
-                <Link href="/">
+                <Link href="/#features">
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     {c.back}
                 </Link>

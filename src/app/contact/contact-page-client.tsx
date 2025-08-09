@@ -10,7 +10,7 @@ import { ContactForm } from '@/components/contact/ContactForm';
 const content = {
     de: {
         title: "Kontaktieren Sie uns",
-        back: "Zurück",
+        back: "Zurück zu den Funktionen",
         description: "Haben Sie eine Frage, einen Vorschlag oder benötigen Sie Unterstützung? Füllen Sie das Formular aus und wir werden uns so schnell wie möglich bei Ihnen melden.",
         formTitle: "Kontaktformular",
         formDescription: "Wir freuen uns auf Ihre Nachricht.",
@@ -28,7 +28,7 @@ const content = {
     },
     en: {
         title: "Contact Us",
-        back: "Back",
+        back: "Back to Features",
         description: "Have a question, a suggestion, or need support? Fill out the form and we will get back to you as soon as possible.",
         formTitle: "Contact Form",
         formDescription: "We look forward to hearing from you.",
@@ -53,7 +53,7 @@ export default function ContactPageClient() {
     return (
          <div className="container mx-auto px-4 py-8 max-w-2xl">
             <Button asChild variant="ghost" className="mb-8">
-                <Link href="/">
+                <Link href="/#features">
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     {c.back}
                 </Link>

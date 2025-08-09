@@ -176,7 +176,7 @@ export default function CompassPageClient() {
             <div className="w-full max-w-sm text-center">
                 <div className="absolute top-4 left-4 flex items-center gap-2">
                     <Button asChild variant="ghost" className="text-foreground hover:bg-accent hover:text-accent-foreground">
-                        <Link href="/">
+                        <Link href="/#features">
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             {c.backToFeatures}
                         </Link>
