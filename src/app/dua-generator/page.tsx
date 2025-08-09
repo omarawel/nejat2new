@@ -100,7 +100,7 @@ function DuaGeneratorComponent() {
     });
 
 
-    async function onSubmit(data: z.infer<typeof FormSchema>>) {
+    async function onSubmit(data: z.infer<typeof FormSchema>) {
         setIsLoading(true);
         setError(null);
         setGeneratedDua("");
