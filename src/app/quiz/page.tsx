@@ -21,6 +21,7 @@ import { auth } from '@/lib/firebase';
 import { checkAndDecrementQuota, getUserQuota, UserQuota } from '@/lib/user-usage';
 import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
 import { useRouter } from 'next/navigation';
+import { shuffleArray } from '@/lib/utils';
 
 
 const quizTopics = {
@@ -93,6 +94,7 @@ export default function QuizPage() {
   
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [quizStarted, setQuizStarted] = useState(false);
+  const [currentQuizQuestions, setCurrentQuizQuestions] = useState<QuizQuestion[] | null>(null);
 
   const [isLoading, setIsLoading] = useState(false);
   const [aiQuiz, setAiQuiz] = useState<QuizQuestion[] | null>(null);
@@ -126,9 +128,9 @@ export default function QuizPage() {
 
     try {
         const result = await generateQuiz({ topic: data.topic, count: 5 });
-        setAiQuiz(result.questions);
-        setQuizStarted(true); // Start the AI quiz
-        setSelectedTopic('ai'); // Mark that an AI quiz is active
+        setCurrentQuizQuestions(result.questions);
+        setQuizStarted(true);
+        setSelectedTopic('ai'); 
     } catch (e) {
         console.error(e);
         setAiError(c.aiError);
@@ -139,6 +141,8 @@ export default function QuizPage() {
   
   const handleStartQuiz = () => {
     if (selectedTopic && selectedTopic !== 'ai') {
+        const questions = staticQuizData[language][selectedTopic as keyof typeof staticQuizData['de']];
+        setCurrentQuizQuestions(shuffleArray(questions));
         setQuizStarted(true);
     }
   }
@@ -146,7 +150,7 @@ export default function QuizPage() {
   const handleFinishQuiz = () => {
     setQuizStarted(false);
     setSelectedTopic(null);
-    setAiQuiz(null);
+    setCurrentQuizQuestions(null);
   }
 
   const quizData = selectedTopic === 'ai' 
@@ -156,10 +160,10 @@ export default function QuizPage() {
     const canSubmitAi = quota ? quota.remaining > 0 : true;
 
 
-  if (quizStarted && quizData) {
+  if (quizStarted && currentQuizQuestions) {
     return <QuizSession 
                 quizTitle={topics.find(t => t.key === selectedTopic)?.title || form.getValues('topic')} 
-                questions={quizData} 
+                questions={currentQuizQuestions} 
                 onFinish={handleFinishQuiz}
                 backButtonText={c.backToTopics}
             />
