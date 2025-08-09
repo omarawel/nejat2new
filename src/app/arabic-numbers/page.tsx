@@ -1,3 +1,4 @@
+
 import { Metadata } from 'next';
 import { ArabicNumbersComponent } from './arabic-numbers-component';
 

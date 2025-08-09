@@ -1,3 +1,4 @@
+
 import { Metadata } from 'next';
 import AzanPageClient from './azan-page-client';
 
