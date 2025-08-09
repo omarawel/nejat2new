@@ -94,27 +94,28 @@ export default function AdminDonationsPage() {
             return;
         }
 
+        let unsubscribe = () => {};
+
         const checkAdminAndFetchData = async () => {
             const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if (isAdm) {
-                 const unsubscribe = getDonationPageContent((data) => {
+                 unsubscribe = getDonationPageContent((data) => {
                     if (data) {
                         setPageContent(data);
                     }
                     setLoading(false);
                 });
-                return unsubscribe;
             } else {
                 setLoading(false);
-                return () => {};
             }
         };
 
-        const unsubscribePromise = checkAdminAndFetchData();
+        checkAdminAndFetchData();
+        
         return () => {
-            unsubscribePromise.then(unsub => unsub()).catch(err => console.error("Failed to unsubscribe", err));
-        }
+            unsubscribe();
+        };
     }, [user, loadingAuth, router]);
 
     const handleInputChange = (lang: 'de' | 'en', field: string, value: string) => {

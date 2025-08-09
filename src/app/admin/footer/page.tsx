@@ -45,7 +45,7 @@ const content = {
     },
     en: {
         title: "Manage Footer",
-        description: "Edit the content and links in your website&apos;s footer.",
+        description: "Edit the content and links in your website's footer.",
         backToDashboard: "Back to Admin Dashboard",
         accessDenied: "Access Denied",
         noAccess: "You do not have permission to access this page.",
@@ -86,26 +86,27 @@ export default function AdminFooterPage() {
             return;
         }
 
+        let unsubscribe = () => {};
+
         const checkAdminAndFetchData = async () => {
             const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if (isAdm) {
-                 const unsubscribe = getFooterContent((data) => {
+                 unsubscribe = getFooterContent((data) => {
                     if (data) {
                         setFooterContent(data);
                     }
                     setLoading(false);
                 });
-                return unsubscribe;
             } else {
                 setLoading(false);
-                return () => {};
             }
         };
 
-        const unsubscribePromise = checkAdminAndFetchData();
+        checkAdminAndFetchData();
+        
         return () => {
-            unsubscribePromise.then(unsub => unsub()).catch(err => console.error("Failed to unsubscribe", err));
+            unsubscribe();
         }
     }, [user, loadingAuth, router]);
 

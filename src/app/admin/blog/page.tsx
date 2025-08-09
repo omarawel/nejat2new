@@ -91,18 +91,27 @@ export default function BlogManagementPage() {
             return;
         }
 
-        isAdmin(user.uid).then(isAdm => {
+        let unsubscribe = () => {};
+
+        const checkAdminAndFetchData = async () => {
+            const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if (isAdm) {
-                 const unsubscribe = getBlogPosts((posts) => {
+                 unsubscribe = getBlogPosts((posts) => {
                     setPosts(posts);
                     setLoading(false);
                 });
-                return () => unsubscribe();
             } else {
                 setLoading(false);
             }
-        });
+        };
+
+        checkAdminAndFetchData();
+        
+        return () => {
+            unsubscribe();
+        };
+
     }, [user, loadingAuth, router]);
 
     const handleDelete = async (postId: string) => {

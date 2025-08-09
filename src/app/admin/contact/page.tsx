@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useEffect, useState } from 'react';
@@ -101,18 +102,26 @@ export default function AdminContactPage() {
             return;
         }
 
-        isAdmin(user.uid).then(isAdm => {
+        let unsubscribe = () => {};
+
+        const checkAdminAndFetchData = async () => {
+            const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if (isAdm) {
-                 const unsubscribe = getSubmissions((submissions) => {
+                 unsubscribe = getSubmissions((submissions) => {
                     setSubmissions(submissions);
                     setLoading(false);
                 });
-                return () => unsubscribe();
             } else {
                 setLoading(false);
             }
-        });
+        };
+
+        checkAdminAndFetchData();
+        
+        return () => {
+            unsubscribe();
+        };
     }, [user, loadingAuth, router]);
 
     const handleToggleRead = async (submission: ContactSubmission) => {
