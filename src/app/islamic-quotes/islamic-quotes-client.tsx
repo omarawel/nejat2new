@@ -13,7 +13,6 @@ import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
-import { Moon } from 'lucide-react';
 import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
 
 const content = {
@@ -173,10 +172,7 @@ export default function IslamicQuotesClientPage() {
                     </CardFooter>
                 </Card>
                 
-                <div className="w-full mt-4 grid grid-cols-4 gap-2">
-                    <Button variant="outline" aria-label="New Quote" onClick={fetchQuote}>
-                        <RefreshCw className="h-5 w-5" />
-                    </Button>
+                <div className="w-full mt-4 grid grid-cols-3 gap-2">
                     <Button variant="outline" aria-label="Share" onClick={handleShare}>
                         <Share2 className="h-5 w-5" />
                     </Button>
