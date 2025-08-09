@@ -8,6 +8,7 @@ import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 const stations = [
     {
@@ -43,6 +44,7 @@ export default function RadioPage() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentStation, setCurrentStation] = useState<(typeof stations)[0] | null>(null);
+  const router = useRouter();
 
   const togglePlay = (station: (typeof stations)[0]) => {
       if (currentStation?.streamUrl === station.streamUrl && isPlaying) {
@@ -68,11 +70,9 @@ export default function RadioPage() {
   return (
     <div className="container mx-auto px-4 py-8">
         <audio ref={audioRef} />
-        <Button asChild variant="ghost" className="mb-8">
-            <Link href="/">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Link>
+        <Button onClick={() => router.back()} variant="ghost" className="mb-8">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            {c.backToFeatures}
         </Button>
         <header className="text-center mb-12">
             <h1 className="text-4xl font-bold tracking-tight text-primary">

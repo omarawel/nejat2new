@@ -22,6 +22,7 @@ import { getUserQuota, UserQuota, checkAndDecrementQuota } from '@/lib/user-usag
 import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
 import { useUserAccess } from "@/hooks/use-user-access";
 import { FeatureGate } from "@/components/feature-gate";
+import { useRouter } from "next/navigation";
 
 
 const content = {
@@ -99,7 +100,7 @@ function DuaGeneratorComponent() {
     });
 
 
-    async function onSubmit(data: z.infer<typeof FormSchema>) {
+    async function onSubmit(data: z.infer<typeof FormSchema>>) {
         setIsLoading(true);
         setError(null);
         setGeneratedDua("");
@@ -270,14 +271,13 @@ function DuaGeneratorComponent() {
 export default function DuaGeneratorPage() {
     const { loading, hasAccess, user } = useUserAccess('dua_generator');
     const { language } = useLanguage();
+    const router = useRouter();
     const c = content[language] || content.de;
     return (
          <div className="container mx-auto px-4 py-8">
-            <Button asChild variant="ghost" className="mb-8">
-                <Link href="/#features">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.backToFeatures}
-                </Link>
+            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                {c.backToFeatures}
             </Button>
             <FeatureGate loading={loading} hasAccess={hasAccess} isLoggedIn={!!user}>
                 <DuaGeneratorComponent />

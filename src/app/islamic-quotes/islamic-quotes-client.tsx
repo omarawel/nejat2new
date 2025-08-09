@@ -14,14 +14,13 @@ import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
+import { useRouter } from 'next/navigation';
 
 const content = {
     de: {
         title: "Inspirierende Zitate",
         description: "Eine tägliche Dosis Weisheit von großen Gelehrten und Denkern des Islam, um die Seele zu nähren und den Geist zu inspirieren.",
         backToFeatures: "Zurück zu den Funktionen",
-        newQuote: "Neues Zitat",
-        intro: "Worte haben die Macht, zu heilen, zu motivieren und unsere Perspektive zu verändern. Diese Sammlung von Zitaten von den Gefährten des Propheten, großen Imamen und Gelehrten dient als tägliche Erinnerung an die tiefen Weisheiten und die spirituelle Tiefe des islamischen Erbes.",
         shareError: "Teilen wird von deinem Browser nicht unterstützt.",
         quoteCopied: "Zitat-Bild in die Zwischenablage kopiert.",
         favoriteSaved: "Als Favorit gespeichert!",
@@ -34,8 +33,6 @@ const content = {
         title: "Inspirational Quotes",
         description: "A daily dose of wisdom from great scholars and thinkers of Islam to nourish the soul and inspire the mind.",
         backToFeatures: "Back to Features",
-        newQuote: "New Quote",
-        intro: "Words have the power to heal, motivate, and change our perspective. This collection of quotes from the companions of the Prophet, great Imams, and scholars serves as a daily reminder of the profound wisdom and spiritual depth of the Islamic heritage.",
         shareError: "Sharing is not supported by your browser.",
         quoteCopied: "Quote image copied to clipboard.",
         favoriteSaved: "Saved to favorites!",
@@ -51,23 +48,19 @@ export default function IslamicQuotesClientPage() {
     const c = content[language];
     const { toast } = useToast();
     const [user, loadingAuth] = useAuthState(auth);
+    const router = useRouter();
 
     const [quote, setQuote] = useState<DailyContentItem | null>(null);
     const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
-
-    const fetchQuote = useCallback(() => {
-        setLoading(true);
+    
+    useEffect(() => {
         getTodaysContent('quote').then(item => {
             setQuote(item);
             setLoading(false);
         });
     }, []);
-
-    useEffect(() => {
-        fetchQuote();
-    }, [fetchQuote]);
 
     const showLoginToast = () => {
         toast({
@@ -137,11 +130,9 @@ export default function IslamicQuotesClientPage() {
     return (
        <div className="container mx-auto px-4 py-8 flex flex-col items-center justify-center flex-grow">
             <div className="w-full max-w-2xl">
-                <Button asChild variant="ghost" className="mb-4">
-                    <Link href="/#features">
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        {c.backToFeatures}
-                    </Link>
+                <Button onClick={() => router.back()} variant="ghost" className="mb-4">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    {c.backToFeatures}
                 </Button>
                 <Card 
                     ref={postcardRef}

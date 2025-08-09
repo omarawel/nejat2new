@@ -17,6 +17,7 @@ import { generateQuranicEmotion, type GenerateQuranicEmotionOutput } from '@/ai/
 import { useUserAccess } from '@/hooks/use-user-access';
 import { FeatureGate } from '@/components/feature-gate';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 
 const content = {
@@ -129,14 +130,13 @@ export default function QuranicEmotionClientPage() {
     const { loading, hasAccess, user } = useUserAccess('quranic_emotion');
     const { language } = useLanguage();
     const c = content[language];
+    const router = useRouter();
 
     return (
         <div className="container mx-auto px-4 py-8 flex-grow">
-            <Button asChild variant="ghost" className="mb-8">
-                <Link href="/">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.backToFeatures}
-                </Link>
+            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                {c.backToFeatures}
             </Button>
             <FeatureGate loading={loading} hasAccess={hasAccess} isLoggedIn={!!user}>
                 <QuranicEmotionComponent />
