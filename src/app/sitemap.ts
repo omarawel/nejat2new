@@ -71,7 +71,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/zakat-calculator',
     '/civilization',
     '/diary',
-    '/islamic-library'
+    '/ramadan-fasting'
   ].map((path) => ({
     url: `${baseUrl}${path}`,
     lastModified: new Date(),
