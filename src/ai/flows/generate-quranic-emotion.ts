@@ -50,7 +50,6 @@ const generateQuranicEmotionFlow = ai.defineFlow(
         console.warn("Structured output failed, retrying with a simpler prompt.");
         const { output: retryOutput } = await ai.generate({
             prompt: `The user provided the emotion "${input.emotion}". Please find a relevant Quran verse about a core concept like patience, gratitude, or trust in Allah. Respond ONLY with the structured data.`,
-            model: ai.model,
             output: {
                 schema: verseGenerationPrompt.output.schema,
             },
