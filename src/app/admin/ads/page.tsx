@@ -73,9 +73,9 @@ const transformDropboxUrl = (url: string | null | undefined): string => {
     if (!url) return "https://placehold.co/100x50.png";
     try {
         const urlObject = new URL(url);
-        if (urlObject.hostname.includes('dropbox.com')) {
+        if (urlObject.hostname.includes('www.dropbox.com')) {
             urlObject.searchParams.set('raw', '1');
-            return urlObject.toString();
+            return urlObject.toString().replace('www.dropbox.com', 'dl.dropboxusercontent.com');
         }
         return url;
     } catch (e) {
