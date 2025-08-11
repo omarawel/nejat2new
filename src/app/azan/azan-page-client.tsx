@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Metadata } from 'next';
@@ -17,7 +18,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { canAccessFeature } from '@/lib/user-usage';
 import { useToast } from '@/hooks/use-toast';
-import { AzanInteractivePlayer } from '@/components/azan/AzanInteractivePlayer';
+import AzanInteractivePlayer from '@/components/azan/AzanInteractivePlayer';
 import { useEffect, useRef, useState } from 'react';
 
 
@@ -177,9 +178,20 @@ export default function AzanPageClient() {
 
   useEffect(() => {
     if (audioUrl && audioRef.current) {
+        audioRef.current.src = audioUrl;
         audioRef.current.play().catch(e => console.error("Audio play failed", e));
+        setPlayingAudio(audioUrl); // Use a consistent value for playing state
     }
   }, [audioUrl]);
+  
+   useEffect(() => {
+    const audioEl = audioRef.current;
+    if(audioEl) {
+        const onEnded = () => setPlayingAudio(null);
+        audioEl.addEventListener('ended', onEnded);
+        return () => audioEl.removeEventListener('ended', onEnded);
+    }
+  }, []);
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -311,3 +323,6 @@ export default function AzanPageClient() {
     </div>
   );
 }
+
+
+    
