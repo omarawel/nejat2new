@@ -51,7 +51,7 @@ const generateQuranicEmotionFlow = ai.defineFlow(
         const { output: retryOutput } = await ai.generate({
             prompt: `The user provided the emotion "${input.emotion}". Please find a relevant Quran verse about a core concept like patience, gratitude, or trust in Allah. Respond ONLY with the structured data.`,
             output: {
-                schema: verseGenerationPrompt.outputSchema,
+                schema: GenerateQuranicEmotionOutputSchema,
             },
         });
 
