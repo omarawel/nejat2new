@@ -133,7 +133,10 @@ export default function AmbassadorPage() {
     }, [user, form])
 
     useEffect(() => {
+        if (loadingAuth) return; // Wait until auth state is resolved
+
         if (!user) {
+            setApplicationStatus('idle');
             setLoadingStatus(false);
             return;
         }
@@ -142,6 +145,7 @@ export default function AmbassadorPage() {
         const unsubscribe = onSnapshot(ambassadorDocRef, (docSnap) => {
             if (docSnap.exists() && docSnap.data().status === 'approved') {
                 setApplicationStatus('approved');
+                setLoadingStatus(false);
             } else {
                  const q = query(collection(db, "ambassadorApplications"), where("userId", "==", user.uid), where("status", "==", "pending"));
                  getDocs(q).then(querySnapshot => {
@@ -150,13 +154,19 @@ export default function AmbassadorPage() {
                     } else {
                         setApplicationStatus('idle');
                     }
+                    setLoadingStatus(false);
+                }).catch(err => {
+                    console.error("Error fetching application status:", err);
+                    setLoadingStatus(false);
                 });
             }
-            setLoadingStatus(false);
+        }, (error) => {
+             console.error("Error with onSnapshot:", error);
+             setLoadingStatus(false);
         });
 
         return () => unsubscribe();
-    }, [user]);
+    }, [user, loadingAuth]);
 
     const onSubmit = async (data: z.infer<typeof formSchema>) => {
         if (!user) return;
@@ -280,5 +290,3 @@ export default function AmbassadorPage() {
         </div>
     );
 }
-
-    
