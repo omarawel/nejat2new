@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
@@ -36,7 +37,7 @@ export default function AzanInteractivePlayer({ c }: AzanInteractivePlayerProps)
             return;
         }
 
-        const hasAccess = await canAccessFeature(user.uid, 'text-to-speech');
+        const hasAccess = await canAccessFeature(user.uid, 'text_to_speech');
         if (!hasAccess) {
             toast({
                 title: c.upgradeNeeded,
@@ -59,8 +60,8 @@ export default function AzanInteractivePlayer({ c }: AzanInteractivePlayerProps)
         setError(null); // Assuming you have an error state and setter in the original page
 
         try {
-            const speechOutput = await textToSpeech({ text, language });
-            setAudioUrl(speechOutput.audioUri);
+            const speechOutput = await textToSpeech(text);
+            setAudioUrl(speechOutput.audio);
         } catch (e: any) {
             console.error("Error generating speech:", e);
             setError(c.errorGeneratingAudio + (e.message || "")); // Assuming error state
@@ -94,7 +95,7 @@ export default function AzanInteractivePlayer({ c }: AzanInteractivePlayerProps)
     useEffect(() => {
         const checkAccess = async () => {
             if (user) {
-                const access = await canAccessFeature(user.uid, 'text-to-speech');
+                const access = await canAccessFeature(user.uid, 'text_to_speech');
                 setHasAccess(access);
             } else {
                 setHasAccess(false);
