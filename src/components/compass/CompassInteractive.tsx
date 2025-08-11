@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useCallback, useEffect, useMemo } from 'react';
@@ -27,8 +28,8 @@ export default function CompassInteractive({ c }: CompassInteractiveProps) {
 
 
     const calculateQibla = useCallback((lat1: number, lon1: number) => {
-        const lat2 = KAABA_LAT;
-        const lon2 = KAABA_LNG;
+        let lat2 = KAABA_LAT;
+        let lon2 = KAABA_LNG;
 
         const toRadians = (degrees: number) => degrees * (Math.PI / 180);
         const toDegrees = (radians: number) => radians * (180 / Math.PI);
