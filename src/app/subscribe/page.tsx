@@ -86,7 +86,7 @@ const planFeatureValues: Record<string, Record<string, string | number | boolean
 };
 
 
-const Feature = ({ text, isIncluded, value }: { text: string; isIncluded: boolean; value?: string | number }) => (
+const Feature = ({ text, isIncluded, value }: { text: string; isIncluded: boolean; value?: string | number | boolean }) => (
   <li className="flex items-start gap-2">
     {isIncluded ? (
       <Check className="h-5 w-5 text-green-500 mt-1 flex-shrink-0" />
@@ -101,7 +101,7 @@ const Feature = ({ text, isIncluded, value }: { text: string; isIncluded: boolea
 interface PlanCardProps {
   name: string;
   price: string;
-  features: { text: string; included: boolean; value?: string | number }[];
+  features: { key?: string; text: string; included: boolean; value?: string | number | boolean }[];
   buttonText: string | React.ReactNode;
   buttonVariant: 'default' | 'outline';
   stripeLink?: string;
@@ -259,6 +259,3 @@ const SubscribePage: React.FC = () => {
 };
 
 export default SubscribePage;
-
-    
-    
