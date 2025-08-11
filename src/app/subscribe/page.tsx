@@ -99,7 +99,7 @@ const Feature = ({ text, isIncluded, value }: { text: string; isIncluded: boolea
 );
 
 interface PlanFeature {
-  key?: string;
+  key: string;
   text: string;
   included: boolean;
   value?: string | number | boolean | undefined;
@@ -162,9 +162,9 @@ const SubscribePage: React.FC = () => {
         value: typeof planValues[feature.key] === 'number' ? planValues[feature.key] : undefined
     }));
 
-    if (planName === 'Supporter') return [{ text: c.allFreeFeatures, included: true}, ...features.filter(f => f.key && !planFeatureValues['Free'][f.key!] && f.included)];
-    if (planName === 'Pro') return [{ text: c.allSupporterFeatures, included: true}, ...features.filter(f => f.key && !planFeatureValues['Supporter'][f.key!] && f.included)];
-    if (planName === 'Patron') return [{ text: c.allProFeatures, included: true}, {key: 'influence', text: c.directInfluence, included: true}, ...features.filter(f => f.key && !planFeatureValues['Pro'][f.key!] && f.included)];
+    if (planName === 'Supporter') return [{ text: c.allFreeFeatures, included: true, key: 'desc_free'}, ...features.filter(f => f.key && !planFeatureValues['Free'][f.key!] && f.included)];
+    if (planName === 'Pro') return [{ text: c.allSupporterFeatures, included: true, key: 'desc_supporter'}, ...features.filter(f => f.key && !planFeatureValues['Supporter'][f.key!] && f.included)];
+    if (planName === 'Patron') return [{ text: c.allProFeatures, included: true, key: 'desc_pro'}, {key: 'influence', text: c.directInfluence, included: true}, ...features.filter(f => f.key && !planFeatureValues['Pro'][f.key!] && f.included)];
     return features;
   };
   
