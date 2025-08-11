@@ -98,10 +98,17 @@ const Feature = ({ text, isIncluded, value }: { text: string; isIncluded: boolea
   </li>
 );
 
+interface PlanFeature {
+  key?: string;
+  text: string;
+  included: boolean;
+  value?: string | number | boolean | undefined;
+}
+
 interface PlanCardProps {
   name: string;
   price: string;
-  features: { key?: string; text: string; included: boolean; value?: string | number | boolean }[];
+  features: PlanFeature[];
   buttonText: string | React.ReactNode;
   buttonVariant: 'default' | 'outline';
   stripeLink?: string;
@@ -146,17 +153,18 @@ const SubscribePage: React.FC = () => {
   const { language } = useLanguage();
   const c = content[language];
 
-  const getFeaturesForPlan = (planName: keyof typeof planFeatureValues) => {
+  const getFeaturesForPlan = (planName: keyof typeof planFeatureValues): PlanFeature[] => {
     const planValues = planFeatureValues[planName];
-    const features = c.featuresData.map(feature => ({
+    const features: PlanFeature[] = c.featuresData.map(feature => ({
         key: feature.key,
         text: feature.text,
         included: !!planValues[feature.key],
         value: typeof planValues[feature.key] === 'number' ? planValues[feature.key] : undefined
     }));
-    if (planName === 'Supporter') return [{ key: 'free', text: c.allFreeFeatures, included: true}, ...features.filter(f => !planFeatureValues['Free'][f.key] && f.included)];
-    if (planName === 'Pro') return [{ key: 'supporter', text: c.allSupporterFeatures, included: true}, ...features.filter(f => !planFeatureValues['Supporter'][f.key] && f.included)];
-    if (planName === 'Patron') return [{ key: 'pro', text: c.allProFeatures, included: true}, {key: 'influence', text: c.directInfluence, included: true}, ...features.filter(f => !planFeatureValues['Pro'][f.key] && f.included)];
+
+    if (planName === 'Supporter') return [{ text: c.allFreeFeatures, included: true}, ...features.filter(f => f.key && !planFeatureValues['Free'][f.key] && f.included)];
+    if (planName === 'Pro') return [{ text: c.allSupporterFeatures, included: true}, ...features.filter(f => f.key && !planFeatureValues['Supporter'][f.key] && f.included)];
+    if (planName === 'Patron') return [{ text: c.allProFeatures, included: true}, {key: 'influence', text: c.directInfluence, included: true}, ...features.filter(f => f.key && !planFeatureValues['Pro'][f.key] && f.included)];
     return features;
   };
   
