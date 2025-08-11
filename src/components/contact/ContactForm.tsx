@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -55,7 +56,12 @@ export function ContactForm({ c }: ContactFormProps) {
   async function onSubmit(values: ContactFormValues) {
     setIsLoading(true);
     try {
-        await addContactSubmission(values.name, values.email, values.message);
+        await addContactSubmission({
+            name: values.name,
+            email: values.email,
+            message: values.message,
+            subject: `Contact Form: ${values.name}`,
+        });
         toast({
             title: c.toastSuccessTitle,
             description: c.toastSuccessDesc,
