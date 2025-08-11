@@ -1,23 +1,33 @@
 
+"use client"
+
 import { Metadata } from 'next';
 import { getPublishedPostsOnce, type BlogPost } from '@/lib/blog';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Calendar, User } from 'lucide-react';
+import { ArrowLeft, Calendar, User, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { format } from 'date-fns';
+import { useState, useEffect } from 'react';
 
-export const metadata: Metadata = {
-    title: 'Nejat Blog',
-    description: 'Read insightful articles about Islam, spirituality, and personal growth from the Nejat Pro team and community.',
-}
+// export const metadata: Metadata = {
+//     title: 'Nejat Blog',
+//     description: 'Read insightful articles about Islam, spirituality, and personal growth from the Nejat Pro team and community.',
+// }
 
-async function getPosts() {
-    return getPublishedPostsOnce();
-}
+export default function BlogPage() {
+    const [posts, setPosts] = useState<BlogPost[]>([]);
+    const [loading, setLoading] = useState(true);
 
-export default async function BlogPage() {
-    const posts = await getPosts();
+    useEffect(() => {
+        getPublishedPostsOnce().then(data => {
+            setPosts(data);
+            setLoading(false);
+        }).catch(err => {
+            console.error(err);
+            setLoading(false);
+        })
+    }, []);
 
     return (
         <div className="container mx-auto px-4 py-8">
@@ -28,7 +38,11 @@ export default async function BlogPage() {
                 </p>
             </header>
 
-            {posts.length === 0 ? (
+            {loading ? (
+                 <div className="flex justify-center">
+                    <Loader2 className="h-8 w-8 animate-spin" />
+                 </div>
+            ) : posts.length === 0 ? (
                 <div className="text-center text-muted-foreground">
                     <p>No blog posts have been published yet. Please check back soon!</p>
                 </div>

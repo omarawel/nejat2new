@@ -1,39 +1,44 @@
 
-import { getBlogPostBySlug, getPublishedPostsOnce } from '@/lib/blog';
-import { notFound } from 'next/navigation';
-import { Metadata } from 'next';
+"use client"
+
+import { getBlogPostBySlug, getPublishedPostsOnce, type BlogPost } from '@/lib/blog';
+import { notFound, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Calendar, User } from 'lucide-react';
+import { ArrowLeft, Calendar, User, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import Image from 'next/image';
+import { useState, useEffect } from 'react';
 
-type Props = {
-    params: { slug: string };
-};
+export default function BlogPostPage() {
+    const params = useParams();
+    const slug = typeof params.slug === 'string' ? params.slug : '';
+    const [post, setPost] = useState<BlogPost | null>(null);
+    const [loading, setLoading] = useState(true);
 
-export async function generateStaticParams() {
-    const posts = await getPublishedPostsOnce();
-    return posts.map(post => ({
-        slug: post.slug,
-    }));
-}
+    useEffect(() => {
+        if (slug) {
+            getBlogPostBySlug(slug).then(data => {
+                if (data) {
+                    setPost(data);
+                } else {
+                    // Handle not found case
+                }
+                setLoading(false);
+            }).catch(err => {
+                console.error(err);
+                setLoading(false);
+            });
+        }
+    }, [slug]);
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const post = await getBlogPostBySlug(params.slug);
-    if (!post) {
-        return {
-            title: 'Post Not Found',
-        };
+    if (loading) {
+        return (
+            <div className="flex-grow flex items-center justify-center p-4">
+                <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            </div>
+        )
     }
-    return {
-        title: post.title,
-        description: post.content.substring(0, 150),
-    };
-}
-
-export default async function BlogPostPage({ params }: Props) {
-    const post = await getBlogPostBySlug(params.slug);
 
     if (!post) {
         notFound();
