@@ -162,9 +162,9 @@ const SubscribePage: React.FC = () => {
         value: typeof planValues[feature.key] === 'number' ? planValues[feature.key] : undefined
     }));
 
-    if (planName === 'Supporter') return [{ text: c.allFreeFeatures, included: true}, ...features.filter(f => f.key && !planFeatureValues['Free'][f.key] && f.included)];
-    if (planName === 'Pro') return [{ text: c.allSupporterFeatures, included: true}, ...features.filter(f => f.key && !planFeatureValues['Supporter'][f.key] && f.included)];
-    if (planName === 'Patron') return [{ text: c.allProFeatures, included: true}, {key: 'influence', text: c.directInfluence, included: true}, ...features.filter(f => f.key && !planFeatureValues['Pro'][f.key] && f.included)];
+    if (planName === 'Supporter') return [{ text: c.allFreeFeatures, included: true}, ...features.filter(f => f.key && !planFeatureValues['Free'][f.key!] && f.included)];
+    if (planName === 'Pro') return [{ text: c.allSupporterFeatures, included: true}, ...features.filter(f => f.key && !planFeatureValues['Supporter'][f.key!] && f.included)];
+    if (planName === 'Patron') return [{ text: c.allProFeatures, included: true}, {key: 'influence', text: c.directInfluence, included: true}, ...features.filter(f => f.key && !planFeatureValues['Pro'][f.key!] && f.included)];
     return features;
   };
   
