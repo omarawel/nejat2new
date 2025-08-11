@@ -130,7 +130,9 @@ const content = {
         proFeatureDescription: "Erhalte Offline-Zugriff und unterstütze die App mit einem Upgrade.",
         upgradeNow: "Jetzt upgraden",
         audioProFeature: "Text-to-Speech ist eine Pro-Funktion.",
-        loginForAudio: "Melde dich an, um die Audio-Funktion zu nutzen."
+        loginForAudio: "Melde dich an, um die Audio-Funktion zu nutzen.",
+        loginToDownload: "Anmelden zum Herunterladen",
+        loginToDownloadDescription: "Bitte melde dich an, um den Koran für die Offline-Nutzung herunterzuladen."
     },
     en: {
         title: "The Holy Quran",
@@ -168,7 +170,9 @@ const content = {
         proFeatureDescription: "Get offline access and support the app by upgrading.",
         upgradeNow: "Upgrade Now",
         audioProFeature: "Text-to-speech is a Pro feature.",
-        loginForAudio: "Please log in to use the audio feature."
+        loginForAudio: "Please log in to use the audio feature.",
+        loginToDownload: "Login to Download",
+        loginToDownloadDescription: "Please log in to download the Quran for offline use."
     }
 }
 
@@ -485,6 +489,16 @@ export default function QuranPageClient() {
     }, [c.errorLoading])
     
     const handleDownloadQuran = async () => {
+        if (!user) {
+            toast({
+                title: c.loginToDownload,
+                description: c.loginToDownloadDescription,
+                variant: 'destructive',
+                action: <Button asChild><Link href="/login">{c.english === "English" ? "Login" : "Anmelden"}</Link></Button>
+            });
+            return;
+        }
+
         setIsDownloading(true);
         setDownloadProgress(0);
 
