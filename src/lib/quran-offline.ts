@@ -1,6 +1,6 @@
 
 import { get, set, del, keys, UseStore } from 'idb-keyval';
-import type { Surah } from '@/app/quran/page';
+import type { Surah } from '@/app/quran/quran-page-client';
 
 
 const SURAH_LIST_KEY = 'quran_surah_list';
