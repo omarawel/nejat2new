@@ -69,7 +69,7 @@ const content = {
     }
 };
 
-const transformDropboxUrl = (url?: string): string => {
+const transformDropboxUrl = (url: string | null | undefined): string => {
     if (!url) return "https://placehold.co/100x50.png";
     try {
         const urlObject = new URL(url);
@@ -104,25 +104,26 @@ export default function AdManagementPage() {
             return;
         }
 
-        let unsubscribe = () => {};
-        
+        let unsubscribePromise = Promise.resolve(() => {});
+
         const checkAdminAndFetchData = async () => {
             const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if (isAdm) {
-                 unsubscribe = getAds((ads) => {
+                 return getAds((ads) => {
                     setAds(ads);
                     setLoading(false);
                 });
             } else {
                 setLoading(false);
+                return () => {};
             }
         };
 
-        checkAdminAndFetchData();
+        unsubscribePromise = checkAdminAndFetchData();
         
         return () => {
-            unsubscribe();
+            unsubscribePromise.then(unsub => unsub()).catch(err => console.error("Failed to unsubscribe", err));
         };
 
     }, [user, loadingAuth, router]);
