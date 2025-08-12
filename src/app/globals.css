@@ -44,25 +44,25 @@ body {
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
-    --background: 0 0% 7.1%; /* hsl(0, 0%, 7.1%) -> #121212 */
-    --foreground: 0 0% 98%; /* hsl(0, 0%, 98%) -> #fafafa */
-    --card: 0 0% 10%; /* hsl(0, 0%, 10%) -> #1a1a1a */
-    --card-foreground: 0 0% 98%; /* hsl(0, 0%, 98%) -> #fafafa */
-    --popover: 0 0% 4%; /* hsl(0, 0%, 4%) -> #0a0a0a */
-    --popover-foreground: 0 0% 98%; /* hsl(0, 0%, 98%) -> #fafafa */
-    --primary: 15 100% 57.1%; /* hsl(15, 100%, 57.1%) -> #FF5722 */
-    --primary-foreground: 0 0% 10%; /* hsl(15, 0%, 10%) */
-    --secondary: 0 0% 15%; /* hsl(0, 0%, 15%) */
-    --secondary-foreground: 0 0% 98%; /* hsl(0, 0%, 98%) */
-    --muted: 0 0% 15%; /* hsl(0, 0%, 15%) */
-    --muted-foreground: 0 0% 63.9%; /* hsl(0, 0%, 63.9%) */
-    --accent: 18 10% 20%; /* hsl(18, 10%, 20%) -> #35302b */
-    --accent-foreground: 0 0% 98%; /* hsl(0, 0%, 98%) */
+    --background: 0 0% 5.1%; /* Very dark grey, almost black */
+    --foreground: 0 0% 98%;
+    --card: 0 0% 8%; /* Slightly lighter than background */
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 3%; /* Deep black for popovers */
+    --popover-foreground: 0 0% 98%;
+    --primary: 15 100% 57.1%;
+    --primary-foreground: 0 0% 10%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 18 10% 15%; /* Darker accent */
+    --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 18%; /* hsl(0, 0%, 18%) */
-    --input: 0 0% 18%; /* hsl(0, 0%, 18%) */
-    --ring: 15 100% 57.1%; /* hsl(15, 100%, 57.1%) */
+    --border: 0 0% 15%; /* Darker border */
+    --input: 0 0% 15%;
+    --ring: 15 100% 57.1%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
