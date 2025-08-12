@@ -44,11 +44,11 @@ body {
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
-    --background: 0 0% 5.1%; /* Very dark grey, almost black */
+    --background: 0 0% 3.5%;
     --foreground: 0 0% 98%;
-    --card: 0 0% 8%; /* Slightly lighter than background */
+    --card: 0 0% 3.5%;
     --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3%; /* Deep black for popovers */
+    --popover: 0 0% 3%;
     --popover-foreground: 0 0% 98%;
     --primary: 15 100% 57.1%;
     --primary-foreground: 0 0% 10%;
@@ -56,11 +56,11 @@ body {
     --secondary-foreground: 0 0% 98%;
     --muted: 0 0% 12%;
     --muted-foreground: 0 0% 63.9%;
-    --accent: 18 10% 15%; /* Darker accent */
+    --accent: 18 10% 15%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 15%; /* Darker border */
+    --border: 0 0% 15%;
     --input: 0 0% 15%;
     --ring: 15 100% 57.1%;
     --chart-1: 220 70% 50%;
