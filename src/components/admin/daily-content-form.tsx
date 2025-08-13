@@ -78,12 +78,17 @@ export function DailyContentForm({ contentType, contentItem, onFinished }: Daily
                 ...values,
                 publishDate: Timestamp.fromDate(values.publishDate),
            };
+           
+           // Clean up undefined/empty fields before saving
+           const cleanedData = Object.fromEntries(
+                Object.entries(dataToSave).filter(([, value]) => value !== '' && value !== undefined && value !== null)
+           );
 
            if (contentItem) {
-               await updateDailyContent(contentType, contentItem.id!, dataToSave);
+               await updateDailyContent(contentType, contentItem.id!, cleanedData);
                toast({ title: 'Item updated successfully' });
            } else {
-               await addDailyContent(contentType, dataToSave as any);
+               await addDailyContent(contentType, cleanedData as any);
                toast({ title: 'Item created successfully' });
            }
            form.reset();
