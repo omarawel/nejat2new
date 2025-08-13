@@ -1,7 +1,7 @@
 
 import * as functions from 'firebase-functions';
 import Stripe from 'stripe';
-import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { getFirestore, Timestamp, doc } from 'firebase-admin/firestore';
 import { initializeApp } from 'firebase-admin/app';
 
 // Initialize Firebase Admin SDK
@@ -15,12 +15,12 @@ const db = getFirestore();
 
 // Function to get Stripe keys dynamically from Firestore
 const getStripeConfig = async () => {
-    const docRef = doc(db, 'config').doc('apiKeys');
-    const doc = await docRef.get();
-    if (!doc.exists) {
+    const docRef = doc(db, 'config', 'apiKeys');
+    const docSnap = await docRef.get();
+    if (!docSnap.exists()) {
         throw new Error('Stripe configuration not found in Firestore.');
     }
-    const data = doc.data();
+    const data = docSnap.data();
     if (!data?.stripeSecretKey || !data?.stripeWebhookSecret) {
          throw new Error('Stripe keys are missing from Firestore configuration.');
     }
