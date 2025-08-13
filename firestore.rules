@@ -3,40 +3,42 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Helper function to check for admin privileges
+    function isAdmin(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+             get(/databases/$(database)/documents/users/$(userId)).data.isAdmin == true;
+    }
     
-    // Function to check if a user has the 'isAdmin' flag set to true
-    function isAdmin() {
-      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    // Default deny all reads and writes
+    match /{document=**} {
+      allow read, write: if false;
     }
 
     // Admins can read and write all documents
     match /{document=**} {
-      allow read, write: if isAdmin();
+      allow read, write: if request.auth != null && isAdmin(request.auth.uid);
+    }
+    
+    // Public read access for specific collections needed by clients
+    match /siteContent/{document=**} {
+        allow read: if true;
+    }
+    
+    match /blogPosts/{postId} {
+        allow read: if resource.data.isPublished == true;
     }
 
-    // Allow public read access for specific collections needed by all users
-    match /siteContent/{docId} {
-      allow read: if true;
-    }
     match /subscriptionPlans/{planId} {
         allow read: if true;
     }
-    match /blogPosts/{postId} {
-        allow get: if resource.data.isPublished == true;
-        allow list: if true;
-    }
-    match /dailyContent/{type}/items/{itemId} {
-        allow get: if true;
-        allow list: if true;
-    }
-     match /hatimGroups/{groupId} {
-        allow get: if true;
-        allow list: if true;
+    
+    match /hatimGroups/{groupId} {
+        allow read: if true;
     }
     
-    // Allow users to read their own data and favorites
+    // Allow users to read their own private data but not write
     match /users/{userId}/{subcollection}/{docId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null && request.auth.uid == userId;
     }
   }
 }
