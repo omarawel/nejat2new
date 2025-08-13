@@ -1,34 +1,42 @@
-{
-  "rules": {
-    "databases": {
-      "(default)": {
-        "documents": {
-           "users/{userId}": {
-             allow read: if request.auth != null && request.auth.uid == userId;
-             allow write: if request.auth != null && request.auth.uid == userId;
-           },
-           // Admins can read and write all documents
-           "{document=**}": {
-             allow read, write: if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
-           },
-           // Allow public read for specific collections
-           "subscriptionPlans/{planId}": {
-             allow read: if true;
-           },
-            "siteContent/{docId}": {
-              allow read: if true;
-            },
-             "blogPosts/{postId}": {
-              allow read: if true;
-            },
-            "hatimGroups/{groupId}": {
-              allow read: if true;
-            },
-            "dailyContent/{type}/{itemId}": {
-                allow read: if true;
-            }
-        }
-      }
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Function to check if a user has the 'isAdmin' flag set to true
+    function isAdmin() {
+      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // Admins can read and write all documents
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+
+    // Allow public read access for specific collections needed by all users
+    match /siteContent/{docId} {
+      allow read: if true;
+    }
+    match /subscriptionPlans/{planId} {
+        allow read: if true;
+    }
+    match /blogPosts/{postId} {
+        allow get: if resource.data.isPublished == true;
+        allow list: if true;
+    }
+    match /dailyContent/{type}/items/{itemId} {
+        allow get: if true;
+        allow list: if true;
+    }
+     match /hatimGroups/{groupId} {
+        allow get: if true;
+        allow list: if true;
+    }
+    
+    // Allow users to read their own data and favorites
+    match /users/{userId}/{subcollection}/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
     }
   }
 }
