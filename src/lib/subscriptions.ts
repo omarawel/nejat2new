@@ -11,7 +11,7 @@ export interface SubscriptionPlan {
   priceIds: {
     monthly: string | null;
     yearly: string | null;
-  },
+  }
   stripeLinks: {
     monthly: string | null;
     yearly: string | null;
@@ -65,7 +65,6 @@ export const updateSubscriptionPlan = (planId: string, data: Partial<Omit<Subscr
         throw new Error("Plan ID is required for update.");
     }
     const planDoc = doc(db, 'subscriptionPlans', planId);
-
     return updateDoc(planDoc, data);
 };
 
@@ -77,3 +76,4 @@ export const deleteSubscriptionPlan = (planId: string) => {
   const planDoc = doc(db, 'subscriptionPlans', planId);
   return deleteDoc(planDoc);
 };
+
