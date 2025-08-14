@@ -4,12 +4,12 @@
 import Link from "next/link";
 import { useLanguage } from "../language-provider";
 import { FacebookIcon, InstagramIcon, TwitterIcon, YouTubeIcon, XIcon, TikTokIcon, LinkedInIcon } from "../icons";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { getFooterContentOnce, type FooterContent, type SocialLink } from "@/lib/footer";
 import { Skeleton } from "../ui/skeleton";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import { Share2 } from "lucide-react";
+import { Share2, Download } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -40,7 +40,8 @@ const staticContent = {
         shareTitle: "Diese Seite teilen",
         shareDescription: "Scanne den QR-Code oder kopiere den Link unten.",
         copy: "Kopieren",
-        copied: "Link kopiert!"
+        copied: "Link kopiert!",
+        download: "Download"
     },
     en: {
         description: "Explore a comprehensive suite of tools for your spiritual journey: Quran and Hadith collections, a memorization tool, a Zakat calculator, and AI-powered features like a Dua generator and a scholar to answer your questions.",
@@ -60,7 +61,8 @@ const staticContent = {
         shareTitle: "Share this Page",
         shareDescription: "Scan the QR code or copy the link below.",
         copy: "Copy",
-        copied: "Copied!"
+        copied: "Copied!",
+        download: "Download"
     }
 }
 
@@ -77,15 +79,30 @@ const iconMap: { [key: string]: React.ComponentType<React.SVGProps<SVGSVGElement
 const ShareDialog = ({ c }: { c: typeof staticContent['de'] }) => {
     const [currentUrl, setCurrentUrl] = useState("");
     const { toast } = useToast();
+    const qrCodeRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        // This ensures window is defined, so it runs only on the client
         setCurrentUrl(window.location.href);
     }, []);
 
     const copyToClipboard = () => {
         navigator.clipboard.writeText(currentUrl);
         toast({ description: c.copied });
+    };
+
+    const handleDownload = () => {
+        const canvas = qrCodeRef.current?.querySelector('canvas');
+        if (canvas) {
+            const pngUrl = canvas
+                .toDataURL("image/png")
+                .replace("image/png", "image/octet-stream");
+            const downloadLink = document.createElement("a");
+            downloadLink.href = pngUrl;
+            downloadLink.download = "nejat-pro-share.png";
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        }
     };
 
     return (
@@ -101,7 +118,7 @@ const ShareDialog = ({ c }: { c: typeof staticContent['de'] }) => {
                     <DialogTitle>{c.shareTitle}</DialogTitle>
                 </DialogHeader>
                 <div className="flex flex-col items-center gap-4 py-4">
-                    <div className="p-2 border rounded-md bg-white">
+                    <div ref={qrCodeRef} className="p-2 border rounded-md bg-white">
                         <QRCode value={currentUrl} size={192} />
                     </div>
                     <p className="text-sm text-muted-foreground">{c.shareDescription}</p>
@@ -109,6 +126,10 @@ const ShareDialog = ({ c }: { c: typeof staticContent['de'] }) => {
                         <Input value={currentUrl} readOnly />
                         <Button onClick={copyToClipboard}>{c.copy}</Button>
                     </div>
+                    <Button onClick={handleDownload} variant="secondary" className="w-full">
+                        <Download className="mr-2 h-4 w-4" />
+                        {c.download}
+                    </Button>
                 </div>
             </DialogContent>
         </Dialog>
@@ -122,7 +143,7 @@ export function Footer() {
     const [isMounted, setIsMounted] = useState(false);
 
     useEffect(() => {
-        setIsMounted(true); // Component has mounted on the client
+        setIsMounted(true); 
         getFooterContentOnce().then(data => {
             if (data) {
                 setDynamicContent(data);
@@ -135,7 +156,7 @@ export function Footer() {
     }, []);
     
     const c = dynamicContent?.[language] || staticContent[language];
-    const s = staticContent[language]; // for new static fields
+    const s = staticContent[language];
     const socialLinks = dynamicContent?.socialLinks || [];
     const copyrightText = `© ${new Date().getFullYear()} Nejat Pro. Alle Rechte vorbehalten.`;
 
