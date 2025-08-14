@@ -58,6 +58,7 @@
     "idb-keyval": "^6.2.1",
     "lucide-react": "^0.475.0",
     "next": "14.2.5",
+    "qrcode.react": "^3.1.0",
     "react": "^18.3.1",
     "react-date-object": "^2.1.9",
     "react-day-picker": "^8.10.1",
@@ -73,6 +74,7 @@
   "devDependencies": {
     "@opentelemetry/exporter-jaeger": "^1.30.1",
     "@types/node": "^20",
+    "@types/qrcode.react": "^1.0.5",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "@types/wav": "^1.0.3",

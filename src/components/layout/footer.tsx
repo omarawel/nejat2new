@@ -8,6 +8,18 @@ import { useEffect, useState } from "react";
 import { getFooterContentOnce, type FooterContent, type SocialLink } from "@/lib/footer";
 import { Skeleton } from "../ui/skeleton";
 import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { Share2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import QRCode from "qrcode.react";
+import { Input } from "../ui/input";
+import { useToast } from "@/hooks/use-toast";
 
 const staticContent = {
     de: {
@@ -24,6 +36,11 @@ const staticContent = {
         copyright: `© ${new Date().getFullYear()} Nejat Pro. Alle Rechte vorbehalten.`,
         blog: "Blog",
         ambassador: "Ambassador",
+        share: "Teilen",
+        shareTitle: "Diese Seite teilen",
+        shareDescription: "Scanne den QR-Code oder kopiere den Link unten.",
+        copy: "Kopieren",
+        copied: "Link kopiert!"
     },
     en: {
         description: "Explore a comprehensive suite of tools for your spiritual journey: Quran and Hadith collections, a memorization tool, a Zakat calculator, and AI-powered features like a Dua generator and a scholar to answer your questions.",
@@ -39,6 +56,11 @@ const staticContent = {
         copyright: `© ${new Date().getFullYear()} Nejat Pro. All rights reserved.`,
         blog: "Blog",
         ambassador: "Ambassador",
+        share: "Share",
+        shareTitle: "Share this Page",
+        shareDescription: "Scan the QR code or copy the link below.",
+        copy: "Copy",
+        copied: "Copied!"
     }
 }
 
@@ -51,6 +73,47 @@ const iconMap: { [key: string]: React.ComponentType<React.SVGProps<SVGSVGElement
     TikTokIcon,
     LinkedInIcon
 };
+
+const ShareDialog = ({ c }: { c: typeof staticContent['de'] }) => {
+    const [currentUrl, setCurrentUrl] = useState("");
+    const { toast } = useToast();
+
+    useEffect(() => {
+        // This ensures window is defined, so it runs only on the client
+        setCurrentUrl(window.location.href);
+    }, []);
+
+    const copyToClipboard = () => {
+        navigator.clipboard.writeText(currentUrl);
+        toast({ description: c.copied });
+    };
+
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button variant="outline" size="sm">
+                    <Share2 className="mr-2 h-4 w-4" />
+                    {c.share}
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{c.shareTitle}</DialogTitle>
+                </DialogHeader>
+                <div className="flex flex-col items-center gap-4 py-4">
+                    <div className="p-2 border rounded-md bg-white">
+                        <QRCode value={currentUrl} size={192} />
+                    </div>
+                    <p className="text-sm text-muted-foreground">{c.shareDescription}</p>
+                    <div className="flex w-full items-center gap-2">
+                        <Input value={currentUrl} readOnly />
+                        <Button onClick={copyToClipboard}>{c.copy}</Button>
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 export function Footer() {
     const { language } = useLanguage();
@@ -158,6 +221,7 @@ export function Footer() {
                 <div className="mt-12 pt-8 border-t flex flex-col sm:flex-row justify-between items-center gap-4">
                     <p className="text-sm text-muted-foreground order-2 sm:order-1">{copyrightText}</p>
                     <div className="flex items-center gap-4 order-1 sm:order-2">
+                        <ShareDialog c={s} />
                         <p className="text-sm font-semibold">{c.followUs}:</p>
                         <div className="flex items-center gap-3">
                            {loading ? <Skeleton className="h-5 w-32" /> : socialLinks.map(social => {
