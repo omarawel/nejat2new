@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next'
  
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://nejat.com';
+  const baseUrl = 'https://nejatpro.com';
 
   // Assuming allTools is the source of truth for your feature pages
   const featureUrls = [
@@ -68,7 +68,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/tasbih-counter',
     '/types-of-salah',
     '/verse-finder',
-    '/zakat-calculator',
     '/civilization',
     '/diary',
     '/ramadan-fasting'
