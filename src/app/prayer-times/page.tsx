@@ -1,3 +1,4 @@
+
 import { Metadata } from 'next';
 import { PrayerTimesComponent } from './prayer-times-component';
 
