@@ -19,7 +19,11 @@ export const metadata: Metadata = {
     template: '%s | Nejat Pro',
   },
   description: 'Nejat Pro is your guide to Islamic knowledge and practice. Explore the Quran, Hadith, Prayer Times, Qibla and use AI-powered tools for your spiritual journey.',
-  keywords: ['Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Nejat', 'Nej', 'Nejatpro', 'Nejat Pro', 'Dua', 'Islamic Knowledge', 'Muslim'],
+  keywords: [
+    'Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Nejat', 'Nej', 'Nejatpro', 'Nejat Pro', 'Dua', 'Islamic Knowledge', 'Muslim',
+    'Islamische Inhalte', 'Koran online', 'Hadith deutsch', 'Gebetszeiten', 'Qibla Kompass', 'Zakat Rechner', 'Islam lernen',
+    'Islamic content', 'learn Islam', 'Zakat calculator', 'Dua generator', 'Hisnul Muslim', 'Islamic stories', 'Prophetic medicine'
+  ],
   manifest: '/manifest.json',
   other: {
     'google-adsense-account': 'ca-pub-5395834416812530',
