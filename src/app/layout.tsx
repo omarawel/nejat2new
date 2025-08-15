@@ -21,6 +21,9 @@ export const metadata: Metadata = {
   description: 'Your guide to Islamic knowledge and practice. Explore the Quran, Hadith, Prayer Times, Qibla and use AI-powered tools for your spiritual journey.',
   keywords: ['Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Nejat', 'Dua', 'Islamic Knowledge', 'Muslim', 'Nejat Pro'],
   manifest: '/manifest.json',
+  other: {
+    'google-adsense-account': 'ca-pub-5395834416812530',
+  },
 };
 
 const jsonLd = {

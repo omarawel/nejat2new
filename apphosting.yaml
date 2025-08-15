@@ -1,3 +1,4 @@
+
 # Settings to manage and configure a Firebase App Hosting backend.
 # https://firebase.google.com/docs/app-hosting/configure
 
@@ -12,3 +13,7 @@ runConfig:
 # The region to deploy your backend to.
 # This is optional and will be chosen for you if not specified.
 region: europe-west4
+
+# Sets the publicly accessible URL of your app.
+# Changing this value will create a new site.
+public: true
