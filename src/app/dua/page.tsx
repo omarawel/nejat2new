@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -191,7 +192,7 @@ const duaData = {
 
 export default function DuaPage() {
   const { language } = useLanguage();
-  const content = duaData[language] || duaData.de;
+  const content = duaData[language as keyof typeof duaData] || duaData.de;
 
   return (
     <div className="container mx-auto px-4 py-8">

@@ -99,7 +99,7 @@ const storiesContent = {
 
 export default function IslamicStoriesPage() {
   const { language } = useLanguage();
-  const c = storiesContent[language] || storiesContent.de;
+  const c = storiesContent[language as keyof typeof storiesContent] || storiesContent.de;
 
   return (
     <div className="container mx-auto px-4 py-8">
