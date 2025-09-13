@@ -119,7 +119,16 @@ const ShareDialog = ({ c }: { c: typeof staticContent['de'] }) => {
                 </DialogHeader>
                 <div className="flex flex-col items-center gap-4 py-4">
                     <div ref={qrCodeRef} className="p-2 border rounded-md bg-white">
-                        <QRCode value={currentUrl} size={192} />
+                         <div className="p-2 bg-gradient-to-b from-gray-100 to-gray-300 rounded-md">
+                            <QRCode
+                                value={currentUrl}
+                                size={192}
+                                bgColor={"#ffffff"}
+                                fgColor={"#000000"}
+                                level={"L"}
+                                includeMargin={true}
+                            />
+                        </div>
                     </div>
                     <p className="text-sm text-muted-foreground">{c.shareDescription}</p>
                     <div className="flex w-full items-center gap-2">
@@ -158,8 +167,7 @@ export function Footer() {
     const c = dynamicContent?.[language] || staticContent[language];
     const s = staticContent[language];
     const socialLinks = dynamicContent?.socialLinks || [];
-    const copyrightText = `© ${new Date().getFullYear()} Nejat Pro. Alle Rechte vorbehalten.`;
-
+    
     if (!isMounted) {
       return (
         <footer className="bg-card text-card-foreground border-t">
@@ -240,7 +248,7 @@ export function Footer() {
                 </div>
 
                 <div className="mt-12 pt-8 border-t flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <p className="text-sm text-muted-foreground order-2 sm:order-1">{copyrightText}</p>
+                    <p className="text-sm text-muted-foreground order-2 sm:order-1">powered by Majesty</p>
                     <div className="flex items-center gap-4 order-1 sm:order-2">
                         <ShareDialog c={s} />
                         <p className="text-sm font-semibold">{c.followUs}:</p>
