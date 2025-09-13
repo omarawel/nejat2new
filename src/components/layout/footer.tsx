@@ -1,4 +1,3 @@
-
 "use client"
 
 import Link from "next/link";
@@ -248,7 +247,9 @@ export function Footer() {
                 </div>
 
                 <div className="mt-12 pt-8 border-t flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <p className="text-sm text-muted-foreground order-2 sm:order-1">powered by Majesty</p>
+                    <Link href="https://www.majesty-developers.com/en" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-primary order-2 sm:order-1">
+                        powered by Majesty
+                    </Link>
                     <div className="flex items-center gap-4 order-1 sm:order-2">
                         <ShareDialog c={s} />
                         <p className="text-sm font-semibold">{c.followUs}:</p>
