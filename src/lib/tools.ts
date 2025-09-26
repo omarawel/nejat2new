@@ -51,17 +51,20 @@ export const allTools = [
     { key: "quiz", icon: "❓", de: "Quiz", en: "Quiz", href: "/quiz", type: 'pro' },
     { key: "quran_miracles", icon: "✨", de: "Wunder des Korans", en: "Miracles of the Quran", href: "/quran-miracles" },
     { key: "radio", icon: "📻", de: "Radio", en: "Radio", href: "/radio" },
-    { key: "travel_etiquette", icon: "✈️", de: "Reise-Etikette", en: "Travel Etiquette", href: "/travel-etiquette" },
+    { key: "ramadan_fasting", icon: "🏮", de: "Ramadan & Fasten", en: "Ramadan & Fasting", href: "/ramadan-fasting" },
+    { key: "reverts_corner", icon: "🤝", de: "Reverts Corner", en: "Revert's Corner", href: "/reverts-corner" },
     { key: "sahaba", icon: "👥", de: "Sahaba", en: "Sahaba", href: "/sahaba" },
     { key: "donations", icon: "💸", de: "Spenden", en: "Donations", href: "/donations" },
     { key: "tasbih_counter", icon: "📿", de: "Tasbih Zähler", en: "Tasbih Counter", href: "/tasbih-counter" },
+    { key: "travel_etiquette", icon: "✈️", de: "Reise-Etikette", en: "Travel Etiquette", href: "/travel-etiquette" },
     { key: "types_of_salah", icon: "🕌", de: "Arten des Gebets", en: "Types of Salah", href: "/types-of-salah" },
     { key: "verse_finder", icon: "🔎", de: "Vers-Finder", en: "Verse Finder", href: "/verse-finder", type: 'pro' },
     { key: "islamic_miracles", icon: "☪", de: "Wunder im Islam", en: "Miracles in Islam", href: "/islamic-miracles" },
     { key: "zakat_calculator", icon: "💸", de: "Zakat-Rechner", en: "Zakat Calculator", href: "/zakat-calculator" },
     { key: "civilization", icon: "🏛️", de: "Zivilisation", en: "Civilization", href: "/civilization" },
     { key: "diary", icon: "📔", de: "Tagebuch", en: "Diary", href: "/diary"},
-    { key: "ramadan_fasting", icon: "🏮", de: "Ramadan & Fasten", en: "Ramadan & Fasting", href: "/ramadan-fasting" },
     { key: "ambassador", icon: "🤝", de: "Ambassador", en: "Ambassador", href: "/ambassador" },
-    { key: "namaz", icon: "🙏", de: "Namaz", en: "Namaz", href: "/namaz" },
+    { key: "namaz", icon: "🙏", de: "Gebet", en: "Prayer", href: "/namaz" },
 ];
+
+    
