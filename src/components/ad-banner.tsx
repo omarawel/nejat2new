@@ -38,12 +38,12 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   const [user, loadingAuth] = useAuthState(auth);
   const [ad, setAd] = useState<Ad | null>(null);
   const [loadingAd, setLoadingAd] = useState(true);
-  const [shouldShowAd, setShouldShowAd] = useState(true); // Default to showing the ad
+  const [shouldShowAd, setShouldShowAd] = useState(false);
 
   useEffect(() => {
     const checkSubscriptionAndFetchAd = async () => {
         if (loadingAuth) {
-            return;
+            return; // Wait until auth state is known
         }
 
         let hasAdFreePlan = false;
@@ -67,7 +67,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
 
         // If we should show ads, fetch them
         setShouldShowAd(true);
-        setLoadingAd(true); // Set loading to true before fetching
+        setLoadingAd(true);
         const unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
           setAd(fetchedAd);
           setLoadingAd(false);
@@ -93,7 +93,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   }
 
   if (!ad) {
-    return null;
+    return null; // Don't render anything if no ad is found for the slot
   }
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;
