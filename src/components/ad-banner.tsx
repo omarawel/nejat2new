@@ -38,9 +38,12 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   const [user, loadingAuth] = useAuthState(auth);
   const [ad, setAd] = useState<Ad | null>(null);
   const [loading, setLoading] = useState(true);
-  const [shouldShowAd, setShouldShowAd] = useState(true); // Default to true
+  const [shouldShowAd, setShouldShowAd] = useState(false); // Default to false
 
    useEffect(() => {
+    // Return an unsubscribe function or undefined.
+    let unsubscribe: (() => void) | undefined;
+
     const checkSubscriptionAndFetchAd = async () => {
       setLoading(true);
 
@@ -49,30 +52,37 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
         if (userIsAdmin) {
           setShouldShowAd(false);
           setLoading(false);
-          return;
+          return; // Early exit for admins
         }
 
         const subscription = await getUserSubscription(user.uid);
         if (subscription?.status === 'active' && (subscription.planId === 'pro' || subscription.planId === 'patron')) {
           setShouldShowAd(false);
           setLoading(false);
-          return;
+          return; // Early exit for Pro/Patron users
         }
       }
       
-      // If we reach here, ads should be shown.
-      const unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
+      // If we reach here, it means the user is not an admin, not a pro/patron, or is not logged in.
+      // In all these cases, we should try to show an ad.
+      setShouldShowAd(true);
+      unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
         setAd(fetchedAd);
         setLoading(false);
       });
-
-      return () => unsubscribe();
     };
     
-    // We only run this effect when the user's auth state is resolved.
+    // Only run this effect when the user's auth state is resolved.
     if (!loadingAuth) {
       checkSubscriptionAndFetchAd();
     }
+    
+    // Cleanup function for the subscription
+    return () => {
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
 
   }, [slotId, user, loadingAuth]);
 
