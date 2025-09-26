@@ -61,7 +61,7 @@ const content = {
         points: [
           {
             title: 'Al-Aqsa-Moschee & Haram al-Scharif',
-            text: 'Die drittheiligste Stätte im Islam. Der gesamte gesegnete Bereich wird als Haram al-Scharif (das edle Heiligtum) bezeichnet. Sie war die erste Gebetsrichtung (Qibla) der Muslime, bevor Allah befahl, sich zur Kaaba in Mekka zu wenden.'
+            text: 'Die drittheiligste Stätte im Islam. Der gesamte gesegnete Bereich wird als Haram al-Scharif (das edle Heiligtum) bezeichnet. Sie war die erste Gebetsrichtung (Qibla) der Muslime, bevor Allah befahl, sich zur Kaaba in Mekka zu wenden. Nach der friedlichen Eroberung Jerusalems im Jahr 637 n. Chr. reinigte der Kalif Umar ibn al-Khattab (ra) persönlich den vernachlässigten Tempelberg und errichtete eine einfache Gebetsstätte. Die heutige Al-Aqsa-Moschee wurde später von den Umayyaden-Kalifen erbaut.'
           },
           {
             title: 'Die Nachtreise (Isra und Mi\'raj)',
@@ -69,8 +69,12 @@ const content = {
           },
           {
             title: 'Der Felsendom (Qubbat as-Sachra)',
-            text: 'Oft fälschlicherweise mit der Al-Aqsa-Moschee verwechselt, ist der Felsendom ein prächtiges achteckiges Heiligtum mit einer goldenen Kuppel, das ebenfalls auf dem Haram al-Scharif steht. Er wurde von den Umayyaden über dem Felsen erbaut, von dem aus der Prophet (ﷺ) seine Himmelfahrt antrat.'
+            text: 'Oft fälschlicherweise mit der Al-Aqsa-Moschee verwechselt, ist der Felsendom ein prächtiges achteckiges Heiligtum mit einer goldenen Kuppel, das ebenfalls auf dem Haram al-Scharif steht. Er wurde vom Umayyaden-Kalifen Abd al-Malik über dem Felsen erbaut, von dem aus der Prophet (ﷺ) seine Himmelfahrt antrat, um die Heiligkeit dieses Ortes zu markieren und zu schützen.'
           },
+          {
+            title: 'Die Befreiung durch Salahuddin al-Ayyubi',
+            text: 'Nachdem Jerusalem fast 90 Jahre lang von den Kreuzfahrern besetzt war, wurde die Stadt 1187 n. Chr. von dem großen kurdischen Sultan Salahuddin al-Ayyubi befreit. Er reinigte die Al-Aqsa-Moschee von den Symbolen der Kreuzfahrer und stellte ihre heilige Funktion wieder her. Er installierte auch eine kunstvolle Kanzel (Minbar), die zu einem Symbol der islamischen Rückeroberung und Einheit wurde.'
+          }
         ]
       }
     ]
@@ -122,7 +126,7 @@ const content = {
         points: [
           {
             title: 'Al-Aqsa Mosque & Haram al-Sharif',
-            text: 'The third holiest site in Islam. The entire blessed compound is known as Haram al-Sharif (the Noble Sanctuary). It was the first direction of prayer (Qibla) for Muslims before Allah commanded them to turn towards the Kaaba in Mecca.'
+            text: "The third holiest site in Islam. The entire blessed compound is known as Haram al-Sharif (the Noble Sanctuary). It was the first direction of prayer (Qibla) for Muslims before Allah commanded them to turn towards the Kaaba in Mecca. After the peaceful conquest of Jerusalem in 637 CE, Caliph Umar ibn al-Khattab (ra) personally cleansed the neglected Temple Mount and established a simple place of prayer, reaffirming its sanctity. The current Al-Aqsa Mosque structure was later built by the Umayyad caliphs."
           },
           {
             title: 'The Night Journey (Isra and Mi\'raj)',
@@ -130,8 +134,12 @@ const content = {
           },
           {
             title: 'The Dome of the Rock (Qubbat as-Sakhra)',
-            text: 'Often mistaken for Al-Aqsa Mosque, the Dome of the Rock is a magnificent octagonal shrine with a golden dome, also located on the Haram al-Sharif. It was built by the Umayyads over the rock from which the Prophet (ﷺ) is believed to have ascended to heaven.'
+            text: "Often mistaken for Al-Aqsa Mosque, the Dome of the Rock is a magnificent octagonal shrine with a golden dome, also located on the Haram al-Sharif. It was built by the Umayyad Caliph Abd al-Malik over the rock from which the Prophet (ﷺ) is believed to have ascended to heaven, to mark and protect the sacred spot."
           },
+          {
+            title: 'The Liberation by Salahuddin al-Ayyubi',
+            text: "After being occupied by the Crusaders for nearly 90 years, Jerusalem was liberated in 1187 CE by the great Kurdish Sultan, Salahuddin al-Ayyubi. He purified the Al-Aqsa Mosque from the symbols of the Crusaders and restored its sacred function. He also installed an ornate pulpit (Minbar), which became a symbol of the Islamic reconquest and unity."
+          }
         ]
       }
     ]
@@ -184,3 +192,4 @@ export default function HolyPlacesPage() {
     </div>
   );
 }
+
