@@ -22,48 +22,18 @@ import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
 import { useRouter } from 'next/navigation';
 
 
-const themes = {
-    emerald: {
-        bg: "bg-emerald-700",
-        text: "text-emerald-50",
-        pattern: "bg-gradient-to-br from-emerald-600 to-emerald-800",
-    },
-    sapphire: {
-        bg: "bg-blue-800",
-        text: "text-blue-50",
-        pattern: "bg-gradient-to-br from-blue-700 to-blue-900",
-    },
-    gold: {
-        bg: "bg-yellow-400",
-        text: "text-yellow-900",
-        pattern: "bg-gradient-to-br from-yellow-300 to-yellow-500",
-    },
-    rose: {
-        bg: "bg-rose-700",
-        text: "text-rose-50",
-        pattern: "bg-gradient-to-br from-rose-600 to-rose-800",
-    },
-    night: {
-        bg: "bg-gray-900",
-        text: "text-gray-100",
-        pattern: "bg-gradient-to-br from-gray-800 to-black",
-    },
-};
-
-type ThemeKey = keyof typeof themes;
-
 const greetings = {
     de: {
         eid: "Eid Mubarak! Möge Allah deine guten Taten annehmen.",
         ramadan: "Ramadan Mubarak! Ich wünsche dir einen gesegneten Monat voller Frieden und Besinnung.",
         nikah: "Herzlichen Glückwunsch zur Nikah! Möge Allah eure Ehe mit Liebe und Segen erfüllen.",
-        jumuah: "Jumu'ah Mubarak!",
+        jumuah: "Möge Allah dir an diesem gesegneten Freitag Frieden, Barmherzigkeit und unendliche Segnungen schenken.",
     },
     en: {
         eid: "Eid Mubarak! May Allah accept your good deeds.",
         ramadan: "Ramadan Mubarak! Wishing you a blessed month of peace and reflection.",
         nikah: "Congratulations on your Nikah! May Allah bless your marriage with love and happiness.",
-        jumuah: "Jumu'ah Mubarak!",
+        jumuah: "May Allah grant you peace, mercy, and infinite blessings on this blessed Friday.",
     }
 }
 
@@ -83,19 +53,13 @@ const content = {
         customMessagePlaceholder: "Deine persönliche Nachricht hier...",
         from: "Von",
         fromPlaceholder: "Dein Name",
-        theme: "Design-Thema",
-        emerald: "Smaragd",
-        sapphire: "Saphir",
-        gold: "Gold",
-        rose: "Rose",
-        night: "Nacht",
         preview: "Vorschau",
         download: "Karte herunterladen",
         aiSectionTitle: "Mit KI gestalten",
         aiPromptLabel: "Zusätzliche Wünsche für KI",
         aiPromptPlaceholder: "z.B. 'Eine elegante Karte mit goldenen Laternen' oder 'Ein fröhlicher Text für Kinder'",
         aiGenerate: "Mit KI erstellen",
-        aiGenerating: "Wird erstellt...",
+aiGenerating: "Wird erstellt...",
         aiError: "Fehler bei der KI-Generierung. Bitte versuche es erneut."
     },
     en: {
@@ -111,12 +75,6 @@ const content = {
         customMessagePlaceholder: "Your personal message here...",
         from: "From",
         fromPlaceholder: "Your Name",
-        theme: "Design Theme",
-        emerald: "Emerald",
-        sapphire: "Sapphire",
-        gold: "Gold",
-        rose: "Rose",
-        night: "Night",
         preview: "Preview",
         download: "Download Card",
         aiSectionTitle: "Design with AI",
@@ -128,16 +86,28 @@ const content = {
     }
 }
 
+const OccasionHeadings: Record<OccasionKey, string> = {
+    eid: 'EID MUBARAK!',
+    ramadan: 'RAMADAN MUBARAK!',
+    nikah: 'NIKAH MUBARAK!',
+    jumuah: 'JUMU\'AH MUBARAK!',
+}
+
+const jumuahDua = {
+    arabic: 'اللَّهُمَّ اجْعَلْ هَذَا الْيَوْمَ فَرَجًا لِكُلِّ مَهْمُومٍ، وَشِفَاءً لِكُلِّ مَرِيضٍ، وَرَحْمَةً لِكُلِّ مَيِّتٍ.',
+    german: 'O Allah, mach diesen Tag zu einer Erleichterung für alle Bekümmerten, Heilung für alle Kranken und Barmherzigkeit für alle Verstorbenen. 🤍',
+    english: 'O Allah, make this day a relief for every distressed person, a cure for every sick person, and a mercy for every deceased person. 🤍'
+}
+
 export default function GreetingCardPage() {
     const { language } = useLanguage();
     const c = content[language] || content.de;
     const cardRef = useRef<HTMLDivElement>(null);
     const router = useRouter();
 
-    const [occasion, setOccasion] = useState<OccasionKey>('eid');
+    const [occasion, setOccasion] = useState<OccasionKey>('jumuah');
     const [customMessage, setCustomMessage] = useState('');
-    const [fromName, setFromName] = useState('');
-    const [theme, setTheme] = useState<ThemeKey>('emerald');
+    const [fromName, setFromName] = useState('Omar Awel');
 
     const [aiPrompt, setAiPrompt] = useState('');
     const [generatedImage, setGeneratedImage] = useState<string | null>(null);
@@ -192,14 +162,8 @@ export default function GreetingCardPage() {
         }
     }
 
+    const heading = OccasionHeadings[occasion];
     const message = customMessage || greetings[language as keyof typeof greetings][occasion];
-    const selectedTheme = themes[theme];
-
-    const cardStyle = generatedImage ? { backgroundImage: `linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.8) 100%), url(${generatedImage})` } : {};
-    const cardClasses = generatedImage
-        ? 'bg-cover bg-center'
-        : cn(selectedTheme.bg, selectedTheme.pattern);
-
     const canSubmit = quota ? quota.remaining > 0 : true;
 
 
@@ -216,7 +180,7 @@ export default function GreetingCardPage() {
                 <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
             </header>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
                 <Card>
                     <CardHeader>
                         <CardTitle>Karte gestalten</CardTitle>
@@ -254,21 +218,6 @@ export default function GreetingCardPage() {
                                 onChange={(e) => setFromName(e.target.value)}
                             />
                         </div>
-                         <div>
-                            <Label htmlFor="theme">{c.theme}</Label>
-                            <Select value={theme} onValueChange={(v) => setTheme(v as ThemeKey)} disabled={!!generatedImage}>
-                                <SelectTrigger id="theme">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="emerald">{c.emerald}</SelectItem>
-                                    <SelectItem value="sapphire">{c.sapphire}</SelectItem>
-                                    <SelectItem value="gold">{c.gold}</SelectItem>
-                                    <SelectItem value="rose">{c.rose}</SelectItem>
-                                    <SelectItem value="night">{c.night}</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
                         
                         <div className="pt-4 border-t">
                             <h3 className="text-lg font-semibold mb-2">{c.aiSectionTitle}</h3>
@@ -300,30 +249,45 @@ export default function GreetingCardPage() {
                         <CardContent>
                              <div
                                 ref={cardRef}
-                                style={cardStyle}
                                 className={cn(
-                                    "aspect-[9/16] w-full rounded-lg p-8 flex flex-col justify-between text-center shadow-lg relative overflow-hidden",
-                                    cardClasses
+                                    "w-full rounded-lg shadow-lg relative bg-[#F1EFE8] text-[#B99554]",
+                                    "font-serif"
                                 )}
+                                style={{
+                                    aspectRatio: '5/7',
+                                }}
                             >
-                                {/* Background Pattern */}
-                                {!generatedImage && <div className="absolute inset-0 bg-[url('/islamic-pattern.svg')] bg-repeat opacity-10"></div>}
+                                <div className="absolute inset-0 p-3">
+                                    <div className="w-full h-full border-2 border-[#B99554]/80 p-1">
+                                        <div className="w-full h-full border border-[#B99554]/60 p-4 flex flex-col justify-between items-center text-center">
+                                            
+                                             {/* Top-left ornament */}
+                                            <div className="absolute top-6 left-6 w-16 h-16 bg-[url('https://www.dropbox.com/scl/fi/7i5v0u41q09g5p88zsk1k/geometric-corner.png?rlkey=vcy1m3b6e82a2y49w1m056s6d&dl=1')] bg-contain bg-no-repeat"></div>
+                                            {/* Top-right ornament */}
+                                            <div className="absolute top-6 right-6 w-16 h-16 bg-[url('https://www.dropbox.com/scl/fi/v6684y4b18u16q97241o2/floral-corner.png?rlkey=3d027z6851h5e47854n2flz1r&dl=1')] bg-contain bg-no-repeat"></div>
+                                            
+                                            <div/>
 
-                                {/* Corner elements */}
-                                <div className={cn("absolute top-2 left-2 w-8 h-8 border-t-2 border-l-2", themes[theme].text === 'text-yellow-900' ? 'border-yellow-900/50' : 'border-white/50')}></div>
-                                <div className={cn("absolute top-2 right-2 w-8 h-8 border-t-2 border-r-2", themes[theme].text === 'text-yellow-900' ? 'border-yellow-900/50' : 'border-white/50')}></div>
-                                <div className={cn("absolute bottom-2 left-2 w-8 h-8 border-b-2 border-l-2", themes[theme].text === 'text-yellow-900' ? 'border-yellow-900/50' : 'border-white/50')}></div>
-                                <div className={cn("absolute bottom-2 right-2 w-8 h-8 border-b-2 border-r-2", themes[theme].text === 'text-yellow-900' ? 'border-yellow-900/50' : 'border-white/50')}></div>
+                                            <div className="flex-grow flex flex-col justify-center items-center gap-4">
+                                                <h2 className="text-4xl md:text-5xl font-bold tracking-wider">{heading}</h2>
+                                                <p className="text-base max-w-xs">{message}</p>
+                                                {occasion === 'jumuah' && (
+                                                    <div className="mt-2">
+                                                        <p className="text-2xl leading-relaxed" style={{ fontFamily: "'Times New Roman', Times, serif"}}>{jumuahDua.arabic}</p>
+                                                        <p className="text-xs mt-2">{language === 'de' ? jumuahDua.german : jumuahDua.english}</p>
+                                                    </div>
+                                                )}
+                                            </div>
 
-                                <div className="relative z-10 flex-grow flex flex-col justify-center">
-                                    <p className={cn("text-3xl tracking-wide font-serif mb-4", selectedTheme.text)}>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
-                                    
-                                    <p className={cn("text-xl leading-relaxed my-4 whitespace-pre-wrap", selectedTheme.text)}>{message}</p>
-                                </div>
-                                <div className="relative z-10">
-                                    {fromName ? (
-                                        <p className={cn("text-lg font-semibold mt-4", selectedTheme.text)}>- {fromName}</p>
-                                    ) : <div className="h-6" />}
+                                            {fromName && <p className="text-lg font-semibold mt-4">- {fromName}</p>}
+
+                                             {/* Bottom-left ornament */}
+                                            <div className="absolute bottom-6 left-6 w-16 h-16 bg-[url('https://www.dropbox.com/scl/fi/v6684y4b18u16q97241o2/floral-corner.png?rlkey=3d027z6851h5e47854n2flz1r&dl=1')] bg-contain bg-no-repeat" style={{ transform: 'scaleX(-1)' }}></div>
+                                             {/* Bottom-right ornament */}
+                                            <div className="absolute bottom-6 right-6 w-16 h-16 bg-[url('https://www.dropbox.com/scl/fi/7i5v0u41q09g5p88zsk1k/geometric-corner.png?rlkey=vcy1m3b6e82a2y49w1m056s6d&dl=1')] bg-contain bg-no-repeat" style={{ transform: 'scaleX(-1)' }}></div>
+
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </CardContent>
