@@ -241,6 +241,20 @@ const content = {
                         translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob, und Er hat Macht über alle Dinge.",
                         translation_en: "There is no deity but Allah alone, with no partner. His is the dominion and His is all praise, and He is over all things competent."
                     },
+                    {
+                        title: "Ayat al-Kursi (Thronvers)",
+                        arabic: "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
+                        transliteration: "Allahu la ilaha illa Huwa, Al-Hayyul-Qayyum. La ta’khudhuhu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ardh. Man dhal-ladhi yashfa’u ‘indahu illa bi-idhnihi. Ya’lamu ma bayna aydihim wa ma khalfahum. Wa la yuhituna bi shay’im min ‘ilmihi illa bima sha’a. Wasi’a kursiyyuhus-samawati wal-ardha. Wa la ya’uduhu hifdhuhuma. Wa Huwal-‘Aliyyul-‘Adhim.",
+                        translation_de: "Allah, es gibt keinen Gott außer Ihm, dem Lebendigen, dem Beständigen. Ihn überkommt weder Schlummer noch Schlaf. Ihm gehört, was in den Himmeln und was auf der Erde ist. Wer ist es, der bei Ihm Fürsprache einlegen könnte außer mit Seiner Erlaubnis? Er weiß, was vor ihnen und was hinter ihnen liegt, und sie umfassen nichts von Seinem Wissen, außer was Er will. Sein Thron umfasst die Himmel und die Erde, und ihre Bewahrung beschwert Ihn nicht. Und Er ist der Höchste, der Allgewaltige.",
+                        translation_en: "Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great."
+                    },
+                    {
+                        title: "Die Schutz-Suren",
+                        arabic: "Sure 112 (Al-Ikhlas)\nSure 113 (Al-Falaq)\nSure 114 (An-Nas)",
+                        transliteration: "Recite Surah Al-Ikhlas, Surah Al-Falaq, and Surah An-Nas, each once.",
+                        translation_de: "Es wird empfohlen, nach jedem Gebet die Suren Al-Ikhlas, Al-Falaq und An-Nas jeweils einmal zu rezitieren.",
+                        translation_en: "It is recommended to recite Surah Al-Ikhlas, Surah Al-Falaq, and Surah An-Nas once each after every prayer."
+                    }
                 ]
             }
         ]
@@ -276,7 +290,7 @@ const content = {
                 phrases: [
                     {
                         title: "Opening Supplication (Dua al-Istiftah)",
-                        arabic: "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ",
+                        arabic: "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ",
                         transliteration: "Subḥānakallāhumma wa biḥamdika, wa tabārakasmuka, wa ta'ālā jadduka, wa lā ilāha ghayruk.",
                         translation_de: "Gepriesen seist Du, o Allah, und mit Deinem Lob. Gesegnet ist Dein Name und erhaben ist Deine Majestät. Und es gibt keine Gottheit außer Dir.",
                         translation_en: "Glory is to You, O Allah, and with Your praise. Blessed is Your name and exalted is Your majesty. And there is no deity other than You."
@@ -477,6 +491,20 @@ const content = {
                         translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob, und Er hat Macht über alle Dinge.",
                         translation_en: "There is no deity but Allah alone, with no partner. His is the dominion and His is all praise, and He is over all things competent."
                     },
+                     {
+                        title: "Ayat al-Kursi (Thronvers)",
+                        arabic: "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
+                        transliteration: "Allahu la ilaha illa Huwa, Al-Hayyul-Qayyum. La ta’khudhuhu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ardh. Man dhal-ladhi yashfa’u ‘indahu illa bi-idhnihi. Ya’lamu ma bayna aydihim wa ma khalfahum. Wa la yuhituna bi shay’im min ‘ilmihi illa bima sha’a. Wasi’a kursiyyuhus-samawati wal-ardha. Wa la ya’uduhu hifdhuhuma. Wa Huwal-‘Aliyyul-‘Adhim.",
+                        translation_de: "Allah, es gibt keinen Gott außer Ihm, dem Lebendigen, dem Beständigen. Ihn überkommt weder Schlummer noch Schlaf. Ihm gehört, was in den Himmeln und was auf der Erde ist. Wer ist es, der bei Ihm Fürsprache einlegen könnte außer mit Seiner Erlaubnis? Er weiß, was vor ihnen und was hinter ihnen liegt, und sie umfassen nichts von Seinem Wissen, außer was Er will. Sein Thron umfasst die Himmel und die Erde, und ihre Bewahrung beschwert Ihn nicht. Und Er ist der Höchste, der Allgewaltige.",
+                        translation_en: "Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great."
+                    },
+                    {
+                        title: "Die Schutz-Suren",
+                        arabic: "Sure 112 (Al-Ikhlas)\nSure 113 (Al-Falaq)\nSure 114 (An-Nas)",
+                        transliteration: "Recite Surah Al-Ikhlas, Surah Al-Falaq, and Surah An-Nas, each once.",
+                        translation_de: "Es wird empfohlen, nach jedem Gebet die Suren Al-Ikhlas, Al-Falaq und An-Nas jeweils einmal zu rezitieren.",
+                        translation_en: "It is recommended to recite Surah Al-Ikhlas, Surah Al-Falaq, and Surah An-Nas once each after every prayer."
+                    }
                 ]
             }
         ]
