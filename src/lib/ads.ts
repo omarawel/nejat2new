@@ -19,7 +19,7 @@ export interface Ad {
   createdAt: Timestamp;
 }
 
-// Get real-time updates for all ads
+// Get real-time updates for all ads (for admin panel)
 export const getAds = (callback: (ads: Ad[]) => void) => {
   const adsCol = collection(db, 'ads');
   const q = query(adsCol, orderBy('createdAt', 'desc'));
@@ -75,28 +75,23 @@ export const deleteAd = (adId: string) => {
 };
 
 // Get a random ad by slot ID (for display in the app)
-export const getAdBySlot = (slotId: string, callback: (ad: Ad | null) => void) => {
+export const getAdBySlot = async (slotId: string): Promise<Ad | null> => {
     const adsCol = collection(db, 'ads');
     const q = query(adsCol, 
         where('slotIds', 'array-contains', slotId),
-        where('active', '==', true) // Only fetch active ads
+        where('active', '==', true)
     );
     
-    // This is a one-time fetch and shuffle. For real-time rotation, you'd need
-    // to re-trigger this logic, e.g., on route change or after a timeout.
-    // onSnapshot is kept for live updates if an ad is deactivated.
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+    try {
+        const querySnapshot = await getDocs(q);
         if (!querySnapshot.empty) {
             const ads = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ad));
             const shuffledAds = shuffleArray(ads);
-            callback(shuffledAds[0]); // Return a random ad from the available ones
-        } else {
-            callback(null);
+            return shuffledAds[0]; // Return a random ad from the available ones
         }
-    }, (error) => {
+        return null;
+    } catch (error) {
         console.error(`Error fetching ad for slot ${slotId}:`, error);
-        callback(null);
-    });
-
-    return unsubscribe;
+        return null;
+    }
 }

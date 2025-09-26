@@ -12,6 +12,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { getUserSubscription } from '@/lib/user-usage';
 import { isAdmin } from '@/lib/admin';
+import { usePathname } from 'next/navigation';
 
 interface AdBannerProps {
   slotId: string;
@@ -38,17 +39,16 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   const [user, loadingAuth] = useAuthState(auth);
   const [ad, setAd] = useState<Ad | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isAdFree, setIsAdFree] = useState(false);
+  const [showAd, setShowAd] = useState(false);
+  const pathname = usePathname(); // Get current path to re-fetch on navigation
 
   useEffect(() => {
-    const checkStatusAndFetchAd = async () => {
+    const fetchAndDetermineAdVisibility = async () => {
       setLoading(true);
+      setShowAd(false);
 
-      // Wait for auth to be resolved
-      if (loadingAuth) {
-        return;
-      }
-      
+      if (loadingAuth) return; // Wait until auth state is resolved
+
       let userIsAdFree = false;
       if (user) {
         try {
@@ -56,57 +56,43 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
             isAdmin(user.uid),
             getUserSubscription(user.uid)
           ]);
-
           if (userIsAdmin || (subscription?.status === 'active' && (subscription.planId === 'pro' || subscription.planId === 'patron'))) {
             userIsAdFree = true;
           }
         } catch (error) {
-          console.error("Error checking user status for ads:", error);
+          console.error("Error checking user ad-free status:", error);
         }
       }
-      
-      setIsAdFree(userIsAdFree);
 
       if (userIsAdFree) {
         setLoading(false);
-        setAd(null);
-      } else {
-        try {
-          const unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
-            setAd(fetchedAd);
-            setLoading(false);
-          });
-          // This return is crucial for cleanup
-          return unsubscribe;
-        } catch (error) {
-           console.error("Failed to fetch ad:", error);
-           setLoading(false);
+        return;
+      }
+
+      // If user is not ad-free, try to fetch an ad.
+      try {
+        const fetchedAd = await getAdBySlot(slotId);
+        if (fetchedAd) {
+          setAd(fetchedAd);
+          setShowAd(true);
         }
+      } catch (error) {
+        console.error("Error in getAdBySlot:", error);
+      } finally {
+        setLoading(false);
       }
     };
     
-    let unsubscribe: (() => void) | undefined;
-    
-    checkStatusAndFetchAd().then(unsub => {
-      if (unsub) {
-        unsubscribe = unsub;
-      }
-    }).catch(console.error);
+    fetchAndDetermineAdVisibility();
 
-    return () => {
-      if (unsubscribe) {
-        unsubscribe();
-      }
-    };
-
-  }, [slotId, user, loadingAuth]);
+  }, [slotId, user, loadingAuth, pathname]); // Re-run effect on page navigation
 
   if (loading) {
      return <Skeleton className="w-full h-28" />;
   }
 
-  if (isAdFree || !ad) {
-    return null;
+  if (!showAd || !ad) {
+    return null; // Render nothing if no ad should be shown
   }
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;
