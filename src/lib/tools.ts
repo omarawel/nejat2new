@@ -63,4 +63,5 @@ export const allTools = [
     { key: "diary", icon: "📔", de: "Tagebuch", en: "Diary", href: "/diary"},
     { key: "ramadan_fasting", icon: "🏮", de: "Ramadan & Fasten", en: "Ramadan & Fasting", href: "/ramadan-fasting" },
     { key: "ambassador", icon: "🤝", de: "Ambassador", en: "Ambassador", href: "/ambassador" },
+    { key: "namaz", icon: "🙏", de: "Namaz", en: "Namaz", href: "/namaz" },
 ];
