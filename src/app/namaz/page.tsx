@@ -207,6 +207,41 @@ const content = {
                         translation_en: "Peace be upon you and the mercy of Allah."
                     }
                 ]
+            },
+            {
+                step: 13,
+                title: "13. Dhikr & Dua nach dem Gebet",
+                description: "Nach dem Pflichtgebet ist es eine starke Sunnah, sitzen zu bleiben und Allah zu gedenken. Dies ist eine Zeit, in der Duas besonders angenommen werden.",
+                phrases: [
+                    {
+                        title: "Um Vergebung bitten (3x)",
+                        arabic: "أَسْتَغْفِرُ اللهَ",
+                        transliteration: "Astaghfirullāh.",
+                        translation_de: "Ich bitte Allah um Vergebung.",
+                        translation_en: "I seek forgiveness from Allah."
+                    },
+                     {
+                        title: "Bittgebet für Frieden",
+                        arabic: "اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالْإِكْرَامِ",
+                        transliteration: "Allāhumma Antas-Salām, wa minkas-salām, tabārakta yā Dhal-Jalāli wal-Ikrām.",
+                        translation_de: "O Allah, Du bist der Frieden und von Dir kommt der Frieden. Gesegnet seist Du, o Besitzer von Majestät und Ehre.",
+                        translation_en: "O Allah, You are Peace and from You comes peace. Blessed are You, O Owner of Majesty and Honor."
+                    },
+                    {
+                        title: "Tasbih von Fatima (33x / 33x / 34x)",
+                        arabic: "سُبْحَانَ اللهِ\nالْحَمْدُ لِلَّهِ\nاللهُ أَكْبَرُ",
+                        transliteration: "Subḥānallāh (33x)\nAlḥamdulillāh (33x)\nAllāhu Akbar (33x oder 34x)",
+                        translation_de: "Gepriesen sei Allah.\nAlles Lob gebührt Allah.\nAllah ist der Größte.",
+                        translation_en: "Glory be to Allah.\nAll praise is due to Allah.\nAllah is the Greatest."
+                    },
+                     {
+                        title: "Vervollständigung auf 100",
+                        arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+                        transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli shay'in qadīr.",
+                        translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob, und Er hat Macht über alle Dinge.",
+                        translation_en: "There is no deity but Allah alone, with no partner. His is the dominion and His is all praise, and He is over all things competent."
+                    },
+                ]
             }
         ]
     },
@@ -408,6 +443,41 @@ const content = {
                         translation_en: "Peace be upon you and the mercy of Allah."
                     }
                 ]
+            },
+            {
+                step: 13,
+                title: "13. Dhikr & Dua nach dem Gebet",
+                description: "Nach dem Pflichtgebet ist es eine starke Sunnah, sitzen zu bleiben und Allah zu gedenken. Dies ist eine Zeit, in der Duas besonders angenommen werden.",
+                phrases: [
+                    {
+                        title: "Um Vergebung bitten (3x)",
+                        arabic: "أَسْتَغْفِرُ اللهَ",
+                        transliteration: "Astaghfirullāh.",
+                        translation_de: "Ich bitte Allah um Vergebung.",
+                        translation_en: "I seek forgiveness from Allah."
+                    },
+                     {
+                        title: "Bittgebet für Frieden",
+                        arabic: "اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالْإِكْرَامِ",
+                        transliteration: "Allāhumma Antas-Salām, wa minkas-salām, tabārakta yā Dhal-Jalāli wal-Ikrām.",
+                        translation_de: "O Allah, Du bist der Frieden und von Dir kommt der Frieden. Gesegnet seist Du, o Besitzer von Majestät und Ehre.",
+                        translation_en: "O Allah, You are Peace and from You comes peace. Blessed are You, O Owner of Majesty and Honor."
+                    },
+                    {
+                        title: "Tasbih von Fatima (33x / 33x / 34x)",
+                        arabic: "سُبْحَانَ اللهِ\nالْحَمْدُ لِلَّهِ\nاللهُ أَكْبَرُ",
+                        transliteration: "Subḥānallāh (33x)\nAlḥamdulillāh (33x)\nAllāhu Akbar (33x oder 34x)",
+                        translation_de: "Gepriesen sei Allah.\nAlles Lob gebührt Allah.\nAllah ist der Größte.",
+                        translation_en: "Glory be to Allah.\nAll praise is due to Allah.\nAllah is the Greatest."
+                    },
+                     {
+                        title: "Vervollständigung auf 100",
+                        arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+                        transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli shay'in qadīr.",
+                        translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob, und Er hat Macht über alle Dinge.",
+                        translation_en: "There is no deity but Allah alone, with no partner. His is the dominion and His is all praise, and He is over all things competent."
+                    },
+                ]
             }
         ]
     }
@@ -421,7 +491,7 @@ export default function NamazPage() {
   const PhraseCard = ({ phrase }: { phrase: typeof c.steps[0]['phrases'][0] }) => (
       <div className="mt-4 bg-muted/50 p-4 rounded-md">
           <h4 className="font-semibold mb-2">{phrase.title}</h4>
-          <p className="text-xl font-quranic text-right">{phrase.arabic}</p>
+          <p className="text-xl font-quranic text-right whitespace-pre-wrap">{phrase.arabic}</p>
           <p className="text-sm italic text-muted-foreground mt-2">{phrase.transliteration}</p>
           <p className="text-sm mt-1">&quot;{language === 'de' ? phrase.translation_de : phrase.translation_en}&quot;</p>
       </div>
@@ -468,3 +538,5 @@ export default function NamazPage() {
     </div>
   );
 }
+
+    
