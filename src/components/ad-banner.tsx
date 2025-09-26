@@ -37,53 +37,47 @@ const transformDropboxUrl = (url?: string): string => {
 export function AdBanner({ slotId, className }: AdBannerProps) {
   const [user, loadingAuth] = useAuthState(auth);
   const [ad, setAd] = useState<Ad | null>(null);
-  const [loadingAd, setLoadingAd] = useState(true);
-  const [shouldShowAd, setShouldShowAd] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [shouldShowAd, setShouldShowAd] = useState(true); // Default to true
 
    useEffect(() => {
     const checkSubscriptionAndFetchAd = async () => {
-      setLoadingAd(true);
-
-      if (loadingAuth) {
-        // We can't make a decision until we know the auth state.
-        // Let's keep loading.
-        return;
-      }
+      setLoading(true);
 
       if (user) {
         const userIsAdmin = await isAdmin(user.uid);
         if (userIsAdmin) {
           setShouldShowAd(false);
-          setLoadingAd(false);
+          setLoading(false);
           return;
         }
 
         const subscription = await getUserSubscription(user.uid);
         if (subscription?.status === 'active' && (subscription.planId === 'pro' || subscription.planId === 'patron')) {
           setShouldShowAd(false);
-          setLoadingAd(false);
+          setLoading(false);
           return;
         }
       }
-
-      // If we've reached this point, it means the user is not logged in,
-      // or is logged in but doesn't have an ad-free plan. So, we should show ads.
-      setShouldShowAd(true);
       
+      // If we reach here, ads should be shown.
       const unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
         setAd(fetchedAd);
-        setLoadingAd(false); // Stop loading once ad data is fetched (or confirmed null)
+        setLoading(false);
       });
 
       return () => unsubscribe();
     };
     
-    checkSubscriptionAndFetchAd();
+    // We only run this effect when the user's auth state is resolved.
+    if (!loadingAuth) {
+      checkSubscriptionAndFetchAd();
+    }
 
   }, [slotId, user, loadingAuth]);
 
 
-  if (loadingAuth || loadingAd) {
+  if (loadingAuth || loading) {
       return <Skeleton className="w-full h-28" />;
   }
 
