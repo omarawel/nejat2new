@@ -52,11 +52,8 @@ const generateGreetingCardFlow = ai.defineFlow(
 
         // 2. Generate the image
         const { media } = await ai.generate({
-            model: 'googleai/gemini-2.0-flash-preview-image-generation',
+            model: 'googleai/imagen-4.0-fast-generate-001',
             prompt: imagePrompt,
-             config: {
-                responseModalities: ['TEXT', 'IMAGE'],
-            },
         });
 
         if (!media?.url) {
