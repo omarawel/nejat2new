@@ -21,7 +21,8 @@ const content = {
             {
                 step: 1,
                 title: "1. Absicht (Niyyah) & Vorbereitung",
-                description: "Stelle sicher, dass du rituell rein bist (Wudu hast), saubere Kleidung trägst und dein Gebetsplatz sauber ist. Wende dich in Richtung Qibla. Fasse im Herzen die feste Absicht, das jeweilige Gebet zu verrichten (z.B. das Fajr-Gebet). Die Absicht muss nicht ausgesprochen werden."
+                description: "Stelle sicher, dass du rituell rein bist (Wudu hast), saubere Kleidung trägst und dein Gebetsplatz sauber ist. Wende dich in Richtung Qibla. Fasse im Herzen die feste Absicht, das jeweilige Gebet zu verrichten (z.B. das Fajr-Gebet). Die Absicht muss nicht ausgesprochen werden.",
+                phrases: []
             },
             {
                 step: 2,
@@ -233,19 +234,19 @@ const content = {
                     },
                     {
                         title: "Weiteres Bittgebet",
-                        arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
-                        transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli shay'in qadīr. Allāhumma lā māni'a limā a'tayt, wa lā mu'ṭiya limā mana't, wa lā yanfa'u dhal-jaddi minkal-jadd.",
-                        translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob, und Er hat Macht über alle Dinge. O Allah, niemand kann zurückhalten, was Du gibst, und niemand kann geben, was Du zurückhältst. Und der Reichtum nützt dem Reichen nichts gegen Dich.",
-                        translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise, and He is over all things competent. O Allah, none can withhold what You give, and none can give what You withhold. And the might of the mighty person cannot benefit him against You."
-                    },
-                     {
-                        title: "Weiteres Bittgebet",
                         arabic: "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ، وَلاَ نَعْبُدُ إِلاَّ إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لاَ إِلَهَ إِلاَّ اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ",
                         transliteration: "Lā ilāha illallāh, waḥdahu lā sharīka lahu, lahul-mulku wa lahul-ḥamdu, wa huwa 'alā kulli shay'in qadīr. Lā ḥawla wa lā quwwata illā billāh, lā ilāha illallāh, wa lā na'budu illā iyyāh, lahun-ni'matu wa lahul-faḍlu wa lahuth-thanā'ul-ḥasan, lā ilāha illallāh, mukhliṣīna lahud-dīna wa law karihal-kāfirūn.",
                         translation_de: "Es gibt keinen Gott außer Allah, dem Einzigen, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gehört der Lobpreis, und Er hat Macht über alle Dinge. Es gibt keine Macht und keine Stärke außer bei Allah. Es gibt keinen Gott außer Allah, und wir beten niemanden außer Ihn an. Ihm gehört die Gnade, Ihm gehört die Huld und Ihm gehört der schöne Lobpreis. Es gibt keinen Gott außer Allah, wir sind Ihm gegenüber aufrichtig im Glauben, auch wenn es den Ungläubigen zuwider ist.",
                         translation_en: "There is no god but Allah, the One, He has no partner. His is the dominion and His is the praise, and He has power over all things. There is no power and no strength except with Allah. There is no god but Allah, and we worship none but Him. To Him belongs the grace, to Him belongs the bounty, and to Him belongs the beautiful praise. There is no god but Allah, we are sincere to Him in faith, even if the disbelievers dislike it."
                     },
                     {
+                        title: "Weiteres Bittgebet",
+                        arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
+                        transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli shay'in qadīr. Allāhumma lā māni'a limā a'tayt, wa lā mu'ṭiya limā mana't, wa lā yanfa'u dhal-jaddi minkal-jadd.",
+                        translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob, und Er hat Macht über alle Dinge. O Allah, niemand kann zurückhalten, was Du gibst, und niemand kann geben, was Du zurückhältst. Und der Reichtum nützt dem Reichen nichts gegen Dich.",
+                        translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise, and He is over all things competent. O Allah, none can withhold what You give, and none can give what You withhold. And the might of the mighty person cannot benefit him against You."
+                    },
+                     {
                         title: "Tasbih von Fatima (33x / 33x / 34x)",
                         arabic: "سُبْحَانَ اللهِ\nالْحَمْدُ لِلَّهِ\nاللهُ أَكْبَرُ",
                         transliteration: "Subḥānallāh (33x)\nAlḥamdulillāh (33x)\nAllāhu Akbar (33x oder 34x)",
@@ -294,7 +295,8 @@ const content = {
             {
                 step: 1,
                 title: "1. Intention (Niyyah) & Preparation",
-                description: "Ensure you are in a state of ritual purity (have Wudu), are wearing clean clothes, and your place of prayer is clean. Face the direction of the Qibla. Form the firm intention in your heart to perform the specific prayer (e.g., the Fajr prayer). The intention does not need to be spoken."
+                description: "Ensure you are in a state of ritual purity (have Wudu), are wearing clean clothes, and your place of prayer is clean. Face the direction of the Qibla. Form the firm intention in your heart to perform the specific prayer (e.g., the Fajr prayer). The intention does not need to be spoken.",
+                phrases: []
             },
             {
                 step: 2,
@@ -506,22 +508,22 @@ const content = {
                     },
                     {
                         title: "Another Supplication",
-                        arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
-                        transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli shay'in qadīr. Allāhumma lā māni'a limā a'tayt, wa lā mu'ṭiya limā mana't, wa lā yanfa'u dhal-jaddi minkal-jadd.",
-                        translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob, und Er hat Macht über alle Dinge. O Allah, niemand kann zurückhalten, was Du gibst, und niemand kann geben, was Du zurückhältst. Und der Reichtum nützt dem Reichen nichts gegen Dich.",
-                        translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise, and He is over all things competent. O Allah, none can withhold what You give, and none can give what You withhold. And the might of the mighty person cannot benefit him against You."
-                    },
-                    {
-                        title: "Another Supplication",
                         arabic: "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ، وَلاَ نَعْبُدُ إِلاَّ إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لاَ إِلَهَ إِلاَّ اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ",
                         transliteration: "Lā ilāha illallāh, waḥdahu lā sharīka lahu, lahul-mulku wa lahul-ḥamdu, wa huwa 'alā kulli shay'in qadīr. Lā ḥawla wa lā quwwata illā billāh, lā ilāha illallāh, wa lā na'budu illā iyyāh, lahun-ni'matu wa lahul-faḍlu wa lahuth-thanā'ul-ḥasan, lā ilāha illallāh, mukhliṣīna lahud-dīna wa law karihal-kāfirūn.",
                         translation_de: "Es gibt keinen Gott außer Allah, dem Einzigen, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gehört der Lobpreis, und Er hat Macht über alle Dinge. Es gibt keine Macht und keine Stärke außer bei Allah. Es gibt keinen Gott außer Allah, und wir beten niemanden außer Ihn an. Ihm gehört die Gnade, Ihm gehört die Huld und Ihm gehört der schöne Lobpreis. Es gibt keinen Gott außer Allah, wir sind Ihm gegenüber aufrichtig im Glauben, auch wenn es den Ungläubigen zuwider ist.",
                         translation_en: "There is no god but Allah, the One, He has no partner. His is the dominion and His is the praise, and He has power over all things. There is no power and no strength except with Allah. There is no god but Allah, and we worship none but Him. To Him belongs the grace, to Him belongs the bounty, and to Him belongs the beautiful praise. There is no god but Allah, we are sincere to Him in faith, even if the disbelievers dislike it."
                     },
                     {
+                        title: "Another Supplication",
+                        arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
+                        transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli shay'in qadīr. Allāhumma lā māni'a limā a'tayt, wa lā mu'ṭiya limā mana't, wa lā yanfa'u dhal-jaddi minkal-jadd.",
+                        translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob, und Er hat Macht über alle Dinge. O Allah, niemand kann zurückhalten, was Du gibst, und niemand kann geben, was Du zurückhältst. Und der Reichtum nützt dem Reichen nichts gegen Dich.",
+                        translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise, and He is over all things competent. O Allah, none can withhold what You give, and none can give what You withhold. And the might of the mighty person cannot benefit him against You."
+                    },
+                    {
                         title: "Tasbih of Fatima (33x / 33x / 34x)",
                         arabic: "سُبْحَانَ اللهِ\nالْحَمْدُ لِلَّهِ\nاللهُ أَكْبَرُ",
-                        transliteration: "Subḥānallāh (33x)\nAlḥamdulillāh (33x)\nAllāhu Akbar (33x or 34x)",
+                        transliteration: "Subḥānallāh (33x)\nAlḥamdulillāh (33x)\nAllāhu Akbar (33x oder 34x)",
                         translation_de: "Gepriesen sei Allah.\nAlles Lob gebührt Allah.\nAllah ist der Größte.",
                         translation_en: "Glory be to Allah.\nAll praise is due to Allah.\nAllah is the Greatest."
                     },
@@ -567,7 +569,7 @@ export default function NamazPage() {
   const duringPrayerSteps = c.steps.slice(0, 12);
   const afterPrayerStep = c.steps[12];
 
-  const PhraseCard = ({ phrase }: { phrase: typeof c.steps[0]['phrases'][0] }) => (
+  const PhraseCard = ({ phrase }: { phrase: typeof c.steps[1]['phrases'][0] }) => (
       <div className="mt-4 bg-muted/50 p-4 rounded-md">
           <h4 className="font-semibold mb-2">{phrase.title}</h4>
           <p className="text-xl font-quranic text-right whitespace-pre-wrap">{phrase.arabic}</p>
@@ -632,4 +634,3 @@ export default function NamazPage() {
     </div>
   );
 }
-
