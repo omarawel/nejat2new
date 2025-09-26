@@ -14,6 +14,7 @@ export interface Ad {
   videoUrl: string | null;
   linkUrl: string;
   actionButtonText: string;
+  active: boolean;
   createdAt: Timestamp;
 }
 
@@ -40,6 +41,7 @@ export const getAds = (callback: (ads: Ad[]) => void) => {
 export const addAd = (ad: Omit<Ad, 'id' | 'createdAt'>) => {
   const dataToSave = {
     ...ad,
+    active: ad.active ?? true, // Default to active
     createdAt: Timestamp.now(),
   };
   const adsCol = collection(db, 'ads');
@@ -74,7 +76,10 @@ export const deleteAd = (adId: string) => {
 // Get a single ad by slot ID (for display in the app)
 export const getAdBySlot = (slotId: string, callback: (ad: Ad | null) => void) => {
     const adsCol = collection(db, 'ads');
-    const q = query(adsCol, where('slotIds', 'array-contains', slotId));
+    const q = query(adsCol, 
+        where('slotIds', 'array-contains', slotId),
+        where('active', '==', true) // Only fetch active ads
+    );
     
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
         if (!querySnapshot.empty) {

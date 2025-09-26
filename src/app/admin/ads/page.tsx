@@ -12,13 +12,14 @@ import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getAds, deleteAd, type Ad } from '@/lib/ads';
+import { getAds, deleteAd, updateAd, type Ad } from '@/lib/ads';
 import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { AddAdForm } from '@/components/admin/add-ad-form';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import { Switch } from '@/components/ui/switch';
 
 const content = {
     de: {
@@ -35,6 +36,7 @@ const content = {
         slotId: "Slot-IDs",
         image: "Bild",
         titleHeader: "Titel",
+        status: "Status",
         actions: "Aktionen",
         noAds: "Noch keine Anzeigen erstellt. Füge eine neue hinzu, um zu beginnen.",
         confirmDeleteTitle: "Bist du sicher?",
@@ -43,6 +45,10 @@ const content = {
         confirm: "Bestätigen",
         adDeleted: "Anzeige gelöscht",
         errorDeleting: "Fehler beim Löschen der Anzeige.",
+        adStatusUpdated: "Anzeigenstatus aktualisiert.",
+        errorUpdatingStatus: "Fehler beim Aktualisieren des Status.",
+        active: "Aktiv",
+        inactive: "Inaktiv",
     },
     en: {
         title: "Manage Advertisements",
@@ -58,6 +64,7 @@ const content = {
         slotId: "Slot IDs",
         image: "Image",
         titleHeader: "Title",
+        status: "Status",
         actions: "Actions",
         noAds: "No ads created yet. Add a new one to get started.",
         confirmDeleteTitle: "Are you sure?",
@@ -66,6 +73,10 @@ const content = {
         confirm: "Confirm",
         adDeleted: "Ad deleted.",
         errorDeleting: "Error deleting ad.",
+        adStatusUpdated: "Ad status updated.",
+        errorUpdatingStatus: "Error updating status.",
+        active: "Active",
+        inactive: "Inactive",
     }
 };
 
@@ -143,6 +154,22 @@ export default function AdManagementPage() {
             })
         }
     }
+    
+    const handleToggleActive = async (ad: Ad) => {
+        try {
+            await updateAd(ad.id, { active: !ad.active });
+            toast({
+                title: c.adStatusUpdated,
+            });
+        } catch(e) {
+            console.error(e);
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: c.errorUpdatingStatus
+            })
+        }
+    }
 
     const handleOpenForm = (ad: Ad | null = null) => {
         setSelectedAd(ad);
@@ -202,8 +229,9 @@ export default function AdManagementPage() {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead className="w-[15%]">{c.image}</TableHead>
-                                    <TableHead className="w-[30%]">{c.titleHeader}</TableHead>
+                                    <TableHead className="w-[25%]">{c.titleHeader}</TableHead>
                                     <TableHead>{c.slotId}</TableHead>
+                                    <TableHead>{c.status}</TableHead>
                                     <TableHead className="text-right w-[15%]">{c.actions}</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -231,6 +259,16 @@ export default function AdManagementPage() {
                                                     ))}
                                                 </div>
                                             </TableCell>
+                                             <TableCell>
+                                                <div className="flex items-center space-x-2">
+                                                    <Switch
+                                                        id={`active-${ad.id}`}
+                                                        checked={ad.active}
+                                                        onCheckedChange={() => handleToggleActive(ad)}
+                                                    />
+                                                    <label htmlFor={`active-${ad.id}`} className="text-sm">{ad.active ? c.active : c.inactive}</label>
+                                                </div>
+                                            </TableCell>
                                             <TableCell className="text-right">
                                                 <Button variant="ghost" size="icon" onClick={() => handleOpenForm(ad)}><Edit className="h-4 w-4" /></Button>
                                                 <AlertDialog>
@@ -253,7 +291,7 @@ export default function AdManagementPage() {
                                     ))
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={4} className="h-24 text-center">
+                                        <TableCell colSpan={5} className="h-24 text-center">
                                             {c.noAds}
                                         </TableCell>
                                     </TableRow>

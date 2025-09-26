@@ -8,7 +8,7 @@ import * as z from 'zod';
 import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { addAd, updateAd, type Ad } from '@/lib/ads';
@@ -16,6 +16,7 @@ import { Textarea } from '../ui/textarea';
 import { Checkbox } from '../ui/checkbox';
 import { ScrollArea } from '../ui/scroll-area';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { Switch } from '../ui/switch';
 
 const adPlacements = [
     'homepage-top-banner', 'homepage-bottom', 'quran-page-bottom', 
@@ -44,6 +45,8 @@ const content = {
         adUpdated: "Anzeige erfolgreich aktualisiert",
         errorCreating: "Fehler beim Erstellen der Anzeige",
         errorUpdating: "Fehler beim Aktualisieren der Anzeige",
+        activeLabel: "Anzeige ist aktiv",
+        activeDescription: "Schalte die Anzeige auf der Website sichtbar."
     },
     en: {
         titleLabel: "Title (optional)",
@@ -62,6 +65,8 @@ const content = {
         adUpdated: "Ad updated successfully",
         errorCreating: "Error creating ad",
         errorUpdating: "Error updating ad",
+        activeLabel: "Ad is Active",
+        activeDescription: "Make the ad visible on the site."
     }
 }
 
@@ -73,6 +78,7 @@ const formSchema = z.object({
   actionButtonText: z.string().min(1, "Button text is required."),
   imageUrl: z.string().url("A valid image URL is required if no video is provided.").optional().or(z.literal('')),
   videoUrl: z.string().url("A valid video URL is required if no image is provided.").optional().or(z.literal('')),
+  active: z.boolean().default(true),
 }).refine(data => data.imageUrl || data.videoUrl, {
     message: "Either an Image URL or a Video URL must be provided.",
     path: ["imageUrl"],
@@ -100,6 +106,7 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
             actionButtonText: ad?.actionButtonText || "",
             imageUrl: ad?.imageUrl || "",
             videoUrl: ad?.videoUrl || "",
+            active: ad?.active ?? true,
         },
     });
 
@@ -213,6 +220,24 @@ export function AddAdForm({ ad, onFinished }: AddAdFormProps) {
                                     <Input type="url" placeholder="https://example.com/video.mp4" {...field} />
                                 </FormControl>
                                 <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="active"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                                <div className="space-y-0.5">
+                                    <FormLabel>{c.activeLabel}</FormLabel>
+                                    <FormDescription>{c.activeDescription}</FormDescription>
+                                </div>
+                                <FormControl>
+                                    <Switch
+                                        checked={field.value}
+                                        onCheckedChange={field.onChange}
+                                    />
+                                </FormControl>
                             </FormItem>
                         )}
                     />
