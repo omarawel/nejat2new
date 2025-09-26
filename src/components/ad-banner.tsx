@@ -37,15 +37,18 @@ const transformDropboxUrl = (url?: string): string => {
 export function AdBanner({ slotId, className }: AdBannerProps) {
   const [user, loadingAuth] = useAuthState(auth);
   const [ad, setAd] = useState<Ad | null>(null);
-  const [loadingAd, setLoadingAd] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [isAdFree, setIsAdFree] = useState(false);
 
   useEffect(() => {
-    if (loadingAuth) {
-      return; // Wait until Firebase auth state is resolved
-    }
+    const checkStatusAndFetchAd = async () => {
+      setLoading(true);
 
-    const checkSubscriptionAndFetchAd = async () => {
+      // Wait for auth to be resolved
+      if (loadingAuth) {
+        return;
+      }
+      
       let userIsAdFree = false;
       if (user) {
         try {
@@ -65,37 +68,41 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
       setIsAdFree(userIsAdFree);
 
       if (userIsAdFree) {
-        setLoadingAd(false);
+        setLoading(false);
         setAd(null);
-        return () => {}; // No listener needed
       } else {
-        setLoadingAd(true);
-        const unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
-          setAd(fetchedAd);
-          setLoadingAd(false);
-        });
-        return unsubscribe; // Return cleanup function
+        try {
+          const unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
+            setAd(fetchedAd);
+            setLoading(false);
+          });
+          // This return is crucial for cleanup
+          return unsubscribe;
+        } catch (error) {
+           console.error("Failed to fetch ad:", error);
+           setLoading(false);
+        }
+      }
+    };
+    
+    let unsubscribe: (() => void) | undefined;
+    
+    checkStatusAndFetchAd().then(unsub => {
+      if (unsub) {
+        unsubscribe = unsub;
+      }
+    }).catch(console.error);
+
+    return () => {
+      if (unsubscribe) {
+        unsubscribe();
       }
     };
 
-    const unsubscribePromise = checkSubscriptionAndFetchAd();
-
-    return () => {
-      // Cleanup the subscription when the component unmounts or dependencies change
-      unsubscribePromise.then(unsubscribe => {
-        if (unsubscribe) {
-          unsubscribe();
-        }
-      });
-    };
   }, [slotId, user, loadingAuth]);
 
-  if (loadingAuth || loadingAd) {
-    // Show skeleton only if we haven't determined the user is ad-free
-    if (!isAdFree) {
-       return <Skeleton className="w-full h-28" />;
-    }
-    return null;
+  if (loading) {
+     return <Skeleton className="w-full h-28" />;
   }
 
   if (isAdFree || !ad) {
