@@ -40,60 +40,55 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   const [loadingAd, setLoadingAd] = useState(true);
   const [shouldShowAd, setShouldShowAd] = useState(false);
 
-  useEffect(() => {
+   useEffect(() => {
     const checkSubscriptionAndFetchAd = async () => {
-        if (loadingAuth) {
-            return; // Wait until auth state is known
-        }
+      setLoadingAd(true);
 
-        let hasAdFreePlan = false;
-        if (user) {
-            const userIsAdmin = await isAdmin(user.uid);
-            if (userIsAdmin) {
-                hasAdFreePlan = true;
-            } else {
-                const subscription = await getUserSubscription(user.uid);
-                if (subscription?.status === 'active' && (subscription.planId === 'pro' || subscription.planId === 'patron')) {
-                    hasAdFreePlan = true;
-                }
-            }
-        }
+      if (loadingAuth) {
+        // We can't make a decision until we know the auth state.
+        // Let's keep loading.
+        return;
+      }
 
-        if (hasAdFreePlan) {
-            setShouldShowAd(false);
-            setLoadingAd(false);
-            return;
-        }
-
-        // If we should show ads, fetch them
-        setShouldShowAd(true);
-        setLoadingAd(true);
-        const unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
-          setAd(fetchedAd);
+      if (user) {
+        const userIsAdmin = await isAdmin(user.uid);
+        if (userIsAdmin) {
+          setShouldShowAd(false);
           setLoadingAd(false);
-        });
+          return;
+        }
 
-        return () => unsubscribe();
+        const subscription = await getUserSubscription(user.uid);
+        if (subscription?.status === 'active' && (subscription.planId === 'pro' || subscription.planId === 'patron')) {
+          setShouldShowAd(false);
+          setLoadingAd(false);
+          return;
+        }
+      }
+
+      // If we've reached this point, it means the user is not logged in,
+      // or is logged in but doesn't have an ad-free plan. So, we should show ads.
+      setShouldShowAd(true);
+      
+      const unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
+        setAd(fetchedAd);
+        setLoadingAd(false); // Stop loading once ad data is fetched (or confirmed null)
+      });
+
+      return () => unsubscribe();
     };
     
     checkSubscriptionAndFetchAd();
 
   }, [slotId, user, loadingAuth]);
 
-  if (loadingAuth) {
+
+  if (loadingAuth || loadingAd) {
       return <Skeleton className="w-full h-28" />;
   }
 
-  if (!shouldShowAd) {
+  if (!shouldShowAd || !ad) {
       return null;
-  }
-  
-  if (loadingAd) {
-    return <Skeleton className="w-full h-28" />;
-  }
-
-  if (!ad) {
-    return null; // Don't render anything if no ad is found for the slot
   }
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;
