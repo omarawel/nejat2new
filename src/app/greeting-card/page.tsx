@@ -197,7 +197,7 @@ export default function GreetingCardPage() {
         ? `${message}\n${jumuahDua.arabic}\n${language === 'de' ? jumuahDua.german : jumuahDua.english}`
         : message;
 
-    const scaleFactor = Math.max(0.6, 1 - (Math.max(0, fullMessage.length - 150) / 400));
+    const scaleFactor = Math.max(0.5, 1 - (Math.max(0, fullMessage.length - 150) / 500));
 
 
     return (
@@ -318,13 +318,13 @@ export default function GreetingCardPage() {
                                 <div className="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-white/50 rounded-br-lg"></div>
 
                                  <div className="z-10 flex-grow flex flex-col justify-center items-center gap-2 py-8 px-2">
-                                     <h2 className="text-3xl md:text-4xl font-bold tracking-wider" style={{ fontFamily: "'Cinzel', serif", fontSize: `${2.25 * scaleFactor}rem`, lineHeight: `${2.5 * scaleFactor}rem` }}>{heading.toUpperCase()}</h2>
+                                     <h2 className="text-3xl md:text-4xl font-bold tracking-wider" style={{ fontFamily: "'Cinzel', serif", fontSize: `${2.0 * scaleFactor}rem`, lineHeight: `${2.25 * scaleFactor}rem` }}>{heading.toUpperCase()}</h2>
                                     <div className="h-px w-20 bg-current opacity-50 my-2"></div>
-                                    <p className="max-w-xs" style={{ fontSize: `${1 * scaleFactor}rem`, lineHeight: `${1.5 * scaleFactor}rem` }}>{message}</p>
+                                    <p className="max-w-xs" style={{ fontSize: `${0.9 * scaleFactor}rem`, lineHeight: `${1.4 * scaleFactor}rem` }}>{message}</p>
                                     {occasion === 'jumuah' && !customMessage && (
                                         <div className="mt-4">
-                                            <p className="leading-relaxed" style={{ fontFamily: "'Times New Roman', Times, serif", fontSize: `${1.25 * scaleFactor}rem`, lineHeight: `${1.75 * scaleFactor}rem` }}>{jumuahDua.arabic}</p>
-                                            <p className="mt-2 opacity-80" style={{ fontSize: `${0.75 * scaleFactor}rem`, lineHeight: `${1 * scaleFactor}rem` }}>{language === 'de' ? jumuahDua.german : jumuahDua.english}</p>
+                                            <p className="leading-relaxed" style={{ fontFamily: "'Times New Roman', Times, serif", fontSize: `${1.1 * scaleFactor}rem`, lineHeight: `${1.6 * scaleFactor}rem` }}>{jumuahDua.arabic}</p>
+                                            <p className="mt-2 opacity-80" style={{ fontSize: `${0.7 * scaleFactor}rem`, lineHeight: `${1 * scaleFactor}rem` }}>{language === 'de' ? jumuahDua.german : jumuahDua.english}</p>
                                         </div>
                                     )}
                                 </div>
@@ -343,3 +343,5 @@ export default function GreetingCardPage() {
         </div>
     );
 }
+
+    
