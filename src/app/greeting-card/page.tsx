@@ -38,6 +38,8 @@ const greetings = {
 }
 
 type OccasionKey = keyof typeof greetings['de'];
+type ThemeKey = 'emerald' | 'sapphire' | 'gold' | 'rose' | 'night';
+
 
 const content = {
     de: {
@@ -53,13 +55,21 @@ const content = {
         customMessagePlaceholder: "Deine persönliche Nachricht hier...",
         from: "Von",
         fromPlaceholder: "Dein Name",
+        theme: "Design-Thema",
+        themes: {
+            emerald: "Smaragd",
+            sapphire: "Saphir",
+            gold: "Gold",
+            rose: "Rose",
+            night: "Nacht",
+        },
         preview: "Vorschau",
         download: "Karte herunterladen",
         aiSectionTitle: "Mit KI gestalten",
         aiPromptLabel: "Zusätzliche Wünsche für KI",
         aiPromptPlaceholder: "z.B. 'Eine elegante Karte mit goldenen Laternen' oder 'Ein fröhlicher Text für Kinder'",
         aiGenerate: "Mit KI erstellen",
-aiGenerating: "Wird erstellt...",
+        aiGenerating: "Wird erstellt...",
         aiError: "Fehler bei der KI-Generierung. Bitte versuche es erneut."
     },
     en: {
@@ -75,6 +85,14 @@ aiGenerating: "Wird erstellt...",
         customMessagePlaceholder: "Your personal message here...",
         from: "From",
         fromPlaceholder: "Your Name",
+        theme: "Design Theme",
+        themes: {
+            emerald: "Emerald",
+            sapphire: "Sapphire",
+            gold: "Gold",
+            rose: "Rose",
+            night: "Night",
+        },
         preview: "Preview",
         download: "Download Card",
         aiSectionTitle: "Design with AI",
@@ -108,6 +126,7 @@ export default function GreetingCardPage() {
     const [occasion, setOccasion] = useState<OccasionKey>('jumuah');
     const [customMessage, setCustomMessage] = useState('');
     const [fromName, setFromName] = useState('Omar Awel');
+    const [theme, setTheme] = useState<ThemeKey>('emerald');
 
     const [aiPrompt, setAiPrompt] = useState('');
     const [generatedImage, setGeneratedImage] = useState<string | null>(null);
@@ -166,6 +185,15 @@ export default function GreetingCardPage() {
     const message = customMessage || greetings[language as keyof typeof greetings][occasion];
     const canSubmit = quota ? quota.remaining > 0 : true;
 
+    const themeClasses: Record<ThemeKey, string> = {
+        emerald: 'from-emerald-600 to-emerald-800 text-white',
+        sapphire: 'from-blue-700 to-blue-900 text-white',
+        gold: 'from-amber-400 to-amber-600 text-black',
+        rose: 'from-rose-500 to-rose-700 text-white',
+        night: 'from-gray-800 to-black text-white'
+    };
+
+
     return (
         <div className="container mx-auto px-4 py-8">
             <Button onClick={() => router.back()} variant="ghost" className="mb-8">
@@ -185,7 +213,7 @@ export default function GreetingCardPage() {
                         <CardTitle>Karte gestalten</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <div className="grid grid-cols-1 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <Label htmlFor="occasion">{c.occasion}</Label>
                                 <Select value={occasion} onValueChange={(v) => setOccasion(v as OccasionKey)}>
@@ -197,6 +225,21 @@ export default function GreetingCardPage() {
                                         <SelectItem value="ramadan">{c.ramadan}</SelectItem>
                                         <SelectItem value="nikah">{c.nikah}</SelectItem>
                                         <SelectItem value="jumuah">{c.jumuah}</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div>
+                                <Label htmlFor="theme">{c.theme}</Label>
+                                <Select value={theme} onValueChange={(v) => setTheme(v as ThemeKey)}>
+                                    <SelectTrigger id="theme">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="emerald">{c.themes.emerald}</SelectItem>
+                                        <SelectItem value="sapphire">{c.themes.sapphire}</SelectItem>
+                                        <SelectItem value="gold">{c.themes.gold}</SelectItem>
+                                        <SelectItem value="rose">{c.themes.rose}</SelectItem>
+                                        <SelectItem value="night">{c.themes.night}</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -252,16 +295,21 @@ export default function GreetingCardPage() {
                              <div
                                 ref={cardRef}
                                 className={cn(
-                                    "w-full aspect-[9/16] rounded-lg p-3 flex flex-col justify-between text-center shadow-lg relative overflow-hidden bg-paper-texture",
+                                    "w-full aspect-[9/16] rounded-lg p-3 flex flex-col justify-between text-center shadow-lg relative overflow-hidden bg-gradient-to-br",
+                                    themeClasses[theme]
                                 )}
                                 style={generatedImage ? { 
                                     backgroundImage: `linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0.1)), url(${generatedImage})`, 
                                     backgroundSize: 'cover', 
-                                    backgroundPosition: 'center',
-                                    color: 'white'
+                                    backgroundPosition: 'center'
                                 } : {}}
                             >
-                                <div className="absolute inset-0 border-4 border-amber-300/70 rounded-lg m-2 pointer-events-none"></div>
+                                <div className="absolute -inset-1 border-4 border-white/30 rounded-lg m-2 pointer-events-none opacity-50"></div>
+                                
+                                <div className="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-white/50 rounded-tl-lg"></div>
+                                <div className="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-white/50 rounded-tr-lg"></div>
+                                <div className="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-white/50 rounded-bl-lg"></div>
+                                <div className="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-white/50 rounded-br-lg"></div>
 
                                 <div className="z-10 flex-grow flex flex-col justify-center items-center gap-2 py-8 overflow-y-auto px-2">
                                      <h2 className="text-4xl font-bold tracking-wider" style={{ fontFamily: "'Cinzel', serif" }}>{heading.toUpperCase()}</h2>
@@ -269,7 +317,7 @@ export default function GreetingCardPage() {
                                     <p className="text-base max-w-xs">{message}</p>
                                     {occasion === 'jumuah' && !customMessage && (
                                         <div className="mt-4">
-                                            <p className="text-lg leading-relaxed font-quranic">{jumuahDua.arabic}</p>
+                                            <p className="text-lg leading-relaxed" style={{ fontFamily: "'Times New Roman', Times, serif"}}>{jumuahDua.arabic}</p>
                                             <p className="text-xs mt-2 opacity-80">{language === 'de' ? jumuahDua.german : jumuahDua.english}</p>
                                         </div>
                                     )}
@@ -289,4 +337,3 @@ export default function GreetingCardPage() {
         </div>
     );
 }
-
