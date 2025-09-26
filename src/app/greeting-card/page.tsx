@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState, useRef, useEffect } from 'react';
@@ -59,7 +60,7 @@ const content = {
         aiPromptLabel: "Zusätzliche Wünsche für KI",
         aiPromptPlaceholder: "z.B. 'Eine elegante Karte mit goldenen Laternen' oder 'Ein fröhlicher Text für Kinder'",
         aiGenerate: "Mit KI erstellen",
-aiGenerating: "Wird erstellt...",
+        aiGenerating: "Wird erstellt...",
         aiError: "Fehler bei der KI-Generierung. Bitte versuche es erneut."
     },
     en: {
@@ -261,14 +262,12 @@ export default function GreetingCardPage() {
                                     <div className="w-full h-full border-2 border-[#B99554]/80 p-1">
                                         <div className="w-full h-full border border-[#B99554]/60 p-4 flex flex-col justify-between items-center text-center">
                                             
-                                             {/* Top-left ornament */}
                                             <div className="absolute top-6 left-6 w-16 h-16 bg-[url('https://www.dropbox.com/scl/fi/7i5v0u41q09g5p88zsk1k/geometric-corner.png?rlkey=vcy1m3b6e82a2y49w1m056s6d&dl=1')] bg-contain bg-no-repeat"></div>
-                                            {/* Top-right ornament */}
                                             <div className="absolute top-6 right-6 w-16 h-16 bg-[url('https://www.dropbox.com/scl/fi/v6684y4b18u16q97241o2/floral-corner.png?rlkey=3d027z6851h5e47854n2flz1r&dl=1')] bg-contain bg-no-repeat"></div>
                                             
                                             <div/>
 
-                                            <div className="flex-grow flex flex-col justify-center items-center gap-4">
+                                            <div className="flex-grow flex flex-col justify-center items-center gap-4 overflow-y-auto py-4">
                                                 <h2 className="text-4xl md:text-5xl font-bold tracking-wider">{heading}</h2>
                                                 <p className="text-base max-w-xs">{message}</p>
                                                 {occasion === 'jumuah' && (
@@ -281,9 +280,7 @@ export default function GreetingCardPage() {
 
                                             {fromName && <p className="text-lg font-semibold mt-4">- {fromName}</p>}
 
-                                             {/* Bottom-left ornament */}
                                             <div className="absolute bottom-6 left-6 w-16 h-16 bg-[url('https://www.dropbox.com/scl/fi/v6684y4b18u16q97241o2/floral-corner.png?rlkey=3d027z6851h5e47854n2flz1r&dl=1')] bg-contain bg-no-repeat" style={{ transform: 'scaleX(-1)' }}></div>
-                                             {/* Bottom-right ornament */}
                                             <div className="absolute bottom-6 right-6 w-16 h-16 bg-[url('https://www.dropbox.com/scl/fi/7i5v0u41q09g5p88zsk1k/geometric-corner.png?rlkey=vcy1m3b6e82a2y49w1m056s6d&dl=1')] bg-contain bg-no-repeat" style={{ transform: 'scaleX(-1)' }}></div>
 
                                         </div>
@@ -301,3 +298,4 @@ export default function GreetingCardPage() {
         </div>
     );
 }
+
