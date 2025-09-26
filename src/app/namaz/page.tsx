@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -23,7 +24,7 @@ const content = {
             },
             {
                 title: "3. Qiyam (Stehen) - Erste Rak'ah",
-                description: "Im Stehen rezitierst du zunächst das Eröffnungsbittgebet (optional, z.B. 'Subhanakallahumma...'). Dann suchst du Zuflucht bei Allah vor dem Satan ('A'udhu billahi...'), sagst 'Bismillah...' und rezitierst dann die Sure Al-Fatiha. Nach Al-Fatiha rezitierst du eine weitere Sure oder einige Verse aus dem Koran."
+                description: "Im Stehen rezitierst du zunächst das Eröffnungsbittgebet (optional, z.B. 'Subhanakallahumma wa bihamdika...'). Danach suchst du Zuflucht bei Allah vor dem Satan ('A'udhu billahi...'), sagst 'Bismillah...' und rezitierst dann die Sure Al-Fatiha. Nach Al-Fatiha rezitierst du eine weitere Sure oder einige Verse aus dem Koran."
             },
             {
                 title: "4. Ruku (Verbeugung)",
@@ -78,7 +79,7 @@ const content = {
             },
             {
                 title: "3. Qiyam (Standing) - First Rak'ah",
-                description: "While standing, you first recite the opening supplication (optional, e.g., 'Subhanakallahumma...'). Then you seek refuge with Allah from Satan ('A'udhu billahi...'), say 'Bismillah...', and then recite Surah Al-Fatiha. After Al-Fatiha, you recite another Surah or some verses from the Quran."
+                description: "While standing, you first recite the opening supplication (optional, e.g., 'Subhanakallahumma wa bihamdika...'). Afterwards, you seek refuge with Allah from Satan ('A'udhu billahi...'), say 'Bismillah...', and then recite Surah Al-Fatiha. After Al-Fatiha, you recite another Surah or some verses from the Quran."
             },
             {
                 title: "4. Ruku (Bowing)",
