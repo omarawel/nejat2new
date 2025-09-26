@@ -47,7 +47,6 @@ export const allTools = [
     { key: "jummah", icon: "🕌", de: "Freitagsgebet", en: "Friday Prayer", href: "/jummah" },
     { key: "prophet_post_of_the_day", icon: "𓆩ﷺ𓆪", de: "Post über den Propheten", en: "Post about the Prophet", href: "/prophet-post-of-the-day" },
     { key: "prophetic_medicine", icon: "🌿", de: "Prophetische Medizin", en: "Prophetic Medicine", href: "/prophetic-medicine" },
-    { key: "qibla", icon: "🧭", de: "Qibla Kompass", en: "Qibla Compass", href: "/compass" },
     { key: "quiz", icon: "❓", de: "Quiz", en: "Quiz", href: "/quiz", type: 'pro' },
     { key: "quran_miracles", icon: "✨", de: "Wunder des Korans", en: "Miracles of the Quran", href: "/quran-miracles" },
     { key: "radio", icon: "📻", de: "Radio", en: "Radio", href: "/radio" },
