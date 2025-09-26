@@ -312,7 +312,7 @@ export default function GreetingCardPage() {
                                 <div className="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-white/50 rounded-br-lg"></div>
 
                                 <div className="z-10 flex-grow flex flex-col justify-center items-center gap-2 py-8 overflow-y-auto px-2">
-                                     <h2 className="text-4xl font-bold tracking-wider" style={{ fontFamily: "'Cinzel', serif" }}>{heading.toUpperCase()}</h2>
+                                     <h2 className="text-3xl md:text-4xl font-bold tracking-wider" style={{ fontFamily: "'Cinzel', serif" }}>{heading.toUpperCase()}</h2>
                                     <div className="h-px w-20 bg-current opacity-50 my-2"></div>
                                     <p className="text-base max-w-xs">{message}</p>
                                     {occasion === 'jumuah' && !customMessage && (
