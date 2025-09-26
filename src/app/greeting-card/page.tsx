@@ -56,12 +56,14 @@ const greetings = {
     de: {
         eid: "Eid Mubarak! Möge Allah deine guten Taten annehmen.",
         ramadan: "Ramadan Mubarak! Ich wünsche dir einen gesegneten Monat voller Frieden und Besinnung.",
-        nikah: "Herzlichen Glückwunsch zur Nikah! Möge Allah eure Ehe mit Liebe und Segen erfüllen."
+        nikah: "Herzlichen Glückwunsch zur Nikah! Möge Allah eure Ehe mit Liebe und Segen erfüllen.",
+        jumuah: "Jumu'ah Mubarak!",
     },
     en: {
         eid: "Eid Mubarak! May Allah accept your good deeds.",
         ramadan: "Ramadan Mubarak! Wishing you a blessed month of peace and reflection.",
-        nikah: "Congratulations on your Nikah! May Allah bless your marriage with love and happiness."
+        nikah: "Congratulations on your Nikah! May Allah bless your marriage with love and happiness.",
+        jumuah: "Jumu'ah Mubarak!",
     }
 }
 
@@ -76,6 +78,7 @@ const content = {
         eid: "Eid",
         ramadan: "Ramadan",
         nikah: "Hochzeit (Nikah)",
+        jumuah: "Jumu'ah",
         customMessage: "Persönliche Nachricht",
         customMessagePlaceholder: "Deine persönliche Nachricht hier...",
         from: "Von",
@@ -103,6 +106,7 @@ const content = {
         eid: "Eid",
         ramadan: "Ramadan",
         nikah: "Wedding (Nikah)",
+        jumuah: "Jumu'ah",
         customMessage: "Personal Message",
         customMessagePlaceholder: "Your personal message here...",
         from: "From",
@@ -228,6 +232,7 @@ export default function GreetingCardPage() {
                                     <SelectItem value="eid">{c.eid}</SelectItem>
                                     <SelectItem value="ramadan">{c.ramadan}</SelectItem>
                                     <SelectItem value="nikah">{c.nikah}</SelectItem>
+                                     <SelectItem value="jumuah">{c.jumuah}</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -301,13 +306,24 @@ export default function GreetingCardPage() {
                                     cardClasses
                                 )}
                             >
-                                <p className={cn("text-2xl tracking-wide font-serif", selectedTheme.text)}>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
-                                
-                                <p className={cn("text-xl leading-relaxed my-4 whitespace-pre-wrap", selectedTheme.text)}>{message}</p>
-                                
-                                {fromName ? (
-                                    <p className={cn("text-lg font-semibold", selectedTheme.text)}>- {fromName}</p>
-                                ) : <div />}
+                                {/* Background Pattern */}
+                                {!generatedImage && <div className="absolute inset-0 bg-[url('/islamic-pattern.svg')] bg-repeat opacity-10"></div>}
+
+                                {/* Corner elements */}
+                                <div className={cn("absolute top-2 left-2 w-8 h-8 border-t-2 border-l-2", themes[theme].text === 'text-yellow-900' ? 'border-yellow-900/50' : 'border-white/50')}></div>
+                                <div className={cn("absolute top-2 right-2 w-8 h-8 border-t-2 border-r-2", themes[theme].text === 'text-yellow-900' ? 'border-yellow-900/50' : 'border-white/50')}></div>
+                                <div className={cn("absolute bottom-2 left-2 w-8 h-8 border-b-2 border-l-2", themes[theme].text === 'text-yellow-900' ? 'border-yellow-900/50' : 'border-white/50')}></div>
+                                <div className={cn("absolute bottom-2 right-2 w-8 h-8 border-b-2 border-r-2", themes[theme].text === 'text-yellow-900' ? 'border-yellow-900/50' : 'border-white/50')}></div>
+
+                                <div className="relative z-10">
+                                    <p className={cn("text-3xl tracking-wide font-serif mb-4", selectedTheme.text)}>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+                                    
+                                    <p className={cn("text-xl leading-relaxed my-4 whitespace-pre-wrap", selectedTheme.text)}>{message}</p>
+                                    
+                                    {fromName ? (
+                                        <p className={cn("text-lg font-semibold mt-4", selectedTheme.text)}>- {fromName}</p>
+                                    ) : <div className="h-6" />}
+                                </div>
                             </div>
                         </CardContent>
                     </Card>
