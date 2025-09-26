@@ -280,7 +280,7 @@ export default function GreetingCardPage() {
                                 {aiError && (
                                     <Alert variant="destructive">
                                         <AlertTitle>Error</AlertTitle>
-                                        <AlertDescription>{aiError}</AlertDescription>
+                                        <AlertDescription>{c.aiError}</AlertDescription>
                                     </Alert>
                                 )}
                             </div>
@@ -297,13 +297,13 @@ export default function GreetingCardPage() {
                                 ref={cardRef}
                                 style={cardStyle}
                                 className={cn(
-                                    "aspect-[16/9] w-full rounded-lg p-8 flex flex-col justify-between text-center shadow-lg relative overflow-hidden",
+                                    "w-full rounded-lg p-6 flex flex-col justify-between text-center shadow-lg relative overflow-hidden min-h-[300px]",
                                     cardClasses
                                 )}
                             >
-                                <p className={cn("text-2xl tracking-wide", selectedTheme.text)}>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+                                <p className={cn("text-2xl tracking-wide font-serif", selectedTheme.text)}>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
                                 
-                                <p className={cn("text-xl leading-relaxed", selectedTheme.text)}>{message}</p>
+                                <p className={cn("text-xl leading-relaxed my-4 whitespace-pre-wrap", selectedTheme.text)}>{message}</p>
                                 
                                 {fromName ? (
                                     <p className={cn("text-lg font-semibold", selectedTheme.text)}>- {fromName}</p>
