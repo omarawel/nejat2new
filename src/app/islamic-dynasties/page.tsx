@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -21,22 +22,22 @@ const content = {
             {
                 icon: Castle,
                 title: "Das Kalifat der Umayyaden (661-750 n. Chr.)",
-                content: "Nach den Rechtschaffenen Kalifen gründeten die Umayyaden das erste erbliche Kalifat mit ihrer Hauptstadt in Damaskus. Unter ihrer Herrschaft erlebte die islamische Welt eine massive Expansion von Spanien im Westen bis nach Indien im Osten. Sie etablierten eine arabische Verwaltung und prägten die ersten islamischen Münzen. Berühmte Bauten wie der Felsendom in Jerusalem und die Umayyaden-Moschee in Damaskus stammen aus ihrer Zeit."
+                content: "Nach den Rechtschaffenen Kalifen gründeten die Umayyaden unter Muawiyah I. das erste erbliche Kalifat mit ihrer Hauptstadt in Damaskus. Unter ihrer Herrschaft erlebte die islamische Welt eine massive Expansion von Spanien im Westen bis nach Indien im Osten. Sie etablierten Arabisch als offizielle Verwaltungssprache, prägten die ersten islamischen Münzen und errichteten berühmte Bauten wie den Felsendom in Jerusalem und die Umayyaden-Moschee in Damaskus. Ihr Niedergang wurde durch interne Konflikte und den Groll nicht-arabischer Muslime (Mawali) beschleunigt, was schließlich zu ihrer Absetzung durch die Abbasiden führte."
             },
             {
                 icon: BookCopy,
                 title: "Das Kalifat der Abbasiden (750-1258 n. Chr.)",
-                content: "Die Abbasiden stürzten die Umayyaden und verlegten die Hauptstadt nach Bagdad, die schnell zum Zentrum von Wissenschaft, Kultur und Kunst wurde. Das 'Goldene Zeitalter des Islam' erreichte unter den Abbasiden seinen Höhepunkt. Das 'Haus der Weisheit' (Bayt al-Hikmah) in Bagdad zog Gelehrte aus der ganzen Welt an, die Werke aus dem Griechischen, Persischen und Indischen ins Arabische übersetzten und enorme Fortschritte in Mathematik, Astronomie, Medizin und Philosophie machten."
+                content: "Die Abbasiden stürzten die Umayyaden und verlegten die Hauptstadt nach Bagdad, die schnell zum globalen Zentrum von Wissenschaft, Kultur und Kunst wurde. Das 'Goldene Zeitalter des Islam' erreichte unter den Abbasiden seinen Höhepunkt. Das 'Haus der Weisheit' (Bayt al-Hikmah) in Bagdad zog Gelehrte aus der ganzen Welt an, die Werke aus dem Griechischen, Persischen und Indischen ins Arabische übersetzten und enorme Fortschritte in Mathematik (Al-Khwarizmi), Medizin (Ibn Sina), Astronomie und Philosophie machten. Das Reich zerfiel später durch innere Machtkämpfe und die Invasion der Mongolen, die Bagdad 1258 zerstörten."
             },
             {
                 icon: Shield,
                 title: "Das Ayyubiden-Sultanat (1171-1260 n. Chr.)",
-                content: "Gegründet von dem legendären kurdischen Sultan Salahuddin al-Ayyubi (Saladin), vereinte das Ayyubiden-Reich Ägypten, Syrien und Teile des Jemen und des Hedschas. Salahuddins größter Triumph war die Rückeroberung Jerusalems von den Kreuzfahrern im Jahr 1187 nach der Schlacht von Hattin. Er war nicht nur ein brillanter Militärstratege, sondern auch bekannt für seine Gerechtigkeit, seinen edlen Charakter und seine ritterliche Behandlung seiner Feinde."
+                content: "Gegründet von dem legendären kurdischen Sultan Salahuddin al-Ayyubi (Saladin), vereinte das Ayyubiden-Reich Ägypten, Syrien und Teile des Jemen und des Hedschas. Salahuddins größter Triumph war die Rückeroberung Jerusalems von den Kreuzfahrern im Jahr 1187 nach der Schlacht von Hattin. Er war nicht nur ein brillanter Militärstratege, sondern auch bekannt für seine Gerechtigkeit, seinen edlen Charakter und seine ritterliche Behandlung seiner Feinde. Die Ayyubiden waren starke Förderer der sunnitischen Lehre und errichteten zahlreiche Madrasas und Krankenhäuser."
             },
             {
                 icon: Castle,
                 title: "Das Osmanische Reich (1299-1922 n. Chr.)",
-                content: "Als eines der längsten und mächtigsten Reiche der Geschichte erstreckte sich das Osmanische Reich über drei Kontinente. Nach der Eroberung Konstantinopels im Jahr 1453 durch Sultan Mehmed II. wurde Istanbul zur Hauptstadt. Die Osmanen waren große Förderer von Kunst und Architektur, was sich in Meisterwerken wie der Blauen Moschee und dem Topkapi-Palast zeigt. An der Spitze des Reiches stand der Sultan, der auch den Titel des Kalifen trug und als Führer der sunnitischen Muslime galt."
+                content: "Als eines der längsten und mächtigsten Reiche der Geschichte erstreckte sich das Osmanische Reich über drei Kontinente (Südosteuropa, Westasien und Nordafrika). Nach der Eroberung Konstantinopels im Jahr 1453 durch Sultan Mehmed II, wurde Istanbul zur prächtigen Hauptstadt. Die Osmanen waren große Förderer von Kunst und Architektur, was sich in Meisterwerken wie der Blauen Moschee und dem Topkapi-Palast zeigt. An der Spitze des Reiches stand der Sultan, der später auch den Titel des Kalifen trug und als Führer der sunnitischen Muslime galt, bis das Reich nach dem Ersten Weltkrieg zerfiel."
             }
         ]
     },
@@ -53,22 +54,22 @@ const content = {
             {
                 icon: Castle,
                 title: "The Umayyad Caliphate (661-750 AD)",
-                content: "Following the Rightly-Guided Caliphs, the Umayyads established the first hereditary caliphate with its capital in Damascus. Under their rule, the Islamic world saw massive expansion from Spain in the west to India in the east. They established an Arab administration and minted the first Islamic coins. Famous structures like the Dome of the Rock in Jerusalem and the Umayyad Mosque in Damascus date from their time."
+                content: "Following the Rightly-Guided Caliphs, the Umayyads, under Muawiyah I, established the first hereditary caliphate with its capital in Damascus. Under their rule, the Islamic world saw massive expansion from Spain in the west to India in the east. They established Arabic as the official administrative language, minted the first Islamic coins, and built famous structures like the Dome of the Rock in Jerusalem and the Umayyad Mosque in Damascus. Their decline was accelerated by internal conflicts and resentment from non-Arab Muslims (Mawali), eventually leading to their overthrow by the Abbasids."
             },
             {
                 icon: BookCopy,
                 title: "The Abbasid Caliphate (750-1258 AD)",
-                content: "The Abbasids overthrew the Umayyads and moved the capital to Baghdad, which quickly became a center of science, culture, and art. The 'Golden Age of Islam' reached its zenith under the Abbasids. The 'House of Wisdom' (Bayt al-Hikmah) in Baghdad attracted scholars from all over the world who translated works from Greek, Persian, and Indian into Arabic, making enormous advances in mathematics, astronomy, medicine, and philosophy."
+                content: "The Abbasids overthrew the Umayyads and moved the capital to Baghdad, which quickly became a global center of science, culture, and art. The 'Golden Age of Islam' reached its zenith under the Abbasids. The 'House of Wisdom' (Bayt al-Hikmah) in Baghdad attracted scholars from all over the world who translated works from Greek, Persian, and Indian into Arabic, making enormous advances in mathematics (Al-Khwarizmi), medicine (Ibn Sina), astronomy, and philosophy. The empire later fragmented due to internal power struggles and was ultimately destroyed by the Mongol invasion that sacked Baghdad in 1258."
             },
             {
                 icon: Shield,
                 title: "The Ayyubid Sultanate (1171-1260 AD)",
-                content: "Founded by the legendary Kurdish Sultan Salahuddin al-Ayyubi (Saladin), the Ayyubid Empire united Egypt, Syria, and parts of Yemen and the Hejaz. Salahuddin's greatest triumph was the reconquest of Jerusalem from the Crusaders in 1187 after the Battle of Hattin. He was not only a brilliant military strategist but also known for his justice, noble character, and chivalrous treatment of his enemies."
+                content: "Founded by the legendary Kurdish Sultan Salahuddin al-Ayyubi (Saladin), the Ayyubid Empire united Egypt, Syria, and parts of Yemen and the Hejaz. Salahuddin's greatest triumph was the reconquest of Jerusalem from the Crusaders in 1187 after the Battle of Hattin. He was not only a brilliant military strategist but also known for his justice, noble character, and chivalrous treatment of his enemies. The Ayyubids were strong patrons of Sunni learning and built numerous madrasas and hospitals."
             },
             {
                 icon: Castle,
                 title: "The Ottoman Empire (1299-1922 AD)",
-                content: "As one of the longest-lasting and most powerful empires in history, the Ottoman Empire spanned three continents. After the conquest of Constantinople in 1453 by Sultan Mehmed II, Istanbul became the capital. The Ottomans were great patrons of art and architecture, evident in masterpieces like the Blue Mosque and the Topkapi Palace. At the head of the empire was the Sultan, who also held the title of Caliph and was considered the leader of the Sunni Muslims."
+                content: "As one of the longest-lasting and most powerful empires in history, the Ottoman Empire spanned three continents (Southeastern Europe, Western Asia, and North Africa). After the conquest of Constantinople in 1453 by Sultan Mehmed II, Istanbul became the magnificent capital. The Ottomans were great patrons of art and architecture, evident in masterpieces like the Blue Mosque and the Topkapi Palace. At the head of the empire was the Sultan, who later also held the title of Caliph and was considered the leader of Sunni Muslims until the empire dissolved after World War I."
             }
         ]
     }
