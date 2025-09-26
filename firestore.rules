@@ -1,3 +1,4 @@
+
 rules_version = '2';
 
 service cloud.firestore {
@@ -9,87 +10,104 @@ service cloud.firestore {
       return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
 
-    // --- GLOBAL & ADMIN ACCESS ---
-    // By default, deny all reads and writes unless explicitly allowed by other rules.
-    // Admins, however, are granted full read/write access to everything.
+    // --- DEFAULT RULE ---
+    // By default, deny all reads and writes to all documents.
+    // This is a security best practice. We will open up access specifically.
     match /{document=**} {
-      allow read, write: if isAdmin();
+      allow read, write: if false;
     }
 
-    // --- PUBLIC-READABLE COLLECTIONS ---
-    // These collections can be read by anyone, including unauthenticated users.
-    // Writing is restricted to admins (covered by the global admin rule).
+    // --- PUBLIC-READABLE CONTENT ---
+    // These collections contain content that anyone, including non-logged-in users, can view.
+    // Writing is restricted to admins.
+
+    // Ads can be read by anyone to be displayed on the site.
     match /ads/{adId} {
       allow read: if true;
-    }
-    match /blogPosts/{postId} {
-      // Only published posts are public. Admins can read all.
-      allow read: if resource.data.isPublished == true || isAdmin();
-    }
-    match /dailyContent/{type}/{itemId} {
-        allow read: if true;
-    }
-    match /siteContent/{docId} {
-      allow read: if true;
-    }
-    match /subscriptionPlans/{planId} {
-        allow read: if true;
-    }
-     match /hatimGroups/{groupId} {
-        allow read: if true;
-        allow write: if request.auth != null; // Allow any logged-in user to update (e.g., take a Juz).
+      allow write: if isAdmin();
     }
 
-    // --- SPECIAL-CASE COLLECTIONS ---
+    // Blog posts can be read if they are published. Admins can read all.
+    match /blogPosts/{postId} {
+      allow read: if resource.data.isPublished == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Daily content (verse, hadith, quote of the day) is public.
+    match /dailyContent/{type}/{itemId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // General site content like footer info is public.
+    match /siteContent/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Subscription plan details are public for the subscribe page.
+    match /subscriptionPlans/{planId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // Hatim groups are public for users to join.
+    match /hatimGroups/{groupId} {
+      allow read: if true;
+      allow write: if request.auth != null; // Any logged-in user can create/update (e.g., take a Juz)
+    }
+
+    // --- USER-SUBMITTED CONTENT ---
+    // Rules for content submitted by users, like contact forms.
+
+    // Anyone can create a contact submission. Only admins can read/manage them.
     match /contactSubmissions/{submissionId} {
-        allow create: if true; // Anyone can send a message.
-        // Read, update, delete are handled by the global admin rule.
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
     }
-     match /ambassadorApplications/{appId} {
-        allow create: if request.auth != null; // Only logged-in users can apply.
-        // Read, update are handled by the global admin rule.
+
+    // Logged-in users can apply to be ambassadors. Admins manage applications.
+    match /ambassadorApplications/{appId} {
+      allow create: if request.auth != null;
+      allow read, update: if isAdmin();
     }
-     match /config/{docId} {
-        // Read is handled by the global admin rule.
-        allow read: if isAdmin();
+    
+    // --- ADMIN-ONLY CONFIG ---
+    // Central configuration documents only admins can access.
+    match /config/{docId} {
+        allow read, write: if isAdmin();
     }
 
     // --- USER-SPECIFIC DATA ---
     // Rules for the 'users' collection and its subcollections.
+
+    // User profile documents.
     match /users/{userId} {
-      // Anyone can read a user's public profile (displayName, etc.).
+      // Anyone can read public user profiles (e.g., for display names).
       allow read: if true;
-      // Any authenticated user can create their own user document upon sign-up.
+      // Allow user creation.
       allow create: if request.auth != null;
-      // A user can only update their own document. Admins can also update it.
+      // Only the user themselves or an admin can update their own profile.
       allow update: if request.auth.uid == userId || isAdmin();
     }
 
-    // Users can only read and write to their own subcollections.
-    match /users/{userId}/favorites/{favoriteId} {
-      allow read, write: if request.auth.uid == userId;
+    // User-private subcollections.
+    match /users/{userId}/{subcollection}/{docId} {
+      // A user can only access their own private subcollections.
+      allow read, write, create, delete: if request.auth != null && request.auth.uid == userId;
     }
-    match /users/{userId}/diaryEntries/{entryId} {
-      allow read, write: if request.auth.uid == userId;
-    }
-    match /users/{userId}/usage/{docId} {
-      allow read, write: if request.auth.uid == userId;
-    }
-    match /users/{userId}/config/{docId} {
-        allow read, write: if request.auth.uid == userId;
-    }
-    match /users/{userId}/private/{docId} {
-        allow read, write: if request.auth.uid == userId;
-    }
-     match /users/{userId}/admin/{docId} {
-        allow read, write: if request.auth.uid == userId && isAdmin();
-    }
+    
+    // Special rule for user subscriptions: only admins can write.
     match /users/{userId}/subscriptions/{subId} {
-        allow read: if request.auth.uid == userId;
-        // Write access for subscriptions is admin-only (covered by global rule).
+      // User can read their own subscription status.
+      allow read: if request.auth.uid == userId;
+      // Only an admin can create, update, or delete a subscription document.
+      allow write: if isAdmin();
     }
-    match /users/{userId}/subscriptionsByTopic/{topic} {
-        allow read, write, delete: if request.auth.uid == userId;
+    
+    // Special rule for admin dashboard config: only the admin user can write.
+    match /users/{userId}/admin/{docId} {
+      allow read, write: if request.auth.uid == userId && isAdmin();
     }
   }
 }
