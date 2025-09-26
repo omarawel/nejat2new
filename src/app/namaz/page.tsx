@@ -7,12 +7,15 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 const content = {
     de: {
         title: "Das Gebet (Salah/Namaz)",
         description: "Eine detaillierte Schritt-für-Schritt-Anleitung zur Verrichtung des islamischen Gebets.",
         backToFeatures: "Zurück zu den Funktionen",
+        duringPrayer: "Während des Gebets",
+        afterPrayer: "Nach dem Gebet",
         steps: [
             {
                 step: 1,
@@ -210,7 +213,7 @@ const content = {
             },
             {
                 step: 13,
-                title: "13. Dhikr & Dua nach dem Gebet",
+                title: "Dhikr & Dua nach dem Gebet",
                 description: "Nach dem Pflichtgebet ist es eine starke Sunnah, sitzen zu bleiben und Allah zu gedenken. Dies ist eine Zeit, in der Duas besonders angenommen werden.",
                 phrases: [
                     {
@@ -277,6 +280,8 @@ const content = {
         title: "The Prayer (Salah/Namaz)",
         description: "A detailed step-by-step guide to performing the Islamic prayer.",
         backToFeatures: "Back to Features",
+        duringPrayer: "During Prayer",
+        afterPrayer: "After Prayer",
         steps: [
             {
                 step: 1,
@@ -454,7 +459,7 @@ const content = {
                         arabic: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
                         transliteration: "Allahumma salli 'ala Muhammadin wa 'ala aali Muhammad, kama sallayta 'ala Ibrahima wa 'ala aali Ibrahim, innaka Hamidun Majid. Allahumma barik 'ala Muhammadin wa 'ala aali Muhammad, kama barakta 'ala Ibrahima wa 'ala aali Ibrahim, innaka Hamidun Majid.",
                         translation_de: "O Allah, sende Deine Gnade auf Muhammad und die Familie von Muhammad, wie Du Deine Gnade auf Ibrahim und die Familie von Ibrahim gesandt hast. Wahrlich, Du bist der Preiswürdige, der Glorreiche. O Allah, segne Muhammad und die Familie von Muhammad, wie Du Ibrahim und die Familie von Ibrahim gesegnet hast. Wahrlich, Du bist der Preiswürdige, der Glorreiche.",
-                        translation_en: "O Allah, send Your grace on Muhammad and the family of Muhammad, as You sent Your grace on Ibrahim and the family of Ibrahim. Verily, You are the Praiseworthy, the Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Muhammad. Verily, You are the Praiseworthy, the Glorious."
+                        translation_en: "O Allah, send Your grace on Muhammad and the family of Muhammad, as You sent Your grace on Ibrahim and the family of Ibrahim. Verily, You are the Praiseworthy, the Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Ibrahim. Verily, You are the Praiseworthy, the Glorious."
                     }
                 ]
             },
@@ -474,7 +479,7 @@ const content = {
             },
             {
                 step: 13,
-                title: "13. Dhikr & Dua After Prayer",
+                title: "Dhikr & Dua After Prayer",
                 description: "After the obligatory prayer, it is a strong Sunnah to remain seated and remember Allah. This is a time when duas are especially accepted.",
                 phrases: [
                     {
@@ -544,6 +549,9 @@ export default function NamazPage() {
   const c = content[language] || content.de;
   const router = useRouter();
 
+  const duringPrayerSteps = c.steps.slice(0, 12);
+  const afterPrayerStep = c.steps[12];
+
   const PhraseCard = ({ phrase }: { phrase: typeof c.steps[0]['phrases'][0] }) => (
       <div className="mt-4 bg-muted/50 p-4 rounded-md">
           <h4 className="font-semibold mb-2">{phrase.title}</h4>
@@ -578,21 +586,34 @@ export default function NamazPage() {
                 {c.backToFeatures}
             </Link>
         </Button>
-      <header className="text-center mb-12">
+      <header className="text-center mb-8">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
       </header>
       
-      <div className="space-y-6 max-w-2xl mx-auto">
-        {c.steps.map((step, index) => (
-            <StepCard 
-                key={index}
-                step={step}
-            />
-        ))}
-      </div>
+      <Tabs defaultValue="during" className="w-full max-w-2xl mx-auto">
+        <TabsList className="grid w-full grid-cols-2 mb-6">
+            <TabsTrigger value="during">{c.duringPrayer}</TabsTrigger>
+            <TabsTrigger value="after">{c.afterPrayer}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="during">
+            <div className="space-y-6">
+                {duringPrayerSteps.map((step, index) => (
+                    <StepCard 
+                        key={index}
+                        step={step}
+                    />
+                ))}
+            </div>
+        </TabsContent>
+        <TabsContent value="after">
+             <div className="space-y-6">
+                <StepCard 
+                    step={afterPrayerStep}
+                />
+            </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
-
-    
