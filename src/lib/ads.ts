@@ -2,7 +2,8 @@
 "use client"
 
 import { db } from './firebase';
-import { collection, addDoc, onSnapshot, query, doc, deleteDoc, updateDoc, Timestamp, orderBy, where } from 'firebase/firestore';
+import { collection, addDoc, onSnapshot, query, doc, deleteDoc, updateDoc, Timestamp, orderBy, where, getDocs } from 'firebase/firestore';
+import { shuffleArray } from './utils';
 
 export interface Ad {
   id: string;
@@ -73,7 +74,7 @@ export const deleteAd = (adId: string) => {
   return deleteDoc(adDoc);
 };
 
-// Get a single ad by slot ID (for display in the app)
+// Get a random ad by slot ID (for display in the app)
 export const getAdBySlot = (slotId: string, callback: (ad: Ad | null) => void) => {
     const adsCol = collection(db, 'ads');
     const q = query(adsCol, 
@@ -81,12 +82,14 @@ export const getAdBySlot = (slotId: string, callback: (ad: Ad | null) => void) =
         where('active', '==', true) // Only fetch active ads
     );
     
+    // This is a one-time fetch and shuffle. For real-time rotation, you'd need
+    // to re-trigger this logic, e.g., on route change or after a timeout.
+    // onSnapshot is kept for live updates if an ad is deactivated.
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
         if (!querySnapshot.empty) {
-            // If multiple ads match, we'll just take the first one for simplicity.
-            // You could implement logic to rotate them.
-            const adDoc = querySnapshot.docs[0];
-            callback({ id: adDoc.id, ...adDoc.data() } as Ad);
+            const ads = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ad));
+            const shuffledAds = shuffleArray(ads);
+            callback(shuffledAds[0]); // Return a random ad from the available ones
         } else {
             callback(null);
         }

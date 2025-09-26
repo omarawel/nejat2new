@@ -38,52 +38,56 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   const [user, loadingAuth] = useAuthState(auth);
   const [ad, setAd] = useState<Ad | null>(null);
   const [loading, setLoading] = useState(true);
-  const [shouldShowAd, setShouldShowAd] = useState(false); // Default to false
+  const [shouldShowAd, setShouldShowAd] = useState(false);
 
-   useEffect(() => {
-    // Return an unsubscribe function or undefined.
+  useEffect(() => {
     let unsubscribe: (() => void) | undefined;
 
-    const checkSubscriptionAndFetchAd = async () => {
-      setLoading(true);
+    const checkAndFetch = async () => {
+      // Step 1: Default to showing ads unless a condition to hide is met.
+      let show = true;
 
+      // Step 2: If user is logged in, check for exceptions (Admin or Pro/Patron).
       if (user) {
-        const userIsAdmin = await isAdmin(user.uid);
+        const [userIsAdmin, subscription] = await Promise.all([
+          isAdmin(user.uid),
+          getUserSubscription(user.uid)
+        ]);
+
         if (userIsAdmin) {
-          setShouldShowAd(false);
-          setLoading(false);
-          return; // Early exit for admins
+          show = false;
         }
 
-        const subscription = await getUserSubscription(user.uid);
         if (subscription?.status === 'active' && (subscription.planId === 'pro' || subscription.planId === 'patron')) {
-          setShouldShowAd(false);
-          setLoading(false);
-          return; // Early exit for Pro/Patron users
+          show = false;
         }
       }
-      
-      // If we reach here, it means the user is not an admin, not a pro/patron, or is not logged in.
-      // In all these cases, we should try to show an ad.
-      setShouldShowAd(true);
-      unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
-        setAd(fetchedAd);
+
+      setShouldShowAd(show);
+
+      // Step 3: If we should show an ad, fetch it. Otherwise, stop loading.
+      if (show) {
+        unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
+          setAd(fetchedAd);
+          setLoading(false);
+        });
+      } else {
         setLoading(false);
-      });
+        setAd(null); // Ensure no ad is stored if it shouldn't be shown
+      }
     };
-    
-    // Only run this effect when the user's auth state is resolved.
+
+    // Only run after the initial auth state is resolved.
     if (!loadingAuth) {
-      checkSubscriptionAndFetchAd();
+      checkAndFetch();
     }
-    
-    // Cleanup function for the subscription
+
+    // Cleanup function for the listener
     return () => {
       if (unsubscribe) {
         unsubscribe();
       }
     };
-
   }, [slotId, user, loadingAuth]);
 
 
