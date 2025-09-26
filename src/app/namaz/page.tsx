@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -473,53 +474,53 @@ const content = {
             },
             {
                 step: 13,
-                title: "13. Dhikr & Dua after the Prayer",
-                description: "After the obligatory prayer, it is a strong Sunnah to remain seated and remember Allah. This is a time when Duas are especially accepted.",
+                title: "13. Dhikr & Dua nach dem Gebet",
+                description: "Nach dem Pflichtgebet ist es eine starke Sunnah, sitzen zu bleiben und Allah zu gedenken. Dies ist eine Zeit, in der Duas besonders angenommen werden.",
                 phrases: [
                     {
-                        title: "Asking for Forgiveness (3x)",
+                        title: "Um Vergebung bitten (3x)",
                         arabic: "أَسْتَغْفِرُ اللهَ",
                         transliteration: "Astaghfirullāh.",
                         translation_de: "Ich bitte Allah um Vergebung.",
                         translation_en: "I seek forgiveness from Allah."
                     },
-                    {
-                        title: "Supplication for Peace",
+                     {
+                        title: "Bittgebet für Frieden",
                         arabic: "اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالْإِكْرَامِ",
                         transliteration: "Allāhumma Antas-Salām, wa minkas-salām, tabārakta yā Dhal-Jalāli wal-Ikrām.",
                         translation_de: "O Allah, Du bist der Frieden und von Dir kommt der Frieden. Gesegnet seist Du, o Besitzer von Majestät und Ehre.",
                         translation_en: "O Allah, You are Peace and from You comes peace. Blessed are You, O Owner of Majesty and Honor."
                     },
                     {
-                        title: "Further Supplication",
+                        title: "Weiteres Bittgebet",
                         arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
                         transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli shay'in qadīr. Allāhumma lā māni'a limā a'tayt, wa lā mu'ṭiya limā mana't, wa lā yanfa'u dhal-jaddi minkal-jadd.",
                         translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob, und Er hat Macht über alle Dinge. O Allah, niemand kann zurückhalten, was Du gibst, und niemand kann geben, was Du zurückhältst. Und der Reichtum nützt dem Reichen nichts gegen Dich.",
                         translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise, and He is over all things competent. O Allah, none can withhold what You give, and none can give what You withhold. And the might of the mighty person cannot benefit him against You."
                     },
                     {
-                        title: "Specific Dua after Fajr & Maghrib (10x)",
+                        title: "Spezielles Bittgebet nach Fajr & Maghrib (10x)",
                         arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
                         transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu, yuḥyī wa yumīt, wa huwa 'alā kulli shay'in qadīr.",
                         translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob. Er gibt Leben und lässt sterben, und Er hat Macht über alle Dinge.",
                         translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise. He gives life and causes death, and He is over all things competent."
                     },
                     {
-                        title: "Tasbih of Fatima (33x / 33x / 34x)",
+                        title: "Tasbih von Fatima (33x / 33x / 34x)",
                         arabic: "سُبْحَانَ اللهِ\nالْحَمْدُ لِلَّهِ\nاللهُ أَكْبَرُ",
-                        transliteration: "Subḥānallāh (33x)\nAlḥamdulillāh (33x)\nAllāhu Akbar (33x or 34x)",
+                        transliteration: "Subḥānallāh (33x)\nAlḥamdulillāh (33x)\nAllāhu Akbar (33x oder 34x)",
                         translation_de: "Gepriesen sei Allah.\nAlles Lob gebührt Allah.\nAllah ist der Größte.",
                         translation_en: "Glory be to Allah.\nAll praise is due to Allah.\nAllah is the Greatest."
                     },
-                    {
-                        title: "Completion to 100",
+                     {
+                        title: "Vervollständigung auf 100",
                         arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
                         transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli shay'in qadīr.",
                         translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob, und Er hat Macht über alle Dinge.",
                         translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise, and He is over all things competent."
                     },
                     {
-                        title: "Ayat al-Kursi (Throne Verse)",
+                        title: "Ayat al-Kursi (Thronvers)",
                         arabic: "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
                         transliteration: "Allahu la ilaha illa Huwa, Al-Hayyul-Qayyum. La ta’khudhuhu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ardh. Man dhal-ladhi yashfa’u ‘indahu illa bi-idhnihi. Ya’lamu ma bayna aydihim wa ma khalfahum. Wa la yuhituna bi shay’im min ‘ilmihi illa bima sha’a. Wasi’a kursiyyuhus-samawati wal-ardha. Wa la ya’uduhu hifdhuhuma. Wa Huwal-‘Aliyyul-‘Adhim.",
                         translation_de: "Allah, es gibt keinen Gott außer Ihm, dem Lebendigen, dem Beständigen. Ihn überkommt weder Schlummer noch Schlaf. Ihm gehört, was in den Himmeln und was auf der Erde ist. Wer ist es, der bei Ihm Fürsprache einlegen könnte außer mit Seiner Erlaubnis? Er weiß, was vor ihnen und was hinter ihnen liegt, und sie umfassen nichts von Seinem Wissen, außer was Er will. Sein Thron umfasst die Himmel und die Erde, und ihre Bewahrung beschwert Ihn nicht. Und Er ist der Höchste, der Allgewaltige.",
@@ -595,3 +596,4 @@ export default function NamazPage() {
 }
 
     
+
