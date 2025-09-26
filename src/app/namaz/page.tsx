@@ -157,7 +157,7 @@ const content = {
                 title: "9. Aufstehen zur zweiten Rak'ah",
                 description: "Sage 'Allahu Akbar' und stehe aus der Niederwerfung auf, um die zweite Gebetseinheit (Rak'ah) zu beginnen. Wiederhole die Schritte 3 bis 8 (Al-Fatiha und eine weitere Sure rezitieren, Ruku, Sujud usw.).",
                 phrases: [
-                    {
+                     {
                         title: "Takbir",
                         arabic: "اللهُ أَكْبَرُ",
                         transliteration: "Allāhu Akbar",
@@ -170,7 +170,7 @@ const content = {
                 step: 10,
                 title: "10. Tashahhud",
                 description: "Nach dem zweiten Sujud der zweiten Rak'ah bleibst du in der sitzenden Position (Jalsa). Rezitiere den Tashahhud. Wenn das Gebet nur zwei Rak'at hat, fährst du mit Schritt 11 fort. Wenn es drei oder vier hat, stehst du nach dem Tashahhud für die nächste Rak'ah auf.",
-                phrases: [
+                 phrases: [
                     {
                         title: "Tashahhud",
                         arabic: "التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
@@ -235,13 +235,6 @@ const content = {
                         translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise, and He is over all things competent. O Allah, none can withhold what You give, and none can give what You withhold. And the might of the mighty person cannot benefit him against You."
                     },
                     {
-                        title: "Spezielles Bittgebet nach Fajr & Maghrib (10x)",
-                        arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
-                        transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu, yuḥyī wa yumīt, wa huwa 'alā kulli shay'in qadīr.",
-                        translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob. Er gibt Leben und lässt sterben, und Er hat Macht über alle Dinge.",
-                        translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise. He gives life and causes death, and He is over all things competent."
-                    },
-                    {
                         title: "Tasbih von Fatima (33x / 33x / 34x)",
                         arabic: "سُبْحَانَ اللهِ\nالْحَمْدُ لِلَّهِ\nاللهُ أَكْبَرُ",
                         transliteration: "Subḥānallāh (33x)\nAlḥamdulillāh (33x)\nAllāhu Akbar (33x oder 34x)",
@@ -268,6 +261,13 @@ const content = {
                         transliteration: "Recite Surah Al-Ikhlas, Surah Al-Falaq, and Surah An-Nas, each once.",
                         translation_de: "Es wird empfohlen, nach jedem Gebet die Suren Al-Ikhlas, Al-Falaq und An-Nas jeweils einmal zu rezitieren.",
                         translation_en: "It is recommended to recite Surah Al-Ikhlas, Surah Al-Falaq, and Surah An-Nas once each after every prayer."
+                    },
+                    {
+                        title: "Spezielles Bittgebet nach Fajr & Maghrib (10x)",
+                        arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+                        transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu, yuḥyī wa yumīt, wa huwa 'alā kulli shay'in qadīr.",
+                        translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob. Er gibt Leben und lässt sterben, und Er hat Macht über alle Dinge.",
+                        translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise. He gives life and causes death, and He is over all things competent."
                     }
                 ]
             }
@@ -454,7 +454,7 @@ const content = {
                         arabic: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
                         transliteration: "Allahumma salli 'ala Muhammadin wa 'ala aali Muhammad, kama sallayta 'ala Ibrahima wa 'ala aali Ibrahim, innaka Hamidun Majid. Allahumma barik 'ala Muhammadin wa 'ala aali Muhammad, kama barakta 'ala Ibrahima wa 'ala aali Ibrahim, innaka Hamidun Majid.",
                         translation_de: "O Allah, sende Deine Gnade auf Muhammad und die Familie von Muhammad, wie Du Deine Gnade auf Ibrahim und die Familie von Ibrahim gesandt hast. Wahrlich, Du bist der Preiswürdige, der Glorreiche. O Allah, segne Muhammad und die Familie von Muhammad, wie Du Ibrahim und die Familie von Ibrahim gesegnet hast. Wahrlich, Du bist der Preiswürdige, der Glorreiche.",
-                        translation_en: "O Allah, send Your grace on Muhammad and the family of Muhammad, as You sent Your grace on Ibrahim and the family of Ibrahim. Verily, You are the Praiseworthy, the Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Ibrahim. Verily, You are the Praiseworthy, the Glorious."
+                        translation_en: "O Allah, send Your grace on Muhammad and the family of Muhammad, as You sent Your grace on Ibrahim and the family of Ibrahim. Verily, You are the Praiseworthy, the Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Muhammad. Verily, You are the Praiseworthy, the Glorious."
                     }
                 ]
             },
@@ -474,64 +474,64 @@ const content = {
             },
             {
                 step: 13,
-                title: "13. Dhikr & Dua nach dem Gebet",
-                description: "Nach dem Pflichtgebet ist es eine starke Sunnah, sitzen zu bleiben und Allah zu gedenken. Dies ist eine Zeit, in der Duas besonders angenommen werden.",
+                title: "13. Dhikr & Dua After Prayer",
+                description: "After the obligatory prayer, it is a strong Sunnah to remain seated and remember Allah. This is a time when duas are especially accepted.",
                 phrases: [
                     {
-                        title: "Um Vergebung bitten (3x)",
+                        title: "Seeking Forgiveness (3x)",
                         arabic: "أَسْتَغْفِرُ اللهَ",
                         transliteration: "Astaghfirullāh.",
                         translation_de: "Ich bitte Allah um Vergebung.",
                         translation_en: "I seek forgiveness from Allah."
                     },
                      {
-                        title: "Bittgebet für Frieden",
+                        title: "Supplication for Peace",
                         arabic: "اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالْإِكْرَامِ",
                         transliteration: "Allāhumma Antas-Salām, wa minkas-salām, tabārakta yā Dhal-Jalāli wal-Ikrām.",
                         translation_de: "O Allah, Du bist der Frieden und von Dir kommt der Frieden. Gesegnet seist Du, o Besitzer von Majestät und Ehre.",
                         translation_en: "O Allah, You are Peace and from You comes peace. Blessed are You, O Owner of Majesty and Honor."
                     },
                     {
-                        title: "Weiteres Bittgebet",
+                        title: "Another Supplication",
                         arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
                         transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli shay'in qadīr. Allāhumma lā māni'a limā a'tayt, wa lā mu'ṭiya limā mana't, wa lā yanfa'u dhal-jaddi minkal-jadd.",
                         translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob, und Er hat Macht über alle Dinge. O Allah, niemand kann zurückhalten, was Du gibst, und niemand kann geben, was Du zurückhältst. Und der Reichtum nützt dem Reichen nichts gegen Dich.",
                         translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise, and He is over all things competent. O Allah, none can withhold what You give, and none can give what You withhold. And the might of the mighty person cannot benefit him against You."
                     },
                     {
-                        title: "Spezielles Bittgebet nach Fajr & Maghrib (10x)",
-                        arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
-                        transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu, yuḥyī wa yumīt, wa huwa 'alā kulli shay'in qadīr.",
-                        translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob. Er gibt Leben und lässt sterben, und Er hat Macht über alle Dinge.",
-                        translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise. He gives life and causes death, and He is over all things competent."
-                    },
-                    {
-                        title: "Tasbih von Fatima (33x / 33x / 34x)",
+                        title: "Tasbih of Fatima (33x / 33x / 34x)",
                         arabic: "سُبْحَانَ اللهِ\nالْحَمْدُ لِلَّهِ\nاللهُ أَكْبَرُ",
-                        transliteration: "Subḥānallāh (33x)\nAlḥamdulillāh (33x)\nAllāhu Akbar (33x oder 34x)",
+                        transliteration: "Subḥānallāh (33x)\nAlḥamdulillāh (33x)\nAllāhu Akbar (33x or 34x)",
                         translation_de: "Gepriesen sei Allah.\nAlles Lob gebührt Allah.\nAllah ist der Größte.",
                         translation_en: "Glory be to Allah.\nAll praise is due to Allah.\nAllah is the Greatest."
                     },
                      {
-                        title: "Vervollständigung auf 100",
+                        title: "Completion to 100",
                         arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
                         transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli shay'in qadīr.",
                         translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob, und Er hat Macht über alle Dinge.",
                         translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise, and He is over all things competent."
                     },
                     {
-                        title: "Ayat al-Kursi (Thronvers)",
+                        title: "Ayat al-Kursi (Throne Verse)",
                         arabic: "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
                         transliteration: "Allahu la ilaha illa Huwa, Al-Hayyul-Qayyum. La ta’khudhuhu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ardh. Man dhal-ladhi yashfa’u ‘indahu illa bi-idhnihi. Ya’lamu ma bayna aydihim wa ma khalfahum. Wa la yuhituna bi shay’im min ‘ilmihi illa bima sha’a. Wasi’a kursiyyuhus-samawati wal-ardha. Wa la ya’uduhu hifdhuhuma. Wa Huwal-‘Aliyyul-‘Adhim.",
                         translation_de: "Allah, es gibt keinen Gott außer Ihm, dem Lebendigen, dem Beständigen. Ihn überkommt weder Schlummer noch Schlaf. Ihm gehört, was in den Himmeln und was auf der Erde ist. Wer ist es, der bei Ihm Fürsprache einlegen könnte außer mit Seiner Erlaubnis? Er weiß, was vor ihnen und was hinter ihnen liegt, und sie umfassen nichts von Seinem Wissen, außer was Er will. Sein Thron umfasst die Himmel und die Erde, und ihre Bewahrung beschwert Ihn nicht. Und Er ist der Höchste, der Allgewaltige.",
                         translation_en: "Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great."
                     },
                     {
-                        title: "Die Schutz-Suren",
+                        title: "The Protective Surahs",
                         arabic: "Sure 112 (Al-Ikhlas)\nSure 113 (Al-Falaq)\nSure 114 (An-Nas)",
                         transliteration: "Recite Surah Al-Ikhlas, Surah Al-Falaq, and Surah An-Nas, each once.",
                         translation_de: "Es wird empfohlen, nach jedem Gebet die Suren Al-Ikhlas, Al-Falaq und An-Nas jeweils einmal zu rezitieren.",
                         translation_en: "It is recommended to recite Surah Al-Ikhlas, Surah Al-Falaq, and Surah An-Nas once each after every prayer."
+                    },
+                    {
+                        title: "Special Supplication after Fajr & Maghrib (10x)",
+                        arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+                        transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu, yuḥyī wa yumīt, wa huwa 'alā kulli shay'in qadīr.",
+                        translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob. Er gibt Leben und lässt sterben, und Er hat Macht über alle Dinge.",
+                        translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise. He gives life and causes death, and He is over all things competent."
                     }
                 ]
             }
@@ -596,4 +596,3 @@ export default function NamazPage() {
 }
 
     
-
