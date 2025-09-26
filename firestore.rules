@@ -1,46 +1,95 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Users can read public data on any user profile, but can only write to their own document.
-    // Subcollections have more specific rules below.
+    // Helper function to check if the requesting user is an admin.
+    function isAdmin() {
+      // Check if the user is authenticated and if their user document has isAdmin set to true.
+      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // --- GLOBAL & ADMIN ACCESS ---
+    // By default, deny all reads and writes unless explicitly allowed by other rules.
+    // Admins, however, are granted full read/write access to everything.
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+
+    // --- PUBLIC-READABLE COLLECTIONS ---
+    // These collections can be read by anyone, including unauthenticated users.
+    // Writing is restricted to admins (covered by the global admin rule).
+    match /ads/{adId} {
+      allow read: if true;
+    }
+    match /blogPosts/{postId} {
+      // Only published posts are public. Admins can read all.
+      allow read: if resource.data.isPublished == true || isAdmin();
+    }
+    match /dailyContent/{type}/{itemId} {
+        allow read: if true;
+    }
+    match /siteContent/{docId} {
+      allow read: if true;
+    }
+    match /subscriptionPlans/{planId} {
+        allow read: if true;
+    }
+     match /hatimGroups/{groupId} {
+        allow read: if true;
+        allow write: if request.auth != null; // Allow any logged-in user to update (e.g., take a Juz).
+    }
+
+    // --- SPECIAL-CASE COLLECTIONS ---
+    match /contactSubmissions/{submissionId} {
+        allow create: if true; // Anyone can send a message.
+        // Read, update, delete are handled by the global admin rule.
+    }
+     match /ambassadorApplications/{appId} {
+        allow create: if request.auth != null; // Only logged-in users can apply.
+        // Read, update are handled by the global admin rule.
+    }
+     match /config/{docId} {
+        // Read is handled by the global admin rule.
+        allow read: if isAdmin();
+    }
+
+    // --- USER-SPECIFIC DATA ---
+    // Rules for the 'users' collection and its subcollections.
     match /users/{userId} {
+      // Anyone can read a user's public profile (displayName, etc.).
       allow read: if true;
-      allow write: if request.auth.uid == userId;
+      // Any authenticated user can create their own user document upon sign-up.
+      allow create: if request.auth != null;
+      // A user can only update their own document. Admins can also update it.
+      allow update: if request.auth.uid == userId || isAdmin();
     }
 
-    // Only the owner of the subcollection can read/write their own documents.
-    // This protects private user data like favorites, diary, usage stats, and configs.
-    match /users/{userId}/{subcollection}/{docId} {
-       allow read, write: if request.auth.uid == userId;
+    // Users can only read and write to their own subcollections.
+    match /users/{userId}/favorites/{favoriteId} {
+      allow read, write: if request.auth.uid == userId;
     }
-
-    // Allow public read for ads, but no public write.
-    match /ads/{document=**} {
-      allow read: if true;
-      allow write: if false; // Should be managed by admins only, handled by backend logic/admin SDK
+    match /users/{userId}/diaryEntries/{entryId} {
+      allow read, write: if request.auth.uid == userId;
     }
-    
-    // Only admins can write to these collections. Reading is public.
-    match /{collection}/{doc=**} {
-      allow read: if true;
-      allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    match /users/{userId}/usage/{docId} {
+      allow read, write: if request.auth.uid == userId;
     }
-
-    // Allow anyone to submit to contactSubmissions (contact form)
-    match /contactSubmissions/{document=**} {
-        allow create: if true;
-        allow read, update, delete: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    match /users/{userId}/config/{docId} {
+        allow read, write: if request.auth.uid == userId;
     }
-
-    // Allow users to create and manage their own hatim group participation.
-    match /hatimGroups/{groupId} {
-        allow read, create: if request.auth != null;
-        allow update: if request.auth != null; // Further logic inside app to ensure user can only take/release their own Juz
+    match /users/{userId}/private/{docId} {
+        allow read, write: if request.auth.uid == userId;
     }
-     match /ambassadorApplications/{document=**} {
-        allow create: if request.auth != null;
-        allow read, update, delete: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+     match /users/{userId}/admin/{docId} {
+        allow read, write: if request.auth.uid == userId && isAdmin();
+    }
+    match /users/{userId}/subscriptions/{subId} {
+        allow read: if request.auth.uid == userId;
+        // Write access for subscriptions is admin-only (covered by global rule).
+    }
+    match /users/{userId}/subscriptionsByTopic/{topic} {
+        allow read, write, delete: if request.auth.uid == userId;
     }
   }
 }
