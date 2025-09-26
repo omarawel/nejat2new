@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -236,6 +237,13 @@ const content = {
                         transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli shay'in qadīr. Allāhumma lā māni'a limā a'tayt, wa lā mu'ṭiya limā mana't, wa lā yanfa'u dhal-jaddi minkal-jadd.",
                         translation_de: "Es gibt keine Gottheit außer Allah allein, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gebührt alles Lob, und Er hat Macht über alle Dinge. O Allah, niemand kann zurückhalten, was Du gibst, und niemand kann geben, was Du zurückhältst. Und der Reichtum nützt dem Reichen nichts gegen Dich.",
                         translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise, and He is over all things competent. O Allah, none can withhold what You give, and none can give what You withhold. And the might of the mighty person cannot benefit him against You."
+                    },
+                     {
+                        title: "Weiteres Bittgebet",
+                        arabic: "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ، وَلاَ نَعْبُدُ إِلاَّ إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لاَ إِلَهَ إِلاَّ اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ",
+                        transliteration: "Lā ilāha illallāh, waḥdahu lā sharīka lahu, lahul-mulku wa lahul-ḥamdu, wa huwa 'alā kulli shay'in qadīr. Lā ḥawla wa lā quwwata illā billāh, lā ilāha illallāh, wa lā na'budu illā iyyāh, lahun-ni'matu wa lahul-faḍlu wa lahuth-thanā'ul-ḥasan, lā ilāha illallāh, mukhliṣīna lahud-dīna wa law karihal-kāfirūn.",
+                        translation_de: "Es gibt keinen Gott außer Allah, dem Einzigen, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gehört der Lobpreis, und Er hat Macht über alle Dinge. Es gibt keine Macht und keine Stärke außer bei Allah. Es gibt keinen Gott außer Allah, und wir beten niemanden außer Ihn an. Ihm gehört die Gnade, Ihm gehört die Huld und Ihm gehört der schöne Lobpreis. Es gibt keinen Gott außer Allah, wir sind Ihm gegenüber aufrichtig im Glauben, auch wenn es den Ungläubigen zuwider ist.",
+                        translation_en: "There is no god but Allah, the One, He has no partner. His is the dominion and His is the praise, and He has power over all things. There is no power and no strength except with Allah. There is no god but Allah, and we worship none but Him. To Him belongs the grace, to Him belongs the bounty, and to Him belongs the beautiful praise. There is no god but Allah, we are sincere to Him in faith, even if the disbelievers dislike it."
                     },
                     {
                         title: "Tasbih von Fatima (33x / 33x / 34x)",
@@ -504,6 +512,13 @@ const content = {
                         translation_en: "There is no deity but Allah alone, He has no partner. His is the dominion and His is all praise, and He is over all things competent. O Allah, none can withhold what You give, and none can give what You withhold. And the might of the mighty person cannot benefit him against You."
                     },
                     {
+                        title: "Another Supplication",
+                        arabic: "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ، وَلاَ نَعْبُدُ إِلاَّ إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لاَ إِلَهَ إِلاَّ اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ",
+                        transliteration: "Lā ilāha illallāh, waḥdahu lā sharīka lahu, lahul-mulku wa lahul-ḥamdu, wa huwa 'alā kulli shay'in qadīr. Lā ḥawla wa lā quwwata illā billāh, lā ilāha illallāh, wa lā na'budu illā iyyāh, lahun-ni'matu wa lahul-faḍlu wa lahuth-thanā'ul-ḥasan, lā ilāha illallāh, mukhliṣīna lahud-dīna wa law karihal-kāfirūn.",
+                        translation_de: "Es gibt keinen Gott außer Allah, dem Einzigen, Er hat keinen Partner. Ihm gehört die Herrschaft und Ihm gehört der Lobpreis, und Er hat Macht über alle Dinge. Es gibt keine Macht und keine Stärke außer bei Allah. Es gibt keinen Gott außer Allah, und wir beten niemanden außer Ihn an. Ihm gehört die Gnade, Ihm gehört die Huld und Ihm gehört der schöne Lobpreis. Es gibt keinen Gott außer Allah, wir sind Ihm gegenüber aufrichtig im Glauben, auch wenn es den Ungläubigen zuwider ist.",
+                        translation_en: "There is no god but Allah, the One, He has no partner. His is the dominion and His is the praise, and He has power over all things. There is no power and no strength except with Allah. There is no god but Allah, and we worship none but Him. To Him belongs the grace, to Him belongs the bounty, and to Him belongs the beautiful praise. There is no god but Allah, we are sincere to Him in faith, even if the disbelievers dislike it."
+                    },
+                    {
                         title: "Tasbih of Fatima (33x / 33x / 34x)",
                         arabic: "سُبْحَانَ اللهِ\nالْحَمْدُ لِلَّهِ\nاللهُ أَكْبَرُ",
                         transliteration: "Subḥānallāh (33x)\nAlḥamdulillāh (33x)\nAllāhu Akbar (33x or 34x)",
@@ -617,3 +632,4 @@ export default function NamazPage() {
     </div>
   );
 }
+
