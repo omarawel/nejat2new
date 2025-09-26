@@ -1,87 +1,60 @@
-{
-  "rules": {
-    // By default, deny all reads and writes
-    ".read": false,
-    ".write": false,
 
-    // Allow public read access to collections that need to be visible to all users
-    "ads": {
-      ".read": true,
-      ".write": "request.auth != null && request.auth.uid != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
-    },
-    "blogPosts": {
-      ".read": true,
-      ".write": "request.auth != null && request.auth.uid != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
-    },
-    "dailyContent": {
-      ".read": true,
-      ".write": "request.auth != null && request.auth.uid != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
-    },
-    "siteContent": {
-       ".read": true,
-       ".write": "request.auth != null && request.auth.uid != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
-    },
-     "subscriptionPlans": {
-       ".read": true,
-       ".write": "request.auth != null && request.auth.uid != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
-    },
-     "hatimGroups": {
-        ".read": true,
-        ".write": "request.auth != null && request.auth.uid != null"
-     },
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
 
-    // Secure the users collection
-    "users": {
-      // Any authenticated user can read public user profiles
-      "$uid": {
-        ".read": "request.auth != null",
-        // A user can create their own document, or an admin can write to any user document
-        ".write": "request.auth.uid == $uid || (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true)",
-        
-        // Secure subcollections
-        "favorites": {
-            ".read": "request.auth.uid == $uid",
-            ".write": "request.auth.uid == $uid"
-        },
-        "diaryEntries": {
-            ".read": "request.auth.uid == $uid",
-            ".write": "request.auth.uid == $uid"
-        },
-         "usage": {
-            ".read": "request.auth.uid == $uid",
-            ".write": "request.auth.uid == $uid"
-        },
-        "subscriptions": {
-            ".read": "request.auth.uid == $uid",
-            ".write": "request.auth.uid == $uid" // Let webhooks/server-side logic handle writes
-        },
-         "private": {
-             ".read": "request.auth.uid == $uid || (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true)",
-             ".write": "request.auth.uid == $uid || (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true)"
-        },
-        "config": {
-             ".read": "request.auth.uid == $uid",
-             ".write": "request.auth.uid == $uid"
-        },
-        "admin": {
-             ".read": "get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true",
-             ".write": "get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
-        }
+    // Publicly readable collections needed for the app to function for guests.
+    match /ads/{adId} {
+      allow read: if true;
+      allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+    match /blogPosts/{postId} {
+        allow read: if true;
+        allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+    match /dailyContent/{type}/{itemId} {
+        allow read: if true;
+        allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+    match /hatimGroups/{groupId} {
+        allow read: if true;
+        allow write: if request.auth != null; // Allow logged-in users to update
+    }
+     match /subscriptionPlans/{planId} {
+        allow read: if true;
+        allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+    match /siteContent/{docId} {
+        allow read: if true;
+        allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+     match /config/{docId} {
+        allow read: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+        allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+
+    // User-specific data
+    match /users/{userId} {
+      // Public user profile data
+      allow read: if true;
+      // Allow users to create their own profile doc
+      allow create: if request.auth != null && request.auth.uid == userId;
+       // Allow admins to update any user profile (e.g. isAmbassador flag)
+      allow update: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+      
+      // User's private subcollections
+      match /{subcollection}/{docId} {
+        allow read, write, delete: if request.auth != null && request.auth.uid == userId;
       }
-    },
+       match /private/{subcollection}/{docId} {
+        allow read, write, delete: if request.auth != null && request.auth.uid == userId;
+      }
+    }
     
-     // Rules for other collections
-    "contactSubmissions": {
-        ".write": true, // Allow anyone to write (submit the form)
-        ".read": "request.auth != null && request.auth.uid != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true" // Only admins can read
-    },
-    "ambassadorApplications": {
-         ".write": "request.auth != null && request.auth.uid != null", // Only authenticated users can apply
-         ".read": "request.auth != null && request.auth.uid != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true" // Only admins can read
-    },
-     "config": {
-       ".read": true, // API keys are read by server-side functions, not client
-       ".write": "request.auth != null && request.auth.uid != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true"
+    // Default deny all other access
+    match /{path=**} {
+      allow read, write: if false;
     }
   }
 }
