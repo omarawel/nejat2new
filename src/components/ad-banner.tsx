@@ -37,66 +37,69 @@ const transformDropboxUrl = (url?: string): string => {
 export function AdBanner({ slotId, className }: AdBannerProps) {
   const [user, loadingAuth] = useAuthState(auth);
   const [ad, setAd] = useState<Ad | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [shouldShowAd, setShouldShowAd] = useState(false);
+  const [loadingAd, setLoadingAd] = useState(true);
+  const [isAdFree, setIsAdFree] = useState(false);
 
   useEffect(() => {
-    let unsubscribe: (() => void) | undefined;
+    if (loadingAuth) {
+      return; // Wait until Firebase auth state is resolved
+    }
 
-    const checkAndFetch = async () => {
-      // Step 1: Default to showing ads unless a condition to hide is met.
-      let show = true;
-
-      // Step 2: If user is logged in, check for exceptions (Admin or Pro/Patron).
+    const checkSubscriptionAndFetchAd = async () => {
+      let userIsAdFree = false;
       if (user) {
-        const [userIsAdmin, subscription] = await Promise.all([
-          isAdmin(user.uid),
-          getUserSubscription(user.uid)
-        ]);
+        try {
+          const [userIsAdmin, subscription] = await Promise.all([
+            isAdmin(user.uid),
+            getUserSubscription(user.uid)
+          ]);
 
-        if (userIsAdmin) {
-          show = false;
-        }
-
-        if (subscription?.status === 'active' && (subscription.planId === 'pro' || subscription.planId === 'patron')) {
-          show = false;
+          if (userIsAdmin || (subscription?.status === 'active' && (subscription.planId === 'pro' || subscription.planId === 'patron'))) {
+            userIsAdFree = true;
+          }
+        } catch (error) {
+          console.error("Error checking user status for ads:", error);
         }
       }
+      
+      setIsAdFree(userIsAdFree);
 
-      setShouldShowAd(show);
-
-      // Step 3: If we should show an ad, fetch it. Otherwise, stop loading.
-      if (show) {
-        unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
-          setAd(fetchedAd);
-          setLoading(false);
-        });
+      if (userIsAdFree) {
+        setLoadingAd(false);
+        setAd(null);
+        return () => {}; // No listener needed
       } else {
-        setLoading(false);
-        setAd(null); // Ensure no ad is stored if it shouldn't be shown
+        setLoadingAd(true);
+        const unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
+          setAd(fetchedAd);
+          setLoadingAd(false);
+        });
+        return unsubscribe; // Return cleanup function
       }
     };
 
-    // Only run after the initial auth state is resolved.
-    if (!loadingAuth) {
-      checkAndFetch();
-    }
+    const unsubscribePromise = checkSubscriptionAndFetchAd();
 
-    // Cleanup function for the listener
     return () => {
-      if (unsubscribe) {
-        unsubscribe();
-      }
+      // Cleanup the subscription when the component unmounts or dependencies change
+      unsubscribePromise.then(unsubscribe => {
+        if (unsubscribe) {
+          unsubscribe();
+        }
+      });
     };
   }, [slotId, user, loadingAuth]);
 
-
-  if (loadingAuth || loading) {
-      return <Skeleton className="w-full h-28" />;
+  if (loadingAuth || loadingAd) {
+    // Show skeleton only if we haven't determined the user is ad-free
+    if (!isAdFree) {
+       return <Skeleton className="w-full h-28" />;
+    }
+    return null;
   }
 
-  if (!shouldShowAd || !ad) {
-      return null;
+  if (isAdFree || !ad) {
+    return null;
   }
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;
