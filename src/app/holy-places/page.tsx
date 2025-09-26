@@ -32,8 +32,16 @@ const content = {
             text: 'Die heiligste Moschee im Islam, die die Kaaba umgibt. Ein Gebet in dieser Moschee wird um das Hunderttausendfache mehr belohnt als anderswo. Sie ist das Ziel der jährlichen Pilgerfahrt (Haddsch).'
           },
           {
-            title: 'Safa und Marwa',
-            text: 'Zwei kleine Hügel in der Nähe der Kaaba. Das Ritual des Sa\'i, das siebenmalige Gehen zwischen ihnen, erinnert an Hajars verzweifelte Suche nach Wasser für ihren Sohn Ismail. Es ist ein wesentlicher Bestandteil von Haddsch und Umrah.'
+            title: 'Safa und Marwa & die Geschichte von Hajar',
+            text: 'Zwei kleine Hügel in der Nähe der Kaaba. Das Ritual des Sa\'i, das siebenmalige Gehen zwischen ihnen, erinnert an Hajars verzweifelte Suche nach Wasser für ihren Sohn Ismail. Als sie mit ihrem kleinen Sohn Ismail allein in der Wüste von Mekka war und ihre Wasservorräte zur Neige gingen, rannte sie in ihrer Verzweiflung siebenmal zwischen den Hügeln Safa und Marwa hin und her. Ihre Anstrengung und ihr unerschütterliches Vertrauen in Allah wurden belohnt, als der Engel Dschibril die Quelle Zamzam unter den Füßen des kleinen Ismail entspringen ließ.'
+          },
+          {
+            title: 'Das Opfer von Ibrahim (عليه السلام)',
+            text: 'Das Opferfest (Eid al-Adha) und das Ritual in Mina während des Haddsch gedenken der ultimativen Prüfung von Prophet Ibrahim (عليه السلام). Allah befahl ihm im Traum, seinen geliebten Sohn Ismail zu opfern. Beide, Vater und Sohn, unterwarfen sich willig dem Befehl Allahs. Als Ibrahim im Begriff war, die Tat auszuführen, rief Allah ihn an und ersetzte Ismail durch einen Widder. Diese Geschichte ist das größte Beispiel für Hingabe und Vertrauen.'
+          },
+          {
+            title: 'Die Abschiedspilgerfahrt des Propheten Muhammad (ﷺ)',
+            text: 'Im letzten Jahr seines Lebens vollzog der Prophet (ﷺ) seinen einzigen Haddsch. Auf dem Berg Arafat bei Mekka hielt er seine berühmte Abschiedspredigt vor Zehntausenden von Muslimen. Er vervollkommnete die Rituale und hinterließ seiner Ummah ein zeitloses Vermächtnis der Einheit, Gerechtigkeit und der Vollendung der Religion.'
           },
         ]
       },
@@ -77,24 +85,6 @@ const content = {
           }
         ]
       },
-      {
-        icon: Star,
-        name: 'Geschichten rund um Haddsch und Umrah',
-        points: [
-            {
-                title: 'Die Abschiedspilgerfahrt des Propheten Muhammad (ﷺ)',
-                text: 'Im letzten Jahr seines Lebens vollzog der Prophet (ﷺ) seinen einzigen Haddsch, der als Abschiedspilgerfahrt bekannt ist. Auf dem Berg Arafat hielt er seine berühmte Abschiedspredigt vor Zehntausenden von Muslimen. Er vervollkommnete die Rituale und hinterließ seiner Ummah ein zeitloses Vermächtnis der Einheit, Gerechtigkeit und der Vollendung der Religion.'
-            },
-            {
-                title: 'Hajars Suche nach Wasser',
-                text: 'Die Grundlage des Sa\'i-Rituals ist die Geschichte von Hajar, der Frau von Ibrahim (عليه السلام). Als sie mit ihrem kleinen Sohn Ismail allein in der Wüste von Mekka war und ihre Wasservorräte zur Neige gingen, rannte sie in ihrer Verzweiflung siebenmal zwischen den Hügeln Safa und Marwa hin und her. Ihre Anstrengung und ihr unerschütterliches Vertrauen in Allah wurden belohnt, als der Engel Dschibril die Quelle Zamzam unter den Füßen des kleinen Ismail entspringen ließ.'
-            },
-            {
-                title: 'Das Opfer von Ibrahim (عليه السلام)',
-                text: 'Das Opferfest (Eid al-Adha) gedenkt der ultimativen Prüfung von Prophet Ibrahim (عليه السلام). Allah befahl ihm im Traum, seinen geliebten Sohn Ismail zu opfern. Beide, Vater und Sohn, unterwarfen sich willig dem Befehl Allahs. Als Ibrahim im Begriff war, die Tat auszuführen, rief Allah ihn an und ersetzte Ismail durch einen Widder. Diese Geschichte ist das größte Beispiel für Hingabe und Vertrauen und bildet die Grundlage für das Opferritual während des Haddsch.'
-            }
-        ]
-      }
     ]
   },
   en: {
@@ -115,9 +105,17 @@ const content = {
             text: 'The most sacred mosque in Islam, surrounding the Kaaba. A prayer in this mosque is rewarded one hundred thousand times more than elsewhere. It is the destination of the annual pilgrimage (Hajj).'
           },
           {
-            title: 'Safa and Marwa',
-            text: 'Two small hills near the Kaaba. The ritual of Sa\'i, walking between them seven times, commemorates Hajar\'s desperate search for water for her son Ismail. It is an essential part of Hajj and Umrah.'
+            title: 'Safa and Marwa & The Story of Hajar',
+            text: 'Two small hills near the Kaaba. The ritual of Sa\'i, walking between them seven times, commemorates Hajar\'s desperate search for water for her son Ismail. When she was alone in the desert of Mecca with her infant son Ismail and their water supplies ran out, she ran in desperation between the hills of Safa and Marwa seven times. Her effort and unwavering trust in Allah were rewarded when the angel Jibril caused the spring of Zamzam to gush forth from beneath the feet of little Ismail.'
           },
+          {
+            title: 'The Sacrifice of Ibrahim (peace be upon him)',
+            text: 'The Festival of Sacrifice (Eid al-Adha) and the ritual in Mina during Hajj commemorate the ultimate test of Prophet Ibrahim (peace be upon him). Allah commanded him in a dream to sacrifice his beloved son, Ismail. Both father and son willingly submitted to Allah\'s command. As Ibrahim was about to perform the act, Allah called out to him and replaced Ismail with a ram. This story is the greatest example of devotion and trust.'
+          },
+          {
+            title: 'The Farewell Pilgrimage of the Prophet Muhammad (ﷺ)',
+            text: 'In the final year of his life, the Prophet (ﷺ) performed his only Hajj. On Mount Arafat near Mecca, he delivered his famous Farewell Sermon to tens of thousands of Muslims. He perfected the rituals and left his Ummah a timeless legacy of unity, justice, and the completion of the religion.'
+          }
         ]
       },
       {
@@ -160,24 +158,6 @@ const content = {
           }
         ]
       },
-       {
-        icon: Star,
-        name: 'Stories of Hajj & Umrah',
-        points: [
-            {
-                title: 'The Farewell Pilgrimage of the Prophet Muhammad (ﷺ)',
-                text: 'In the final year of his life, the Prophet (ﷺ) performed his only Hajj, which became known as the Farewell Pilgrimage. On Mount Arafat, he delivered his famous Farewell Sermon to tens of thousands of Muslims. He perfected the rituals and left his Ummah a timeless legacy of unity, justice, and the completion of the religion.'
-            },
-            {
-                title: 'Hajar\'s Search for Water',
-                text: 'The basis of the Sa\'i ritual is the story of Hajar, the wife of Ibrahim (peace be upon him). When she was alone in the desert of Mecca with her infant son Ismail and their water supplies ran out, she ran in desperation between the hills of Safa and Marwa seven times. Her effort and unwavering trust in Allah were rewarded when the angel Jibril caused the spring of Zamzam to gush forth from beneath the feet of little Ismail.'
-            },
-            {
-                title: 'The Sacrifice of Ibrahim (peace be upon him)',
-                text: 'The Festival of Sacrifice (Eid al-Adha) commemorates the ultimate test of Prophet Ibrahim (peace be upon him). Allah commanded him in a dream to sacrifice his beloved son, Ismail. Both father and son willingly submitted to Allah\'s command. As Ibrahim was about to perform the act, Allah called out to him and replaced Ismail with a ram. This story is the greatest example of devotion and trust, and forms the basis for the sacrifice ritual during Hajj.'
-            }
-        ]
-      }
     ]
   }
 };
