@@ -8,7 +8,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { useLanguage } from '@/components/language-provider';
-import { ArrowLeft, BookHeart, Landmark } from 'lucide-react';
+import { ArrowLeft, BookHeart, Landmark, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -76,6 +76,24 @@ const content = {
             text: 'Nachdem Jerusalem fast 90 Jahre lang von den Kreuzfahrern besetzt war, wurde die Stadt 1187 n. Chr. von dem großen kurdischen Sultan Salahuddin al-Ayyubi befreit. Er reinigte die Al-Aqsa-Moschee von den Symbolen der Kreuzfahrer und stellte ihre heilige Funktion wieder her. Er installierte auch eine kunstvolle Kanzel (Minbar), die zu einem Symbol der islamischen Rückeroberung und Einheit wurde.'
           }
         ]
+      },
+      {
+        icon: Star,
+        name: 'Geschichten rund um Haddsch und Umrah',
+        points: [
+            {
+                title: 'Die Abschiedspilgerfahrt des Propheten Muhammad (ﷺ)',
+                text: 'Im letzten Jahr seines Lebens vollzog der Prophet (ﷺ) seinen einzigen Haddsch, der als Abschiedspilgerfahrt bekannt ist. Auf dem Berg Arafat hielt er seine berühmte Abschiedspredigt vor Zehntausenden von Muslimen. Er vervollkommnete die Rituale und hinterließ seiner Ummah ein zeitloses Vermächtnis der Einheit, Gerechtigkeit und der Vollendung der Religion.'
+            },
+            {
+                title: 'Hajars Suche nach Wasser',
+                text: 'Die Grundlage des Sa\'i-Rituals ist die Geschichte von Hajar, der Frau von Ibrahim (عليه السلام). Als sie mit ihrem kleinen Sohn Ismail allein in der Wüste von Mekka war und ihre Wasservorräte zur Neige gingen, rannte sie in ihrer Verzweiflung siebenmal zwischen den Hügeln Safa und Marwa hin und her. Ihre Anstrengung und ihr unerschütterliches Vertrauen in Allah wurden belohnt, als der Engel Dschibril die Quelle Zamzam unter den Füßen des kleinen Ismail entspringen ließ.'
+            },
+            {
+                title: 'Das Opfer von Ibrahim (عليه السلام)',
+                text: 'Das Opferfest (Eid al-Adha) gedenkt der ultimativen Prüfung von Prophet Ibrahim (عليه السلام). Allah befahl ihm im Traum, seinen geliebten Sohn Ismail zu opfern. Beide, Vater und Sohn, unterwarfen sich willig dem Befehl Allahs. Als Ibrahim im Begriff war, die Tat auszuführen, rief Allah ihn an und ersetzte Ismail durch einen Widder. Diese Geschichte ist das größte Beispiel für Hingabe und Vertrauen und bildet die Grundlage für das Opferritual während des Haddsch.'
+            }
+        ]
       }
     ]
   },
@@ -140,6 +158,24 @@ const content = {
             title: 'The Liberation by Salahuddin al-Ayyubi',
             text: "After being occupied by the Crusaders for nearly 90 years, Jerusalem was liberated in 1187 CE by the great Kurdish Sultan, Salahuddin al-Ayyubi. He purified the Al-Aqsa Mosque from the symbols of the Crusaders and restored its sacred function. He also installed an ornate pulpit (Minbar), which became a symbol of the Islamic reconquest and unity."
           }
+        ]
+      },
+       {
+        icon: Star,
+        name: 'Stories of Hajj & Umrah',
+        points: [
+            {
+                title: 'The Farewell Pilgrimage of the Prophet Muhammad (ﷺ)',
+                text: 'In the final year of his life, the Prophet (ﷺ) performed his only Hajj, which became known as the Farewell Pilgrimage. On Mount Arafat, he delivered his famous Farewell Sermon to tens of thousands of Muslims. He perfected the rituals and left his Ummah a timeless legacy of unity, justice, and the completion of the religion.'
+            },
+            {
+                title: 'Hajar\'s Search for Water',
+                text: 'The basis of the Sa\'i ritual is the story of Hajar, the wife of Ibrahim (peace be upon him). When she was alone in the desert of Mecca with her infant son Ismail and their water supplies ran out, she ran in desperation between the hills of Safa and Marwa seven times. Her effort and unwavering trust in Allah were rewarded when the angel Jibril caused the spring of Zamzam to gush forth from beneath the feet of little Ismail.'
+            },
+            {
+                title: 'The Sacrifice of Ibrahim (peace be upon him)',
+                text: 'The Festival of Sacrifice (Eid al-Adha) commemorates the ultimate test of Prophet Ibrahim (peace be upon him). Allah commanded him in a dream to sacrifice his beloved son, Ismail. Both father and son willingly submitted to Allah\'s command. As Ibrahim was about to perform the act, Allah called out to him and replaced Ismail with a ram. This story is the greatest example of devotion and trust, and forms the basis for the sacrifice ritual during Hajj.'
+            }
         ]
       }
     ]
