@@ -65,6 +65,7 @@ export const allTools = [
     { key: "diary", icon: "📔", de: "Tagebuch", en: "Diary", href: "/diary"},
     { key: "ambassador", icon: "🤝", de: "Ambassador", en: "Ambassador", href: "/ambassador" },
     { key: "namaz", icon: "🧎‍♂️", de: "Gebet", en: "Prayer", href: "/namaz" },
+    { key: "islamic_dynasties", icon: "🏰", de: "Dynastien", en: "Dynasties", href: "/islamic-dynasties" },
 ];
 
     

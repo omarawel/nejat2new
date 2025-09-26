@@ -1,0 +1,114 @@
+"use client"
+
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Users, Castle, BookCopy, Shield } from 'lucide-react';
+import { useLanguage } from '@/components/language-provider';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
+const content = {
+    de: {
+        pageTitle: "Die Ummah & Große Dynastien",
+        pageDescription: "Eine Reise durch die Geschichte der islamischen Gemeinschaft und ihrer einflussreichsten Reiche.",
+        backToFeatures: "Zurück zu den Funktionen",
+        sections: [
+            {
+                icon: Users,
+                title: "Die Ummah: Eine globale Nation",
+                content: "Der Begriff 'Ummah' bezeichnet die weltweite Gemeinschaft der Muslime, die durch den gemeinsamen Glauben an Allah und Seinen Propheten Muhammad (ﷺ) verbunden ist. Sie überschreitet nationale, ethnische und kulturelle Grenzen und basiert auf den Prinzipien der Brüderlichkeit, Solidarität und gegenseitigen Unterstützung. Die Ummah ist wie ein einziger Körper: Wenn ein Teil leidet, spürt der ganze Körper den Schmerz."
+            },
+            {
+                icon: Castle,
+                title: "Das Kalifat der Umayyaden (661-750 n. Chr.)",
+                content: "Nach den Rechtschaffenen Kalifen gründeten die Umayyaden das erste erbliche Kalifat mit ihrer Hauptstadt in Damaskus. Unter ihrer Herrschaft erlebte die islamische Welt eine massive Expansion von Spanien im Westen bis nach Indien im Osten. Sie etablierten eine arabische Verwaltung und prägten die ersten islamischen Münzen. Berühmte Bauten wie der Felsendom in Jerusalem und die Umayyaden-Moschee in Damaskus stammen aus ihrer Zeit."
+            },
+            {
+                icon: BookCopy,
+                title: "Das Kalifat der Abbasiden (750-1258 n. Chr.)",
+                content: "Die Abbasiden stürzten die Umayyaden und verlegten die Hauptstadt nach Bagdad, die schnell zum Zentrum von Wissenschaft, Kultur und Kunst wurde. Das 'Goldene Zeitalter des Islam' erreichte unter den Abbasiden seinen Höhepunkt. Das 'Haus der Weisheit' (Bayt al-Hikmah) in Bagdad zog Gelehrte aus der ganzen Welt an, die Werke aus dem Griechischen, Persischen und Indischen ins Arabische übersetzten und enorme Fortschritte in Mathematik, Astronomie, Medizin und Philosophie machten."
+            },
+            {
+                icon: Shield,
+                title: "Das Ayyubiden-Sultanat (1171-1260 n. Chr.)",
+                content: "Gegründet von dem legendären kurdischen Sultan Salahuddin al-Ayyubi (Saladin), vereinte das Ayyubiden-Reich Ägypten, Syrien und Teile des Jemen und des Hedschas. Salahuddins größter Triumph war die Rückeroberung Jerusalems von den Kreuzfahrern im Jahr 1187 nach der Schlacht von Hattin. Er war nicht nur ein brillanter Militärstratege, sondern auch bekannt für seine Gerechtigkeit, seinen edlen Charakter und seine ritterliche Behandlung seiner Feinde."
+            },
+            {
+                icon: Castle,
+                title: "Das Osmanische Reich (1299-1922 n. Chr.)",
+                content: "Als eines der längsten und mächtigsten Reiche der Geschichte erstreckte sich das Osmanische Reich über drei Kontinente. Nach der Eroberung Konstantinopels im Jahr 1453 durch Sultan Mehmed II. wurde Istanbul zur Hauptstadt. Die Osmanen waren große Förderer von Kunst und Architektur, was sich in Meisterwerken wie der Blauen Moschee und dem Topkapi-Palast zeigt. An der Spitze des Reiches stand der Sultan, der auch den Titel des Kalifen trug und als Führer der sunnitischen Muslime galt."
+            }
+        ]
+    },
+    en: {
+        pageTitle: "The Ummah & Great Dynasties",
+        pageDescription: "A journey through the history of the Islamic community and its most influential empires.",
+        backToFeatures: "Back to Features",
+        sections: [
+            {
+                icon: Users,
+                title: "The Ummah: A Global Nation",
+                content: "The term 'Ummah' refers to the worldwide community of Muslims, bound together by the common faith in Allah and His Prophet Muhammad (ﷺ). It transcends national, ethnic, and cultural borders, based on the principles of brotherhood, solidarity, and mutual support. The Ummah is like a single body: if one part suffers, the whole body feels the pain."
+            },
+            {
+                icon: Castle,
+                title: "The Umayyad Caliphate (661-750 AD)",
+                content: "Following the Rightly-Guided Caliphs, the Umayyads established the first hereditary caliphate with its capital in Damascus. Under their rule, the Islamic world saw massive expansion from Spain in the west to India in the east. They established an Arab administration and minted the first Islamic coins. Famous structures like the Dome of the Rock in Jerusalem and the Umayyad Mosque in Damascus date from their time."
+            },
+            {
+                icon: BookCopy,
+                title: "The Abbasid Caliphate (750-1258 AD)",
+                content: "The Abbasids overthrew the Umayyads and moved the capital to Baghdad, which quickly became a center of science, culture, and art. The 'Golden Age of Islam' reached its zenith under the Abbasids. The 'House of Wisdom' (Bayt al-Hikmah) in Baghdad attracted scholars from all over the world who translated works from Greek, Persian, and Indian into Arabic, making enormous advances in mathematics, astronomy, medicine, and philosophy."
+            },
+            {
+                icon: Shield,
+                title: "The Ayyubid Sultanate (1171-1260 AD)",
+                content: "Founded by the legendary Kurdish Sultan Salahuddin al-Ayyubi (Saladin), the Ayyubid Empire united Egypt, Syria, and parts of Yemen and the Hejaz. Salahuddin's greatest triumph was the reconquest of Jerusalem from the Crusaders in 1187 after the Battle of Hattin. He was not only a brilliant military strategist but also known for his justice, noble character, and chivalrous treatment of his enemies."
+            },
+            {
+                icon: Castle,
+                title: "The Ottoman Empire (1299-1922 AD)",
+                content: "As one of the longest-lasting and most powerful empires in history, the Ottoman Empire spanned three continents. After the conquest of Constantinople in 1453 by Sultan Mehmed II, Istanbul became the capital. The Ottomans were great patrons of art and architecture, evident in masterpieces like the Blue Mosque and the Topkapi Palace. At the head of the empire was the Sultan, who also held the title of Caliph and was considered the leader of the Sunni Muslims."
+            }
+        ]
+    }
+}
+
+export default function IslamicDynastiesPage() {
+  const { language } = useLanguage();
+  const c = content[language] || content.de;
+  const router = useRouter();
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <Button asChild variant="ghost" className="mb-8">
+        <Link href="/">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            {c.backToFeatures}
+        </Link>
+      </Button>
+      <header className="text-center mb-12">
+        <h1 className="text-4xl font-bold tracking-tight text-primary">
+            {c.pageTitle}
+        </h1>
+        <p className="text-muted-foreground mt-2 text-lg max-w-3xl mx-auto">{c.pageDescription}</p>
+      </header>
+      
+      <div className="max-w-3xl mx-auto space-y-6">
+        {c.sections.map((section, index) => (
+            <Card key={index}>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-3">
+                        <section.icon className="h-7 w-7 text-primary" />
+                        {section.title}
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground">{section.content}</p>
+                </CardContent>
+            </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
