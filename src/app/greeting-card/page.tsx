@@ -23,11 +23,31 @@ import { useRouter } from 'next/navigation';
 
 
 const themes = {
-    'emerald': { bg: 'bg-emerald-800', text: 'text-white', border: 'border-emerald-600', pattern: 'bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-700 to-emerald-800' },
-    'sapphire': { bg: 'bg-blue-900', text: 'text-white', border: 'border-blue-700', pattern: 'bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-blue-800 to-blue-900' },
-    'gold': { bg: 'bg-yellow-500', text: 'text-yellow-950', border: 'border-yellow-400', pattern: 'bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-yellow-400 to-yellow-500' },
-    'rose': { bg: 'bg-rose-900', text: 'text-white', border: 'border-rose-700', pattern: 'bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-rose-800 to-rose-900' },
-    'night': { bg: 'bg-slate-900', text: 'text-white', border: 'border-slate-700', pattern: 'bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-gray-700 via-gray-900 to-black' },
+    emerald: {
+        bg: "bg-emerald-700",
+        text: "text-emerald-50",
+        pattern: "bg-gradient-to-br from-emerald-600 to-emerald-800",
+    },
+    sapphire: {
+        bg: "bg-blue-800",
+        text: "text-blue-50",
+        pattern: "bg-gradient-to-br from-blue-700 to-blue-900",
+    },
+    gold: {
+        bg: "bg-yellow-400",
+        text: "text-yellow-900",
+        pattern: "bg-gradient-to-br from-yellow-300 to-yellow-500",
+    },
+    rose: {
+        bg: "bg-rose-700",
+        text: "text-rose-50",
+        pattern: "bg-gradient-to-br from-rose-600 to-rose-800",
+    },
+    night: {
+        bg: "bg-gray-900",
+        text: "text-gray-100",
+        pattern: "bg-gradient-to-br from-gray-800 to-black",
+    },
 };
 
 type ThemeKey = keyof typeof themes;
@@ -171,7 +191,7 @@ export default function GreetingCardPage() {
     const message = customMessage || greetings[language as keyof typeof greetings][occasion];
     const selectedTheme = themes[theme];
 
-    const cardStyle = generatedImage ? { backgroundImage: `url(${generatedImage})` } : {};
+    const cardStyle = generatedImage ? { backgroundImage: `linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.8) 100%), url(${generatedImage})` } : {};
     const cardClasses = generatedImage
         ? 'bg-cover bg-center'
         : cn(selectedTheme.bg, selectedTheme.pattern);
@@ -277,17 +297,17 @@ export default function GreetingCardPage() {
                                 ref={cardRef}
                                 style={cardStyle}
                                 className={cn(
-                                    "aspect-[16/9] w-full rounded-lg p-8 flex flex-col justify-center items-center text-center shadow-lg relative overflow-hidden",
+                                    "aspect-[16/9] w-full rounded-lg p-8 flex flex-col justify-between text-center shadow-lg relative overflow-hidden",
                                     cardClasses
                                 )}
                             >
-                                {!generatedImage && <div className={cn("absolute inset-0 z-0", selectedTheme.pattern)}></div>}
+                                <p className={cn("text-2xl tracking-wide", selectedTheme.text)}>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
                                 
-                                <div className={cn("z-10 p-4 rounded-md", generatedImage ? "bg-black/50" : "")}>
-                                    <p className={cn("text-3xl font-quranic mb-4", selectedTheme.text)}>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
-                                    <p className={cn("text-xl leading-relaxed", selectedTheme.text)}>{message}</p>
-                                    {fromName && <p className={cn("mt-6 text-lg font-semibold", selectedTheme.text)}>{c.from} {fromName}</p>}
-                                </div>
+                                <p className={cn("text-xl leading-relaxed", selectedTheme.text)}>{message}</p>
+                                
+                                {fromName ? (
+                                    <p className={cn("text-lg font-semibold", selectedTheme.text)}>- {fromName}</p>
+                                ) : <div />}
                             </div>
                         </CardContent>
                     </Card>
