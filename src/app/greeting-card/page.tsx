@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Download, Wand2, ArrowLeft, Loader2 } from 'lucide-react';
+import { Download, Wand2, ArrowLeft, Loader2, Sparkles, AlertTriangle } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { toPng } from 'html-to-image';
 import { cn } from '@/lib/utils';
@@ -106,10 +106,10 @@ const content = {
 }
 
 const OccasionHeadings: Record<OccasionKey, string> = {
-    eid: 'EID MUBARAK!',
-    ramadan: 'RAMADAN MUBARAK!',
-    nikah: 'NIKAH MUBARAK!',
-    jumuah: 'JUMU\'AH MUBARAK!',
+    eid: 'Eid Mubarak',
+    ramadan: 'Ramadan Mubarak',
+    nikah: 'Nikah Mubarak',
+    jumuah: 'Jumu\'ah Mubarak',
 }
 
 const jumuahDua = {
@@ -245,7 +245,7 @@ export default function GreetingCardPage() {
                                 </Select>
                             </div>
                         </div>
-                        <div>
+                         <div>
                             <Label htmlFor="customMessage">{c.customMessage}</Label>
                             <Textarea
                                 id="customMessage"
@@ -265,7 +265,7 @@ export default function GreetingCardPage() {
                         </div>
                         
                         <div className="pt-4 border-t">
-                            <h3 className="text-lg font-semibold mb-2">{c.aiSectionTitle}</h3>
+                            <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Sparkles className="text-primary"/> {c.aiSectionTitle}</h3>
                             <div className="space-y-4">
                                 <div>
                                     <Label htmlFor="ai-prompt">{c.aiPromptLabel}</Label>
@@ -278,6 +278,7 @@ export default function GreetingCardPage() {
                                 </Button>
                                 {aiError && (
                                     <Alert variant="destructive">
+                                        <AlertTriangle className="h-4 w-4" />
                                         <AlertTitle>Error</AlertTitle>
                                         <AlertDescription>{c.aiError}</AlertDescription>
                                     </Alert>
@@ -295,28 +296,37 @@ export default function GreetingCardPage() {
                              <div
                                 ref={cardRef}
                                 className={cn(
-                                    "w-full rounded-lg p-6 flex flex-col justify-between text-center shadow-lg relative overflow-hidden min-h-[300px]",
-                                    themeClasses[theme]
+                                    "w-full rounded-lg p-6 flex flex-col justify-between text-center shadow-lg relative overflow-hidden min-h-[450px]",
+                                    generatedImage ? '' : themeClasses[theme]
                                 )}
+                                style={generatedImage ? { backgroundImage: `linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.3)), url(${generatedImage})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}
                             >
-                                <div className="absolute inset-0 p-3 opacity-20" style={{ backgroundImage: "url('https://www.transparenttextures.com/patterns/arabesque.png')"}}></div>
-
-                                <div className="z-10">
-                                    <p className="font-serif text-2xl mb-4">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
-                                    <h2 className="text-4xl font-bold tracking-wider mb-2">{heading}</h2>
+                                <div className="absolute inset-0 p-4 flex justify-between items-start">
+                                    <div className="h-12 w-12 border-l-2 border-t-2 border-white/50 rounded-tl-lg"></div>
+                                    <div className="h-12 w-12 border-r-2 border-t-2 border-white/50 rounded-tr-lg"></div>
+                                </div>
+                                <div className="absolute inset-0 p-4 flex justify-between items-end">
+                                    <div className="h-12 w-12 border-l-2 border-b-2 border-white/50 rounded-bl-lg"></div>
+                                    <div className="h-12 w-12 border-r-2 border-b-2 border-white/50 rounded-br-lg"></div>
                                 </div>
 
-                                <div className="z-10 flex-grow flex flex-col justify-center items-center gap-4 py-4 overflow-y-auto">
-                                    <p className="text-base max-w-xs">{message}</p>
-                                    {occasion === 'jumuah' && (
-                                        <div className="mt-2">
-                                            <p className="text-2xl leading-relaxed" style={{ fontFamily: "'Times New Roman', Times, serif"}}>{jumuahDua.arabic}</p>
-                                            <p className="text-xs mt-2">{language === 'de' ? jumuahDua.german : jumuahDua.english}</p>
-                                        </div>
-                                    )}
+
+                                <div className="z-10 flex-grow flex flex-col justify-center items-center gap-4 py-8">
+                                     <p className="font-serif text-2xl mb-4" style={{ fontFamily: "'Scheherazade New', serif" }}>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+                                     <h2 className="text-4xl font-bold tracking-wider mb-2" style={{ fontFamily: "'Cinzel', serif" }}>{heading}</h2>
+                                    <div className="h-px w-20 bg-current opacity-50 my-2"></div>
+                                    <div className="overflow-y-auto max-h-[200px] px-4 text-white/90">
+                                        <p className="text-base max-w-xs">{message}</p>
+                                        {occasion === 'jumuah' && !customMessage && (
+                                            <div className="mt-4">
+                                                <p className="text-lg leading-relaxed font-quranic">{jumuahDua.arabic}</p>
+                                                <p className="text-xs mt-2 opacity-80">{language === 'de' ? jumuahDua.german : jumuahDua.english}</p>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                                 <div className="z-10">
-                                    {fromName && <p className="text-lg font-semibold mt-4">- {fromName}</p>}
+                                    {fromName && <p className="text-lg font-semibold mt-4" style={{ fontFamily: "'Cinzel', serif" }}>- {fromName}</p>}
                                 </div>
                             </div>
                         </CardContent>
@@ -330,4 +340,3 @@ export default function GreetingCardPage() {
         </div>
     );
 }
-
