@@ -38,17 +38,18 @@ const transformDropboxUrl = (url?: string): string => {
 export function AdBanner({ slotId, className }: AdBannerProps) {
   const [user, loadingAuth] = useAuthState(auth);
   const [ad, setAd] = useState<Ad | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [showAd, setShowAd] = useState(false);
-  const pathname = usePathname(); // Get current path to re-fetch on navigation
+  const [shouldShowAd, setShouldShowAd] = useState<boolean | null>(null); // null: undecided, true: show, false: hide
+  const [isLoadingAd, setIsLoadingAd] = useState(true);
+  const pathname = usePathname();
 
   useEffect(() => {
-    const fetchAndDetermineAdVisibility = async () => {
-      setLoading(true);
-      setShowAd(false);
+    const checkAndFetchAd = async () => {
+      // 1. Wait for auth state to be resolved
+      if (loadingAuth) {
+        return;
+      }
 
-      if (loadingAuth) return; // Wait until auth state is resolved
-
+      // 2. Determine if the user should be ad-free
       let userIsAdFree = false;
       if (user) {
         try {
@@ -64,35 +65,39 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
         }
       }
 
+      // 3. Set the final decision on whether to show ads
       if (userIsAdFree) {
-        setLoading(false);
+        setShouldShowAd(false);
+        setIsLoadingAd(false);
         return;
       }
 
-      // If user is not ad-free, try to fetch an ad.
+      setShouldShowAd(true);
+
+      // 4. If ads should be shown, fetch one
       try {
         const fetchedAd = await getAdBySlot(slotId);
-        if (fetchedAd) {
-          setAd(fetchedAd);
-          setShowAd(true);
-        }
+        setAd(fetchedAd);
       } catch (error) {
-        console.error("Error in getAdBySlot:", error);
+        console.error(`Error fetching ad for slot ${slotId}:`, error);
+        setAd(null);
       } finally {
-        setLoading(false);
+        setIsLoadingAd(false);
       }
     };
     
-    fetchAndDetermineAdVisibility();
+    checkAndFetchAd();
 
-  }, [slotId, user, loadingAuth, pathname]); // Re-run effect on page navigation
+  }, [slotId, user, loadingAuth, pathname]);
 
-  if (loading) {
+  // Initial loading state while we determine user status
+  if (shouldShowAd === null || (shouldShowAd && isLoadingAd)) {
      return <Skeleton className="w-full h-28" />;
   }
 
-  if (!showAd || !ad) {
-    return null; // Render nothing if no ad should be shown
+  // Don't render anything if ads should be hidden or no ad was found
+  if (!shouldShowAd || !ad) {
+    return null;
   }
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;
