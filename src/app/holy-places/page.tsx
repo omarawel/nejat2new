@@ -61,7 +61,7 @@ const content = {
         points: [
           {
             title: 'Al-Aqsa-Moschee & Haram al-Scharif',
-            text: 'Die drittheiligste Stätte im Islam. Der gesamte gesegnete Bereich wird als Haram al-Scharif (das edle Heiligtum) bezeichnet. Sie war die erste Gebetsrichtung (Qibla) der Muslime, bevor Allah befahl, sich zur Kaaba in Mekka zu wenden. Nach der friedlichen Eroberung Jerusalems im Jahr 637 n. Chr. reinigte der Kalif Umar ibn al-Khattab (ra) persönlich den vernachlässigten Tempelberg und errichtete eine einfache Gebetsstätte. Die heutige Al-Aqsa-Moschee wurde später von den Umayyaden-Kalifen erbaut.'
+            text: 'Die drittheiligste Stätte im Islam. Der gesamte gesegnete Bereich wird als Haram al-Scharif (das edle Heiligtum) bezeichnet. Sie war die erste Gebetsrichtung (Qibla) der Muslime, bevor Allah befahl, sich zur Kaaba in Mekka zu wenden. Nach der friedlichen Eroberung Jerusalems im Jahr 637 n. Chr. ritt der Kalif Umar ibn al-Khattab (ra) demütig in die Stadt ein, wobei er sich mit seinem Diener auf einem einzigen Reittier abwechselte. Es wird überliefert, dass bei ihrer Ankunft der Diener ritt, während Umar (ra) zu Fuß ging. Er reinigte persönlich den vernachlässigten Tempelberg und errichtete eine einfache Gebetsstätte. Die heutige Al-Aqsa-Moschee wurde später von den Umayyaden-Kalifen erbaut.'
           },
           {
             title: 'Die Nachtreise (Isra und Mi\'raj)',
@@ -126,7 +126,7 @@ const content = {
         points: [
           {
             title: 'Al-Aqsa Mosque & Haram al-Sharif',
-            text: "The third holiest site in Islam. The entire blessed compound is known as Haram al-Sharif (the Noble Sanctuary). It was the first direction of prayer (Qibla) for Muslims before Allah commanded them to turn towards the Kaaba in Mecca. After the peaceful conquest of Jerusalem in 637 CE, Caliph Umar ibn al-Khattab (ra) personally cleansed the neglected Temple Mount and established a simple place of prayer, reaffirming its sanctity. The current Al-Aqsa Mosque structure was later built by the Umayyad caliphs."
+            text: "The third holiest site in Islam. The entire blessed compound is known as Haram al-Sharif (the Noble Sanctuary). It was the first direction of prayer (Qibla) for Muslims before Allah commanded them to turn towards the Kaaba in Mecca. After the peaceful conquest of Jerusalem in 637 CE, Caliph Umar ibn al-Khattab (ra) humbly entered the city, famously taking turns with his servant to ride their single mount. It is narrated that upon their arrival, it was the servant who was riding while Umar (ra) walked. He personally cleansed the neglected Temple Mount and established a simple place of prayer, reaffirming its sanctity. The current Al-Aqsa Mosque structure was later built by the Umayyad caliphs."
           },
           {
             title: 'The Night Journey (Isra and Mi\'raj)',
@@ -192,4 +192,3 @@ export default function HolyPlacesPage() {
     </div>
   );
 }
-
