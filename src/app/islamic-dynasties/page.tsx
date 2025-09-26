@@ -17,7 +17,7 @@ const content = {
             {
                 icon: Users,
                 title: "Die Ummah: Eine globale Nation",
-                content: "Der Begriff 'Ummah' bezeichnet die weltweite Gemeinschaft der Muslime, die durch den gemeinsamen Glauben an Allah und Seinen Propheten Muhammad (ﷺ) verbunden ist. Sie überschreitet nationale, ethnische und kulturelle Grenzen und basiert auf den Prinzipien der Brüderlichkeit, Solidarität und gegenseitigen Unterstützung. Die Ummah ist wie ein einziger Körper: Wenn ein Teil leidet, spürt der ganze Körper den Schmerz."
+                content: "Der Begriff 'Ummah' bezeichnet die weltweite Gemeinschaft der Muslime, die durch den gemeinsamen Glauben (Aqidah) an den einen Gott, Allah, und Seinen letzten Gesandten, Muhammad (ﷺ), verbunden ist. Sie überschreitet nationale, ethnische und kulturelle Grenzen und basiert auf dem Prinzip der Brüderlichkeit. Allah sagt im Koran: 'Die Gläubigen sind nur Brüder' (49:10). Diese Einheit wird vom Propheten Muhammad (ﷺ) in einem berühmten Hadith verdeutlicht: 'Das Gleichnis der Gläubigen in ihrer gegenseitigen Zuneigung, Barmherzigkeit und ihrem Mitgefühl ist das eines Körpers: Wenn ein Teil davon leidet, reagiert der ganze Körper mit Schlaflosigkeit und Fieber.' (Bukhari, Muslim). Deshalb ist das Leiden der Muslime an Orten wie Palästina ein Schmerz, der von der gesamten Ummah gefühlt wird, und ihre Freude ist eine Freude für alle."
             },
             {
                 icon: Castle,
@@ -49,7 +49,7 @@ const content = {
             {
                 icon: Users,
                 title: "The Ummah: A Global Nation",
-                content: "The term 'Ummah' refers to the worldwide community of Muslims, bound together by the common faith in Allah and His Prophet Muhammad (ﷺ). It transcends national, ethnic, and cultural borders, based on the principles of brotherhood, solidarity, and mutual support. The Ummah is like a single body: if one part suffers, the whole body feels the pain."
+                content: "The term 'Ummah' refers to the worldwide community of Muslims, bound together by a shared creed (Aqidah) in the One God, Allah, and His final Messenger, Muhammad (ﷺ). It transcends national, ethnic, and cultural borders, based on the principle of brotherhood. Allah says in the Quran: 'The believers are but brothers' (49:10). This unity is beautifully illustrated by the Prophet Muhammad (ﷺ) in a famous hadith: 'The parable of the believers in their affection, mercy, and compassion for each other is that of a body: when one part of it is in pain, the whole body responds with sleeplessness and fever.' (Bukhari, Muslim). Therefore, the suffering of Muslims in places like Palestine is a pain felt by the entire Ummah, and their joy is a joy for all."
             },
             {
                 icon: Castle,
