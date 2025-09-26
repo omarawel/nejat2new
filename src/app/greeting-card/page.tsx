@@ -302,7 +302,7 @@ export default function GreetingCardPage() {
                                 ref={cardRef}
                                 style={cardStyle}
                                 className={cn(
-                                    "w-full rounded-lg p-6 flex flex-col justify-between text-center shadow-lg relative overflow-hidden min-h-[300px]",
+                                    "aspect-[9/16] w-full rounded-lg p-8 flex flex-col justify-between text-center shadow-lg relative overflow-hidden",
                                     cardClasses
                                 )}
                             >
@@ -315,11 +315,12 @@ export default function GreetingCardPage() {
                                 <div className={cn("absolute bottom-2 left-2 w-8 h-8 border-b-2 border-l-2", themes[theme].text === 'text-yellow-900' ? 'border-yellow-900/50' : 'border-white/50')}></div>
                                 <div className={cn("absolute bottom-2 right-2 w-8 h-8 border-b-2 border-r-2", themes[theme].text === 'text-yellow-900' ? 'border-yellow-900/50' : 'border-white/50')}></div>
 
-                                <div className="relative z-10">
+                                <div className="relative z-10 flex-grow flex flex-col justify-center">
                                     <p className={cn("text-3xl tracking-wide font-serif mb-4", selectedTheme.text)}>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
                                     
                                     <p className={cn("text-xl leading-relaxed my-4 whitespace-pre-wrap", selectedTheme.text)}>{message}</p>
-                                    
+                                </div>
+                                <div className="relative z-10">
                                     {fromName ? (
                                         <p className={cn("text-lg font-semibold mt-4", selectedTheme.text)}>- {fromName}</p>
                                     ) : <div className="h-6" />}
