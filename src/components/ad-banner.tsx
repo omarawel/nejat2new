@@ -38,7 +38,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   const [user, loadingAuth] = useAuthState(auth);
   const [ad, setAd] = useState<Ad | null>(null);
   const [loadingAd, setLoadingAd] = useState(true);
-  const [shouldShowAd, setShouldShowAd] = useState(false);
+  const [shouldShowAd, setShouldShowAd] = useState(true); // Default to showing the ad
 
   useEffect(() => {
     const checkSubscriptionAndFetchAd = async () => {
@@ -65,7 +65,9 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
             return;
         }
 
+        // If we should show ads, fetch them
         setShouldShowAd(true);
+        setLoadingAd(true); // Set loading to true before fetching
         const unsubscribe = getAdBySlot(slotId, (fetchedAd) => {
           setAd(fetchedAd);
           setLoadingAd(false);
