@@ -14,7 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getAds, deleteAd, updateAd, type Ad } from '@/lib/ads';
 import Image from 'next/image';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AddAdForm } from '@/components/admin/add-ad-form';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
@@ -115,26 +115,25 @@ export default function AdManagementPage() {
             return;
         }
 
-        let unsubscribePromise = Promise.resolve(() => {});
+        let unsubscribe = () => {};
 
         const checkAdminAndFetchData = async () => {
             const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if (isAdm) {
-                 return getAds((ads) => {
+                 unsubscribe = getAds((ads) => {
                     setAds(ads);
                     setLoading(false);
                 });
             } else {
                 setLoading(false);
-                return () => {};
             }
         };
 
-        unsubscribePromise = checkAdminAndFetchData();
+        checkAdminAndFetchData();
         
         return () => {
-            unsubscribePromise.then(unsub => unsub()).catch(err => console.error("Failed to unsubscribe", err));
+            unsubscribe();
         };
 
     }, [user, loadingAuth, router]);
