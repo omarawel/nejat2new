@@ -1,7 +1,6 @@
 
 "use client"
 
-import { Metadata } from 'next';
 import { getPublishedPostsOnce, type BlogPost } from '@/lib/blog';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';

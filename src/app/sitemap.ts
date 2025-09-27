@@ -73,7 +73,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/ramadan-fasting',
     '/namaz',
     '/islamic-dynasties',
-    '/holy-places'
+    '/holy-places',
+    '/missed-fasts',
+    '/blog'
   ].map((path) => ({
     url: `${baseUrl}${path}`,
     lastModified: new Date(),
