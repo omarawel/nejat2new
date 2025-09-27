@@ -13,3 +13,28 @@ export function shuffleArray<T>(array: T[]): T[] {
   }
   return newArray;
 }
+
+export const transformYouTubeUrl = (url: string): string => {
+    try {
+        const urlObj = new URL(url);
+        let videoId: string | null = null;
+
+        if (urlObj.hostname === 'youtu.be') {
+            // Handles short URLs like https://youtu.be/VIDEO_ID
+            videoId = urlObj.pathname.substring(1);
+        } else if (urlObj.hostname.includes('youtube.com') && urlObj.pathname === '/watch') {
+            // Handles standard URLs like https://www.youtube.com/watch?v=VIDEO_ID
+            videoId = urlObj.searchParams.get('v');
+        }
+
+        if (videoId) {
+            return `https://www.youtube.com/embed/${videoId}`;
+        }
+        // Return original URL if it's not a recognized YouTube format or already an embed link
+        return url;
+    } catch (e) {
+        // Return original URL if it's invalid
+        console.error("Invalid URL for YouTube transformation:", url);
+        return url;
+    }
+};

@@ -12,6 +12,7 @@ import { useRef, useState, useEffect } from 'react';
 import { getWeeklyKhutbah, type Khutbah } from '@/lib/khutbah';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
+import { transformYouTubeUrl } from '@/lib/utils';
 
 
 const content = {
@@ -81,28 +82,6 @@ export default function KhutbahOfTheWeekPage() {
         }
     };
 
-    const transformVideoUrl = (url: string) => {
-        try {
-            const urlObj = new URL(url);
-            let videoId = null;
-
-            if (urlObj.hostname === 'youtu.be') {
-                // Handles short URLs like https://youtu.be/VIDEO_ID
-                videoId = urlObj.pathname.substring(1);
-            } else if (urlObj.hostname.includes('youtube.com') && urlObj.pathname === '/watch') {
-                // Handles standard URLs like https://www.youtube.com/watch?v=VIDEO_ID
-                videoId = urlObj.searchParams.get('v');
-            }
-
-            if (videoId) {
-                return `https://www.youtube.com/embed/${videoId}`;
-            }
-            return url; // Return original URL if it's not a recognized YouTube format
-        } catch (e) {
-            return url; // Return original if URL is invalid
-        }
-    };
-
   return (
     <div className="container mx-auto px-4 py-8">
         <Button onClick={() => router.back()} variant="ghost" className="mb-8">
@@ -132,7 +111,7 @@ export default function KhutbahOfTheWeekPage() {
                             <iframe
                                 width="100%"
                                 height="100%"
-                                src={transformVideoUrl(khutbah.videoUrl)}
+                                src={transformYouTubeUrl(khutbah.videoUrl)}
                                 title="YouTube video player"
                                 frameBorder="0"
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
