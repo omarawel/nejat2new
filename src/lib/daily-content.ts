@@ -50,7 +50,7 @@ export const getDailyContent = (type: DailyContentType, callback: (items: DailyC
   return unsubscribe;
 };
 
-// Get the content item for today
+// Get the content item for today, or the most recent one if today's is not available
 export const getTodaysContent = async (type: DailyContentType): Promise<DailyContentItem | null> => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -61,6 +61,7 @@ export const getTodaysContent = async (type: DailyContentType): Promise<DailyCon
     const tomorrowTimestamp = Timestamp.fromDate(tomorrow);
 
     const contentCol = collection(db, 'dailyContent', type, 'items');
+    // First, try to find content scheduled for today
     const q = query(contentCol, 
         where('publishDate', '>=', todayTimestamp),
         where('publishDate', '<', tomorrowTimestamp),
@@ -73,14 +74,19 @@ export const getTodaysContent = async (type: DailyContentType): Promise<DailyCon
             const doc = querySnapshot.docs[0];
             return { id: doc.id, ...doc.data() } as DailyContentItem;
         } else {
-             // Fallback: get the most recent item if nothing is scheduled for today
-            const fallbackQuery = query(contentCol, orderBy('publishDate', 'desc'), limit(1));
+             // Fallback: if no content for today, get the most recent one from the past
+            const fallbackQuery = query(contentCol, 
+                where('publishDate', '<', todayTimestamp),
+                orderBy('publishDate', 'desc'), 
+                limit(1)
+            );
             const fallbackSnapshot = await getDocs(fallbackQuery);
             if (!fallbackSnapshot.empty) {
                 const doc = fallbackSnapshot.docs[0];
                 return { id: doc.id, ...doc.data() } as DailyContentItem;
             }
         }
+        // If still no content is found, return null
         return null;
     } catch (error) {
         console.error(`Error fetching today's content for ${type}:`, error);
