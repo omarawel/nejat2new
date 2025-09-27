@@ -18,12 +18,23 @@ export const metadata: Metadata = {
     default: 'Nejat Pro: Your Digital Islamic Companion for Quran, Hadith & Prayer',
     template: '%s | Nejat Pro',
   },
-  description: 'Nejat Pro is your all-in-one guide to Islamic knowledge and practice. Explore the Quran, Hadith, get accurate Prayer Times, find the Qibla, and use unique AI-powered tools for your spiritual journey.',
+  description: 'Nejat Pro is your comprehensive digital Islamic platform and all-in-one guide to knowledge and practice. Explore the Quran, Hadith, get accurate Prayer Times, find the Qibla, and use unique AI-powered tools for your spiritual journey.',
   keywords: [
-    'Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Nejat', 'Nejatpro', 'Nejat Pro', 'Dua', 'Islamic Knowledge', 'Muslim', 'Islamic App',
-    'Islamische Inhalte', 'Koran online', 'Hadith deutsch', 'Gebetszeiten', 'Qibla Kompass', 'Zakat Rechner', 'Islam lernen',
-    'Islamic content', 'learn Islam', 'Zakat calculator', 'Dua generator', 'Hisnul Muslim', 'Islamic stories', 'Prophetic medicine',
-    'Salah', 'Namaz', 'Dhikr', 'Tasbih', 'Hajj', 'Umrah', 'Ramadan'
+    // General high-level keywords
+    'islamic platform', 'islamic website', 'muslim app', 'islamic app', 'muslim companion',
+    'islamische plattform', 'islamische webseite', 'muslimische app',
+    // Core topics
+    'Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Dua', 'Salah', 'Namaz', 'Zakat',
+    'Koran', 'Gebetszeiten', 'Islam lernen', 'learn Islam',
+    // Specific features
+    'Dhikr', 'Tasbih', 'Hisnul Muslim', 'Asma-ul-Husna', 'Islamic Stories', 'Prophetic Medicine',
+    'Hajj', 'Umrah', 'Ramadan', 'Zakat Calculator', 'Dua Generator',
+    // Brand
+    'Nejat', 'Nejatpro', 'Nejat Pro',
+    // German specific
+    'Islamische Inhalte', 'Koran online', 'Hadith deutsch', 'Qibla Kompass', 'Zakat Rechner',
+    // English specific
+    'Islamic content', 'islamic resources', 'islamic tools'
   ],
   manifest: '/manifest.json',
   authors: [{ name: 'Nejat Pro Team', url: 'https://nejatpro.com/about' }],
@@ -32,8 +43,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: 'https://nejatpro.com',
-    title: 'Nejat Pro: Your Digital Islamic Companion',
-    description: 'Your all-in-one guide to Islamic knowledge: Quran, Hadith, Prayer Times, Qibla, and AI-powered spiritual tools.',
+    title: 'Nejat Pro: Your Digital Islamic Platform',
+    description: 'Your all-in-one platform for Islamic knowledge and practice: Quran, Hadith, Prayer Times, Qibla, and unique AI-powered spiritual tools.',
     siteName: 'Nejat Pro',
     images: [
       {
