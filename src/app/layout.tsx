@@ -21,20 +21,16 @@ export const metadata: Metadata = {
   description: 'Nejat Pro is your comprehensive digital Islamic platform and all-in-one guide to knowledge and practice. Explore the Quran, Hadith, get accurate Prayer Times, find the Qibla, and use unique AI-powered tools for your spiritual journey.',
   keywords: [
     // General high-level keywords
-    'islamic platform', 'islamic website', 'muslim app', 'islamic app', 'muslim companion',
-    'islamische plattform', 'islamische webseite', 'muslimische app',
+    'islamic platform', 'islamic website', 'muslim app', 'islamic app', 'muslim companion', 'islamic content', 'islamic resources', 'islamic tools', 'learn Islam',
+    // German specific general
+    'islamische plattform', 'islamische webseite', 'muslimische app', 'Islam lernen', 'islamische inhalte', 'Koran online', 'Hadith deutsch', 'Qibla Kompass', 'Zakat Rechner',
     // Core topics
-    'Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Dua', 'Salah', 'Namaz', 'Zakat',
-    'Koran', 'Gebetszeiten', 'Islam lernen', 'learn Islam',
+    'Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Dua', 'Salah', 'Namaz', 'Zakat', 'Koran', 'Gebetszeiten',
     // Specific features
     'Dhikr', 'Tasbih', 'Hisnul Muslim', 'Asma-ul-Husna', 'Islamic Stories', 'Prophetic Medicine',
     'Hajj', 'Umrah', 'Ramadan', 'Zakat Calculator', 'Dua Generator',
     // Brand
-    'Nejat', 'Nejatpro', 'Nejat Pro',
-    // German specific
-    'Islamische Inhalte', 'Koran online', 'Hadith deutsch', 'Qibla Kompass', 'Zakat Rechner',
-    // English specific
-    'Islamic content', 'islamic resources', 'islamic tools'
+    'Nejat', 'Nejatpro', 'Nejat Pro'
   ],
   manifest: '/manifest.json',
   authors: [{ name: 'Nejat Pro Team', url: 'https://nejatpro.com/about' }],
