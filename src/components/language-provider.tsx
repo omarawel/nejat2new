@@ -34,9 +34,25 @@ export function LanguageProvider({
 
   useEffect(() => {
     setIsMounted(true);
-    const storedLanguage = localStorage.getItem(storageKey) as Language | null;
-    if (storedLanguage) {
-      setLanguage(storedLanguage);
+    try {
+      const storedLanguage = localStorage.getItem(storageKey) as Language | null;
+      if (storedLanguage) {
+        setLanguage(storedLanguage);
+      }
+      
+      // Register Service Worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js').then(function(registration) {
+            console.log('Service Worker registration successful with scope: ', registration.scope);
+          }, function(err) {
+            console.log('Service Worker registration failed: ', err);
+          });
+        });
+      }
+
+    } catch (e) {
+      console.error("Error in language provider setup:", e);
     }
   }, [storageKey]);
 
