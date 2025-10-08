@@ -21,9 +21,9 @@ export const metadata: Metadata = {
   description: 'Nejat Pro is your comprehensive digital Islamic platform and all-in-one guide to knowledge and practice. Explore the Quran, Hadith, get accurate Prayer Times, find the Qibla, and use unique AI-powered tools for your spiritual journey.',
   keywords: [
     // General high-level keywords
-    'islamic platform', 'islamic website', 'muslim app', 'islamic app', 'muslim companion', 'islamic content', 'islamic resources', 'islamic tools', 'learn Islam',
+    'islamic platform', 'islamic website', 'muslim app', 'islamic app', 'muslim companion', 'islamic content', 'islamic resources', 'islamic tools', 'learn Islam', 'Nejat', 'NejatPro',
     // German specific general
-    'islamische plattform', 'islamische webseite', 'muslimische app', 'Islam lernen', 'islamische inhalte', 'Koran online', 'Hadith deutsch', 'Qibla Kompass', 'Zakat Rechner',
+    'islamische plattform', 'islamische webseite', 'muslimische app', 'Islam lernen', 'islamische inhalte', 'Koran online', 'Hadith deutsch', 'Qibla Kompass', 'Zakat Rechner', 'islamische Inhalte',
     // Core topics
     'Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Dua', 'Salah', 'Namaz', 'Zakat', 'Koran', 'Gebetszeiten',
     // Specific features
@@ -99,6 +99,7 @@ export default function RootLayout({
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
           />
           <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5395834416812530" crossOrigin="anonymous"></script>
+          <link rel="manifest" href="/manifest.json" />
       </head>
       <body className={`${inter.variable} font-sans antialiased`}>
         <ThemeProvider>
