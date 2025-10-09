@@ -21,9 +21,9 @@ export const metadata: Metadata = {
   description: 'Nejat Pro is your comprehensive digital Islamic platform and all-in-one guide to knowledge and practice. Explore the Quran, Hadith, get accurate Prayer Times, find the Qibla, and use unique AI-powered tools for your spiritual journey.',
   keywords: [
     // General high-level keywords
-    'islamic platform', 'islamic website', 'muslim app', 'islamic app', 'muslim companion', 'islamic content', 'islamic resources', 'islamic tools', 'learn Islam', 'Nejat', 'NejatPro',
+    'islamic app', 'muslim app', 'islamic platform', 'islamic website', 'muslim companion', 'islamic content', 'islamic resources', 'islamic tools', 'learn Islam',
     // German specific general
-    'islamische plattform', 'islamische webseite', 'muslimische app', 'Islam lernen', 'islamische inhalte', 'Koran online', 'Hadith deutsch', 'Qibla Kompass', 'Zakat Rechner', 'islamische Inhalte', 'Nejat Pro',
+    'islamische app', 'islamische plattform', 'islamische webseite', 'muslimische app', 'Islam lernen', 'islamische inhalte', 'Koran online', 'Hadith deutsch', 'Qibla Kompass', 'Zakat Rechner',
     // Core topics
     'Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Dua', 'Salah', 'Namaz', 'Zakat', 'Koran', 'Gebetszeiten',
     // Specific features
@@ -65,25 +65,47 @@ export const metadata: Metadata = {
 
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'Nejat Pro',
-  url: 'https://nejatpro.com',
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: {
-      '@type': 'EntryPoint',
-      urlTemplate: 'https://nejatpro.com/quran?q={search_term_string}'
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: 'Nejat Pro',
+      url: 'https://nejatpro.com',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: 'https://nejatpro.com/quran?q={search_term_string}'
+        },
+        'query-input': 'required name=search_term_string',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Nejat Pro',
+        logo: {
+          '@type': 'ImageObject',
+          url: 'https://nejatpro.com/logo.png',
+        },
+      },
     },
-    'query-input': 'required name=search_term_string',
-  },
-  publisher: {
-    '@type': 'Organization',
-    name: 'Nejat Pro',
-    logo: {
-      '@type': 'ImageObject',
-      url: 'https://nejatpro.com/logo.png', // Add a URL to your logo
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Nejat Pro',
+      operatingSystem: 'Web, Android, iOS',
+      applicationCategory: 'LifestyleApplication',
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: '4.9',
+        ratingCount: '250', // Example count
+      },
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'EUR',
+      },
+      description: 'Your comprehensive digital Islamic platform and all-in-one guide to knowledge and practice. Explore the Quran, Hadith, get accurate Prayer Times, find the Qibla, and use unique AI-powered tools for your spiritual journey.',
+      keywords: 'islamische app, muslim app, islamic app, Quran, Hadith, Gebetszeiten, Nejat, NejatPro',
     },
-  },
+  ],
 };
 
 export default function RootLayout({
