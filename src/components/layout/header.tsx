@@ -5,7 +5,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { User, onAuthStateChanged, signOut } from "firebase/auth"
-import { LogIn, UserPlus, LogOut, UserCircle, LayoutGrid, Shield, Star } from "lucide-react"
+import { LogIn, UserPlus, LogOut, UserCircle, LayoutGrid, Shield, Star, WifiOff } from "lucide-react"
 
 import { ThemeToggle } from "@/components/theme-toggle"
 import { LanguageToggle } from "@/components/language-toggle"
@@ -26,6 +26,7 @@ import { isAdmin } from "@/lib/admin"
 import { QuotaDisplay } from "../quota-display"
 import { Badge } from "../ui/badge"
 import { Skeleton } from "../ui/skeleton"
+import { useOnlineStatus } from "@/hooks/use-online-status"
 
 const content = {
   de: {
@@ -41,7 +42,8 @@ const content = {
     logoutFailed: "Abmeldung fehlgeschlagen",
     logoutError: "Beim Abmelden ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     user: "Benutzer",
-    upgrade: "Upgrade"
+    upgrade: "Upgrade",
+    offline: "Offline",
   },
   en: {
     login: "Login",
@@ -56,7 +58,8 @@ const content = {
     logoutFailed: "Logout Failed",
     logoutError: "An error occurred while logging out. Please try again.",
     user: "User",
-    upgrade: "Upgrade"
+    upgrade: "Upgrade",
+    offline: "Offline",
   },
 }
 
@@ -67,6 +70,7 @@ export function AppHeader() {
   const router = useRouter()
   const { toast } = useToast()
   const { language } = useLanguage();
+  const isOnline = useOnlineStatus();
   const c = content[language as keyof typeof content] || content.de;
 
   useEffect(() => {
@@ -114,6 +118,12 @@ export function AppHeader() {
         </div>
       </Link>
       <div className="flex-1" />
+       {!isOnline && (
+        <div className="flex items-center gap-2 text-sm font-medium text-destructive">
+          <WifiOff className="h-4 w-4" />
+          <span>{c.offline}</span>
+        </div>
+      )}
       <div className="flex items-center gap-2">
         {loading ? (
           <>
