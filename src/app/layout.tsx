@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     // General high-level keywords
     'islamic platform', 'islamic website', 'muslim app', 'islamic app', 'muslim companion', 'islamic content', 'islamic resources', 'islamic tools', 'learn Islam', 'Nejat', 'NejatPro',
     // German specific general
-    'islamische plattform', 'islamische webseite', 'muslimische app', 'Islam lernen', 'islamische inhalte', 'Koran online', 'Hadith deutsch', 'Qibla Kompass', 'Zakat Rechner', 'islamische Inhalte',
+    'islamische plattform', 'islamische webseite', 'muslimische app', 'Islam lernen', 'islamische inhalte', 'Koran online', 'Hadith deutsch', 'Qibla Kompass', 'Zakat Rechner', 'islamische Inhalte', 'Nejat Pro',
     // Core topics
     'Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Dua', 'Salah', 'Namaz', 'Zakat', 'Koran', 'Gebetszeiten',
     // Specific features
@@ -100,6 +100,16 @@ export default function RootLayout({
           />
           <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5395834416812530" crossOrigin="anonymous"></script>
           <link rel="manifest" href="/manifest.json" />
+          
+          {/* Apple PWA Meta Tags */}
+          <meta name="apple-mobile-web-app-capable" content="yes" />
+          <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+          <meta name="apple-mobile-web-app-title" content="Nejat Pro" />
+          <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+          <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png" />
+          <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-192x192.png" />
+          <link rel="apple-touch-icon" sizes="167x167" href="/icons/icon-192x192.png" />
+
       </head>
       <body className={`${inter.variable} font-sans antialiased`}>
         <ThemeProvider>
