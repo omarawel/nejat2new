@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from "next/link"
@@ -58,6 +59,7 @@ interface Content {
   enterEmailForReset: string;
   error: string;
   noUserFound: string;
+  invalidEmail: string;
   failedToSendResetEmail: string;
   loginSuccess: string;
   welcomeBack: string;
@@ -85,6 +87,7 @@ const content: Record<string, Content> = {
     enterEmailForReset: "Bitte geben Sie Ihre E-Mail-Adresse ein, um das Passwort zurückzusetzen.",
     error: "Fehler",
     noUserFound: "Kein Benutzer mit dieser E-Mail-Adresse gefunden.",
+    invalidEmail: "Die eingegebene E-Mail-Adresse ist ungültig. Bitte überprüfen Sie sie.",
     failedToSendResetEmail: "Das Senden der E-Mail zum Zurücksetzen des Passworts ist fehlgeschlagen. Bitte versuchen Sie es später erneut.",
     loginSuccess: "Anmeldung erfolgreich",
     welcomeBack: "Willkommen zurück!",
@@ -110,6 +113,7 @@ const content: Record<string, Content> = {
     enterEmailForReset: "Please enter your email to reset password.",
     error: "Error",
     noUserFound: "No user found with this email address.",
+    invalidEmail: "The email address provided is invalid. Please check it.",
     failedToSendResetEmail: "Failed to send password reset email. Please try again later.",
     loginSuccess: "Login Successful",
     welcomeBack: "Welcome back!",
@@ -202,32 +206,38 @@ export default function LoginPage() {
       return;
     }
     
+    const actionCodeSettings = {
+        url: `${window.location.origin}/login`,
+        handleCodeInApp: true,
+    };
+
     try {
-        await sendPasswordResetEmail(auth, email);
+        await sendPasswordResetEmail(auth, email, actionCodeSettings);
         toast({
             title: c.passwordResetSent,
             description: c.checkInbox,
         });
-    } catch (err) { // Removed 'any'
-        if (err instanceof FirebaseError && err.code === 'auth/user-not-found') {
-             toast({
+    } catch (err) {
+        if (err instanceof FirebaseError) {
+            let description = c.failedToSendResetEmail;
+            if (err.code === 'auth/user-not-found') {
+                description = c.noUserFound;
+            } else if (err.code === 'auth/invalid-email') {
+                description = c.invalidEmail;
+            }
+            toast({
                 variant: "destructive",
                 title: c.error,
-                description: c.noUserFound,
-            });
-        } else if (err instanceof Error) { // Check if it's a standard Error
-             toast({
-                variant: "destructive",
-                title: c.error,
-                description: err.message || c.failedToSendResetEmail,
+                description: description,
             });
         } else {
-            toast({
+             toast({
                 variant: "destructive",
                 title: c.error,
                 description: c.failedToSendResetEmail,
             });
         }
+        console.error(err);
     }
   }
 
