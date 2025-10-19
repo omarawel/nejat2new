@@ -122,6 +122,7 @@ export default function RootLayout({
           />
           <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5395834416812530" crossOrigin="anonymous"></script>
           <link rel="manifest" href="/manifest.json" />
+          <link rel="icon" href="/logo.svg" type="image/svg+xml" />
           
           {/* Apple PWA Meta Tags */}
           <meta name="apple-mobile-web-app-capable" content="yes" />
