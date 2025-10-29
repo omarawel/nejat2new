@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from "next/link"
@@ -357,7 +358,7 @@ export default function SignupPage() {
                         </FormControl>
                         <div className="space-y-1 leading-none">
                             <FormLabel>
-                                {c.acceptTerms}
+                                <span>{c.acceptTerms}</span>
                             </FormLabel>
                             <FormDescription>
                                 {c.termsDescription}
@@ -404,3 +405,5 @@ export default function SignupPage() {
     </Card>
   )
 }
+
+    

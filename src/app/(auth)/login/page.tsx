@@ -392,7 +392,14 @@ export default function LoginPage() {
                     <FormField control={loginForm.control} name="email" render={({ field }) => ( <FormItem> <FormLabel>{c.emailLabel}</FormLabel> <FormControl> <Input placeholder={c.emailPlaceholder} {...field} /> </FormControl> <FormMessage /> </FormItem> )}/>
                     <FormField control={loginForm.control} name="password" render={({ field }) => (
                         <FormItem>
-                            <div className="flex items-center"> <FormLabel>{c.passwordLabel}</FormLabel> <Button type="button" variant="link" className="ml-auto h-auto p-0 text-sm" onClick={handlePasswordReset}> {c.forgotPassword} </Button> </div>
+                            <div className="flex items-center">
+                                <FormLabel>
+                                    <span>{c.passwordLabel}</span>
+                                </FormLabel>
+                                <Button type="button" variant="link" className="ml-auto h-auto p-0 text-sm" onClick={handlePasswordReset}>
+                                    {c.forgotPassword}
+                                </Button>
+                            </div>
                         <FormControl>
                             <div className="relative">
                             <Input type={showPassword ? "text" : "password"} placeholder="••••••••" {...field} />
@@ -417,3 +424,5 @@ export default function LoginPage() {
     </Card>
   )
 }
+
+    
