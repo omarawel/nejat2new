@@ -395,7 +395,7 @@ export default function LoginPage() {
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="flex items-center justify-between">
+                           <FormLabel className="flex items-center justify-between">
                             <span>{c.passwordLabel}</span>
                             <Button
                               type="button"
@@ -406,24 +406,24 @@ export default function LoginPage() {
                               {c.forgotPassword}
                             </Button>
                           </FormLabel>
-                          <FormControl>
-                            <div className="relative">
+                          <div className="relative">
+                            <FormControl>
                               <Input
                                 type={showPassword ? "text" : "password"}
                                 placeholder="••••••••"
                                 {...field}
                               />
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground"
-                                onClick={() => setShowPassword(!showPassword)}
-                              >
-                                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                              </Button>
-                            </div>
-                          </FormControl>
+                            </FormControl>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground"
+                              onClick={() => setShowPassword(!showPassword)}
+                            >
+                              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                            </Button>
+                          </div>
                           <FormMessage />
                         </FormItem>
                       )}
