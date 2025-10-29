@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from "next/link";
@@ -22,7 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const staticContent = {
     de: {
-        description: "Erkunde eine umfassende Suite von Tools für deine spirituelle Reise: Koran- und Hadith-Sammlungen, ein Auswendiglern-Werkzeug, einen Zakat-Rechner und KI-gestützte Funktionen wie einen Dua-Generator und einen Gelehrten, der deine Fragen beantwortet.",
+        description: "Erkunde eine umfassende Suite von Tools für deine spirituelle Reise: Koran- und Hadith-Sammlungen, ein Auswendiglernen-Werkzeug, einen Zakat-Rechner und KI-gestützte Funktionen wie einen Dua-Generator und einen Gelehrten, der deine Fragen beantwortet.",
         company: "Unternehmen",
         about: "Über uns",
         contact: "Kontakt",
@@ -109,7 +110,7 @@ const ShareDialog = ({ c }: { c: typeof staticContent['de'] }) => {
             <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
                     <Share2 className="mr-2 h-4 w-4" />
-                    {c.share}
+                    <span>{c.share}</span>
                 </Button>
             </DialogTrigger>
             <DialogContent>
