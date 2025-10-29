@@ -182,7 +182,6 @@ export default function LoginPage() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
 
-  // State for UI mode: 'login', 'resetPassword'
   const [uiMode, setUiMode] = useState<'login' | 'resetPassword'>('login');
   const [oobCode, setOobCode] = useState<string | null>(null);
 
@@ -192,7 +191,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
-  // Check for password reset link on component mount
   useEffect(() => {
     const mode = searchParams.get('mode');
     const code = searchParams.get('oobCode');
@@ -203,7 +201,6 @@ export default function LoginPage() {
         .then((email) => {
           setOobCode(code);
           setUiMode('resetPassword');
-          // Pre-fill email in login form for when they are done
           loginForm.setValue('email', email);
         })
         .catch((err) => {
@@ -216,7 +213,6 @@ export default function LoginPage() {
         })
         .finally(() => {
             setLoading(false);
-            // Clean the URL
             router.replace('/login');
         });
     }
@@ -341,7 +337,9 @@ export default function LoginPage() {
                                 <FormItem>
                                     <FormLabel>{c.newPasswordLabel}</FormLabel>
                                   <div className="relative">
-                                    <Input type={showPassword ? "text" : "password"} placeholder="••••••••" {...field} />
+                                    <FormControl>
+                                      <Input type={showPassword ? "text" : "password"} placeholder="••••••••" {...field} />
+                                    </FormControl>
                                     <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground" onClick={() => setShowPassword(!showPassword)}>
                                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                     </Button>
@@ -357,7 +355,9 @@ export default function LoginPage() {
                                 <FormItem>
                                     <FormLabel>{c.confirmPasswordLabel}</FormLabel>
                                   <div className="relative">
-                                    <Input type={showConfirmPassword ? "text" : "password"} placeholder="••••••••" {...field} />
+                                    <FormControl>
+                                      <Input type={showConfirmPassword ? "text" : "password"} placeholder="••••••••" {...field} />
+                                    </FormControl>
                                     <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground" onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
                                       {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                     </Button>
@@ -391,7 +391,7 @@ export default function LoginPage() {
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                           <FormLabel className="flex items-center justify-between">
+                          <FormLabel className="flex items-center justify-between w-full">
                             <span>{c.passwordLabel}</span>
                             <Button
                               type="button"
@@ -403,11 +403,13 @@ export default function LoginPage() {
                             </Button>
                           </FormLabel>
                           <div className="relative">
+                            <FormControl>
                               <Input
                                 type={showPassword ? "text" : "password"}
                                 placeholder="••••••••"
                                 {...field}
                               />
+                            </FormControl>
                             <Button
                               type="button"
                               variant="ghost"
@@ -436,5 +438,6 @@ export default function LoginPage() {
     </Card>
   )
 }
+
 
     
