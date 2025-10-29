@@ -390,26 +390,44 @@ export default function LoginPage() {
                 <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="grid gap-4">
                     {error && (<Alert variant="destructive"><Terminal className="h-4 w-4" /><AlertTitle>{c.loginFailed}</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>)}
                     <FormField control={loginForm.control} name="email" render={({ field }) => ( <FormItem> <FormLabel>{c.emailLabel}</FormLabel> <FormControl> <Input placeholder={c.emailPlaceholder} {...field} /> </FormControl> <FormMessage /> </FormItem> )}/>
-                    <FormField control={loginForm.control} name="password" render={({ field }) => (
+                    <FormField
+                      control={loginForm.control}
+                      name="password"
+                      render={({ field }) => (
                         <FormItem>
-                            <div className="flex items-center">
-                                <FormLabel>
-                                    <span>{c.passwordLabel}</span>
-                                </FormLabel>
-                                <Button type="button" variant="link" className="ml-auto h-auto p-0 text-sm" onClick={handlePasswordReset}>
-                                    {c.forgotPassword}
-                                </Button>
-                            </div>
-                        <FormControl>
-                            <div className="relative">
-                            <Input type={showPassword ? "text" : "password"} placeholder="••••••••" {...field} />
-                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground" onClick={() => setShowPassword(!showPassword)}>
-                                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                          <FormLabel className="flex items-center justify-between">
+                            <span>{c.passwordLabel}</span>
+                            <Button
+                              type="button"
+                              variant="link"
+                              className="h-auto p-0 text-sm"
+                              onClick={handlePasswordReset}
+                            >
+                              {c.forgotPassword}
                             </Button>
+                          </FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Input
+                                type={showPassword ? "text" : "password"}
+                                placeholder="••••••••"
+                                {...field}
+                              />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground"
+                                onClick={() => setShowPassword(!showPassword)}
+                              >
+                                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                              </Button>
                             </div>
-                        </FormControl> <FormMessage />
+                          </FormControl>
+                          <FormMessage />
                         </FormItem>
-                    )}/>
+                      )}
+                    />
                     <Button type="submit" className="w-full" disabled={loading || googleLoading}> {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {c.loginButton} </Button>
                     <div className="relative my-2"> <div className="absolute inset-0 flex items-center"> <span className="w-full border-t" /> </div> <div className="relative flex justify-center text-xs uppercase"> <span className="bg-card px-2 text-muted-foreground">OR</span> </div> </div>
                     <Button variant="outline" className="w-full" onClick={handleGoogleLogin} disabled={loading || googleLoading}>
