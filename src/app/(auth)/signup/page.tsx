@@ -358,10 +358,10 @@ export default function SignupPage() {
                         </FormControl>
                         <div className="space-y-1 leading-none">
                             <FormLabel>
-                                <span>{c.acceptTerms}</span>
+                                {c.acceptTerms}
                             </FormLabel>
                             <FormDescription>
-                                {c.termsDescription}
+                                <span>{c.termsDescription}</span>
                             </FormDescription>
                              <FormMessage />
                         </div>
@@ -405,5 +405,7 @@ export default function SignupPage() {
     </Card>
   )
 }
+
+    
 
     
