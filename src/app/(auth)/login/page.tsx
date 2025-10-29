@@ -6,7 +6,7 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 import * as z from "zod"
-import { useState, useEffect, Suspense } from "react"
+import { useState, useEffect, Suspense, useMemo } from "react"
 import { Eye, EyeOff, Loader2, Terminal, Mail } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -40,10 +40,6 @@ const loginSchema = z.object({
   password: z.string().min(1, { message: "Password is required." }),
 })
 
-const forgotPasswordSchema = z.object({
-  email: z.string().email({ message: "Invalid email address." }),
-})
-
 const passwordResetSchema = z.object({
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
   confirmPassword: z.string(),
@@ -67,7 +63,7 @@ const content = {
         invalidCredentials: "Ungültige E-Mail-Adresse oder falsches Passwort.",
         unexpectedError: "Ein unerwarteter Fehler ist aufgetreten.",
         passwordResetEmailSent: "E-Mail zum Zurücksetzen des Passworts gesendet!",
-        passwordResetEmailSentDesc: "Bitte überprüfen Sie Ihren Posteingang (und Spam-Ordner), um Ihr Passwort zurückzusetzen.",
+        passwordResetEmailSentDesc: "Bitte überprüfen Sie Ihren Posteingang und Ihren Spam-Ordner, um Ihr Passwort zurückzusetzen.",
         passwordResetFailed: "Fehler beim Zurücksetzen des Passworts",
         resetPasswordTitle: "Passwort zurücksetzen",
         resetPasswordDescription: "Geben Sie Ihr neues Passwort ein.",
@@ -99,7 +95,7 @@ const content = {
         invalidCredentials: "Invalid email or password.",
         unexpectedError: "An unexpected error occurred.",
         passwordResetEmailSent: "Password reset email sent!",
-        passwordResetEmailSentDesc: "Please check your inbox (and spam folder) to reset your password.",
+        passwordResetEmailSentDesc: "Please check your inbox and spam folder to reset your password.",
         passwordResetFailed: "Password Reset Failed",
         resetPasswordTitle: "Reset Your Password",
         resetPasswordDescription: "Enter your new password below.",
@@ -151,16 +147,25 @@ function LoginBody() {
     const { language } = useLanguage();
     const c = content[language];
 
-    const [mode, setMode] = useState<'login' | 'resetPassword' | 'forgotPassword'>('login');
-    const [actionCode, setActionCode] = useState<string | null>(null);
-    const [verifyingCode, setVerifyingCode] = useState(true);
+    const mode = searchParams.get('mode');
+    const oobCode = searchParams.get('oobCode');
+
+    const view = useMemo(() => {
+        if (mode === 'resetPassword' && oobCode) return 'resetPassword';
+        if (mode === 'forgotPassword') return 'forgotPassword';
+        return 'login';
+    }, [mode, oobCode]);
+
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const [verifyingCode, setVerifyingCode] = useState(view === 'resetPassword');
     const [resetEmail, setResetEmail] = useState<string | null>(null);
+    const [actionCode, setActionCode] = useState<string | null>(oobCode);
     
     const [showPassword, setShowPassword] = useState(false);
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
 
     const loginForm = useForm<z.infer<typeof loginSchema>>({
         resolver: zodResolver(loginSchema),
@@ -173,15 +178,11 @@ function LoginBody() {
     });
 
     useEffect(() => {
-        const modeParam = searchParams.get('mode');
-        const oobCodeParam = searchParams.get('oobCode');
-
-        if (modeParam === 'resetPassword' && oobCodeParam) {
-            verifyPasswordResetCode(auth, oobCodeParam)
+        if (view === 'resetPassword' && actionCode) {
+            verifyPasswordResetCode(auth, actionCode)
                 .then(email => {
                     setResetEmail(email);
-                    setActionCode(oobCodeParam);
-                    setMode('resetPassword');
+                    loginForm.setValue('email', email); // Pre-fill email for user convenience
                 })
                 .catch(err => {
                     console.error(err);
@@ -189,10 +190,8 @@ function LoginBody() {
                     router.replace('/login');
                 })
                 .finally(() => setVerifyingCode(false));
-        } else {
-            setVerifyingCode(false);
         }
-    }, [searchParams, router, c.invalidActionCode]);
+    }, [view, actionCode, c.invalidActionCode, router, loginForm]);
 
     async function onLoginSubmit(values: z.infer<typeof loginSchema>) {
         setError(null);
@@ -229,9 +228,7 @@ function LoginBody() {
                 title: c.passwordResetSuccess,
                 description: c.passwordResetSuccessDesc,
             });
-            loginForm.setValue('email', resetEmail || ''); 
             router.replace('/login'); 
-            setMode('login'); 
         } catch (err) {
             if (err instanceof FirebaseError) {
                  setError(c.invalidActionCode);
@@ -243,7 +240,7 @@ function LoginBody() {
         }
     }
 
-    const handlePasswordReset = async () => {
+    const handlePasswordResetRequest = async () => {
         const email = loginForm.getValues('email');
         const emailValidation = z.string().email().safeParse(email);
         if (!emailValidation.success) {
@@ -253,17 +250,13 @@ function LoginBody() {
 
         setLoading(true);
         setError(null);
-        const actionCodeSettings = {
-            url: `${window.location.origin}/login`,
-            handleCodeInApp: true,
-        };
         try {
-            await sendPasswordResetEmail(auth, email, actionCodeSettings);
+            await sendPasswordResetEmail(auth, email);
             toast({
                 title: c.passwordResetEmailSent,
                 description: c.passwordResetEmailSentDesc,
             });
-            setMode('login');
+            router.replace('/login');
         } catch (err) {
              if (err instanceof FirebaseError) {
                  switch (err.code) {
@@ -289,7 +282,7 @@ function LoginBody() {
         return <Loader2 className="h-8 w-8 animate-spin" />;
     }
 
-    if (mode === 'forgotPassword') {
+    if (view === 'forgotPassword') {
         return (
              <Card className="mx-auto max-w-sm">
                 <CardHeader>
@@ -298,7 +291,7 @@ function LoginBody() {
                 </CardHeader>
                 <CardContent>
                     <Form {...loginForm}>
-                        <form onSubmit={(e) => { e.preventDefault(); handlePasswordReset(); }} className="space-y-4">
+                        <form onSubmit={(e) => { e.preventDefault(); handlePasswordResetRequest(); }} className="space-y-4">
                             {error && <Alert variant="destructive"><Terminal className="h-4 w-4" /><AlertTitle>{c.passwordResetFailed}</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
                             <FormField
                                 control={loginForm.control}
@@ -317,7 +310,9 @@ function LoginBody() {
                                 )}
                             />
                             <Button type="submit" className="w-full" disabled={loading}>{loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{c.sendResetLink}</Button>
-                             <Button type="button" variant="ghost" className="w-full" onClick={() => setMode('login')}>{c.backToLogin}</Button>
+                             <Button type="button" variant="ghost" className="w-full" asChild>
+                                <Link href="/login">{c.backToLogin}</Link>
+                             </Button>
                         </form>
                     </Form>
                 </CardContent>
@@ -325,7 +320,7 @@ function LoginBody() {
         )
     }
 
-    if(mode === 'resetPassword') {
+    if(view === 'resetPassword') {
         return (
             <Card className="mx-auto max-w-sm">
                 <CardHeader>
@@ -336,6 +331,7 @@ function LoginBody() {
                     <Form {...resetForm}>
                         <form onSubmit={resetForm.handleSubmit(onResetSubmit)} className="space-y-4">
                             {error && <Alert variant="destructive"><Terminal className="h-4 w-4" /><AlertTitle>{c.passwordResetFailed}</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
+                             <p className="text-sm text-muted-foreground">Resetting password for: <strong>{resetEmail}</strong></p>
                             <FormField
                                 control={resetForm.control}
                                 name="password"
@@ -402,12 +398,12 @@ function LoginBody() {
                             name="password"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>
-                                        <div className="flex items-center">
-                                            <span>{c.passwordLabel}</span>
-                                            <Button type="button" variant="link" className="ml-auto inline-block h-auto p-0 text-sm" onClick={() => setMode('forgotPassword')}>{c.forgotPassword}</Button>
-                                        </div>
-                                    </FormLabel>
+                                    <div className="flex items-center">
+                                      <FormLabel>{c.passwordLabel}</FormLabel>
+                                      <Link href="/login?mode=forgotPassword" className="ml-auto inline-block text-sm underline">
+                                         {c.forgotPassword}
+                                      </Link>
+                                    </div>
                                     <div className="relative">
                                         <FormControl>
                                             <Input type={showPassword ? "text" : "password"} {...field} />
@@ -451,5 +447,3 @@ export default function LoginPage() {
         </Suspense>
     )
 }
-
-
