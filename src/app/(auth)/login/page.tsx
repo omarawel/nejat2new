@@ -4,7 +4,7 @@
 import Link from "next/link"
 import { useSearchParams, useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import * as z from "zod"
 import { useState, useEffect, Suspense } from "react"
 import { Eye, EyeOff, Loader2, Terminal, Mail } from "lucide-react"
@@ -176,6 +176,14 @@ function LoginBody() {
         resolver: zodResolver(passwordResetSchema),
         defaultValues: { password: "", confirmPassword: "" },
     });
+
+    // Sync email from forgot password form to login form
+    const watchedEmail = useWatch({ control: forgotPasswordForm.control, name: 'email' });
+    useEffect(() => {
+        if (watchedEmail) {
+            loginForm.setValue('email', watchedEmail);
+        }
+    }, [watchedEmail, loginForm]);
 
     useEffect(() => {
         const modeParam = searchParams.get('mode');
@@ -402,7 +410,10 @@ function LoginBody() {
                                 <FormItem>
                                     <div className="flex items-center">
                                         <FormLabel>{c.passwordLabel}</FormLabel>
-                                        <Button type="button" variant="link" className="ml-auto inline-block h-auto p-0 text-sm" onClick={() => setMode('forgotPassword')}>{c.forgotPassword}</Button>
+                                        <Button type="button" variant="link" className="ml-auto inline-block h-auto p-0 text-sm" onClick={() => {
+                                            forgotPasswordForm.setValue('email', loginForm.getValues('email'));
+                                            setMode('forgotPassword');
+                                        }}>{c.forgotPassword}</Button>
                                     </div>
                                     <div className="relative">
                                         <Input type={showPassword ? "text" : "password"} {...field} />
@@ -445,3 +456,5 @@ export default function LoginPage() {
         </Suspense>
     )
 }
+
+    
