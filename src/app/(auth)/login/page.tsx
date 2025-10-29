@@ -191,6 +191,16 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
+  const loginForm = useForm<z.infer<typeof loginFormSchema>>({
+    resolver: zodResolver(loginFormSchema),
+    defaultValues: { email: "", password: "" },
+  })
+  
+  const resetForm = useForm<z.infer<typeof resetPasswordFormSchema>>({
+    resolver: zodResolver(resetPasswordFormSchema),
+    defaultValues: { newPassword: "", confirmPassword: "" },
+  });
+
   useEffect(() => {
     const mode = searchParams.get('mode');
     const code = searchParams.get('oobCode');
@@ -216,17 +226,7 @@ export default function LoginPage() {
             router.replace('/login');
         });
     }
-  }, [searchParams, c, toast, router]);
-  
-  const loginForm = useForm<z.infer<typeof loginFormSchema>>({
-    resolver: zodResolver(loginFormSchema),
-    defaultValues: { email: "", password: "" },
-  })
-  
-  const resetForm = useForm<z.infer<typeof resetPasswordFormSchema>>({
-    resolver: zodResolver(resetPasswordFormSchema),
-    defaultValues: { newPassword: "", confirmPassword: "" },
-  });
+  }, [searchParams, c, toast, router, loginForm]);
 
 
   async function onLoginSubmit(values: z.infer<typeof loginFormSchema>) {
@@ -335,7 +335,7 @@ export default function LoginPage() {
                               name="newPassword"
                               render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>{c.newPasswordLabel}</FormLabel>
+                                  <FormLabel>{c.newPasswordLabel}</FormLabel>
                                   <div className="relative">
                                     <FormControl>
                                       <Input type={showPassword ? "text" : "password"} placeholder="••••••••" {...field} />
@@ -353,7 +353,7 @@ export default function LoginPage() {
                               name="confirmPassword"
                               render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>{c.confirmPasswordLabel}</FormLabel>
+                                  <FormLabel>{c.confirmPasswordLabel}</FormLabel>
                                   <div className="relative">
                                     <FormControl>
                                       <Input type={showConfirmPassword ? "text" : "password"} placeholder="••••••••" {...field} />
@@ -391,8 +391,8 @@ export default function LoginPage() {
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="flex items-center justify-between w-full">
-                            <span>{c.passwordLabel}</span>
+                          <div className="flex items-center justify-between w-full">
+                            <FormLabel>{c.passwordLabel}</FormLabel>
                             <Button
                               type="button"
                               variant="link"
@@ -401,7 +401,7 @@ export default function LoginPage() {
                             >
                               {c.forgotPassword}
                             </Button>
-                          </FormLabel>
+                          </div>
                           <div className="relative">
                             <FormControl>
                               <Input
@@ -438,6 +438,5 @@ export default function LoginPage() {
     </Card>
   )
 }
-
 
     
