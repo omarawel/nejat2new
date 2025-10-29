@@ -295,7 +295,6 @@ export default function SignupPage() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{c.passwordLabel}</FormLabel>
-                  <FormControl>
                     <div className="relative">
                       <Input
                         type={showPassword ? "text" : "password"}
@@ -312,7 +311,6 @@ export default function SignupPage() {
                         {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                       </Button>
                     </div>
-                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -323,7 +321,6 @@ export default function SignupPage() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{c.confirmPasswordLabel}</FormLabel>
-                  <FormControl>
                     <div className="relative">
                       <Input
                         type={showConfirmPassword ? "text" : "password"}
@@ -340,7 +337,6 @@ export default function SignupPage() {
                         {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                       </Button>
                     </div>
-                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -405,7 +401,5 @@ export default function SignupPage() {
     </Card>
   )
 }
-
-    
 
     
