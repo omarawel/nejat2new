@@ -167,23 +167,10 @@ function LoginBody() {
         defaultValues: { email: "", password: "" },
     });
 
-    const forgotPasswordForm = useForm<z.infer<typeof forgotPasswordSchema>>({
-      resolver: zodResolver(forgotPasswordSchema),
-      defaultValues: { email: "" }
-    });
-
     const resetForm = useForm<z.infer<typeof passwordResetSchema>>({
         resolver: zodResolver(passwordResetSchema),
         defaultValues: { password: "", confirmPassword: "" },
     });
-
-    // Sync email from forgot password form to login form
-    const watchedEmail = useWatch({ control: forgotPasswordForm.control, name: 'email' });
-    useEffect(() => {
-        if (watchedEmail) {
-            loginForm.setValue('email', watchedEmail);
-        }
-    }, [watchedEmail, loginForm]);
 
     useEffect(() => {
         const modeParam = searchParams.get('mode');
@@ -256,7 +243,14 @@ function LoginBody() {
         }
     }
 
-    const handlePasswordReset = async (values: z.infer<typeof forgotPasswordSchema>) => {
+    const handlePasswordReset = async () => {
+        const email = loginForm.getValues('email');
+        const emailValidation = z.string().email().safeParse(email);
+        if (!emailValidation.success) {
+            loginForm.setError('email', { type: 'manual', message: c.invalidEmailError });
+            return;
+        }
+
         setLoading(true);
         setError(null);
         const actionCodeSettings = {
@@ -264,7 +258,7 @@ function LoginBody() {
             handleCodeInApp: true,
         };
         try {
-            await sendPasswordResetEmail(auth, values.email, actionCodeSettings);
+            await sendPasswordResetEmail(auth, email, actionCodeSettings);
             toast({
                 title: c.passwordResetEmailSent,
                 description: c.passwordResetEmailSentDesc,
@@ -303,11 +297,11 @@ function LoginBody() {
                     <CardDescription>{c.forgotPasswordDesc}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Form {...forgotPasswordForm}>
-                        <form onSubmit={forgotPasswordForm.handleSubmit(handlePasswordReset)} className="space-y-4">
+                    <Form {...loginForm}>
+                        <form onSubmit={(e) => { e.preventDefault(); handlePasswordReset(); }} className="space-y-4">
                             {error && <Alert variant="destructive"><Terminal className="h-4 w-4" /><AlertTitle>{c.passwordResetFailed}</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
                             <FormField
-                                control={forgotPasswordForm.control}
+                                control={loginForm.control}
                                 name="email"
                                 render={({ field }) => (
                                     <FormItem>
@@ -408,15 +402,16 @@ function LoginBody() {
                             name="password"
                             render={({ field }) => (
                                 <FormItem>
-                                    <div className="flex items-center">
-                                        <FormLabel>{c.passwordLabel}</FormLabel>
-                                        <Button type="button" variant="link" className="ml-auto inline-block h-auto p-0 text-sm" onClick={() => {
-                                            forgotPasswordForm.setValue('email', loginForm.getValues('email'));
-                                            setMode('forgotPassword');
-                                        }}>{c.forgotPassword}</Button>
-                                    </div>
+                                    <FormLabel>
+                                        <div className="flex items-center">
+                                            <span>{c.passwordLabel}</span>
+                                            <Button type="button" variant="link" className="ml-auto inline-block h-auto p-0 text-sm" onClick={() => setMode('forgotPassword')}>{c.forgotPassword}</Button>
+                                        </div>
+                                    </FormLabel>
                                     <div className="relative">
-                                        <Input type={showPassword ? "text" : "password"} {...field} />
+                                        <FormControl>
+                                            <Input type={showPassword ? "text" : "password"} {...field} />
+                                        </FormControl>
                                         <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground" onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff/> : <Eye/>}</Button>
                                     </div>
                                     <FormMessage />
@@ -457,4 +452,4 @@ export default function LoginPage() {
     )
 }
 
-    
+
