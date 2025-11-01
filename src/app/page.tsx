@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Grid, Star, UserPlus, Users, MessageSquareQuote } from "lucide-react";
+import { Grid, Star, UserPlus, Users, MessageSquareQuote, LayoutDashboard, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/components/language-provider";
 import { useMemo } from "react";
@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 import { HadithOfTheDayCard } from "@/components/hadith-of-the-day-card";
 import { Badge } from "@/components/ui/badge";
 import { useTheme } from "@/components/theme-provider";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { auth } from "@/lib/firebase";
 
 const FeatureCard = ({ icon, name, toolKey }: { icon: string, name: string, toolKey: string }) => {
   const { theme } = useTheme();
@@ -32,6 +34,7 @@ const content = {
     title: "Dein digitaler Begleiter für den islamischen Alltag",
     description: "Finde alles, was du für deine spirituelle Reise brauchst: den gesamten Koran, Hisnul Muslim, ein Werkzeug zum Auswendiglernen des Korans und einzigartige KI-Tools, die dein Wissen erweitern.",
     button: "Registrieren",
+    dashboardButton: "Zum Dashboard",
     sectionTitle: "Entdecke mehr",
     sectionDescription: "Nützliche Werkzeuge für deinen Alltag.",
     hadithTitle: "Hadith des Tages",
@@ -47,6 +50,7 @@ const content = {
     title: "Your Digital Companion for your daily Islamic life",
     description: "Find everything you need for your spiritual journey: the entire Quran, a comprehensive Hadith collection, and unique AI tools to expand your knowledge.",
     button: "Sign Up",
+    dashboardButton: "Go to Dashboard",
     sectionTitle: "Discover More",
     sectionDescription: "Useful tools for your daily life.",
     hadithTitle: "Hadith of the Day",
@@ -63,6 +67,7 @@ const content = {
 export default function Home() {
   const { language } = useLanguage();
   const c = content[language as keyof typeof content] || content.de;
+  const [user, loading] = useAuthState(auth);
 
   const localizedTools = useMemo(() => {
     return allTools
@@ -80,11 +85,24 @@ export default function Home() {
           {c.description}
         </p>
         <div className="mt-8">
-          <Button size="lg" asChild>
-            <Link href="/signup">
-              {c.button}
-            </Link>
-          </Button>
+            {loading ? (
+                <Button size="lg" disabled>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                </Button>
+            ) : user ? (
+                 <Button size="lg" asChild>
+                    <Link href="/dashboard">
+                       <LayoutDashboard className="mr-2 h-5 w-5"/>
+                       {c.dashboardButton}
+                    </Link>
+                </Button>
+            ) : (
+                <Button size="lg" asChild>
+                    <Link href="/signup">
+                        {c.button}
+                    </Link>
+                </Button>
+            )}
         </div>
       </section>
 
