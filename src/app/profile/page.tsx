@@ -16,7 +16,7 @@ import { useRouter } from 'next/navigation';
 import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, DocumentData } from 'firebase/firestore';
 import { toBlob } from 'html-to-image';
 import { Logo } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
@@ -139,6 +139,7 @@ export default function ProfilePage() {
     const [isAmbassador, setIsAmbassador] = useState(false);
     const [referralCode, setReferralCode] = useState<string | null>(null);
     const [linkCopied, setLinkCopied] = useState(false);
+    const [userData, setUserData] = useState<DocumentData | null>(null);
 
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
@@ -150,15 +151,21 @@ export default function ProfilePage() {
     useEffect(() => {
         if (user) {
             setName(user.displayName || '');
-            const checkAmbassadorStatus = async () => {
+            const checkUserData = async () => {
+                const userDocRef = doc(db, 'users', user.uid);
+                const userDocSnap = await getDoc(userDocRef);
+                if (userDocSnap.exists()) {
+                    setUserData(userDocSnap.data());
+                }
+
                 const ambassadorDocRef = doc(db, 'users', user.uid, 'private', 'ambassador');
-                const docSnap = await getDoc(ambassadorDocRef);
-                if (docSnap.exists() && docSnap.data().status === 'approved') {
+                const ambassadorDocSnap = await getDoc(ambassadorDocRef);
+                if (ambassadorDocSnap.exists() && ambassadorDocSnap.data().status === 'approved') {
                     setIsAmbassador(true);
-                    setReferralCode(docSnap.data().referralCode);
+                    setReferralCode(ambassadorDocSnap.data().referralCode);
                 }
             };
-            checkAmbassadorStatus();
+            checkUserData();
         }
          if (!loadingAuth && !user) {
             router.push('/login');
@@ -262,6 +269,8 @@ export default function ProfilePage() {
             toast({ variant: 'destructive', description: c.downloadError });
         }
     };
+
+    const subscriptionLink = userData?.country === 'ET' ? '/et-pricing' : '/subscribe';
 
 
     if (loadingAuth || !user) {
@@ -393,7 +402,7 @@ export default function ProfilePage() {
                     </CardHeader>
                     <CardContent>
                         <Button asChild>
-                            <Link href="/subscribe">{c.manageSubButton}</Link>
+                            <Link href={subscriptionLink}>{c.manageSubButton}</Link>
                         </Button>
                     </CardContent>
                 </Card>
