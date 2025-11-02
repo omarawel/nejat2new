@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
 import { useState } from "react"
-import { Eye, EyeOff, Loader2 } from "lucide-react"
+import { Eye, EyeOff, Loader2, Globe } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
@@ -32,10 +32,18 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Terminal } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { auth, db } from "@/lib/firebase"
-import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, UserCredential } from "firebase/auth"
+import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, UserCredential, sendEmailVerification } from "firebase/auth"
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { useLanguage } from "@/components/language-provider"
 import { FirebaseError } from "firebase/app"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { countries } from "@/lib/countries"
 
 
 const formSchema = z.object({
@@ -43,6 +51,7 @@ const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
   confirmPassword: z.string(),
+  country: z.string().min(2, { message: "Please select a country."}),
   terms: z.boolean().refine(val => val === true, { message: "You must accept the terms and conditions." }),
 }).refine(data => data.password === data.confirmPassword, {
   message: "Passwords don't match",
@@ -59,6 +68,7 @@ interface Content {
     emailPlaceholder: string;
     passwordLabel: string;
     confirmPasswordLabel: string;
+    countryLabel: string;
     acceptTerms: string;
     termsDescription: string;
     createAccountButton: string;
@@ -71,6 +81,8 @@ interface Content {
     unexpectedError: string;
     accountCreated: string;
     signedUpSuccess: string;
+    verificationTitle: string;
+    verificationDesc: string;
     googleSignup: string;
 }
 
@@ -85,6 +97,7 @@ const content: Record<string, Content> = {
         emailPlaceholder: "m@example.com",
         passwordLabel: "Passwort",
         confirmPasswordLabel: "Passwort bestätigen",
+        countryLabel: "Land",
         acceptTerms: "Akzeptieren Sie die Allgemeinen Geschäftsbedingungen",
         termsDescription: "Sie stimmen unseren Nutzungsbedingungen und Datenschutzrichtlinien zu.",
         createAccountButton: "Konto erstellen",
@@ -95,8 +108,10 @@ const content: Record<string, Content> = {
         operationNotAllowed: "E-Mail/Passwort-Konten sind nicht aktiviert.",
         weakPassword: "Das Passwort ist zu schwach.",
         unexpectedError: "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
-        accountCreated: "Konto erstellt",
+        accountCreated: "Konto erstellt!",
         signedUpSuccess: "Sie haben sich erfolgreich registriert.",
+        verificationTitle: "Bitte bestätigen Sie Ihre E-Mail-Adresse",
+        verificationDesc: "Wir haben Ihnen eine Bestätigungs-E-Mail geschickt. Bitte überprüfen Sie auch Ihren Spam-Ordner, um sicherzustellen, dass Sie sie erhalten haben. Dies ist ein wichtiger Sicherheitsschritt, um Ihr Konto zu schützen.",
         googleSignup: "Mit Google anmelden",
     },
     en: {
@@ -109,6 +124,7 @@ const content: Record<string, Content> = {
         emailPlaceholder: "m@example.com",
         passwordLabel: "Password",
         confirmPasswordLabel: "Confirm Password",
+        countryLabel: "Country",
         acceptTerms: "Accept terms and conditions",
         termsDescription: "You agree to our Terms of Service and Privacy Policy.",
         createAccountButton: "Create an account",
@@ -119,13 +135,15 @@ const content: Record<string, Content> = {
         operationNotAllowed: "Email/password accounts are not enabled.",
         weakPassword: "The password is too weak.",
         unexpectedError: "An unexpected error occurred. Please try again.",
-        accountCreated: "Account Created",
+        accountCreated: "Account Created!",
         signedUpSuccess: "You have been successfully signed up.",
+        verificationTitle: "Please Verify Your Email",
+        verificationDesc: "We've sent a verification link to your email. Please also check your spam folder to ensure you've received it. This is an important security step to confirm your account.",
         googleSignup: "Sign up with Google",
     }
 };
 
-const handleUserCreation = async (userCred: UserCredential, name?: string) => {
+const handleUserCreation = async (userCred: UserCredential, extraData: { name?: string, country?: string }) => {
     const user = userCred.user;
     const userDocRef = doc(db, "users", user.uid);
     const userDoc = await getDoc(userDocRef);
@@ -133,11 +151,12 @@ const handleUserCreation = async (userCred: UserCredential, name?: string) => {
     if (!userDoc.exists()) {
         await setDoc(userDocRef, {
             email: user.email,
-            displayName: name || user.displayName,
+            displayName: extraData.name || user.displayName,
+            country: extraData.country || null,
             createdAt: new Date(),
         });
-        if (name && user.displayName !== name) {
-            await updateProfile(user, { displayName: name });
+        if (extraData.name && user.displayName !== extraData.name) {
+            await updateProfile(user, { displayName: extraData.name });
         }
     }
 };
@@ -162,6 +181,7 @@ export default function SignupPage() {
       email: "",
       password: "",
       confirmPassword: "",
+      country: "",
       terms: false,
     },
   })
@@ -176,16 +196,25 @@ export default function SignupPage() {
         values.password
       );
       
-      await handleUserCreation(userCredential, values.name);
-
-      toast({
-        title: c.accountCreated,
-        description: c.signedUpSuccess,
-      })
+      await handleUserCreation(userCredential, { name: values.name, country: values.country });
+      
+      if (values.country !== 'ET') { // Do not send for Ethiopia
+          await sendEmailVerification(userCredential.user);
+           toast({
+                title: c.verificationTitle,
+                description: c.verificationDesc,
+                duration: 10000,
+            });
+      } else {
+         toast({
+            title: c.accountCreated,
+            description: c.signedUpSuccess,
+        });
+      }
       
       router.push("/");
 
-    } catch (err) { // Changed from any
+    } catch (err) { 
       if (err instanceof FirebaseError) {
        switch (err.code) {
         case "auth/email-already-in-use":
@@ -205,7 +234,7 @@ export default function SignupPage() {
           console.error(err);
           break;
         }
-      } else if (err instanceof Error) { // Check if it's a standard Error
+      } else if (err instanceof Error) { 
         setError(err.message || c.unexpectedError);
         console.error(err);
       } else {
@@ -224,13 +253,13 @@ export default function SignupPage() {
     const provider = new GoogleAuthProvider();
     try {
       const userCredential = await signInWithPopup(auth, provider);
-      await handleUserCreation(userCredential);
+      await handleUserCreation(userCredential, { country: form.getValues('country') });
        toast({
         title: c.accountCreated,
         description: c.signedUpSuccess,
       })
       router.push("/");
-    } catch (err) { // Changed from any
+    } catch (err) { 
        if (err instanceof Error) {
             setError(err.message);
        } else {
@@ -245,9 +274,6 @@ export default function SignupPage() {
   return (
     <Card className="mx-auto max-w-sm">
       <CardHeader>
-        <div className="flex justify-center mb-4">
-          
-        </div>
         <CardTitle className="text-2xl text-center">{c.createAccount}</CardTitle>
         <CardDescription className="text-center">
           {c.enterInfo}
@@ -289,6 +315,28 @@ export default function SignupPage() {
                 </FormItem>
               )}
             />
+             <FormField
+                control={form.control}
+                name="country"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>{c.countryLabel}</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select a country" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            {countries.map(country => (
+                                <SelectItem key={country.code} value={country.code}>{country.name}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
             <FormField
               control={form.control}
               name="password"
@@ -296,11 +344,13 @@ export default function SignupPage() {
                 <FormItem>
                   <FormLabel>{c.passwordLabel}</FormLabel>
                     <div className="relative">
-                      <Input
-                        type={showPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        {...field}
-                      />
+                      <FormControl>
+                         <Input
+                          type={showPassword ? "text" : "password"}
+                          placeholder="••••••••"
+                          {...field}
+                        />
+                      </FormControl>
                       <Button
                         type="button"
                         variant="ghost"
@@ -322,11 +372,13 @@ export default function SignupPage() {
                 <FormItem>
                   <FormLabel>{c.confirmPasswordLabel}</FormLabel>
                     <div className="relative">
-                      <Input
-                        type={showConfirmPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        {...field}
-                      />
+                       <FormControl>
+                        <Input
+                            type={showConfirmPassword ? "text" : "password"}
+                            placeholder="••••••••"
+                            {...field}
+                        />
+                       </FormControl>
                       <Button
                         type="button"
                         variant="ghost"
