@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { createContext, useContext, useState, useEffect } from "react"
@@ -35,8 +36,24 @@ export function LanguageProvider({
     setIsMounted(true);
     try {
       const storedLanguage = localStorage.getItem(storageKey) as Language | null;
+      const sessionCountryChecked = sessionStorage.getItem("country_checked");
+
       if (storedLanguage) {
         setLanguage(storedLanguage);
+      }
+      
+      // Fetch country and set language only if not already checked in this session
+      if (!sessionCountryChecked) {
+        fetch('https://ipapi.co/country_code/')
+          .then(res => res.text())
+          .then(countryCode => {
+            if (countryCode === 'ET') {
+              setLanguage('en');
+            }
+            sessionStorage.setItem("country_checked", "true");
+          }).catch(err => {
+            console.error("Could not fetch country code:", err);
+          });
       }
       
       // Register Service Worker
