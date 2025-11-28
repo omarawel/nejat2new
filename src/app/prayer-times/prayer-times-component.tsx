@@ -7,7 +7,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useLanguage } from "@/components/language-provider";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { format } from 'date-fns';
 import { AdBanner } from "@/components/ad-banner";
 
@@ -33,6 +33,8 @@ const content = {
         loading: "Gebetszeiten werden geladen...",
         error: "Fehler",
         errorDesc: "Gebetszeiten konnten nicht geladen werden. Bitte überprüfe deine Internetverbindung und Standortberechtigungen.",
+        locationError: "Standort konnte nicht ermittelt werden. Bitte stelle sicher, dass die Berechtigungen erteilt sind und versuche es erneut.",
+        tryAgain: "Erneut versuchen",
     },
     en: {
         title: "Prayer Times",
@@ -54,6 +56,8 @@ const content = {
         loading: "Loading prayer times...",
         error: "Error",
         errorDesc: "Could not load prayer times. Please check your internet connection and location permissions.",
+        locationError: "Could not retrieve location. Please ensure permissions are granted and try again.",
+        tryAgain: "Try Again",
     }
 }
 
@@ -72,69 +76,55 @@ export function PrayerTimesComponent() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        const fetchPrayerTimes = (latitude: number, longitude: number) => {
-            const date = new Date();
-            // Method 4: Muslim World League. A widely used method.
-            const url = `https://api.aladhan.com/v1/timings/${date.getTime()/1000}?latitude=${latitude}&longitude=${longitude}&method=4`;
+     const fetchPrayerTimes = useCallback((latitude: number, longitude: number) => {
+        setLoading(true);
+        setError(null);
+        const date = new Date();
+        const url = `https://api.aladhan.com/v1/timings/${date.getTime()/1000}?latitude=${latitude}&longitude=${longitude}&method=4`;
 
-            fetch(url)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.code === 200) {
-                        const times = data.data.timings;
-                        const prayerIcons = {
-                            Imsak: Sparkles,
-                            Fajr: Sunrise,
-                            Sunrise: Sunrise,
-                            Dhuhr: Sun,
-                            Asr: Sun,
-                            Maghrib: Sunset,
-                            Isha: Moon
-                        };
-                         const prayerNames: Record<string, string> = {
-                            Imsak: c.imsak,
-                            Fajr: c.fajr,
-                            Sunrise: c.sunrise,
-                            Dhuhr: c.dhuhr,
-                            Asr: c.asr,
-                            Maghrib: c.maghrib,
-                            Isha: c.isha
-                        };
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200) {
+                    const times = data.data.timings;
+                    const prayerIcons = {
+                        Imsak: Sparkles, Fajr: Sunrise, Sunrise: Sunrise, Dhuhr: Sun,
+                        Asr: Sun, Maghrib: Sunset, Isha: Moon
+                    };
+                    const prayerNames: Record<string, string> = {
+                        Imsak: c.imsak, Fajr: c.fajr, Sunrise: c.sunrise, Dhuhr: c.dhuhr,
+                        Asr: c.asr, Maghrib: c.maghrib, Isha: c.isha
+                    };
+                    const formattedTimes: PrayerTime[] = Object.keys(prayerIcons)
+                        .map(key => ({
+                            nameKey: key, name: prayerNames[key], time: times[key],
+                            icon: prayerIcons[key as keyof typeof prayerIcons]
+                        }));
+                    setPrayerTimes(formattedTimes);
+                    fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=${language}`)
+                        .then(res => res.json())
+                        .then(locationData => {
+                            setLocation({ city: locationData.city, country: locationData.countryName });
+                        });
+                } else {
+                    setError(c.errorDesc);
+                }
+            })
+            .catch(() => setError(c.errorDesc))
+            .finally(() => setLoading(false));
+    }, [c, language]);
 
-                        const formattedTimes: PrayerTime[] = Object.keys(prayerIcons)
-                            .map(key => ({
-                                nameKey: key,
-                                name: prayerNames[key],
-                                time: times[key],
-                                icon: prayerIcons[key as keyof typeof prayerIcons]
-                            }));
-                        
-                        setPrayerTimes(formattedTimes);
-
-                        // Fetch location name
-                         fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=${language}`)
-                            .then(res => res.json())
-                            .then(locationData => {
-                                setLocation({ city: locationData.city, country: locationData.countryName });
-                            })
-
-
-                    } else {
-                        setError(c.errorDesc);
-                    }
-                })
-                .catch(() => setError(c.errorDesc))
-                .finally(() => setLoading(false));
-        };
-
+    const getLocation = useCallback(() => {
+        setLoading(true);
+        setError(null);
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     fetchPrayerTimes(position.coords.latitude, position.coords.longitude);
                 },
-                () => {
-                    setError(c.locationDescription);
+                (err) => {
+                    console.error(err);
+                    setError(c.locationError);
                     setLoading(false);
                 }
             );
@@ -142,8 +132,11 @@ export function PrayerTimesComponent() {
             setError(c.locationDescription);
             setLoading(false);
         }
+    }, [fetchPrayerTimes, c]);
 
-    }, [c, language]);
+    useEffect(() => {
+        getLocation();
+    }, [getLocation]);
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-md">
@@ -174,6 +167,7 @@ export function PrayerTimesComponent() {
                 <LocateFixed className="h-4 w-4" />
                 <AlertTitle>{c.error}</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
+                 <Button variant="secondary" className="mt-4" onClick={getLocation}>{c.tryAgain}</Button>
             </Alert>
         ) : (
             <Card>
