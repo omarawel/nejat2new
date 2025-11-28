@@ -8,6 +8,16 @@ import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import StoryCard from '@/components/StoryCard';
 import { AdBanner } from '@/components/ad-banner';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: "Inspiring Islamic Stories",
+    description: "Read inspiring stories from the Quran and Sunnah, including tales of the prophets, the companions, and valuable moral lessons for everyday life.",
+    openGraph: {
+        title: "A Collection of Islamic Stories | Nejat Pro",
+        description: "Discover timeless wisdom and moral guidance from the rich narrative tradition of Islam.",
+    }
+};
 
 const storiesContent = {
     de: {

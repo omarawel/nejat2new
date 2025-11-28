@@ -6,6 +6,16 @@ import { Button } from '@/components/ui/button';
 import { Calendar, Users, MessageSquare, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: "Nejat Pro Community",
+    description: "Join the Nejat Pro community. Connect with other Muslims, participate in online events and study groups, and grow in your faith together.",
+    openGraph: {
+        title: "Connect with the Nejat Pro Community",
+        description: "Find study groups, join events, and discuss Islamic topics with like-minded individuals.",
+    }
+};
 
 const content = {
     de: {

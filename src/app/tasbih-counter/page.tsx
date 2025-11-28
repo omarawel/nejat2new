@@ -11,6 +11,16 @@ import { cn } from '@/lib/utils';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { AdBanner } from '@/components/ad-banner';
 import { useRouter } from 'next/navigation';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: "Digital Tasbih Counter",
+    description: "Use our free online Tasbih counter to easily keep track of your Dhikr, praises, and supplications. Set targets for 33, 99, or 100 counts.",
+    openGraph: {
+        title: "Online Tasbih Counter | Nejat Pro",
+        description: "A simple and beautiful digital counter for your daily Dhikr.",
+    }
+};
 
 const content = {
     de: {

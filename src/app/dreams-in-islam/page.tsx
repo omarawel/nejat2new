@@ -6,6 +6,16 @@ import { useLanguage } from '@/components/language-provider';
 import { Moon, CheckCircle, AlertTriangle, Shield, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: "Understanding Dreams in Islam",
+    description: "Learn about the three types of dreams in Islam (Ru'ya, Hulum, Nafs) and the proper etiquette for responding to good and bad dreams according to the Sunnah.",
+    openGraph: {
+        title: "The Islamic Perspective on Dreams | Nejat Pro",
+        description: "A guide to the types of dreams and their meanings in Islam.",
+    }
+};
 
 const content = {
     de: {

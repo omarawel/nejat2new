@@ -7,6 +7,16 @@ import { Building2, ArrowLeft, FlaskConical, Star, DraftingCompass, Telescope, S
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: "Islamic Civilization: The Golden Age",
+    description: "Explore the vast contributions of the Islamic Golden Age to science, medicine, architecture, mathematics, and philosophy. Discover the innovations that shaped history.",
+    openGraph: {
+        title: "The Golden Age of Islamic Civilization | Nejat Pro",
+        description: "A deep dive into the scientific, artistic, and cultural achievements of the Islamic world.",
+    }
+};
 
 const content = {
     de: {

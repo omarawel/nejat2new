@@ -7,6 +7,16 @@ import { Hand, Landmark, Star, Moon, Plane, ArrowLeft, BrainCircuit } from 'luci
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: "The 5 Pillars of Islam",
+    description: "Learn about the five fundamental pillars of Islam: Shahada (Faith), Salah (Prayer), Zakat (Charity), Sawm (Fasting), and Hajj (Pilgrimage).",
+    openGraph: {
+        title: "Discover the 5 Pillars of Islam | Nejat Pro",
+        description: "An easy-to-understand guide to the core practices that define a Muslim's life.",
+    }
+};
 
 const content = {
     de: {
