@@ -193,17 +193,6 @@ export function PrayerTimesComponent() {
             </Card>
         )}
         <AdBanner slotId="prayer-times-bottom" />
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-3"><LocateFixed /> {c.qiblaTitle}</CardTitle>
-                <CardDescription>{c.qiblaDescription}</CardDescription>
-            </CardHeader>
-            <CardContent>
-                 <Button asChild className="w-full">
-                    <Link href="/compass">{c.qiblaButton}</Link>
-                 </Button>
-            </CardContent>
-        </Card>
       </div>
     </div>
   );
