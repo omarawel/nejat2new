@@ -1,0 +1,31 @@
+
+{
+    "islamic_art": {
+        "calligraphy": {
+            "src": "https://picsum.photos/seed/101/600/400",
+            "hint": "islamic calligraphy",
+            "width": 600,
+            "height": 400
+        },
+        "geometry": {
+            "src": "https://picsum.photos/seed/102/600/400",
+            "hint": "islamic pattern",
+            "width": 600,
+            "height": 400
+        },
+        "architecture": {
+            "src": "https://picsum.photos/seed/103/600/400",
+            "hint": "islamic architecture",
+            "width": 600,
+            "height": 400
+        }
+    },
+    "radio": {
+        "makkah": {
+            "src": "https://picsum.photos/seed/104/100/100",
+            "hint": "Kaaba",
+            "width": 100,
+            "height": 100
+        }
+    }
+}

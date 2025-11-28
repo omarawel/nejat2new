@@ -9,14 +9,19 @@ import Link from 'next/link';
 import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { placeholderImages } from '@/app/lib/placeholder-images';
+
+const makkahImageData = placeholderImages.radio.makkah;
 
 const stations = [
     {
         name: "Quran Radio - Makkah",
         description: "Live broadcast from the Holy Mosque in Mecca.",
         streamUrl: "https://stream.radiojar.com/4wqre23fytzuv",
-        logo: "https://placehold.co/100x100.png",
-        hint: "Kaaba"
+        logo: makkahImageData.src,
+        hint: makkahImageData.hint,
+        width: makkahImageData.width,
+        height: makkahImageData.height
     },
 ];
 
@@ -104,7 +109,7 @@ export default function RadioPage() {
         <div className="max-w-2xl mx-auto grid grid-cols-1 gap-4">
             {stations.map(station => (
                  <Card key={station.name} className="flex items-center p-4">
-                     <Image src={station.logo} alt={station.description} width={60} height={60} className="rounded-md mr-4" data-ai-hint={station.hint} />
+                     <Image src={station.logo} alt={station.description} width={station.width} height={station.height} className="rounded-md mr-4" data-ai-hint={station.hint} />
                      <div className="flex-grow">
                          <h3 className="font-semibold">{station.name}</h3>
                          <p className="text-sm text-muted-foreground">{station.description}</p>
