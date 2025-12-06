@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState, useCallback } from "react";
 import { format } from 'date-fns';
 import { AdBanner } from "@/components/ad-banner";
-import { Input } from "../ui/input";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 
 const content = {
