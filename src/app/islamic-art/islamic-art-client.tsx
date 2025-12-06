@@ -10,7 +10,7 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { getPageContent } from '@/lib/content';
 import { Skeleton } from '@/components/ui/skeleton';
-import { placeholderImages } from '@/app/lib/placeholder-images';
+import placeholderImages from '@/app/lib/placeholder-images.json';
 
 interface Section {
     key: string;

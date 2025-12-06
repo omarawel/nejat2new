@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { placeholderImages } from '@/app/lib/placeholder-images';
+import placeholderImages from '@/app/lib/placeholder-images.json';
 
 const makkahImageData = placeholderImages.radio.makkah;
 
