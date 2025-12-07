@@ -27,24 +27,6 @@ const getVapidKeys = async () => {
     };
 };
 
-let webPushConfigured: Promise<boolean> | null = null;
-const configureWebPush = async () => {
-    try {
-        const vapidKeys = await getVapidKeys();
-        webpush.setVapidDetails(
-            'mailto:support@nejat.com',
-            vapidKeys.publicKey,
-            vapidKeys.privateKey
-        );
-        return true;
-    } catch (error) {
-        console.error("Failed to configure web-push:", error);
-        return false;
-    }
-};
-
-webPushConfigured = configureWebPush();
-
 
 export const onSubscriptionChange = functions.firestore
     .document('users/{userId}/subscriptions/current')
@@ -79,17 +61,29 @@ export const onSubscriptionChange = functions.firestore
         const subscriptionsSnapshot = await db.collection('users').doc(userId).collection('subscriptionsByTopic').get();
         if (subscriptionsSnapshot.empty) {
             console.log(`User ${userId} has no push notification subscriptions.`);
+            return null; // Exit if no subscriptions to notify
         }
 
-        if (!await webPushConfigured) {
-             console.error("Web push not configured, cannot send notification.");
+        let vapidKeys;
+        try {
+            vapidKeys = await getVapidKeys();
+        } catch (error) {
+             console.error("Web push not configured, cannot send notification.", error);
              return null;
         }
+
+        const pushOptions = {
+            vapidDetails: {
+                subject: 'mailto:support@nejat.com',
+                publicKey: vapidKeys.publicKey,
+                privateKey: vapidKeys.privateKey,
+            },
+        };
 
         // Send a notification to each subscription
         const promises = subscriptionsSnapshot.docs.map(doc => {
             const subscription = doc.data();
-            return webpush.sendNotification(subscription, notificationPayload)
+            return webpush.sendNotification(subscription, notificationPayload, pushOptions)
                 .catch(error => {
                     console.error(`Failed to send notification to user ${userId} for subscription ${doc.id}:`, error);
                     // Optionally, delete expired/invalid subscriptions
