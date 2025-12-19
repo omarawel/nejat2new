@@ -16,6 +16,7 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from "@/components/ui/carousel"
+import Image from 'next/image';
 
 const TOTAL_PAGES = 604;
 
@@ -42,58 +43,19 @@ const content = {
     }
 }
 
-interface Ayah {
-    number: number;
-    text: string;
-    surah: {
-        number: number;
-        name: string;
-        englishName: string;
-    };
-    numberInSurah: number;
-    juz: number;
-}
-
-interface PageData {
-    number: number;
-    ayahs: Ayah[];
-}
-
-const QuranPage = ({ pageData, isLoading, error, c }: { pageData: PageData | null, isLoading: boolean, error: boolean, c: typeof content.de }) => {
-    if (isLoading) {
-        return <Skeleton className="w-full h-full aspect-[7/10] bg-muted" />;
-    }
-    if (error || !pageData) {
-        return <div className="w-full h-full aspect-[7/10] flex items-center justify-center bg-destructive/10 text-destructive">{c.error}</div>;
-    }
-
-    const firstAyah = pageData.ayahs[0];
-    const surahName = firstAyah.surah.name;
-    const juzNumber = firstAyah.juz;
+const QuranPage = ({ pageNumber }: { pageNumber: number }) => {
+    const pageImageUrl = `https://verses.quran.com/images/mekka/${pageNumber}.png`;
 
     return (
-        <div className="w-full h-full aspect-[7/10] p-4 md:p-6 bg-paper-texture border border-amber-200/50 dark:border-amber-800/50 shadow-inner flex flex-col font-quranic text-right relative">
-            <div className="flex justify-between items-center mb-4 text-sm font-sans text-muted-foreground">
-                <span>{`${c.surah} ${surahName}`}</span>
-                <span>{`${c.juz} ${juzNumber}`}</span>
-            </div>
-            <div className="flex-grow space-y-2 text-xl md:text-2xl lg:text-3xl leading-loose">
-                {pageData.ayahs.map((ayah) => {
-                     const isFirstAyahOfSurah = ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9;
-                    return (
-                        <span key={ayah.number}>
-                             {isFirstAyahOfSurah && (
-                                <span className="block text-center text-xl md:text-2xl my-4 p-2 bg-amber-200/50 dark:bg-amber-800/50 rounded-md font-sans">
-                                    بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
-                                </span>
-                            )}
-                            {ayah.text.replace('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', '')}
-                            <span className="text-primary text-lg mx-1">{`\u06DD${ayah.numberInSurah}`}</span>
-                        </span>
-                    );
-                })}
-            </div>
-            <div className="text-center text-sm text-muted-foreground mt-4 font-sans">{pageData.number}</div>
+        <div className="w-full aspect-[7/10] relative">
+            <Image 
+                src={pageImageUrl}
+                alt={`Quran page ${pageNumber}`}
+                fill
+                priority={pageNumber <= 2} // Prioritize loading first couple of pages
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-contain"
+            />
         </div>
     );
 };
@@ -105,40 +67,7 @@ export default function ThirtyJuzQuranPage() {
     const searchParams = useSearchParams();
 
     const [api, setApi] = useState<CarouselApi>()
-    const [allPagesData, setAllPagesData] = useState< (PageData | null)[] >(Array(TOTAL_PAGES).fill(null));
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState(false);
-
-    useEffect(() => {
-        const fetchAllPages = async () => {
-            setIsLoading(true);
-            setError(false);
-            try {
-                const res = await fetch(`https://api.alquran.cloud/v1/quran/quran-uthmani`);
-                if (!res.ok) throw new Error("Failed to fetch Quran data");
-                const data = await res.json();
-                const pages: (PageData | null)[] = Array(TOTAL_PAGES).fill(null);
-
-                data.data.surahs.forEach((surah: any) => {
-                    surah.ayahs.forEach((ayah: any) => {
-                        const pageIndex = ayah.page - 1;
-                        if (!pages[pageIndex]) {
-                            pages[pageIndex] = { number: ayah.page, ayahs: [] };
-                        }
-                        pages[pageIndex]?.ayahs.push(ayah);
-                    });
-                });
-
-                setAllPagesData(pages);
-            } catch (e) {
-                console.error("Failed to fetch all pages", e);
-                setError(true);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        fetchAllPages();
-    }, []);
+    const [currentPage, setCurrentPage] = useState(1);
 
     useEffect(() => {
         if (!api) return;
@@ -150,28 +79,22 @@ export default function ThirtyJuzQuranPage() {
         }
         
         api.scrollTo(pageNumber - 1, true);
+        setCurrentPage(pageNumber);
 
-        api.on("select", () => {
-            const currentPage = api.selectedScrollSnap() + 1;
-            setLastRead('quran', { surah: 0, surahName: `Page ${currentPage}` });
-            const newUrl = `${window.location.pathname}?page=${currentPage}`;
+        const onSelect = () => {
+            const newPage = api.selectedScrollSnap() + 1;
+            setCurrentPage(newPage);
+            setLastRead('quran', { surah: 0, surahName: `Page ${newPage}`, page: newPage });
+            const newUrl = `${window.location.pathname}?page=${newPage}`;
             window.history.replaceState({ ...window.history.state, as: newUrl, url: newUrl }, '', newUrl);
-        });
-    }, [api, searchParams]);
+        };
 
-    if (isLoading) {
-        return (
-             <div className="container mx-auto px-4 py-8 flex flex-col items-center">
-                 <header className="text-center mb-8">
-                    <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
-                    <p className="text-muted-foreground mt-2 text-lg">{c.description}</p>
-                </header>
-                <div className="w-full max-w-xl">
-                    <Skeleton className="w-full aspect-[7/10]" />
-                </div>
-            </div>
-        )
-    }
+        api.on("select", onSelect);
+
+        return () => {
+            api.off("select", onSelect);
+        };
+    }, [api, searchParams]);
     
     return (
         <div className="container mx-auto px-4 py-8">
@@ -181,11 +104,12 @@ export default function ThirtyJuzQuranPage() {
             </Button>
 
             <div className="flex flex-col items-center gap-4">
+                 <p className="font-semibold">{c.page} {currentPage} / {TOTAL_PAGES}</p>
                 <Carousel setApi={setApi} className="w-full max-w-xl">
                     <CarouselContent>
-                        {allPagesData.map((pageData, index) => (
+                        {Array.from({ length: TOTAL_PAGES }).map((_, index) => (
                             <CarouselItem key={index}>
-                                <QuranPage pageData={pageData} isLoading={isLoading} error={error} c={c} />
+                                <QuranPage pageNumber={index + 1} />
                             </CarouselItem>
                         ))}
                     </CarouselContent>
