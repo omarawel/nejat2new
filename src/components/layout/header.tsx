@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -28,6 +27,7 @@ import { Badge } from "../ui/badge"
 import { Skeleton } from "../ui/skeleton"
 import { useOnlineStatus } from "@/hooks/use-online-status"
 import { useSubscription } from "@/hooks/use-subscription"
+import { cn } from "@/lib/utils"
 
 const content = {
   de: {
