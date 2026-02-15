@@ -27,6 +27,7 @@ import { QuotaDisplay } from "../quota-display"
 import { Badge } from "../ui/badge"
 import { Skeleton } from "../ui/skeleton"
 import { useOnlineStatus } from "@/hooks/use-online-status"
+import { useSubscription } from "@/hooks/use-subscription"
 
 const content = {
   de: {
@@ -65,12 +66,12 @@ const content = {
 
 export function AppHeader() {
   const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
   const [userIsAdmin, setUserIsAdmin] = useState(false);
   const router = useRouter()
   const { toast } = useToast()
   const { language } = useLanguage();
   const isOnline = useOnlineStatus();
+  const { isPro, loading: subLoading } = useSubscription();
   const c = content[language as keyof typeof content] || content.de;
 
   useEffect(() => {
@@ -82,7 +83,6 @@ export function AppHeader() {
       } else {
         setUserIsAdmin(false);
       }
-      setLoading(false);
     })
     return () => unsubscribe()
   }, [])
@@ -109,12 +109,16 @@ export function AppHeader() {
     return name.split(' ').map(n => n[0]).join('').toUpperCase()
   }
 
+  const isLoading = subLoading && !!user;
+
   return (
     <header className="sticky top-0 z-10 flex h-20 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-8">
       <Link href="/" className="flex items-center gap-2">
         <div className="relative">
             <span className="text-xl font-bold">Nejat</span>
-            <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
+            <Badge variant={isPro ? "default" : "outline"} className={cn("absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px]", isPro ? "bg-primary text-primary-foreground" : "text-primary border-primary")}>
+                {isPro ? "PRO" : "Pro"}
+            </Badge>
         </div>
       </Link>
       <div className="flex-1" />
@@ -125,7 +129,7 @@ export function AppHeader() {
         </div>
       )}
       <div className="flex items-center gap-2">
-        {loading ? (
+        {isLoading ? (
           <>
             <Skeleton className="h-9 w-24 rounded-md" />
             <Skeleton className="h-9 w-36 rounded-md" />
@@ -139,13 +143,16 @@ export function AppHeader() {
                   <AvatarImage src={user.photoURL ?? undefined} alt={user.displayName ?? ""} />
                   <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
                 </Avatar>
-                <span className="hidden sm:inline">{user.displayName || c.user}</span>
+                <div className="flex flex-col items-start leading-none hidden sm:flex">
+                    <span className="text-sm font-medium">{user.displayName || c.user}</span>
+                    {isPro && <span className="text-[10px] text-primary font-bold">PREMIUM</span>}
+                </div>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>{c.myAccount}</DropdownMenuLabel>
               <div className="px-2 py-1.5">
-                <QuotaDisplay showUpgradeButton={true} />
+                <QuotaDisplay showUpgradeButton={!isPro} />
               </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => router.push('/dashboard')}>
