@@ -31,19 +31,20 @@ const postPrompt = ai.definePrompt({
   Nejat Pro Brand Profile:
   - Industry: Islamic Technology / Spiritual Wellness
   - Mission: To accompany believers on their spiritual journey through knowledge, community, and innovative AI technology.
-  - Core Features: Full Quran with translations, authentic Hadith collections, precise Prayer Times, Qibla compass, AI-powered Supplication (Dua) Generator, and an AI Scholar for questions.
   - Tone: Compassionate, professional, inspiring, and reliable.
-  - Target Audience: Global Muslim community looking for high-quality digital religious tools.
+  - Core Features: Quran, Hadith, Prayer Times, Qibla, AI Supplication Generator, AI Scholar.
 
   Task:
-  Generate 3 engaging daily post suggestions for {{{channel}}}.
+  Generate exactly 3 engaging daily post suggestions for {{{channel}}}.
   {{#if topic}}Specific focus for today: {{{topic}}}{{/if}}
 
   Instructions:
-  1. Craft messages that resonate deeply with the spiritual needs of Muslims. 
-  2. One post should focus on a spiritual reminder (Koran/Hadith), one on a useful feature of the Nejat Pro app, and one on community/growth.
-  3. For each post, provide a detailed image generation prompt. The images should use Islamic aesthetics: elegant geometric patterns, soft lighting, high-quality photography, or clean modern design.
-  4. Ensure the character count and style are perfect for {{{channel}}}.
+  1. Post 1: A spiritual reminder (Quran verse or Hadith) with a practical life application.
+  2. Post 2: Feature spotlight - highlight how a specific Nejat Pro tool helps in daily life.
+  3. Post 3: Community growth - invite reflection or engagement.
+  4. For each post, provide a detailed image generation prompt. Use elegant Islamic aesthetics: soft lighting, high-quality photography, or clean modern design.
+  5. Character count should be optimized for {{{channel}}}.
+  6. Return ONLY the structured JSON output.
   `,
 });
 
@@ -54,8 +55,16 @@ const generateSocialPostsFlow = ai.defineFlow(
     outputSchema: GeneratePostsOutputSchema,
   },
   async (input) => {
-    const { output } = await postPrompt(input);
-    return output!;
+    try {
+      const { output } = await postPrompt(input);
+      if (!output || !output.suggestions || output.suggestions.length === 0) {
+        throw new Error("Die KI hat keine Vorschläge generiert. Bitte versuchen Sie es erneut.");
+      }
+      return output;
+    } catch (error) {
+      console.error("Genkit Flow Error:", error);
+      throw new Error("KI-Fehler: Der Inhalt konnte aufgrund von Sicherheitsfiltern oder Zeitüberschreitungen nicht generiert werden.");
+    }
   }
 );
 

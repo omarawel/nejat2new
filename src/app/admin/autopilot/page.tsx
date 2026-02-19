@@ -5,10 +5,9 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ArrowLeft, Globe, ShieldCheck, Zap, Facebook, Instagram, Twitter, Linkedin, Music, Youtube, CheckCircle2, XCircle, Sparkles, Users } from 'lucide-react';
+import { Loader2, ArrowLeft, Globe, ShieldCheck, Zap, Facebook, Instagram, Twitter, Linkedin, Music, Youtube, CheckCircle2, Sparkles } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
@@ -58,13 +57,21 @@ export default function AutopilotCreatorPage() {
 
     const handleGenerate = async () => {
         setIsGenerating(true);
+        setSuggestions(null);
         try {
             const result = await generateSocialPosts({ channel: selectedChannel });
             setSuggestions(result);
-            toast({ title: "Vorschläge generiert", description: `Posts für ${selectedChannel} sind bereit zur Überprüfung.` });
-        } catch (error) {
-            console.error(error);
-            toast({ variant: "destructive", title: "Fehler", description: "Generierung fehlgeschlagen." });
+            toast({ 
+                title: "Vorschläge generiert", 
+                description: `3 Beiträge für ${selectedChannel} wurden erfolgreich erstellt.` 
+            });
+        } catch (error: any) {
+            console.error("Generate Error:", error);
+            toast({ 
+                variant: "destructive", 
+                title: "Generierung fehlgeschlagen", 
+                description: error.message || "Ein unerwarteter Fehler ist aufgetreten." 
+            });
         } finally {
             setIsGenerating(false);
         }
