@@ -3,10 +3,11 @@
 
 import { useEffect, useState } from "react";
 import { getTodaysContent, DailyContentItem } from "@/lib/daily-content";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
+import { Card, CardContent, CardHeader } from "./ui/card";
 import { useLanguage } from "./language-provider";
 import { Loader2, MoonStar, BookOpen, Quote, Sparkles } from "lucide-react";
 import { Badge } from "./ui/badge";
+import { ramadan30Days } from "@/lib/ramadan-data";
 
 const content = {
   de: {
@@ -41,12 +42,57 @@ export function DailyRamadanInfo() {
     const fetchData = async () => {
       setLoading(true);
       try {
+        // 1. Try to fetch from Firestore (Admin overrides)
         const [todayVerse, todayHadith] = await Promise.all([
           getTodaysContent('ramadan-verse'),
           getTodaysContent('ramadan-hadith')
         ]);
-        setVerse(todayVerse);
-        setHadith(todayHadith);
+
+        if (todayVerse) {
+          setVerse(todayVerse);
+        }
+        if (todayHadith) {
+          setHadith(todayHadith);
+        }
+
+        // 2. Fallback to static data if Firestore is empty
+        if (!todayVerse || !todayHadith) {
+          const now = new Date();
+          // Use day of year to get a consistent daily index between 0 and 29
+          const start = new Date(now.getFullYear(), 0, 0);
+          const diff = (now.getTime() - start.getTime()) + ((start.getTimezoneOffset() - now.getTimezoneOffset()) * 60 * 1000);
+          const oneDay = 1000 * 60 * 60 * 24;
+          const dayOfYear = Math.floor(diff / oneDay);
+          const dailyIndex = dayOfYear % 30;
+          
+          const staticData = ramadan30Days[dailyIndex];
+          
+          if (!todayVerse) {
+            setVerse({
+              arabic: staticData.verse.arabic,
+              text_de: staticData.verse.text_de,
+              text_en: staticData.verse.text_en,
+              surah_de: staticData.verse.surah_de,
+              surah_en: staticData.verse.surah_en,
+              reference: staticData.verse.reference,
+              publishDate: {} as any, // Not used in display
+              createdAt: {} as any
+            });
+          }
+          
+          if (!todayHadith) {
+            setHadith({
+              arabic: staticData.hadith.arabic,
+              text_de: staticData.hadith.text_de,
+              text_en: staticData.hadith.text_en,
+              author_de: staticData.hadith.author_de,
+              author_en: staticData.hadith.author_en,
+              reference: staticData.hadith.reference,
+              publishDate: {} as any,
+              createdAt: {} as any
+            });
+          }
+        }
       } catch (error) {
         console.error("Error fetching Ramadan content:", error);
       } finally {
@@ -66,7 +112,7 @@ export function DailyRamadanInfo() {
   }
 
   if (!verse && !hadith) {
-    return null; // Don't show the section if there's no content
+    return null; 
   }
 
   return (
