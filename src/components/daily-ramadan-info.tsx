@@ -1,13 +1,20 @@
 
 "use client"
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { getTodaysContent, DailyContentItem } from "@/lib/daily-content";
-import { Card, CardContent, CardHeader } from "./ui/card";
+import { Card, CardContent } from "./ui/card";
 import { useLanguage } from "./language-provider";
-import { Loader2, MoonStar, BookOpen, Quote, Sparkles } from "lucide-react";
+import { Loader2, MoonStar, BookOpen, Quote, Sparkles, Share2, Copy, Heart } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { ramadan30Days } from "@/lib/ramadan-data";
+import { Button } from "./ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { auth } from "@/lib/firebase";
+import { addFavorite } from "@/lib/favorites";
+import { toBlob } from "html-to-image";
+import { cn } from "@/lib/utils";
 
 const content = {
   de: {
@@ -17,7 +24,12 @@ const content = {
     hadithTitle: "Hadith",
     loading: "Lade Ramadan-Infos...",
     noContent: "Derzeit keine Ramadan-Infos verfügbar.",
-    surah: "Sure"
+    surah: "Sure",
+    shareError: "Teilen wird von deinem Browser nicht unterstützt.",
+    copied: "Bild kopiert!",
+    favoriteSaved: "Als Favorit gespeichert!",
+    loginToSave: "Anmelden zum Speichern",
+    narrated: "Überliefert von"
   },
   en: {
     title: "Ramadan Daily Info",
@@ -26,7 +38,12 @@ const content = {
     hadithTitle: "Hadith",
     loading: "Loading Ramadan info...",
     noContent: "No Ramadan info available today.",
-    surah: "Surah"
+    surah: "Surah",
+    shareError: "Sharing is not supported by your browser.",
+    copied: "Image copied!",
+    favoriteSaved: "Saved to favorites!",
+    loginToSave: "Login to save",
+    narrated: "Narrated by"
   }
 };
 
@@ -38,11 +55,17 @@ export function DailyRamadanInfo() {
   const [hadith, setHadith] = useState<DailyContentItem | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const verseCardRef = useRef<HTMLDivElement>(null);
+  const hadithCardRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
+  const [user] = useAuthState(auth);
+  const [isSavingVerse, setIsSavingVerse] = useState(false);
+  const [isSavingHadith, setIsSavingHadith] = useState(false);
+
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        // 1. Try to fetch from Firestore (Admin overrides)
         const [todayVerse, todayHadith] = await Promise.all([
           getTodaysContent('ramadan-verse'),
           getTodaysContent('ramadan-hadith')
@@ -55,10 +78,8 @@ export function DailyRamadanInfo() {
           setHadith(todayHadith);
         }
 
-        // 2. Fallback to static data if Firestore is empty
         if (!todayVerse || !todayHadith) {
           const now = new Date();
-          // Use day of year to get a consistent daily index between 0 and 29
           const start = new Date(now.getFullYear(), 0, 0);
           const diff = (now.getTime() - start.getTime()) + ((start.getTimezoneOffset() - now.getTimezoneOffset()) * 60 * 1000);
           const oneDay = 1000 * 60 * 60 * 24;
@@ -75,7 +96,7 @@ export function DailyRamadanInfo() {
               surah_de: staticData.verse.surah_de,
               surah_en: staticData.verse.surah_en,
               reference: staticData.verse.reference,
-              publishDate: {} as any, // Not used in display
+              publishDate: {} as any,
               createdAt: {} as any
             });
           }
@@ -102,6 +123,60 @@ export function DailyRamadanInfo() {
     fetchData();
   }, []);
 
+  const handleShare = async (ref: React.RefObject<HTMLDivElement>, title: string) => {
+    if (!ref.current) return;
+    try {
+      const blob = await toBlob(ref.current, { pixelRatio: 2, backgroundColor: 'hsl(var(--background))' });
+      if (!blob) return;
+
+      const file = new File([blob], 'ramadan-info.png', { type: 'image/png' });
+      if (navigator.share && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: title,
+        });
+      } else {
+        await navigator.clipboard.write([
+          new ClipboardItem({ 'image/png': blob })
+        ]);
+        toast({ description: c.copied });
+      }
+    } catch (error) {
+      console.error('Error sharing:', error);
+      toast({ variant: 'destructive', description: c.shareError });
+    }
+  };
+
+  const handleCopyImage = async (ref: React.RefObject<HTMLDivElement>) => {
+    if (!ref.current) return;
+    try {
+      const blob = await toBlob(ref.current, { pixelRatio: 2, backgroundColor: 'hsl(var(--background))' });
+      if (!blob) return;
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      toast({ description: c.copied });
+    } catch (error) {
+      console.error('Error copying image:', error);
+      toast({ variant: 'destructive', description: c.shareError });
+    }
+  };
+
+  const handleSaveFavorite = async (text: string, type: 'verse' | 'hadith') => {
+    if (!user) {
+      toast({ title: c.loginToSave, variant: 'destructive' });
+      return;
+    }
+    const setIsSaving = type === 'verse' ? setIsSavingVerse : setIsSavingHadith;
+    setIsSaving(true);
+    try {
+      await addFavorite(user.uid, text);
+      toast({ title: c.favoriteSaved });
+    } catch (error) {
+      console.error("Error saving favorite:", error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center p-12">
@@ -127,45 +202,99 @@ export function DailyRamadanInfo() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {verse && (
-          <Card className="border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors">
-            <CardHeader className="pb-2">
-              <div className="flex justify-between items-start">
-                <Badge variant="outline" className="bg-primary text-primary-foreground border-none">
-                  <BookOpen className="mr-1 h-3 w-3" />
-                  {c.verseTitle}
-                </Badge>
-                <Sparkles className="h-4 w-4 text-primary opacity-50" />
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-2xl font-quranic text-right leading-relaxed">{verse.arabic}</p>
-              <p className="text-lg leading-relaxed italic">&quot;{language === 'de' ? verse.text_de : verse.text_en}&quot;</p>
-              <p className="text-sm text-muted-foreground font-medium">
-                {c.surah} {language === 'de' ? verse.surah_de : verse.surah_en}, {verse.reference}
-              </p>
-            </CardContent>
-          </Card>
+          <div className="flex flex-col gap-3">
+            <Card ref={verseCardRef} className="border-amber-200/50 dark:border-amber-800/50 bg-paper-texture shadow-lg h-full overflow-hidden">
+              <CardContent className="p-2 h-full">
+                <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-6 h-full flex flex-col items-center justify-center text-center">
+                  <div className="flex justify-between items-start w-full mb-4">
+                    <Badge variant="outline" className="bg-primary text-primary-foreground border-none">
+                      <BookOpen className="mr-1 h-3 w-3" />
+                      {c.verseTitle}
+                    </Badge>
+                    <Sparkles className="h-4 w-4 text-primary opacity-50" />
+                  </div>
+                  <div className="flex-grow flex flex-col justify-center items-center gap-4">
+                    <p className="text-2xl font-quranic leading-relaxed">{verse.arabic}</p>
+                    <p className="text-lg italic">&quot;{language === 'de' ? verse.text_de : verse.text_en}&quot;</p>
+                    <p className="text-sm text-muted-foreground font-medium">
+                      {c.surah} {language === 'de' ? verse.surah_de : verse.surah_en}, {verse.reference}
+                    </p>
+                  </div>
+                  <div className="pt-4 mt-auto">
+                    <div className="flex items-center gap-1 text-sm font-bold text-muted-foreground/80">
+                      <span>Nejat</span>
+                      <Badge variant="outline" className="h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <div className="grid grid-cols-3 gap-2">
+              <Button variant="outline" size="sm" onClick={() => handleShare(verseCardRef, c.verseTitle)} className="bg-background/50">
+                <Share2 className="h-4 w-4" />
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => handleCopyImage(verseCardRef)} className="bg-background/50">
+                <Copy className="h-4 w-4" />
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => handleSaveFavorite(`Quran, ${language === 'de' ? verse.surah_de : verse.surah_en} ${verse.reference}: ${language === 'de' ? verse.text_de : verse.text_en}`, 'verse')} 
+                disabled={isSavingVerse}
+                className="bg-background/50"
+              >
+                {isSavingVerse ? <Loader2 className="h-4 w-4 animate-spin" /> : <Heart className="h-4 w-4" />}
+              </Button>
+            </div>
+          </div>
         )}
 
         {hadith && (
-          <Card className="border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors">
-            <CardHeader className="pb-2">
-              <div className="flex justify-between items-start">
-                <Badge variant="outline" className="bg-primary text-primary-foreground border-none">
-                  <Quote className="mr-1 h-3 w-3" />
-                  {c.hadithTitle}
-                </Badge>
-                <Sparkles className="h-4 w-4 text-primary opacity-50" />
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {hadith.arabic && <p className="text-2xl font-quranic text-right leading-relaxed">{hadith.arabic}</p>}
-              <p className="text-lg leading-relaxed italic">&quot;{language === 'de' ? hadith.text_de : hadith.text_en}&quot;</p>
-              <p className="text-sm text-muted-foreground font-medium">
-                — {language === 'de' ? hadith.author_de : hadith.author_en} {hadith.reference && `[${hadith.reference}]`}
-              </p>
-            </CardContent>
-          </Card>
+          <div className="flex flex-col gap-3">
+            <Card ref={hadithCardRef} className="border-amber-200/50 dark:border-amber-800/50 bg-paper-texture shadow-lg h-full overflow-hidden">
+              <CardContent className="p-2 h-full">
+                <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-6 h-full flex flex-col items-center justify-center text-center">
+                  <div className="flex justify-between items-start w-full mb-4">
+                    <Badge variant="outline" className="bg-primary text-primary-foreground border-none">
+                      <Quote className="mr-1 h-3 w-3" />
+                      {c.hadithTitle}
+                    </Badge>
+                    <Sparkles className="h-4 w-4 text-primary opacity-50" />
+                  </div>
+                  <div className="flex-grow flex flex-col justify-center items-center gap-4">
+                    {hadith.arabic && <p className="text-2xl font-quranic leading-relaxed">{hadith.arabic}</p>}
+                    <p className="text-lg italic">&quot;{language === 'de' ? hadith.text_de : hadith.text_en}&quot;</p>
+                    <p className="text-sm text-muted-foreground font-medium">
+                      — {language === 'de' ? hadith.author_de : hadith.author_en} {hadith.reference && `[${hadith.reference}]`}
+                    </p>
+                  </div>
+                  <div className="pt-4 mt-auto">
+                    <div className="flex items-center gap-1 text-sm font-bold text-muted-foreground/80">
+                      <span>Nejat</span>
+                      <Badge variant="outline" className="h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <div className="grid grid-cols-3 gap-2">
+              <Button variant="outline" size="sm" onClick={() => handleShare(hadithCardRef, c.hadithTitle)} className="bg-background/50">
+                <Share2 className="h-4 w-4" />
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => handleCopyImage(hadithCardRef)} className="bg-background/50">
+                <Copy className="h-4 w-4" />
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => handleSaveFavorite(`${c.hadithTitle}: ${language === 'de' ? hadith.text_de : hadith.text_en} — ${language === 'de' ? hadith.author_de : hadith.author_en}`, 'hadith')} 
+                disabled={isSavingHadith}
+                className="bg-background/50"
+              >
+                {isSavingHadith ? <Loader2 className="h-4 w-4 animate-spin" /> : <Heart className="h-4 w-4" />}
+              </Button>
+            </div>
+          </div>
         )}
       </div>
     </div>
