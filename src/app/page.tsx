@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { useTheme } from "@/components/theme-provider";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth } from "@/lib/firebase";
+import { DailyRamadanInfo } from "@/components/daily-ramadan-info";
 
 const FeatureCard = ({ icon, name, toolKey }: { icon: string, name: string, toolKey: string }) => {
   const { theme } = useTheme();
@@ -77,7 +78,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col items-center justify-center text-center flex-grow py-12 px-4">
-       <section className="w-full max-w-4xl mx-auto mb-16">
+       <section className="w-full max-w-4xl mx-auto mb-8">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-primary">
           {c.title}
         </h1>
@@ -104,6 +105,10 @@ export default function Home() {
                 </Button>
             )}
         </div>
+      </section>
+
+      <section className="w-full max-w-6xl mx-auto mb-16">
+        <DailyRamadanInfo />
       </section>
 
       <section className="mt-8 w-full max-w-4xl mx-auto">

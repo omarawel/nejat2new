@@ -4,7 +4,7 @@
 import { db } from './firebase';
 import { collection, addDoc, onSnapshot, query, doc, deleteDoc, updateDoc, Timestamp, orderBy, where, limit, getDocs } from 'firebase/firestore';
 
-export type DailyContentType = 'verse' | 'hadith' | 'prophet-post' | 'quote';
+export type DailyContentType = 'verse' | 'hadith' | 'prophet-post' | 'quote' | 'ramadan-verse' | 'ramadan-hadith';
 
 export interface DailyContentItem {
     id?: string;

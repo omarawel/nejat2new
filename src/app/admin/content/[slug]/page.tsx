@@ -21,7 +21,7 @@ import { WeeklySchedulerForm } from '@/components/admin/weekly-scheduler-form';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
-const contentTypes: DailyContentType[] = ['verse', 'hadith', 'prophet-post', 'quote'];
+const contentTypes: DailyContentType[] = ['verse', 'hadith', 'ramadan-verse', 'ramadan-hadith', 'prophet-post', 'quote'];
 
 const content = {
     de: {
@@ -46,6 +46,8 @@ const content = {
         tabs: {
             verse: "Vers des Tages",
             hadith: "Hadith des Tages",
+            'ramadan-verse': "Ramadan Vers",
+            'ramadan-hadith': "Ramadan Hadith",
             'prophet-post': "Post über den Propheten",
             quote: "Inspirierende Zitate"
         }
@@ -72,6 +74,8 @@ const content = {
         tabs: {
             verse: "Verse of the Day",
             hadith: "Hadith of the Day",
+            'ramadan-verse': "Ramadan Verse",
+            'ramadan-hadith': "Ramadan Hadith",
             'prophet-post': "Post about the Prophet",
             quote: "Inspirational Quotes"
         }
@@ -90,7 +94,7 @@ export default function AdminDailyContentPage() {
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState<DailyContentType>('verse');
     const [contentState, setContentState] = useState<Record<DailyContentType, DailyContentItem[]>>({
-        verse: [], hadith: [], 'prophet-post': [], quote: []
+        verse: [], hadith: [], 'ramadan-verse': [], 'ramadan-hadith': [], 'prophet-post': [], quote: []
     });
 
     const [isFormOpen, setIsFormOpen] = useState(false);
@@ -159,7 +163,7 @@ export default function AdminDailyContentPage() {
                         </div>
                     </header>
                     <Tabs defaultValue={activeTab} onValueChange={(value) => setActiveTab(value as DailyContentType)} className="w-full">
-                        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4">
+                        <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-6 mb-12">
                             {contentTypes.map(type => <TabsTrigger key={type} value={type}>{c.tabs[type]}</TabsTrigger>)}
                         </TabsList>
                         {contentTypes.map(type => (
