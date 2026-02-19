@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useEffect, useState, useRef } from "react";
@@ -15,6 +16,7 @@ import { addFavorite } from "@/lib/favorites";
 import { toBlob } from "html-to-image";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
+import Link from "next/link";
 import {
   Carousel,
   CarouselContent,
@@ -36,6 +38,7 @@ const content = {
     copied: "Bild kopiert!",
     favoriteSaved: "Als Favorit gespeichert!",
     loginToSave: "Anmelden zum Speichern",
+    loginToShare: "Anmelden zum Teilen",
     narrated: "Überliefert von"
   },
   en: {
@@ -50,6 +53,7 @@ const content = {
     copied: "Image copied!",
     favoriteSaved: "Saved to favorites!",
     loginToSave: "Login to save",
+    loginToShare: "Login to share",
     narrated: "Narrated by"
   }
 };
@@ -131,7 +135,19 @@ export function DailyRamadanInfo() {
     fetchData();
   }, []);
 
+  const showLoginToast = (title: string) => {
+    toast({
+      title: title,
+      variant: 'destructive',
+      description: <Button variant="secondary" size="sm" asChild className="mt-2"><Link href="/login">Login</Link></Button>,
+    });
+  }
+
   const handleShare = async (ref: React.RefObject<HTMLDivElement>, title: string) => {
+    if (!user) {
+      showLoginToast(c.loginToShare);
+      return;
+    }
     if (!ref.current) return;
     try {
       const blob = await toBlob(ref.current, { pixelRatio: 2, backgroundColor: 'hsl(var(--background))' });
@@ -156,6 +172,10 @@ export function DailyRamadanInfo() {
   };
 
   const handleCopyImage = async (ref: React.RefObject<HTMLDivElement>) => {
+    if (!user) {
+      showLoginToast(c.loginToShare);
+      return;
+    }
     if (!ref.current) return;
     try {
       const blob = await toBlob(ref.current, { pixelRatio: 2, backgroundColor: 'hsl(var(--background))' });
@@ -170,7 +190,7 @@ export function DailyRamadanInfo() {
 
   const handleSaveFavorite = async (text: string, type: 'verse' | 'hadith') => {
     if (!user) {
-      toast({ title: c.loginToSave, variant: 'destructive' });
+      showLoginToast(c.loginToSave);
       return;
     }
     const setIsSaving = type === 'verse' ? setIsSavingVerse : setIsSavingHadith;
