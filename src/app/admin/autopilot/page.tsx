@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from 'react';
@@ -7,7 +8,7 @@ import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ArrowLeft, ShieldCheck, Zap, Instagram, Linkedin, Facebook, Twitter, Sparkles, Image as ImageIcon, AlertTriangle, Settings, ExternalLink } from 'lucide-react';
+import { Loader2, ArrowLeft, ShieldCheck, Zap, Instagram, Linkedin, Facebook, Twitter, Sparkles, Image as ImageIcon, AlertTriangle, Settings } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
@@ -61,12 +62,10 @@ export default function AutopilotCreatorPage() {
             console.error("Post generation error:", err);
             const errorMessage = err.message || "Unbekannter Fehler bei der Generierung.";
             setError(errorMessage);
-            
-            // Textänderung gemäß Benutzerwunsch: "Fehler " voranstellen
             toast({ 
                 variant: "destructive", 
-                title: "Fehler", 
-                description: `Fehler ${errorMessage}` 
+                title: "KI-Anfrage fehlgeschlagen", 
+                description: `Fehler: ${errorMessage}. Bitte prüfe deine Konfiguration in den Systemeinstellungen.` 
             });
         } finally {
             setIsGenerating(false);
@@ -84,7 +83,7 @@ export default function AutopilotCreatorPage() {
             toast({ 
                 variant: "destructive", 
                 title: "Bildfehler", 
-                description: `Fehler ${err.message}` 
+                description: `Fehler: ${err.message}` 
             });
         } finally {
             setIsGeneratingImage(null);
@@ -127,15 +126,15 @@ export default function AutopilotCreatorPage() {
             {error && (
                 <Alert variant="destructive">
                     <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>KI-Anfrage fehlgeschlagen</AlertTitle>
+                    <AlertTitle>Konfiguration erforderlich</AlertTitle>
                     <AlertDescription className="space-y-4">
-                        <p className="font-mono text-xs overflow-auto max-h-32 p-2 bg-black/10 rounded">Fehler {error}</p>
+                        <p>Die KI-Anfrage ist fehlgeschlagen. Wahrscheinlich ist der API-Schlüssel in der Datenbank noch nicht hinterlegt oder ungültig.</p>
                         <div className="space-y-4">
-                            <p className="text-sm">Bitte prüfe deine Konfiguration in den Systemeinstellungen.</p>
+                            <p className="text-sm font-mono p-2 bg-black/10 rounded overflow-auto max-h-24">Fehler: {error}</p>
                             <Button asChild size="sm" variant="secondary">
                                 <Link href="/admin/system-settings">
                                     <Settings className="mr-2 h-4 w-4" />
-                                    Zum API-Setup
+                                    Zu den API-Einstellungen
                                 </Link>
                             </Button>
                         </div>
@@ -143,42 +142,9 @@ export default function AutopilotCreatorPage() {
                 </Alert>
             )}
 
-            {/* Sektion 1: Dossier */}
-            {data && (
-                <section className="space-y-6">
-                    <div className="flex items-center gap-4">
-                        <div className="h-8 w-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold">1</div>
-                        <h2 className="text-2xl font-bold">Marken-Analyse</h2>
-                    </div>
-                    <Card className="bg-indigo-950/20 border-indigo-500/30">
-                        <CardHeader className="bg-indigo-500/5 border-b border-indigo-500/20">
-                            <CardTitle className="flex items-center gap-2 text-indigo-400">
-                                <ShieldCheck className="h-5 w-5" />
-                                Nejat Pro Dossier
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-6 grid grid-cols-1 md:grid-cols-3 gap-8">
-                            <div>
-                                <h4 className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">Branche</h4>
-                                <p className="mt-1 font-medium">{data.brandDossier.industry}</p>
-                            </div>
-                            <div>
-                                <h4 className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">Zielgruppe</h4>
-                                <p className="mt-1 font-medium">{data.brandDossier.targetGroup}</p>
-                            </div>
-                            <div>
-                                <h4 className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">Mission</h4>
-                                <p className="mt-1 text-sm text-muted-foreground">{data.brandDossier.mission}</p>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </section>
-            )}
-
-            {/* Sektion 2: Kanäle */}
             <section className="space-y-6">
                 <div className="flex items-center gap-4">
-                    <div className="h-8 w-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold">2</div>
+                    <div className="h-8 w-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold">1</div>
                     <h2 className="text-2xl font-bold">Kanal wählen</h2>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -211,7 +177,6 @@ export default function AutopilotCreatorPage() {
                 </Button>
             </div>
 
-            {/* Vorschläge */}
             {data && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12">
                     {data.suggestions.map((s: any, i: number) => (
@@ -228,7 +193,7 @@ export default function AutopilotCreatorPage() {
                                     </div>
                                 ) : (
                                     <div className="p-3 bg-muted/50 rounded-lg text-[10px] text-muted-foreground font-mono">
-                                        <p className="font-bold text-primary/80 mb-1 uppercase tracking-tighter">Bild-Konzept (Abstrakt):</p>
+                                        <p className="font-bold text-primary/80 mb-1 uppercase tracking-tighter">Bild-Konzept:</p>
                                         {s.imageConcept}
                                     </div>
                                 )}

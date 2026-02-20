@@ -1,9 +1,10 @@
+
 'use server';
 /**
  * @fileOverview Der Haupt-Flow zur Generierung von Social Media Beiträgen für Nejat Pro.
  */
 
-import { ai } from '@/ai/genkit';
+import { getAiInstance } from '@/ai/genkit';
 import { z } from 'genkit';
 import { scanWebsiteContent } from '@/lib/actions';
 
@@ -25,45 +26,49 @@ const PostOutputSchema = z.object({
   suggestions: z.array(PostSuggestionSchema),
 });
 
-const postPrompt = ai.definePrompt({
-  name: 'generateSocialPostsPrompt',
-  input: { 
-    schema: z.object({ 
-      channel: z.string(), 
-      context: z.string() 
-    }) 
-  },
-  output: { schema: PostOutputSchema },
-  prompt: `Du bist der Social Media Manager für Nejat Pro. 
-  Hier ist der Inhalt der Website als Kontext:
-  {{{context}}}
-
-  Schritt 1: Erstelle ein kurzes Marken-Dossier (Mission, Zielgruppe, Branche).
-  Schritt 2: Generiere 3 tägliche Beiträge für den Kanal {{{channel}}}.
+export async function generateSocialPosts(input: { channel: string }) {
+  const ai = await getAiInstance();
   
-  WICHTIG: Die Beiträge müssen inspirierend, professionell und spirituell sein.
-  Gib für jeden Beitrag ein "imageConcept" an. Dieses darf KEINEN Text enthalten, sondern nur abstrakte Motive.
-  
-  Antworte ausschließlich in sauberem JSON.`,
-});
+  const postPrompt = ai.definePrompt({
+    name: 'generateSocialPostsPrompt',
+    input: { 
+      schema: z.object({ 
+        channel: z.string(), 
+        context: z.string() 
+      }) 
+    },
+    output: { schema: PostOutputSchema },
+    prompt: `Du bist der Social Media Manager für Nejat Pro. 
+    Hier ist der Inhalt der Website als Kontext:
+    {{{context}}}
 
-export const generateSocialPosts = ai.defineFlow(
-  {
-    name: 'generateSocialPostsFlow',
-    inputSchema: PostInputSchema,
-    outputSchema: PostOutputSchema,
-  },
-  async (input) => {
-    const context = await scanWebsiteContent("https://nejatpro.com");
+    Schritt 1: Erstelle ein kurzes Marken-Dossier (Mission, Zielgruppe, Branche).
+    Schritt 2: Generiere 3 tägliche Beiträge für den Kanal {{{channel}}}.
     
-    // Nutzt das global konfigurierte Modell aus genkit.ts (gemini-2.0-flash)
-    const { output } = await postPrompt({ 
-        channel: input.channel, 
-        context 
-    });
+    WICHTIG: Die Beiträge müssen inspirierend, professionell und spirituell sein.
+    Gib für jeden Beitrag ein "imageConcept" an. Dieses darf KEINEN Text enthalten, sondern nur abstrakte Motive.
+    
+    Antworte ausschließlich in sauberem JSON.`,
+  });
 
-    if (!output) throw new Error("KI konnte keine Inhalte generieren. Bitte prüfe den API-Schlüssel.");
+  const flow = ai.defineFlow(
+    {
+      name: 'generateSocialPostsFlow',
+      inputSchema: PostInputSchema,
+      outputSchema: PostOutputSchema,
+    },
+    async (input) => {
+      const context = await scanWebsiteContent("https://nejatpro.com");
+      const { output } = await postPrompt({ 
+          channel: input.channel, 
+          context 
+      });
 
-    return output;
-  }
-);
+      if (!output) throw new Error("KI konnte keine Inhalte generieren. Bitte prüfe den API-Schlüssel.");
+
+      return output;
+    }
+  );
+
+  return flow(input);
+}

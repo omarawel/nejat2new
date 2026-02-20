@@ -1,9 +1,10 @@
+
 'use server';
 /**
  * @fileOverview Ein dedizierter Flow zur Generierung von Social Media Bildern.
  */
 
-import { ai } from '@/ai/genkit';
+import { getAiInstance } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const ImageInputSchema = z.object({
@@ -22,37 +23,41 @@ const styles = [
   "Clean Modern, sanfte Pastelltöne, hochwertige Ästhetik"
 ];
 
-const imagePrompt = ai.definePrompt({
-  name: 'generateImagePrompt',
-  input: { schema: ImageInputSchema },
-  output: { schema: z.object({ prompt: z.string() }) },
-  prompt: `Du bist ein Art Director. Erstelle einen präzisen Bild-Prompt für ein KI-Bildgenerierungsmodell.
-  Thema: {{{concept}}}
-  Anweisung: Generiere NIEMALS Text im Bild. 
-  Stil: Wähle zufällig einen aus dieser Liste: ${styles.join(", ")}.
-  Der Prompt sollte künstlerisch und hochwertig sein.`,
-});
+export async function generateImageForPost(input: { concept: string }) {
+  const ai = await getAiInstance();
 
-export const generateImageForPost = ai.defineFlow(
-  {
-    name: 'generateImageForPost',
-    inputSchema: ImageInputSchema,
-    outputSchema: ImageOutputSchema,
-  },
-  async (input) => {
-    // 1. Erstelle den Bild-Prompt
-    const { output } = await imagePrompt(input);
-    
-    if (!output?.prompt) throw new Error("Konnte keinen Bild-Prompt generieren.");
+  const imagePrompt = ai.definePrompt({
+    name: 'generateImagePrompt',
+    input: { schema: ImageInputSchema },
+    output: { schema: z.object({ prompt: z.string() }) },
+    prompt: `Du bist ein Art Director. Erstelle einen präzisen Bild-Prompt für ein KI-Bildgenerierungsmodell.
+    Thema: {{{concept}}}
+    Anweisung: Generiere NIEMALS Text im Bild. 
+    Stil: Wähle zufällig einen aus dieser Liste: ${styles.join(", ")}.
+    Der Prompt sollte künstlerisch und hochwertig sein.`,
+  });
 
-    // 2. Generiere das Bild mit Imagen
-    const { media } = await ai.generate({
-      model: 'googleai/imagen-3-fast',
-      prompt: output.prompt,
-    });
+  const flow = ai.defineFlow(
+    {
+      name: 'generateImageForPost',
+      inputSchema: ImageInputSchema,
+      outputSchema: ImageOutputSchema,
+    },
+    async (input) => {
+      const { output } = await imagePrompt(input);
+      
+      if (!output?.prompt) throw new Error("Konnte keinen Bild-Prompt generieren.");
 
-    if (!media?.url) throw new Error("Bildgenerierung fehlgeschlagen. Bitte prüfe dein Kontingent.");
+      const { media } = await ai.generate({
+        model: 'googleai/imagen-3-fast',
+        prompt: output.prompt,
+      });
 
-    return { imageUrl: media.url };
-  }
-);
+      if (!media?.url) throw new Error("Bildgenerierung fehlgeschlagen.");
+
+      return { imageUrl: media.url };
+    }
+  );
+
+  return flow(input);
+}
