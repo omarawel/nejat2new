@@ -44,18 +44,25 @@ export async function generateImageForPost(input: { concept: string }) {
       outputSchema: ImageOutputSchema,
     },
     async (input) => {
-      const { output } = await imagePrompt(input);
-      
-      if (!output?.prompt) throw new Error("Konnte keinen Bild-Prompt generieren.");
+      try {
+        const { output } = await imagePrompt(input);
+        
+        if (!output?.prompt) throw new Error("Konnte keinen Bild-Prompt generieren.");
 
-      const { media } = await ai.generate({
-        model: 'googleai/imagen-3-fast',
-        prompt: output.prompt,
-      });
+        const { media } = await ai.generate({
+          model: 'googleai/imagen-3-fast',
+          prompt: output.prompt,
+        });
 
-      if (!media?.url) throw new Error("Bildgenerierung fehlgeschlagen.");
+        if (!media?.url) throw new Error("Bildgenerierung fehlgeschlagen.");
 
-      return { imageUrl: media.url };
+        return { imageUrl: media.url };
+      } catch (error: any) {
+        if (error.message?.includes('429') || error.message?.includes('RESOURCE_EXHAUSTED')) {
+          throw new Error("KI-Limit für Bilder erreicht. Bitte kurz warten.");
+        }
+        throw error;
+      }
     }
   );
 

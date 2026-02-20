@@ -59,14 +59,21 @@ export async function generateSocialPosts(input: { channel: string }) {
     },
     async (input) => {
       const context = await scanWebsiteContent("https://nejatpro.com");
-      const { output } = await postPrompt({ 
-          channel: input.channel, 
-          context 
-      });
+      try {
+        const { output } = await postPrompt({ 
+            channel: input.channel, 
+            context 
+        });
 
-      if (!output) throw new Error("KI konnte keine Inhalte generieren. Bitte prüfe den API-Schlüssel.");
+        if (!output) throw new Error("KI konnte keine Inhalte generieren. Bitte prüfe den API-Schlüssel.");
 
-      return output;
+        return output;
+      } catch (error: any) {
+        if (error.message?.includes('429') || error.message?.includes('RESOURCE_EXHAUSTED')) {
+          throw new Error("KI-Limit erreicht. Bitte warte eine Minute oder prüfe deinen API-Plan.");
+        }
+        throw error;
+      }
     }
   );
 

@@ -28,9 +28,10 @@ export async function getGoogleAiKey() {
 }
 
 // Default instance using environment variable
+// Using gemini-1.5-flash for higher stability and better quotas
 export const ai = genkit({
   plugins: [googleAI()],
-  model: 'googleai/gemini-2.0-flash',
+  model: 'googleai/gemini-1.5-flash',
 });
 
 /**
@@ -43,6 +44,6 @@ export async function getAiInstance() {
   }
   return genkit({
     plugins: [googleAI({ apiKey })],
-    model: 'googleai/gemini-2.0-flash',
+    model: 'googleai/gemini-1.5-flash',
   });
 }
