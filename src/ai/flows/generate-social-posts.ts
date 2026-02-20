@@ -1,11 +1,10 @@
-
 'use server';
 /**
  * @fileOverview Der Haupt-Flow zur Generierung von Social Media Beiträgen für Nejat Pro.
  */
 
 import { ai } from '@/ai/genkit';
-import { googleAI } from '@genkit-ai/googleai';
+import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'genkit';
 import { scanWebsiteContent } from '@/lib/actions';
 import { db } from '@/lib/firebase';
@@ -76,7 +75,7 @@ export const generateSocialPosts = ai.defineFlow(
     
     // 3. Analyse & Texterstellung
     // Wir verwenden ein Modell-Objekt mit explizitem API-Key, falls vorhanden
-    const model = apiKey ? googleAI({ apiKey }).model('gemini-1.5-flash') : 'googleai/gemini-1.5-flash';
+    const model = apiKey ? googleAI({ apiKey }).model('gemini-2.0-flash') : 'googleai/gemini-2.0-flash';
 
     const { output } = await ai.generate({
         model,

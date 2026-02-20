@@ -28,6 +28,14 @@ const nextConfig = {
       },
     ],
   },
+  serverExternalPackages: [
+    "genkit",
+    "@genkit-ai/ai",
+    "@genkit-ai/core",
+    "@genkit-ai/google-genai",
+    "@genkit-ai/firebase",
+    "handlebars",
+  ],
 };
 
 module.exports = nextConfig;

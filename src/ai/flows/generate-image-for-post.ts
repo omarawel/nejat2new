@@ -1,11 +1,10 @@
-
 'use server';
 /**
  * @fileOverview Ein dedizierter Flow zur Generierung von Social Media Bildern.
  */
 
 import { ai } from '@/ai/genkit';
-import { googleAI } from '@genkit-ai/googleai';
+import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'genkit';
 import { db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
@@ -55,7 +54,7 @@ export const generateImageForPost = ai.defineFlow(
   },
   async (input) => {
     const apiKey = await getGoogleApiKey();
-    const textModel = apiKey ? googleAI({ apiKey }).model('gemini-1.5-flash') : 'googleai/gemini-1.5-flash';
+    const textModel = apiKey ? googleAI({ apiKey }).model('gemini-2.0-flash') : 'googleai/gemini-2.0-flash';
     
     // 1. Erstelle den Bild-Prompt
     const { output } = await ai.generate({
