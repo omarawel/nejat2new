@@ -8,7 +8,7 @@ import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ArrowLeft, Globe, ShieldCheck, Zap, Facebook, Instagram, Twitter, Linkedin, Music, Youtube, CheckCircle2, Sparkles, Image as ImageIcon } from 'lucide-react';
+import { Loader2, ArrowLeft, Globe, ShieldCheck, Zap, Facebook, Instagram, Twitter, Linkedin, CheckCircle2, Sparkles, Image as ImageIcon, AlertTriangle, Settings } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
@@ -17,6 +17,7 @@ import { generateImageForPost } from '@/ai/flows/generate-image-for-post';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const channels = [
     { name: "Instagram", icon: Instagram, key: "instagram", active: true },
@@ -37,6 +38,7 @@ export default function AutopilotCreatorPage() {
     const [data, setData] = useState<any>(null);
     const [selectedChannel, setSelectedChannel] = useState("Instagram");
     const [generatedImages, setGeneratedImages] = useState<Record<number, string>>({});
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         if (loadingAuth) return;
@@ -49,14 +51,27 @@ export default function AutopilotCreatorPage() {
 
     const handleGenerate = async () => {
         setIsGenerating(true);
+        setError(null);
         setData(null);
         setGeneratedImages({});
         try {
             const result = await generateSocialPosts({ channel: selectedChannel });
             setData(result);
             toast({ title: "Inhalte generiert", description: "Marken-Dossier und 3 Beiträge sind bereit." });
-        } catch (error: any) {
-            toast({ variant: "destructive", title: "Fehler", description: error.message });
+        } catch (err: any) {
+            console.error("Post generation error:", err);
+            const errorMessage = err.message || "Unbekannter Fehler bei der Generierung.";
+            setError(errorMessage);
+            
+            if (errorMessage.includes("valid API key") || errorMessage.includes("400")) {
+                toast({ 
+                    variant: "destructive", 
+                    title: "API-Schlüssel fehlt", 
+                    description: "Bitte konfiguriere deinen Google AI API-Schlüssel in den Systemeinstellungen." 
+                });
+            } else {
+                toast({ variant: "destructive", title: "Fehler", description: errorMessage });
+            }
         } finally {
             setIsGenerating(false);
         }
@@ -68,15 +83,32 @@ export default function AutopilotCreatorPage() {
             const { imageUrl } = await generateImageForPost({ concept });
             setGeneratedImages(prev => ({ ...prev, [index]: imageUrl }));
             toast({ title: "Bild bereit!", description: "KI hat ein passendes Motiv erstellt." });
-        } catch (error: any) {
-            toast({ variant: "destructive", title: "Bildfehler", description: error.message });
+        } catch (err: any) {
+            console.error("Image generation error:", err);
+            toast({ variant: "destructive", title: "Bildfehler", description: err.message });
         } finally {
             setIsGeneratingImage(null);
         }
     };
 
-    if (loadingAuth || !userIsAdmin) {
+    if (loadingAuth) {
         return <div className="flex-grow flex items-center justify-center p-4"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>;
+    }
+
+    if (!userIsAdmin) {
+        return (
+            <div className="flex-grow flex flex-col items-center justify-center p-4 text-center">
+                <Card className="max-w-md">
+                    <CardHeader>
+                        <CardTitle>Zugriff verweigert</CardTitle>
+                        <CardDescription>Du hast keine Berechtigung für diese Seite.</CardDescription>
+                    </CardHeader>
+                    <CardFooter className="justify-center">
+                        <Button asChild><Link href="/">Zur Startseite</Link></Button>
+                    </CardFooter>
+                </Card>
+            </div>
+        )
     }
 
     return (
@@ -91,6 +123,25 @@ export default function AutopilotCreatorPage() {
                 </div>
                 <p className="text-muted-foreground text-lg">KI-gestützte Beitragsplanung basierend auf Nejat Pro Intelligence.</p>
             </header>
+
+            {error && (
+                <Alert variant="destructive">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>Fehler bei der KI-Anfrage</AlertTitle>
+                    <AlertDescription className="space-y-4">
+                        <p className="font-mono text-xs overflow-auto max-h-32 p-2 bg-black/10 rounded">{error}</p>
+                        <div className="flex flex-col sm:flex-row gap-3">
+                            <p className="text-sm">Möglicherweise ist kein gültiger Google AI API-Schlüssel hinterlegt.</p>
+                            <Button asChild size="sm" variant="secondary">
+                                <Link href="/admin/system-settings">
+                                    <Settings className="mr-2 h-4 w-4" />
+                                    Zum API-Setup
+                                </Link>
+                            </Button>
+                        </div>
+                    </AlertDescription>
+                </Alert>
+            )}
 
             {/* Sektion 1: Dossier */}
             {data && (

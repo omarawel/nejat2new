@@ -2,12 +2,13 @@
 'use server';
 /**
  * @fileOverview Ein dedizierter Flow zur Generierung von Social Media Bildern.
- * 
- * - generateImageForPost - Erstellt ein Bild basierend auf abstrakten Begriffen.
  */
 
 import { ai } from '@/ai/genkit';
+import { googleAI } from '@genkit-ai/googleai';
 import { z } from 'genkit';
+import { db } from '@/lib/firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
 const ImageInputSchema = z.object({
   concept: z.string().describe('Ein abstrakter Begriff für das Bild (z.B. Technik, Spiritualität, Gemeinschaft).'),
@@ -36,6 +37,16 @@ const imagePrompt = ai.definePrompt({
   Der Prompt sollte künstlerisch und hochwertig sein.`,
 });
 
+async function getGoogleApiKey() {
+    try {
+        const docRef = doc(db, 'config', 'apiKeys');
+        const docSnap = await getDoc(docRef);
+        return docSnap.exists() ? docSnap.data().googleAiApiKey : null;
+    } catch (e) {
+        return null;
+    }
+}
+
 export const generateImageForPost = ai.defineFlow(
   {
     name: 'generateImageForPost',
@@ -43,14 +54,24 @@ export const generateImageForPost = ai.defineFlow(
     outputSchema: ImageOutputSchema,
   },
   async (input) => {
-    const { output } = await imagePrompt(input);
+    const apiKey = await getGoogleApiKey();
+    const textModel = apiKey ? googleAI({ apiKey }).model('gemini-1.5-flash') : 'googleai/gemini-1.5-flash';
     
+    // 1. Erstelle den Bild-Prompt
+    const { output } = await ai.generate({
+        model: textModel,
+        prompt: imagePrompt(input)
+    });
+    
+    // 2. Generiere das Bild
+    const imageModel = apiKey ? googleAI({ apiKey }).model('googleai/imagen-3-fast') : 'googleai/imagen-3-fast';
+
     const { media } = await ai.generate({
-      model: 'googleai/imagen-3-fast',
+      model: imageModel,
       prompt: output!.prompt,
     });
 
-    if (!media?.url) throw new Error("Bildgenerierung fehlgeschlagen.");
+    if (!media?.url) throw new Error("Bildgenerierung fehlgeschlagen. Prüfe deinen API-Schlüssel.");
 
     return { imageUrl: media.url };
   }

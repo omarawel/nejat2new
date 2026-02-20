@@ -1,5 +1,4 @@
 
-      
 "use client"
 
 import { useState, useEffect } from 'react';
@@ -11,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Eye, EyeOff } from 'lucide-react';
+import { Loader2, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -21,6 +20,8 @@ const content = {
     de: {
         title: "API-Schlüssel & Geheimnisse",
         description: "Verwalte deine externen API-Schlüssel hier. Diese Werte werden sicher auf dem Server gespeichert und sind niemals im Frontend-Code sichtbar.",
+        googleAiApiKeyLabel: "Google AI (Gemini) API Schlüssel",
+        googleAiApiKeyDescription: "Erforderlich für Autopilot, KI-Gelehrter und andere KI-Funktionen.",
         sunnahComApiKeyLabel: "Sunnah.com API Schlüssel",
         sunnahComApiKeyDescription: "Schlüssel für die Sunnah.com API. Wird priorisiert, falls vorhanden.",
         hadithApiKeyLabel: "HadithAPI.com Schlüssel (Fallback)",
@@ -38,11 +39,12 @@ const content = {
         success: "Einstellungen erfolgreich gespeichert.",
         errorLoading: "Fehler beim Laden der Einstellungen.",
         errorSaving: "Fehler beim Speichern der Einstellungen.",
-        errorSavingDescription: "Die Anfrage war fehlerhaft. Bitte überprüfe die Werte und versuche es erneut. Dies kann auch an einer falschen Systemuhrzeit liegen."
     },
     en: {
         title: "API Keys & Secrets",
         description: "Manage your external API keys here. These values are stored securely on the server and are never exposed in the frontend code.",
+        googleAiApiKeyLabel: "Google AI (Gemini) API Key",
+        googleAiApiKeyDescription: "Required for Autopilot, AI Scholar, and other AI features.",
         sunnahComApiKeyLabel: "Sunnah.com API Key",
         sunnahComApiKeyDescription: "Key for Sunnah.com API. This is prioritized if present.",
         hadithApiKeyLabel: "HadithAPI.com Key (Fallback)",
@@ -60,11 +62,11 @@ const content = {
         success: "Settings saved successfully.",
         errorLoading: "Error loading settings.",
         errorSaving: "Error saving settings.",
-        errorSavingDescription: "The request was malformed. Please check the values and try again. This can also be caused by an incorrect system clock."
     }
 }
 
 const formSchema = z.object({
+    googleAiApiKey: z.string().optional(),
     hadithApiKey: z.string().optional(),
     sunnahComApiKey: z.string().optional(),
     stripeSecretKey: z.string().optional(),
@@ -84,6 +86,7 @@ export function ApiKeysForm() {
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
+            googleAiApiKey: "",
             hadithApiKey: "",
             sunnahComApiKey: "",
             stripeSecretKey: "",
@@ -106,6 +109,7 @@ export function ApiKeysForm() {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
                     form.reset({
+                        googleAiApiKey: data.googleAiApiKey || "",
                         hadithApiKey: data.hadithApiKey || "",
                         sunnahComApiKey: data.sunnahComApiKey || "",
                         stripeSecretKey: data.stripeSecretKey || "",
@@ -131,30 +135,27 @@ export function ApiKeysForm() {
             const docRef = doc(db, 'config', 'apiKeys');
             
             const dataToSave: { [key: string]: string } = {};
-            // Iterate over the keys of the form values
             for (const key in values) {
-                // Ensure that the key is a property of values and it's not empty
-                if (Object.prototype.hasOwnProperty.call(values, key) && values[key as keyof typeof values]) {
-                    dataToSave[key] = values[key as keyof typeof values]!;
+                if (Object.prototype.hasOwnProperty.call(values, key)) {
+                    const val = values[key as keyof typeof values];
+                    if (val !== undefined) {
+                        dataToSave[key] = val;
+                    }
                 }
             }
             
             await setDoc(docRef, dataToSave, { merge: true });
             toast({ title: c.success });
         } catch (error) {
-             console.error("Error details:", error);
-             let description = c.errorSaving;
-             if (error instanceof FirebaseError) {
-                 description = `Firebase Error: ${error.message} (Code: ${error.code})`;
-             }
-             toast({ title: "Save Failed", description, variant: 'destructive' });
+             console.error("Error saving API keys:", error);
+             toast({ title: c.errorSaving, variant: 'destructive' });
         } finally {
             setIsLoading(false);
         }
     };
 
     if (isFetching) {
-        return <div className="flex justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>
+        return <div className="flex justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
     }
 
     return (
@@ -166,6 +167,26 @@ export function ApiKeysForm() {
             <CardContent>
                  <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                        <FormField
+                            control={form.control}
+                            name="googleAiApiKey"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="flex items-center gap-2">
+                                        <Sparkles className="h-4 w-4 text-primary" />
+                                        {c.googleAiApiKeyLabel}
+                                    </FormLabel>
+                                    <FormControl>
+                                         <div className="relative">
+                                            <Input type={visibleKeys.googleAiApiKey ? 'text' : 'password'} placeholder="AIza..." {...field} />
+                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('googleAiApiKey')}>{visibleKeys.googleAiApiKey ? <EyeOff/> : <Eye/>}</Button>
+                                        </div>
+                                    </FormControl>
+                                    <FormDescription>{c.googleAiApiKeyDescription}</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
                         <FormField
                             control={form.control}
                             name="sunnahComApiKey"
@@ -268,7 +289,7 @@ export function ApiKeysForm() {
                                 </FormItem>
                             )}
                         />
-                        <Button type="submit" disabled={isLoading}>
+                        <Button type="submit" disabled={isLoading} className="w-full">
                             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                             {isLoading ? c.savingButton : c.saveButton}
                         </Button>
@@ -278,5 +299,3 @@ export function ApiKeysForm() {
         </Card>
     );
 }
-
-    

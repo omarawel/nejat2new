@@ -5,8 +5,11 @@
  */
 
 import { ai } from '@/ai/genkit';
+import { googleAI } from '@genkit-ai/googleai';
 import { z } from 'genkit';
 import { scanWebsiteContent } from '@/lib/actions';
+import { db } from '@/lib/firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
 const PostInputSchema = z.object({
   channel: z.string(),
@@ -48,6 +51,16 @@ const postPrompt = ai.definePrompt({
   Antworte ausschließlich in sauberem JSON.`,
 });
 
+async function getGoogleApiKey() {
+    try {
+        const docRef = doc(db, 'config', 'apiKeys');
+        const docSnap = await getDoc(docRef);
+        return docSnap.exists() ? docSnap.data().googleAiApiKey : null;
+    } catch (e) {
+        return null;
+    }
+}
+
 export const generateSocialPosts = ai.defineFlow(
   {
     name: 'generateSocialPostsFlow',
@@ -58,13 +71,22 @@ export const generateSocialPosts = ai.defineFlow(
     // 1. Website-Scan (Nejat Pro Fokus)
     const context = await scanWebsiteContent("https://nejatpro.com");
 
-    // 2. Analyse & Texterstellung mit Gemini Flash
-    const { output } = await postPrompt({ 
-      channel: input.channel, 
-      context 
+    // 2. API Key Check
+    const apiKey = await getGoogleApiKey();
+    
+    // 3. Analyse & Texterstellung
+    // Wir verwenden ein Modell-Objekt mit explizitem API-Key, falls vorhanden
+    const model = apiKey ? googleAI({ apiKey }).model('gemini-1.5-flash') : 'googleai/gemini-1.5-flash';
+
+    const { output } = await ai.generate({
+        model,
+        prompt: postPrompt({ 
+            channel: input.channel, 
+            context 
+        })
     });
 
-    if (!output) throw new Error("KI konnte keine Inhalte generieren.");
+    if (!output) throw new Error("KI konnte keine Inhalte generieren. Prüfe deinen API-Schlüssel.");
 
     return output;
   }
