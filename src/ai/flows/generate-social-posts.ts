@@ -4,11 +4,8 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'genkit';
 import { scanWebsiteContent } from '@/lib/actions';
-import { db } from '@/lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
 
 const PostInputSchema = z.object({
   channel: z.string(),
@@ -50,25 +47,6 @@ const postPrompt = ai.definePrompt({
   Antworte ausschließlich in sauberem JSON.`,
 });
 
-async function getGoogleApiKey() {
-    // Zuerst in den Umgebungsvariablen suchen
-    if (process.env.GOOGLE_GENAI_API_KEY) {
-        return process.env.GOOGLE_GENAI_API_KEY;
-    }
-    // Dann in der Firestore-Config suchen
-    try {
-        const docRef = doc(db, 'config', 'apiKeys');
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-            const key = docSnap.data().googleAiApiKey;
-            return key ? String(key).trim() : null;
-        }
-        return null;
-    } catch (e) {
-        return null;
-    }
-}
-
 export const generateSocialPosts = ai.defineFlow(
   {
     name: 'generateSocialPostsFlow',
@@ -77,20 +55,14 @@ export const generateSocialPosts = ai.defineFlow(
   },
   async (input) => {
     const context = await scanWebsiteContent("https://nejatpro.com");
-    const apiKey = await getGoogleApiKey();
     
-    // Wir nutzen das Modell mit dem dynamischen Key, falls verfügbar
-    const model = apiKey ? googleAI({ apiKey }).model('gemini-2.0-flash') : 'googleai/gemini-2.0-flash';
-
-    const { output } = await ai.generate({
-        model,
-        prompt: postPrompt({ 
-            channel: input.channel, 
-            context 
-        })
+    // Nutzt das global konfigurierte Modell aus genkit.ts (gemini-2.0-flash)
+    const { output } = await postPrompt({ 
+        channel: input.channel, 
+        context 
     });
 
-    if (!output) throw new Error("KI konnte keine Inhalte generieren. Bitte prüfe, ob dein Google AI API-Schlüssel gültig ist.");
+    if (!output) throw new Error("KI konnte keine Inhalte generieren. Bitte prüfe den API-Schlüssel.");
 
     return output;
   }

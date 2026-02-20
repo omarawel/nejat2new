@@ -62,15 +62,12 @@ export default function AutopilotCreatorPage() {
             const errorMessage = err.message || "Unbekannter Fehler bei der Generierung.";
             setError(errorMessage);
             
-            if (errorMessage.includes("API key not valid") || errorMessage.includes("valid API key") || errorMessage.includes("400")) {
-                toast({ 
-                    variant: "destructive", 
-                    title: "API-Schlüssel fehlt oder ungültig", 
-                    description: "Bitte konfiguriere deinen Google AI API-Schlüssel in den Systemeinstellungen." 
-                });
-            } else {
-                toast({ variant: "destructive", title: "Fehler", description: errorMessage });
-            }
+            // Textänderung gemäß Benutzerwunsch: "Fehler " voranstellen
+            toast({ 
+                variant: "destructive", 
+                title: "Fehler", 
+                description: `Fehler ${errorMessage}` 
+            });
         } finally {
             setIsGenerating(false);
         }
@@ -84,7 +81,11 @@ export default function AutopilotCreatorPage() {
             toast({ title: "Bild bereit!", description: "KI hat ein passendes Motiv erstellt." });
         } catch (err: any) {
             console.error("Image generation error:", err);
-            toast({ variant: "destructive", title: "Bildfehler", description: err.message });
+            toast({ 
+                variant: "destructive", 
+                title: "Bildfehler", 
+                description: `Fehler ${err.message}` 
+            });
         } finally {
             setIsGeneratingImage(null);
         }
@@ -126,25 +127,17 @@ export default function AutopilotCreatorPage() {
             {error && (
                 <Alert variant="destructive">
                     <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Fehler bei der KI-Anfrage</AlertTitle>
+                    <AlertTitle>KI-Anfrage fehlgeschlagen</AlertTitle>
                     <AlertDescription className="space-y-4">
-                        <p className="font-mono text-xs overflow-auto max-h-32 p-2 bg-black/10 rounded">{error}</p>
+                        <p className="font-mono text-xs overflow-auto max-h-32 p-2 bg-black/10 rounded">Fehler {error}</p>
                         <div className="space-y-4">
-                            <p className="text-sm">Du benötigst einen gültigen Google AI API-Schlüssel.</p>
-                            <div className="flex flex-col sm:flex-row gap-3">
-                                <Button asChild size="sm" variant="secondary">
-                                    <Link href="/admin/system-settings">
-                                        <Settings className="mr-2 h-4 w-4" />
-                                        Zum API-Setup
-                                    </Link>
-                                </Button>
-                                <Button asChild size="sm" variant="outline">
-                                    <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">
-                                        <ExternalLink className="mr-2 h-4 w-4" />
-                                        Kostenlosen API-Key erstellen
-                                    </a>
-                                </Button>
-                            </div>
+                            <p className="text-sm">Bitte prüfe deine Konfiguration in den Systemeinstellungen.</p>
+                            <Button asChild size="sm" variant="secondary">
+                                <Link href="/admin/system-settings">
+                                    <Settings className="mr-2 h-4 w-4" />
+                                    Zum API-Setup
+                                </Link>
+                            </Button>
                         </div>
                     </AlertDescription>
                 </Alert>
