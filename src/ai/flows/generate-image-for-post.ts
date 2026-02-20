@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview Ein dedizierter Flow zur Generierung von Social Media Bildern.
@@ -38,6 +37,9 @@ const imagePrompt = ai.definePrompt({
 });
 
 async function getGoogleApiKey() {
+    if (process.env.GOOGLE_GENAI_API_KEY) {
+        return process.env.GOOGLE_GENAI_API_KEY;
+    }
     try {
         const docRef = doc(db, 'config', 'apiKeys');
         const docSnap = await getDoc(docRef);

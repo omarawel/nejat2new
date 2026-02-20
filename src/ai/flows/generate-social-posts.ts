@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview Der Haupt-Flow zur Generierung von Social Media Beiträgen für Nejat Pro.
@@ -52,6 +51,11 @@ const postPrompt = ai.definePrompt({
 });
 
 async function getGoogleApiKey() {
+    // Zuerst in den Umgebungsvariablen suchen
+    if (process.env.GOOGLE_GENAI_API_KEY) {
+        return process.env.GOOGLE_GENAI_API_KEY;
+    }
+    // Dann in der Firestore-Config suchen
     try {
         const docRef = doc(db, 'config', 'apiKeys');
         const docSnap = await getDoc(docRef);
@@ -75,7 +79,7 @@ export const generateSocialPosts = ai.defineFlow(
     const context = await scanWebsiteContent("https://nejatpro.com");
     const apiKey = await getGoogleApiKey();
     
-    // We explicitly use the model with the dynamic key if available
+    // Wir nutzen das Modell mit dem dynamischen Key, falls verfügbar
     const model = apiKey ? googleAI({ apiKey }).model('gemini-2.0-flash') : 'googleai/gemini-2.0-flash';
 
     const { output } = await ai.generate({
