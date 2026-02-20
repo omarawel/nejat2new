@@ -1,73 +1,71 @@
+
 'use server';
 /**
- * @fileOverview A flow that generates daily social media post suggestions for Nejat Pro.
+ * @fileOverview Der Haupt-Flow zur Generierung von Social Media Beiträgen für Nejat Pro.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { scanWebsiteContent } from '@/lib/actions';
 
-const GeneratePostsInputSchema = z.object({
-  channel: z.string().describe('The target social media channel (e.g., Instagram, LinkedIn, Facebook).'),
-  topic: z.string().optional().describe('Optional specific topic for today (e.g., Ramadan, Patience, Prayer Times).'),
+const PostInputSchema = z.object({
+  channel: z.string(),
 });
-export type GeneratePostsInput = z.infer<typeof GeneratePostsInputSchema>;
 
 const PostSuggestionSchema = z.object({
-  text: z.string().describe('The social media post content.'),
-  imagePrompt: z.string().describe('A prompt for an image generation model to create a visual for this post.'),
+  text: z.string().describe('Der Inhalt des Beitrags.'),
+  imageConcept: z.string().describe('Ein abstrakter Begriff für die Bildgenerierung (z.B. "Gebetsperlen auf Holz", "Modernes Smartphone").'),
 });
 
-const GeneratePostsOutputSchema = z.object({
-  suggestions: z.array(PostSuggestionSchema).describe('An array of 3 generated post suggestions.'),
+const PostOutputSchema = z.object({
+  brandDossier: z.object({
+    mission: z.string(),
+    targetGroup: z.string(),
+    industry: z.string(),
+  }),
+  suggestions: z.array(PostSuggestionSchema),
 });
-export type GeneratePostsOutput = z.infer<typeof GeneratePostsOutputSchema>;
 
 const postPrompt = ai.definePrompt({
   name: 'generateSocialPostsPrompt',
-  input: { schema: GeneratePostsInputSchema },
-  output: { schema: GeneratePostsOutputSchema },
-  prompt: `You are the creative social media manager for "Nejat Pro", a premier digital Islamic companion app.
+  input: { 
+    schema: z.object({ 
+      channel: z.string(), 
+      context: z.string() 
+    }) 
+  },
+  output: { schema: PostOutputSchema },
+  prompt: `Du bist der Social Media Manager für Nejat Pro. 
+  Hier ist der Inhalt der Website als Kontext:
+  {{{context}}}
+
+  Schritt 1: Erstelle ein kurzes Marken-Dossier (Mission, Zielgruppe, Branche).
+  Schritt 2: Generiere 3 tägliche Beiträge für den Kanal {{{channel}}}.
   
-  Nejat Pro Brand Profile:
-  - Industry: Islamic Technology / Spiritual Wellness
-  - Mission: To accompany believers on their spiritual journey through knowledge, community, and innovative AI technology.
-  - Tone: Compassionate, professional, inspiring, and reliable.
-  - Core Features: Quran, Hadith, Prayer Times, Qibla, AI Supplication Generator, AI Scholar.
-
-  Task:
-  Generate exactly 3 engaging daily post suggestions for {{{channel}}}.
-  {{#if topic}}Specific focus for today: {{{topic}}}{{/if}}
-
-  Instructions:
-  1. Post 1: A spiritual reminder (Quran verse or Hadith) with a practical life application.
-  2. Post 2: Feature spotlight - highlight how a specific Nejat Pro tool helps in daily life.
-  3. Post 3: Community growth - invite reflection or engagement.
-  4. For each post, provide a detailed image generation prompt. Use elegant Islamic aesthetics: soft lighting, high-quality photography, or clean modern design.
-  5. Character count should be optimized for {{{channel}}}.
-  6. Return ONLY the structured JSON output.
-  `,
+  WICHTIG: Die Beiträge müssen inspirierend, professionell und spirituell sein.
+  Gib für jeden Beitrag ein "imageConcept" an. Dieses darf KEINEN Text enthalten, sondern nur abstrakte Motive.
+  
+  Antworte ausschließlich in sauberem JSON.`,
 });
 
-const generateSocialPostsFlow = ai.defineFlow(
+export const generateSocialPosts = ai.defineFlow(
   {
     name: 'generateSocialPostsFlow',
-    inputSchema: GeneratePostsInputSchema,
-    outputSchema: GeneratePostsOutputSchema,
+    inputSchema: PostInputSchema,
+    outputSchema: PostOutputSchema,
   },
   async (input) => {
-    try {
-      const { output } = await postPrompt(input);
-      if (!output || !output.suggestions || output.suggestions.length === 0) {
-        throw new Error("Die KI hat keine Vorschläge generiert. Bitte versuchen Sie es erneut.");
-      }
-      return output;
-    } catch (error) {
-      console.error("Genkit Flow Error:", error);
-      throw new Error("KI-Fehler: Der Inhalt konnte aufgrund von Sicherheitsfiltern oder Zeitüberschreitungen nicht generiert werden.");
-    }
+    // 1. Website-Scan (Nejat Pro Fokus)
+    const context = await scanWebsiteContent("https://nejatpro.com");
+
+    // 2. Analyse & Texterstellung mit Gemini Flash
+    const { output } = await postPrompt({ 
+      channel: input.channel, 
+      context 
+    });
+
+    if (!output) throw new Error("KI konnte keine Inhalte generieren.");
+
+    return output;
   }
 );
-
-export async function generateSocialPosts(input: GeneratePostsInput): Promise<GeneratePostsOutput> {
-  return generateSocialPostsFlow(input);
-}
