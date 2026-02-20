@@ -5,7 +5,7 @@ import { useEffect, useState, useRef } from "react";
 import { getTodaysContent, DailyContentItem } from "@/lib/daily-content";
 import { Card, CardContent } from "./ui/card";
 import { useLanguage } from "./language-provider";
-import { Loader2, MoonStar, BookOpen, Quote, Sparkles, Share2, Copy, Heart, ChevronLeft, ChevronRight } from "lucide-react";
+import { Loader2, MoonStar, BookOpen, Quote, Share2, Copy, Heart, ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { ramadan30Days } from "@/lib/ramadan-data";
 import { Button } from "./ui/button";
@@ -228,7 +228,6 @@ export function DailyRamadanInfo() {
                 <BookOpen className="mr-1 h-3 w-3" />
                 {c.verseTitle}
               </Badge>
-              <Sparkles className="h-4 w-4 text-primary opacity-50" />
             </div>
             <div className="flex-grow flex flex-col justify-center items-center gap-4">
               <p className="text-2xl font-quranic leading-relaxed">{verse.arabic}</p>
@@ -276,7 +275,6 @@ export function DailyRamadanInfo() {
                 <Quote className="mr-1 h-3 w-3" />
                 {c.hadithTitle}
               </Badge>
-              <Sparkles className="h-4 w-4 text-primary opacity-50" />
             </div>
             <div className="flex-grow flex flex-col justify-center items-center gap-4">
               {hadith.arabic && <p className="text-2xl font-quranic leading-relaxed">{hadith.arabic}</p>}
