@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Ein dedizierter Flow zur Generierung von Social Media Bildern.
@@ -40,7 +41,11 @@ async function getGoogleApiKey() {
     try {
         const docRef = doc(db, 'config', 'apiKeys');
         const docSnap = await getDoc(docRef);
-        return docSnap.exists() ? docSnap.data().googleAiApiKey : null;
+        if (docSnap.exists()) {
+            const key = docSnap.data().googleAiApiKey;
+            return key ? String(key).trim() : null;
+        }
+        return null;
     } catch (e) {
         return null;
     }
@@ -62,12 +67,14 @@ export const generateImageForPost = ai.defineFlow(
         prompt: imagePrompt(input)
     });
     
+    if (!output?.prompt) throw new Error("Konnte keinen Bild-Prompt generieren.");
+
     // 2. Generiere das Bild
     const imageModel = apiKey ? googleAI({ apiKey }).model('googleai/imagen-3-fast') : 'googleai/imagen-3-fast';
 
     const { media } = await ai.generate({
       model: imageModel,
-      prompt: output!.prompt,
+      prompt: output.prompt,
     });
 
     if (!media?.url) throw new Error("Bildgenerierung fehlgeschlagen. Prüfe deinen API-Schlüssel.");

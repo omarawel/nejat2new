@@ -14,14 +14,13 @@ import { Loader2, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { FirebaseError } from 'firebase/app';
 
 const content = {
     de: {
         title: "API-Schlüssel & Geheimnisse",
         description: "Verwalte deine externen API-Schlüssel hier. Diese Werte werden sicher auf dem Server gespeichert und sind niemals im Frontend-Code sichtbar.",
         googleAiApiKeyLabel: "Google AI (Gemini) API Schlüssel",
-        googleAiApiKeyDescription: "Erforderlich für Autopilot, KI-Gelehrter und andere KI-Funktionen.",
+        googleAiApiKeyDescription: "Erforderlich für Autopilot, KI-Gelehrter und andere KI-Funktionen. Hol dir einen Schlüssel im Google AI Studio.",
         sunnahComApiKeyLabel: "Sunnah.com API Schlüssel",
         sunnahComApiKeyDescription: "Schlüssel für die Sunnah.com API. Wird priorisiert, falls vorhanden.",
         hadithApiKeyLabel: "HadithAPI.com Schlüssel (Fallback)",
@@ -44,7 +43,7 @@ const content = {
         title: "API Keys & Secrets",
         description: "Manage your external API keys here. These values are stored securely on the server and are never exposed in the frontend code.",
         googleAiApiKeyLabel: "Google AI (Gemini) API Key",
-        googleAiApiKeyDescription: "Required for Autopilot, AI Scholar, and other AI features.",
+        googleAiApiKeyDescription: "Required for Autopilot, AI Scholar, and other AI features. Get a key from Google AI Studio.",
         sunnahComApiKeyLabel: "Sunnah.com API Key",
         sunnahComApiKeyDescription: "Key for Sunnah.com API. This is prioritized if present.",
         hadithApiKeyLabel: "HadithAPI.com Key (Fallback)",
@@ -96,7 +95,7 @@ export function ApiKeysForm() {
         },
     });
 
-    const toggleVisibility = (key: keyof z.infer<typeof formSchema>) => {
+    const toggleVisibility = (key: string) => {
         setVisibleKeys(prev => ({ ...prev, [key]: !prev[key] }));
     }
     
@@ -139,7 +138,7 @@ export function ApiKeysForm() {
                 if (Object.prototype.hasOwnProperty.call(values, key)) {
                     const val = values[key as keyof typeof values];
                     if (val !== undefined) {
-                        dataToSave[key] = val;
+                        dataToSave[key] = val.trim(); // Trim all keys on save
                     }
                 }
             }

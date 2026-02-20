@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Der Haupt-Flow zur Generierung von Social Media Beiträgen für Nejat Pro.
@@ -54,7 +55,11 @@ async function getGoogleApiKey() {
     try {
         const docRef = doc(db, 'config', 'apiKeys');
         const docSnap = await getDoc(docRef);
-        return docSnap.exists() ? docSnap.data().googleAiApiKey : null;
+        if (docSnap.exists()) {
+            const key = docSnap.data().googleAiApiKey;
+            return key ? String(key).trim() : null;
+        }
+        return null;
     } catch (e) {
         return null;
     }
@@ -67,14 +72,10 @@ export const generateSocialPosts = ai.defineFlow(
     outputSchema: PostOutputSchema,
   },
   async (input) => {
-    // 1. Website-Scan (Nejat Pro Fokus)
     const context = await scanWebsiteContent("https://nejatpro.com");
-
-    // 2. API Key Check
     const apiKey = await getGoogleApiKey();
     
-    // 3. Analyse & Texterstellung
-    // Wir verwenden ein Modell-Objekt mit explizitem API-Key, falls vorhanden
+    // We explicitly use the model with the dynamic key if available
     const model = apiKey ? googleAI({ apiKey }).model('gemini-2.0-flash') : 'googleai/gemini-2.0-flash';
 
     const { output } = await ai.generate({
@@ -85,7 +86,7 @@ export const generateSocialPosts = ai.defineFlow(
         })
     });
 
-    if (!output) throw new Error("KI konnte keine Inhalte generieren. Prüfe deinen API-Schlüssel.");
+    if (!output) throw new Error("KI konnte keine Inhalte generieren. Bitte prüfe, ob dein Google AI API-Schlüssel gültig ist.");
 
     return output;
   }
