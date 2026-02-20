@@ -26,6 +26,12 @@ const nextConfig = {
         port: "",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "picsum.photos",
+        port: "",
+        pathname: "/**",
+      },
     ],
   },
   serverExternalPackages: [
@@ -35,6 +41,9 @@ const nextConfig = {
     "@genkit-ai/google-genai",
     "@genkit-ai/firebase",
     "handlebars",
+    "dotprompt",
+    "wav",
+    "require-in-the-middle",
   ],
 };
 
