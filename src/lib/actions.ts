@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -13,8 +12,8 @@ export async function scanWebsiteContent(url: string): Promise<string> {
     // Bereinigung des HTML-Codes (vereinfacht für die KI-Analyse)
     // Entferne Scripts, Styles und unnötige Tags
     const cleanContent = html
-      .replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gmb, "")
-      .replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gmb, "")
+      .replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gi, "")
+      .replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, "")
       .replace(/<[^>]+>/g, " ")
       .replace(/\s+/g, " ")
       .trim();
