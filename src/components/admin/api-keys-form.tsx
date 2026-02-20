@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from 'react';
@@ -10,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { Loader2, Eye, EyeOff, Sparkles, ExternalLink } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -20,7 +19,8 @@ const content = {
         title: "API-Schlüssel & Geheimnisse",
         description: "Verwalte deine externen API-Schlüssel hier. Diese Werte werden sicher auf dem Server gespeichert und sind niemals im Frontend-Code sichtbar.",
         googleAiApiKeyLabel: "Google AI (Gemini) API Schlüssel",
-        googleAiApiKeyDescription: "Erforderlich für Autopilot, KI-Gelehrter und andere KI-Funktionen. Hol dir einen Schlüssel im Google AI Studio.",
+        googleAiApiKeyDescription: "Erforderlich für Autopilot, KI-Gelehrter und andere KI-Funktionen.",
+        getApiKeyLink: "Hier kannst du kostenlos einen Schlüssel erstellen",
         sunnahComApiKeyLabel: "Sunnah.com API Schlüssel",
         sunnahComApiKeyDescription: "Schlüssel für die Sunnah.com API. Wird priorisiert, falls vorhanden.",
         hadithApiKeyLabel: "HadithAPI.com Schlüssel (Fallback)",
@@ -43,7 +43,8 @@ const content = {
         title: "API Keys & Secrets",
         description: "Manage your external API keys here. These values are stored securely on the server and are never exposed in the frontend code.",
         googleAiApiKeyLabel: "Google AI (Gemini) API Key",
-        googleAiApiKeyDescription: "Required for Autopilot, AI Scholar, and other AI features. Get a key from Google AI Studio.",
+        googleAiApiKeyDescription: "Required for Autopilot, AI Scholar, and other AI features.",
+        getApiKeyLink: "Get a free API key here",
         sunnahComApiKeyLabel: "Sunnah.com API Key",
         sunnahComApiKeyDescription: "Key for Sunnah.com API. This is prioritized if present.",
         hadithApiKeyLabel: "HadithAPI.com Key (Fallback)",
@@ -181,7 +182,13 @@ export function ApiKeysForm() {
                                             <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => toggleVisibility('googleAiApiKey')}>{visibleKeys.googleAiApiKey ? <EyeOff/> : <Eye/>}</Button>
                                         </div>
                                     </FormControl>
-                                    <FormDescription>{c.googleAiApiKeyDescription}</FormDescription>
+                                    <FormDescription className="flex flex-col gap-1">
+                                        <span>{c.googleAiApiKeyDescription}</span>
+                                        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline flex items-center gap-1 font-medium">
+                                            <ExternalLink className="h-3 w-3" />
+                                            {c.getApiKeyLink}
+                                        </a>
+                                    </FormDescription>
                                     <FormMessage />
                                 </FormItem>
                             )}

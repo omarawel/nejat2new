@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from 'react';
@@ -8,7 +7,7 @@ import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ArrowLeft, Globe, ShieldCheck, Zap, Facebook, Instagram, Twitter, Linkedin, CheckCircle2, Sparkles, Image as ImageIcon, AlertTriangle, Settings } from 'lucide-react';
+import { Loader2, ArrowLeft, ShieldCheck, Zap, Instagram, Linkedin, Facebook, Twitter, Sparkles, Image as ImageIcon, AlertTriangle, Settings, ExternalLink } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
@@ -63,10 +62,10 @@ export default function AutopilotCreatorPage() {
             const errorMessage = err.message || "Unbekannter Fehler bei der Generierung.";
             setError(errorMessage);
             
-            if (errorMessage.includes("valid API key") || errorMessage.includes("400")) {
+            if (errorMessage.includes("API key not valid") || errorMessage.includes("valid API key") || errorMessage.includes("400")) {
                 toast({ 
                     variant: "destructive", 
-                    title: "API-Schlüssel fehlt", 
+                    title: "API-Schlüssel fehlt oder ungültig", 
                     description: "Bitte konfiguriere deinen Google AI API-Schlüssel in den Systemeinstellungen." 
                 });
             } else {
@@ -130,14 +129,22 @@ export default function AutopilotCreatorPage() {
                     <AlertTitle>Fehler bei der KI-Anfrage</AlertTitle>
                     <AlertDescription className="space-y-4">
                         <p className="font-mono text-xs overflow-auto max-h-32 p-2 bg-black/10 rounded">{error}</p>
-                        <div className="flex flex-col sm:flex-row gap-3">
-                            <p className="text-sm">Möglicherweise ist kein gültiger Google AI API-Schlüssel hinterlegt.</p>
-                            <Button asChild size="sm" variant="secondary">
-                                <Link href="/admin/system-settings">
-                                    <Settings className="mr-2 h-4 w-4" />
-                                    Zum API-Setup
-                                </Link>
-                            </Button>
+                        <div className="space-y-4">
+                            <p className="text-sm">Du benötigst einen gültigen Google AI API-Schlüssel.</p>
+                            <div className="flex flex-col sm:flex-row gap-3">
+                                <Button asChild size="sm" variant="secondary">
+                                    <Link href="/admin/system-settings">
+                                        <Settings className="mr-2 h-4 w-4" />
+                                        Zum API-Setup
+                                    </Link>
+                                </Button>
+                                <Button asChild size="sm" variant="outline">
+                                    <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">
+                                        <ExternalLink className="mr-2 h-4 w-4" />
+                                        Kostenlosen API-Key erstellen
+                                    </a>
+                                </Button>
+                            </div>
                         </div>
                     </AlertDescription>
                 </Alert>
