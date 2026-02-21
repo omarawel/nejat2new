@@ -50,7 +50,7 @@ export interface Surah {
   revelationType: string
 }
 
-interface Ayah {
+export interface Ayah {
   number: number
   audio: string
   audioSecondary: string[]
@@ -305,7 +305,7 @@ const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, langu
                     audio: '',
                     audioSecondary: [],
                     numberInSurah: index + 1,
-                    juz: 0,
+                    juz: 0, 
                     manzil: 0,
                     page: 0,
                     ruku: 0,
