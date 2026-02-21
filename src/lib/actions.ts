@@ -6,10 +6,12 @@
 
 export async function scanWebsiteContent(url: string): Promise<string> {
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, { next: { revalidate: 3600 } });
+    if (!response.ok) throw new Error("Website konnte nicht geladen werden.");
+    
     const html = await response.text();
     
-    // Bereinigung des HTML-Codes (vereinfacht für die KI-Analyse)
+    // Bereinigung des HTML-Codes
     // Entferne Scripts, Styles und unnötige Tags
     const cleanContent = html
       .replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gi, "")
@@ -18,9 +20,10 @@ export async function scanWebsiteContent(url: string): Promise<string> {
       .replace(/\s+/g, " ")
       .trim();
 
-    return cleanContent.substring(0, 5000); // Begrenzung auf die ersten 5000 Zeichen
+    // Begrenzung auf die ersten 5000 Zeichen für die KI-Analyse
+    return cleanContent.substring(0, 5000); 
   } catch (error) {
     console.error("Website Scan Error:", error);
-    return "Fehler beim Scannen der Website. Nutze Basis-Wissen über Nejat Pro.";
+    return "Nejat Pro ist ein digitaler Begleiter für Muslime mit Fokus auf Koran, Gebetszeiten und KI-Tools.";
   }
 }

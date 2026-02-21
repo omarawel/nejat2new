@@ -7,7 +7,7 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const ImageInputSchema = z.object({
-  concept: z.string(),
+  concept: z.string().describe('Das abstrakte Konzept für das Bild.'),
 });
 
 const styles = [
@@ -18,8 +18,13 @@ const styles = [
   "Cinematic wide shot, clean aesthetic, high resolution"
 ];
 
-export async function generateImageForPost(input: { concept: string }) {
-  return ai.run('generateImageForPostFlow', async () => {
+export const generateImageForPost = ai.defineFlow(
+  {
+    name: 'generateImageForPostFlow',
+    inputSchema: ImageInputSchema,
+    outputSchema: z.object({ imageUrl: z.string() }),
+  },
+  async (input) => {
     // Stil-Rotation: Zufälligen Stil wählen
     const randomStyle = styles[Math.floor(Math.random() * styles.length)];
     
@@ -37,7 +42,7 @@ export async function generateImageForPost(input: { concept: string }) {
       return { imageUrl: media.url };
     } catch (error: any) {
       console.error("Imagen Error:", error);
-      throw error;
+      throw new Error("Die Bild-KI ist derzeit überlastet. Bitte versuche es in einer Minute erneut.");
     }
-  });
-}
+  }
+);

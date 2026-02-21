@@ -8,8 +8,8 @@ import { enableFirebaseTelemetry } from '@genkit-ai/firebase';
 enableFirebaseTelemetry();
 
 /**
- * Zentrale Genkit-Instanz mit deinem API-Schlüssel.
- * Wir nutzen gemini-1.5-flash für maximale Stabilität und Geschwindigkeit.
+ * Zentrale Genkit-Instanz.
+ * Wir nutzen gemini-1.5-flash für Stabilität und hohe Kontingente.
  */
 export const ai = genkit({
   plugins: [
