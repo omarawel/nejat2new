@@ -1,8 +1,14 @@
-
 import { genkit } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
+import { enableFirebaseTelemetry } from '@genkit-ai/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+
+/**
+ * Aktiviert die Firebase-Telemetrie für Genkit.
+ * Dies ermöglicht das Tracing und Monitoring in der Firebase-Konsole.
+ */
+enableFirebaseTelemetry();
 
 /**
  * Helper to get the API key from environment or Firestore config.
