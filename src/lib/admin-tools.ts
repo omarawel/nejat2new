@@ -20,6 +20,12 @@ export const allAdminTools: AdminTool[] = [
         href: '/admin/subscriptions',
     },
     {
+        key: 'marketing_suite',
+        name: 'AI Marketing Suite',
+        description: 'Premium-Content & Werbeplakate für Weltmarken erstellen.',
+        href: '/admin/marketing-suite'
+    },
+    {
         key: 'ambassador_program',
         name: 'Ambassador Program',
         description: 'Review and manage ambassador applications.',
