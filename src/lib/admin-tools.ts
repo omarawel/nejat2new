@@ -20,12 +20,6 @@ export const allAdminTools: AdminTool[] = [
         href: '/admin/subscriptions',
     },
     {
-        key: 'autopilot_creator',
-        name: 'Autopilot Post Creator',
-        description: 'KI-gestützte Generierung von Social Media Beiträgen basierend auf Marken-Intelligence.',
-        href: '/admin/autopilot'
-    },
-    {
         key: 'ambassador_program',
         name: 'Ambassador Program',
         description: 'Review and manage ambassador applications.',
