@@ -126,7 +126,7 @@ export default function MarketingSuitePage() {
                         <CardContent className="p-6 space-y-6">
                             <div className="space-y-2">
                                 <h2 className="text-xl font-bold">Kampagne konfigurieren</h2>
-                                <p className="text-gray-500 text-sm">Wählen Sie ein strategisches Thema von Nejat.</p>
+                                <p className="text-gray-500 text-sm">Wählen Sie ein strategisches Thema aus unseren Features.</p>
                             </div>
 
                             <div className="space-y-4">
@@ -137,11 +137,22 @@ export default function MarketingSuitePage() {
                                             <SelectValue placeholder="Thema wählen..." />
                                         </SelectTrigger>
                                         <SelectContent className="bg-[#111] border-white/20 text-white">
-                                            <SelectItem value="Spirituelle Exzellenz">Spirituelle Exzellenz</SelectItem>
-                                            <SelectItem value="Innere Ruhe finden">Innere Ruhe finden</SelectItem>
-                                            <SelectItem value="Wissen teilen">Wissen teilen</SelectItem>
-                                            <SelectItem value="Gemeinschaft & Ummah">Gemeinschaft & Ummah</SelectItem>
-                                            <SelectItem value="Modernes Muslim-Dasein">Modernes Muslim-Dasein</SelectItem>
+                                            <SelectItem value="Der Heilige Koran">Heiliger Koran (Digitaler Zugriff)</SelectItem>
+                                            <SelectItem value="Gebetszeiten & Pünktlichkeit">Gebetszeiten & Pünktlichkeit</SelectItem>
+                                            <SelectItem value="KI-Gelehrter & Wissen">KI-Gelehrter (Interaktives Lernen)</SelectItem>
+                                            <SelectItem value="Dua-Generator">Dua-Generator (Persönliche Gebete)</SelectItem>
+                                            <SelectItem value="Halal/Haram KI-Checker">Halal/Haram KI-Checker</SelectItem>
+                                            <SelectItem value="Prophetische Medizin">Prophetische Medizin & Gesundheit</SelectItem>
+                                            <SelectItem value="Auswendiglernen & Hifz">Auswendiglernen-Tool (Hifz)</SelectItem>
+                                            <SelectItem value="Hatim & Gemeinschaft">Hatim (Gemeinsames Lesen)</SelectItem>
+                                            <SelectItem value="Qibla Kompass">Qibla Kompass & Ausrichtung</SelectItem>
+                                            <SelectItem value="Die 25 Propheten">Die 25 Propheten (Geschichten)</SelectItem>
+                                            <SelectItem value="Hisnul Muslim">Hisnul Muslim (Bittgebete)</SelectItem>
+                                            <SelectItem value="Islamische Erziehung">Islamische Erziehung (Tarbiyah)</SelectItem>
+                                            <SelectItem value="Zakat Rechner">Zakat Rechner & Finanzen</SelectItem>
+                                            <SelectItem value="Spirituelle Exzellenz">Allgemein: Spirituelle Exzellenz</SelectItem>
+                                            <SelectItem value="Innere Ruhe finden">Allgemein: Innere Ruhe finden</SelectItem>
+                                            <SelectItem value="Gemeinschaft & Ummah">Allgemein: Gemeinschaft & Ummah</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -166,10 +177,10 @@ export default function MarketingSuitePage() {
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent className="bg-[#111] border-white/20 text-white">
-                                                <SelectItem value="professional">Professional</SelectItem>
-                                                <SelectItem value="visionary">Visionary</SelectItem>
-                                                <SelectItem value="emotional">Emotional</SelectItem>
-                                                <SelectItem value="minimalist">Minimalist</SelectItem>
+                                                <SelectItem value="professional">Professional (Apple style)</SelectItem>
+                                                <SelectItem value="visionary">Visionary (Nike style)</SelectItem>
+                                                <SelectItem value="emotional">Emotional (Human-centric)</SelectItem>
+                                                <SelectItem value="minimalist">Minimalist (Clean & Deep)</SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
@@ -180,7 +191,7 @@ export default function MarketingSuitePage() {
                                     <Textarea 
                                         value={context}
                                         onChange={(e) => setContext(e.target.value)}
-                                        placeholder="z.B. Story über Nachhaltigkeit oder Kundenzentrierung..." 
+                                        placeholder="z.B. Fokus auf Ramadan, Fokus auf neue Nutzer oder eine spezielle Geschichte..." 
                                         className="bg-black border-white/20 h-24"
                                     />
                                 </div>
