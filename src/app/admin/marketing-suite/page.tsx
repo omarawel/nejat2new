@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, Sparkles, Megaphone, ArrowLeft, Image as ImageIcon, Copy, Check } from 'lucide-react';
+import { Loader2, Sparkles, Megaphone, ArrowLeft, Image as ImageIcon, Copy, Check, Instagram, Facebook, Linkedin, Twitter, MessageSquare } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { generateMarketingContent, type MarketingOutput } from '@/ai/flows/marketing-suite-flow';
 import { generateMarketingImage } from '@/ai/flows/marketing-image-flow';
@@ -20,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function MarketingSuitePage() {
     const { language } = useLanguage();
@@ -88,9 +89,9 @@ export default function MarketingSuitePage() {
         }
     };
 
-    const copyToClipboard = () => {
+    const copyToClipboard = (textToCopy?: string) => {
         if (!result) return;
-        const text = `${result.headline}\n\n${result.body}\n\n${result.callToAction}`;
+        const text = textToCopy || `${result.headline}\n\n${result.body}\n\n${result.callToAction}`;
         navigator.clipboard.writeText(text);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
@@ -112,7 +113,7 @@ export default function MarketingSuitePage() {
                         </div>
                         <div>
                             <h1 className="text-3xl font-bold">AI Marketing Suite</h1>
-                            <p className="text-gray-400 text-sm">Premium-Content & Werbeplakate für Weltmarken.</p>
+                            <p className="text-gray-400 text-sm">Premium-Content für Weltmarken & Social Media Kanäle.</p>
                         </div>
                     </div>
                 </div>
@@ -226,34 +227,57 @@ export default function MarketingSuitePage() {
                                 )}
                             </div>
 
-                            {/* Content Asset */}
-                            <Card className="bg-[#111] border-white/10 text-white overflow-hidden">
-                                <CardContent className="p-8">
-                                    <div className="flex justify-between items-start mb-8">
-                                        <Badge variant="outline" className="text-yellow-500 border-yellow-500/50 px-3 py-1">Gemini 2.5 Flash</Badge>
-                                        <Button onClick={copyToClipboard} variant="ghost" size="sm" className="text-gray-400 hover:text-white">
-                                            {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
-                                        </Button>
-                                    </div>
+                            {/* Content Assets */}
+                            <Tabs defaultValue="brand" className="w-full">
+                                <TabsList className="bg-[#111] border border-white/10 p-1 mb-4 h-auto flex flex-wrap gap-1">
+                                    <TabsTrigger value="brand" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black">Brand Story</TabsTrigger>
+                                    <TabsTrigger value="instagram" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><Instagram className="h-4 w-4 mr-2" />Instagram</TabsTrigger>
+                                    <TabsTrigger value="tiktok" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><MessageSquare className="h-4 w-4 mr-2" />TikTok</TabsTrigger>
+                                    <TabsTrigger value="facebook" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><Facebook className="h-4 w-4 mr-2" />Facebook</TabsTrigger>
+                                    <TabsTrigger value="x" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><Twitter className="h-4 w-4 mr-2" />X</TabsTrigger>
+                                    <TabsTrigger value="linkedin" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><Linkedin className="h-4 w-4 mr-2" />LinkedIn</TabsTrigger>
+                                </TabsList>
 
-                                    {isGenerating ? (
-                                        <div className="space-y-4">
-                                            <div className="h-10 bg-white/5 rounded-md animate-pulse w-3/4" />
-                                            <div className="h-4 bg-white/5 rounded-md animate-pulse w-full" />
-                                            <div className="h-4 bg-white/5 rounded-md animate-pulse w-5/6" />
-                                            <div className="h-4 bg-white/5 rounded-md animate-pulse w-4/6" />
-                                        </div>
-                                    ) : result && (
-                                        <div className="space-y-6">
-                                            <h2 className="text-4xl md:text-5xl font-bold tracking-tight">{result.headline}</h2>
-                                            <p className="text-xl text-gray-400 leading-relaxed font-light">{result.body}</p>
-                                            <Button className="bg-white text-black hover:bg-gray-200 font-bold px-8 rounded-full">
-                                                {result.callToAction}
-                                            </Button>
-                                        </div>
-                                    )}
-                                </CardContent>
-                            </Card>
+                                <TabsContent value="brand">
+                                    <Card className="bg-[#111] border-white/10 text-white overflow-hidden">
+                                        <CardContent className="p-8">
+                                            <div className="flex justify-between items-start mb-8">
+                                                <Badge variant="outline" className="text-yellow-500 border-yellow-500/50 px-3 py-1">Core Identity</Badge>
+                                                <Button onClick={() => copyToClipboard()} variant="ghost" size="sm" className="text-gray-400 hover:text-white">
+                                                    {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                                                </Button>
+                                            </div>
+                                            {result && (
+                                                <div className="space-y-6">
+                                                    <h2 className="text-4xl md:text-5xl font-bold tracking-tight">{result.headline}</h2>
+                                                    <p className="text-xl text-gray-400 leading-relaxed font-light">{result.body}</p>
+                                                    <Button className="bg-white text-black hover:bg-gray-200 font-bold px-8 rounded-full">
+                                                        {result.callToAction}
+                                                    </Button>
+                                                </div>
+                                            )}
+                                        </CardContent>
+                                    </Card>
+                                </TabsContent>
+
+                                {['instagram', 'tiktok', 'facebook', 'x', 'linkedin'].map((platform) => (
+                                    <TabsContent key={platform} value={platform}>
+                                        <Card className="bg-[#111] border-white/10 text-white">
+                                            <CardContent className="p-8">
+                                                <div className="flex justify-between items-start mb-6">
+                                                    <Badge variant="outline" className="text-yellow-500 border-yellow-500/50 capitalize">{platform} Post</Badge>
+                                                    <Button onClick={() => copyToClipboard(result?.socialPosts[platform as keyof typeof result.socialPosts])} variant="ghost" size="sm" className="text-gray-400 hover:text-white">
+                                                        {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                                                    </Button>
+                                                </div>
+                                                <p className="text-lg leading-relaxed whitespace-pre-wrap text-gray-300">
+                                                    {result?.socialPosts[platform as keyof typeof result.socialPosts]}
+                                                </p>
+                                            </CardContent>
+                                        </Card>
+                                    </TabsContent>
+                                ))}
+                            </Tabs>
                         </div>
                     )}
                 </div>
