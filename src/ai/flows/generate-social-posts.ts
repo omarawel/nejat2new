@@ -1,2 +1,2 @@
-// This file has been removed.
+// Diese Datei wurde entfernt.
 export {};
