@@ -26,6 +26,8 @@ const content = {
         fajr: "Fajr",
         sunrise: "Sonnenaufgang",
         dhuhr: "Dhuhr",
+        sunriseIcon: "Sonnenaufgang",
+        dhuhrIcon: "Dhuhr",
         asr: "Asr",
         maghrib: "Maghrib",
         isha: "Isha",
@@ -79,7 +81,7 @@ export function PrayerTimesComponent() {
     const [error, setError] = useState<string | null>(null);
     const [cityQuery, setCityQuery] = useState('');
 
-    const processPrayerData = (data: any) => {
+    const processPrayerData = useCallback((data: any) => {
         if (data.code === 200) {
             const times = data.data.timings;
             const prayerIcons = {
@@ -100,7 +102,7 @@ export function PrayerTimesComponent() {
         } else {
             setError(c.errorDesc);
         }
-    };
+    }, [c]);
 
     const fetchByCoordinates = useCallback((latitude: number, longitude: number) => {
         setLoading(true);
@@ -123,7 +125,7 @@ export function PrayerTimesComponent() {
             .catch(() => setError(c.errorDesc))
             .finally(() => setLoading(false));
 
-    }, [c, language]);
+    }, [c, language, processPrayerData]);
 
      const fetchByCity = useCallback(() => {
         if (!cityQuery.trim()) return;
@@ -142,7 +144,7 @@ export function PrayerTimesComponent() {
             })
             .catch(() => setError(c.errorDesc))
             .finally(() => setLoading(false));
-    }, [cityQuery, c, language]);
+    }, [cityQuery, c, processPrayerData]);
 
     const getLocation = useCallback(() => {
         setLoading(true);
@@ -162,7 +164,7 @@ export function PrayerTimesComponent() {
             setError(c.locationDescription);
             setLoading(false);
         }
-    }, [fetchByCoordinates, c]);
+    }, [fetchByCoordinates, c.locationError, c.locationDescription]);
 
     useEffect(() => {
         getLocation();

@@ -62,6 +62,11 @@ export interface Ayah {
   ruku: number
   hizbQuarter: number
   sajda: boolean
+  surah?: {
+    name: string;
+    englishName: string;
+    number: number;
+  }
 }
 
 interface Edition {

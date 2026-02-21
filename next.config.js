@@ -35,19 +35,17 @@ const nextConfig = {
       },
     ],
   },
-  experimental: {
-    serverExternalPackages: [
-      "genkit",
-      "@genkit-ai/ai",
-      "@genkit-ai/core",
-      "@genkit-ai/google-genai",
-      "@genkit-ai/firebase",
-      "handlebars",
-      "dotprompt",
-      "wav",
-      "require-in-the-middle",
-    ],
-  },
+  serverExternalPackages: [
+    "genkit",
+    "@genkit-ai/ai",
+    "@genkit-ai/core",
+    "@genkit-ai/google-genai",
+    "@genkit-ai/firebase",
+    "handlebars",
+    "dotprompt",
+    "wav",
+    "require-in-the-middle",
+  ],
 };
 
 module.exports = nextConfig;

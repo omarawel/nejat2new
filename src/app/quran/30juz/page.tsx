@@ -108,12 +108,12 @@ export default function ThirtyJuzQuranPage() {
                 const data = await res.json();
                 const pages: Record<number, PageData> = {};
                 for (const surah of data.data.surahs) {
-                    for (const ayah of surah.ayahs) {
+                    for (const ayah of surah.ayahs as Ayah[]) {
                         if (!pages[ayah.page]) {
                             pages[ayah.page] = { ayahs: [] };
                         }
                          // Add surah info to each ayah for context
-                        (ayah as any).surah = { name: surah.name, englishName: surah.englishName };
+                        ayah.surah = { name: surah.name, englishName: surah.englishName, number: surah.number };
                         pages[ayah.page].ayahs.push(ayah);
                     }
                 }
@@ -143,10 +143,10 @@ export default function ThirtyJuzQuranPage() {
             const newPage = api.selectedScrollSnap() + 1;
             setCurrentPage(newPage);
             
-            const firstAyah = allPagesData[newPage]?.ayahs.find(a => (a as any).surah);
-            const surahInfo = (firstAyah as any)?.surah;
+            const firstAyah = allPagesData[newPage]?.ayahs.find(a => a.surah);
+            const surahInfo = firstAyah?.surah;
             if(surahInfo){
-                setLastRead('quran', { surah: surahInfo.number, surahName: surahInfo.englishName, page: newPage });
+                setLastRead('quran', { surah: surahInfo.number, surahName: surahInfo.englishName });
             }
 
             const newUrl = `${window.location.pathname}?page=${newPage}`;
