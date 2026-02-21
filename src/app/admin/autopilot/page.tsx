@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from 'react';
@@ -8,8 +7,7 @@ import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ArrowLeft, ShieldCheck, Zap, Instagram, Linkedin, Facebook, Twitter, Sparkles, Image as ImageIcon, AlertTriangle, Settings } from 'lucide-react';
-import { useLanguage } from '@/components/language-provider';
+import { Loader2, ArrowLeft, Zap, Instagram, Linkedin, Facebook, Twitter, Sparkles, Image as ImageIcon, AlertTriangle, Settings, Target, BookOpen, Building2 } from 'lucide-react';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
 import { generateSocialPosts } from '@/ai/flows/generate-social-posts';
@@ -27,7 +25,6 @@ const channels = [
 ];
 
 export default function AutopilotCreatorPage() {
-    const { language } = useLanguage();
     const router = useRouter();
     const { toast } = useToast();
     const [user, loadingAuth] = useAuthState(auth);
@@ -60,12 +57,12 @@ export default function AutopilotCreatorPage() {
             toast({ title: "Inhalte generiert", description: "Marken-Dossier und 3 Beiträge sind bereit." });
         } catch (err: any) {
             console.error("Post generation error:", err);
-            const errorMessage = err.message || "Unbekannter Fehler bei der Generierung.";
+            const errorMessage = err.message || "Fehler bei der KI-Anfrage. Bitte prüfe deine Konfiguration.";
             setError(errorMessage);
             toast({ 
                 variant: "destructive", 
                 title: "KI-Anfrage fehlgeschlagen", 
-                description: `Fehler: ${errorMessage}. Bitte prüfe deine Konfiguration in den Systemeinstellungen.` 
+                description: errorMessage 
             });
         } finally {
             setIsGenerating(false);
@@ -83,7 +80,7 @@ export default function AutopilotCreatorPage() {
             toast({ 
                 variant: "destructive", 
                 title: "Bildfehler", 
-                description: `Fehler: ${err.message}` 
+                description: err.message 
             });
         } finally {
             setIsGeneratingImage(null);
@@ -120,24 +117,21 @@ export default function AutopilotCreatorPage() {
                     <Zap className="h-8 w-8 text-primary" />
                     <h1 className="text-4xl font-bold tracking-tight">Nejat Autopilot</h1>
                 </div>
-                <p className="text-muted-foreground text-lg">KI-gestützte Beitragsplanung basierend auf Nejat Pro Intelligence.</p>
+                <p className="text-muted-foreground text-lg">KI-gestützte Beitragsplanung basierend auf Website-Intelligence.</p>
             </header>
 
             {error && (
                 <Alert variant="destructive">
                     <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Konfiguration erforderlich</AlertTitle>
+                    <AlertTitle>Fehler aufgetreten</AlertTitle>
                     <AlertDescription className="space-y-4">
-                        <p>Die KI-Anfrage ist fehlgeschlagen. Wahrscheinlich ist der API-Schlüssel in der Datenbank noch nicht hinterlegt oder ungültig.</p>
-                        <div className="space-y-4">
-                            <p className="text-sm font-mono p-2 bg-black/10 rounded overflow-auto max-h-24">Fehler: {error}</p>
-                            <Button asChild size="sm" variant="secondary">
-                                <Link href="/admin/system-settings">
-                                    <Settings className="mr-2 h-4 w-4" />
-                                    Zu den API-Einstellungen
-                                </Link>
-                            </Button>
-                        </div>
+                        <p>{error}</p>
+                        <Button asChild size="sm" variant="secondary">
+                            <Link href="/admin/system-settings">
+                                <Settings className="mr-2 h-4 w-4" />
+                                Zu den API-Einstellungen
+                            </Link>
+                        </Button>
                     </AlertDescription>
                 </Alert>
             )}
@@ -178,43 +172,66 @@ export default function AutopilotCreatorPage() {
             </div>
 
             {data && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12">
-                    {data.suggestions.map((s: any, i: number) => (
-                        <Card key={i} className="flex flex-col h-full bg-accent/5">
-                            <CardHeader>
-                                <CardTitle className="text-sm text-primary">Vorschlag {i + 1}</CardTitle>
+                <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <Card className="bg-primary/5 border-primary/20">
+                            <CardHeader className="pb-2">
+                                <CardTitle className="text-xs flex items-center gap-2"><Building2 className="h-3 w-3" /> Branche</CardTitle>
                             </CardHeader>
-                            <CardContent className="flex-grow space-y-4">
-                                <p className="text-sm leading-relaxed whitespace-pre-wrap">{s.text}</p>
-                                
-                                {generatedImages[i] ? (
-                                    <div className="relative aspect-square w-full rounded-lg overflow-hidden border">
-                                        <Image src={generatedImages[i]} alt="KI Bild" fill className="object-cover" />
-                                    </div>
-                                ) : (
-                                    <div className="p-3 bg-muted/50 rounded-lg text-[10px] text-muted-foreground font-mono">
-                                        <p className="font-bold text-primary/80 mb-1 uppercase tracking-tighter">Bild-Konzept:</p>
-                                        {s.imageConcept}
-                                    </div>
-                                )}
-                            </CardContent>
-                            <CardFooter>
-                                <Button 
-                                    variant={generatedImages[i] ? "secondary" : "outline"} 
-                                    className="w-full"
-                                    disabled={isGeneratingImage === i}
-                                    onClick={() => handleCreateImage(i, s.imageConcept)}
-                                >
-                                    {isGeneratingImage === i ? (
-                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    ) : (
-                                        <ImageIcon className="mr-2 h-4 w-4" />
-                                    )}
-                                    {generatedImages[i] ? "Neu generieren" : "KI-Bild erstellen"}
-                                </Button>
-                            </CardFooter>
+                            <CardContent><p className="text-sm font-medium">{data.brandDossier.industry}</p></CardContent>
                         </Card>
-                    ))}
+                        <Card className="bg-primary/5 border-primary/20">
+                            <CardHeader className="pb-2">
+                                <CardTitle className="text-xs flex items-center gap-2"><BookOpen className="h-3 w-3" /> Mission</CardTitle>
+                            </CardHeader>
+                            <CardContent><p className="text-sm font-medium">{data.brandDossier.mission}</p></CardContent>
+                        </Card>
+                        <Card className="bg-primary/5 border-primary/20">
+                            <CardHeader className="pb-2">
+                                <CardTitle className="text-xs flex items-center gap-2"><Target className="h-3 w-3" /> Zielgruppe</CardTitle>
+                            </CardHeader>
+                            <CardContent><p className="text-sm font-medium">{data.brandDossier.targetGroup}</p></CardContent>
+                        </Card>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+                        {data.suggestions.map((s: any, i: number) => (
+                            <Card key={i} className="flex flex-col h-full bg-accent/5 overflow-hidden border-primary/10">
+                                <CardHeader className="bg-primary/5">
+                                    <CardTitle className="text-sm text-primary">Vorschlag {i + 1}</CardTitle>
+                                </CardHeader>
+                                <CardContent className="flex-grow space-y-4 pt-6">
+                                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{s.text}</p>
+                                    
+                                    {generatedImages[i] ? (
+                                        <div className="relative aspect-square w-full rounded-lg overflow-hidden border shadow-inner">
+                                            <Image src={generatedImages[i]} alt="KI Bild" fill className="object-cover" />
+                                        </div>
+                                    ) : (
+                                        <div className="p-3 bg-muted/50 rounded-lg text-[10px] text-muted-foreground font-mono">
+                                            <p className="font-bold text-primary/80 mb-1 uppercase tracking-tighter">KI-Bild Konzept:</p>
+                                            {s.imageConcept}
+                                        </div>
+                                    )}
+                                </CardContent>
+                                <CardFooter className="pt-4">
+                                    <Button 
+                                        variant={generatedImages[i] ? "secondary" : "outline"} 
+                                        className="w-full"
+                                        disabled={isGeneratingImage === i}
+                                        onClick={() => handleCreateImage(i, s.imageConcept)}
+                                    >
+                                        {isGeneratingImage === i ? (
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        ) : (
+                                            <ImageIcon className="mr-2 h-4 w-4" />
+                                        )}
+                                        {generatedImages[i] ? "Neues Motiv" : "KI-Bild erstellen"}
+                                    </Button>
+                                </CardFooter>
+                            </Card>
+                        ))}
+                    </div>
                 </div>
             )}
         </div>

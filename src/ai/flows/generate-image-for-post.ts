@@ -1,70 +1,43 @@
-
 'use server';
 /**
- * @fileOverview Ein dedizierter Flow zur Generierung von Social Media Bildern.
+ * @fileOverview Flow zur Bildgenerierung mit Prompt-Isolation und Stil-Rotation.
  */
 
-import { getAiInstance } from '@/ai/genkit';
+import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const ImageInputSchema = z.object({
-  concept: z.string().describe('Ein abstrakter Begriff für das Bild (z.B. Technik, Spiritualität, Gemeinschaft).'),
-});
-
-const ImageOutputSchema = z.object({
-  imageUrl: z.string().describe('Data URI des generierten Bildes.'),
+  concept: z.string(),
 });
 
 const styles = [
-  "3D-Isometrie, minimalistisch, weiches Licht",
-  "Professionelle Fotografie, hohe Schärfentiefe, warmes Licht",
-  "Moderne Tech-Grafik, flaches Design",
-  "Elegante islamische Kunst, moderne Kalligrafie-Elemente",
-  "Clean Modern, sanfte Pastelltöne, hochwertige Ästhetik"
+  "Minimalist 3D isometric, soft lighting, pastel colors",
+  "Professional photography, bokeh effect, warm sunlight",
+  "Modern clean tech graphic, flat design, elegant",
+  "Abstract Islamic art, geometric patterns, gold accents",
+  "Cinematic wide shot, clean aesthetic, high resolution"
 ];
 
 export async function generateImageForPost(input: { concept: string }) {
-  const ai = await getAiInstance();
+  return ai.run('generateImageForPostFlow', async () => {
+    // Stil-Rotation: Zufälligen Stil wählen
+    const randomStyle = styles[Math.floor(Math.random() * styles.length)];
+    
+    // Prompt-Isolation: Nur das abstrakte Konzept und der Stil werden gesendet
+    const finalPrompt = `An elegant, high-quality image representing the concept of "${input.concept}". Style: ${randomStyle}. NO TEXT in image.`;
 
-  const imagePrompt = ai.definePrompt({
-    name: 'generateImagePrompt',
-    input: { schema: ImageInputSchema },
-    output: { schema: z.object({ prompt: z.string() }) },
-    prompt: `Du bist ein Art Director. Erstelle einen präzisen Bild-Prompt für ein KI-Bildgenerierungsmodell.
-    Thema: {{{concept}}}
-    Anweisung: Generiere NIEMALS Text im Bild. 
-    Stil: Wähle zufällig einen aus dieser Liste: ${styles.join(", ")}.
-    Der Prompt sollte künstlerisch und hochwertig sein.`,
-  });
+    try {
+      const { media } = await ai.generate({
+        model: 'googleai/imagen-3-fast',
+        prompt: finalPrompt,
+      });
 
-  const flow = ai.defineFlow(
-    {
-      name: 'generateImageForPost',
-      inputSchema: ImageInputSchema,
-      outputSchema: ImageOutputSchema,
-    },
-    async (input) => {
-      try {
-        const { output } = await imagePrompt(input);
-        
-        if (!output?.prompt) throw new Error("Konnte keinen Bild-Prompt generieren.");
+      if (!media?.url) throw new Error("Bildgenerierung fehlgeschlagen.");
 
-        const { media } = await ai.generate({
-          model: 'googleai/imagen-3-fast',
-          prompt: output.prompt,
-        });
-
-        if (!media?.url) throw new Error("Bildgenerierung fehlgeschlagen.");
-
-        return { imageUrl: media.url };
-      } catch (error: any) {
-        if (error.message?.includes('429') || error.message?.includes('RESOURCE_EXHAUSTED')) {
-          throw new Error("KI-Limit für Bilder erreicht. Bitte kurz warten.");
-        }
-        throw error;
-      }
+      return { imageUrl: media.url };
+    } catch (error: any) {
+      console.error("Imagen Error:", error);
+      throw error;
     }
-  );
-
-  return flow(input);
+  });
 }

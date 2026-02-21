@@ -1,10 +1,12 @@
-
 'use server';
 /**
- * @fileOverview Der Haupt-Flow zur Generierung von Social Media Beiträgen für Nejat Pro.
+ * @fileOverview Haupt-Flow zur Generierung von Social Media Inhalten.
+ * Schritt 1: Website scannen.
+ * Schritt 2: Marken-Dossier erstellen.
+ * Schritt 3: Beiträge generieren.
  */
 
-import { getAiInstance } from '@/ai/genkit';
+import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { scanWebsiteContent } from '@/lib/actions';
 
@@ -13,8 +15,8 @@ const PostInputSchema = z.object({
 });
 
 const PostSuggestionSchema = z.object({
-  text: z.string().describe('Der Inhalt des Beitrags.'),
-  imageConcept: z.string().describe('Ein abstrakter Begriff für die Bildgenerierung (z.B. "Gebetsperlen auf Holz", "Modernes Smartphone").'),
+  text: z.string().describe('Inhalt des Beitrags.'),
+  imageConcept: z.string().describe('Abstrakter Begriff für das Bild (z.B. "Gebetsperlen", "Modernes Design").'),
 });
 
 const PostOutputSchema = z.object({
@@ -26,56 +28,47 @@ const PostOutputSchema = z.object({
   suggestions: z.array(PostSuggestionSchema),
 });
 
-export async function generateSocialPosts(input: { channel: string }) {
-  const ai = await getAiInstance();
+const postPrompt = ai.definePrompt({
+  name: 'generateSocialPostsPrompt',
+  input: { 
+    schema: z.object({ 
+      channel: z.string(), 
+      context: z.string() 
+    }) 
+  },
+  output: { schema: PostOutputSchema },
+  prompt: `Du bist der Social Media Manager für Nejat Pro. 
+  Hier ist der aktuelle Inhalt der Website als Kontext:
+  {{{context}}}
+
+  DEINE AUFGABE:
+  1. Erstelle ein kurzes Marken-Dossier basierend auf dem Kontext.
+  2. Generiere 3 inspirierende Beiträge für den Kanal {{{channel}}}.
   
-  const postPrompt = ai.definePrompt({
-    name: 'generateSocialPostsPrompt',
-    input: { 
-      schema: z.object({ 
-        channel: z.string(), 
-        context: z.string() 
-      }) 
-    },
-    output: { schema: PostOutputSchema },
-    prompt: `Du bist der Social Media Manager für Nejat Pro. 
-    Hier ist der Inhalt der Website als Kontext:
-    {{{context}}}
+  WICHTIG:
+  - Der Ton muss professionell, spirituell und einladend sein.
+  - Gib für jeden Beitrag ein "imageConcept" an. Dies muss ein einzelner, abstrakter Begriff sein.
+  - Das imageConcept darf KEINEN Text enthalten.`,
+});
 
-    Schritt 1: Erstelle ein kurzes Marken-Dossier (Mission, Zielgruppe, Branche).
-    Schritt 2: Generiere 3 tägliche Beiträge für den Kanal {{{channel}}}.
+export async function generateSocialPosts(input: { channel: string }) {
+  return ai.run('generateSocialPostsFlow', async () => {
+    // Schritt 1: Website scannen
+    const context = await scanWebsiteContent("https://nejatpro.com");
     
-    WICHTIG: Die Beiträge müssen inspirierend, professionell und spirituell sein.
-    Gib für jeden Beitrag ein "imageConcept" an. Dieses darf KEINEN Text enthalten, sondern nur abstrakte Motive.
-    
-    Antworte ausschließlich in sauberem JSON.`,
-  });
+    try {
+      // Schritt 2 & 3: Analyse und Generierung
+      const { output } = await postPrompt({ 
+        channel: input.channel, 
+        context 
+      });
 
-  const flow = ai.defineFlow(
-    {
-      name: 'generateSocialPostsFlow',
-      inputSchema: PostInputSchema,
-      outputSchema: PostOutputSchema,
-    },
-    async (input) => {
-      const context = await scanWebsiteContent("https://nejatpro.com");
-      try {
-        const { output } = await postPrompt({ 
-            channel: input.channel, 
-            context 
-        });
+      if (!output) throw new Error("Die KI konnte keine Inhalte generieren.");
 
-        if (!output) throw new Error("KI konnte keine Inhalte generieren. Bitte prüfe den API-Schlüssel.");
-
-        return output;
-      } catch (error: any) {
-        if (error.message?.includes('429') || error.message?.includes('RESOURCE_EXHAUSTED')) {
-          throw new Error("KI-Limit erreicht. Bitte warte eine Minute oder prüfe deinen API-Plan.");
-        }
-        throw error;
-      }
+      return output;
+    } catch (error: any) {
+      console.error("Genkit Flow Error:", error);
+      throw error;
     }
-  );
-
-  return flow(input);
+  });
 }
