@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from 'react';
@@ -18,6 +17,7 @@ import { generateMarketingContent, type MarketingOutput } from '@/ai/flows/marke
 import { generateMarketingImage } from '@/ai/flows/marketing-image-flow';
 import { generateFallbackPosts } from '@/lib/marketing-fallback';
 import { useToast } from '@/hooks/use-toast';
+import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 
@@ -111,7 +111,7 @@ export default function MarketingSuitePage() {
                             <Megaphone className="text-black h-6 w-6" />
                         </div>
                         <div>
-                            <h1 className="text-3xl font-serif font-bold">AI Marketing Suite</h1>
+                            <h1 className="text-3xl font-bold">AI Marketing Suite</h1>
                             <p className="text-gray-400 text-sm">Premium-Content & Werbeplakate für Weltmarken.</p>
                         </div>
                     </div>
@@ -245,7 +245,7 @@ export default function MarketingSuitePage() {
                                         </div>
                                     ) : result && (
                                         <div className="space-y-6">
-                                            <h2 className="text-4xl md:text-5xl font-serif font-bold tracking-tight">{result.headline}</h2>
+                                            <h2 className="text-4xl md:text-5xl font-bold tracking-tight">{result.headline}</h2>
                                             <p className="text-xl text-gray-400 leading-relaxed font-light">{result.body}</p>
                                             <Button className="bg-white text-black hover:bg-gray-200 font-bold px-8 rounded-full">
                                                 {result.callToAction}
