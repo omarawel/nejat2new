@@ -24,7 +24,7 @@ const getStripeConfig = async () => {
 };
 
 
-export const createStripeCheckoutSession = functions.region('us-central1').https.onCall(async (data, context) => {
+export const createStripeCheckoutSession = functions.region('nam5').https.onCall(async (data, context) => {
   // Ensure the user is authenticated.
   if (!context.auth) {
     throw new functions.https.HttpsError(

@@ -1,6 +1,6 @@
 
 import * as functions from 'firebase-functions';
-import * as admin from 'firebase-admin';
+import * as admin from 'admin';
 import * as webpush from 'web-push';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 
@@ -28,7 +28,7 @@ const getVapidKeys = async () => {
 };
 
 
-export const onSubscriptionChange = functions.region('us-central1').firestore
+export const onSubscriptionChange = functions.region('nam5').firestore
     .document('users/{userId}/subscriptions/current')
     .onUpdate(async (change, context) => {
         const newValue = change.after.data();

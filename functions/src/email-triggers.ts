@@ -15,7 +15,7 @@ const MAIL_COLLECTION = 'mail';
 /**
  * Trigger: Willkommens-E-Mail bei Neuregistrierung
  */
-export const onUserSignupEmail = functions.region('us-central1').firestore
+export const onUserSignupEmail = functions.region('nam5').firestore
   .document('users/{userId}')
   .onCreate(async (snap, context) => {
     const userData = snap.data();
@@ -45,7 +45,7 @@ export const onUserSignupEmail = functions.region('us-central1').firestore
 /**
  * Trigger: Kontaktformular-Bestätigung & Admin-Info
  */
-export const onContactSubmissionEmail = functions.region('us-central1').firestore
+export const onContactSubmissionEmail = functions.region('nam5').firestore
   .document('contactSubmissions/{submissionId}')
   .onCreate(async (snap, context) => {
     const submission = snap.data();
@@ -91,7 +91,7 @@ export const onContactSubmissionEmail = functions.region('us-central1').firestor
 /**
  * Trigger: Abonnement-Aktivierung
  */
-export const onSubscriptionActivatedEmail = functions.region('us-central1').firestore
+export const onSubscriptionActivatedEmail = functions.region('nam5').firestore
   .document('users/{userId}/subscriptions/current')
   .onWrite(async (change, context) => {
     const newData = change.after.exists ? change.after.data() : null;
