@@ -1,6 +1,6 @@
 
 import * as functions from 'firebase-functions';
-import * as admin from 'admin';
+import * as admin from 'firebase-admin';
 import * as webpush from 'web-push';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 
@@ -28,13 +28,15 @@ const getVapidKeys = async () => {
 };
 
 
-export const onSubscriptionChange = functions.region('nam5').firestore
+export const onSubscriptionChange = functions.region('us-central1').firestore
     .document('users/{userId}/subscriptions/current')
     .onUpdate(async (change, context) => {
         const newValue = change.after.data();
         const previousValue = change.before.data();
         const userId = context.params.userId;
         
+        if (!newValue) return null;
+
         // Check if this was a manual update triggered by an admin
         if (!newValue.manualUpdate) {
             console.log(`Skipping notification for user ${userId}: not a manual update.`);
@@ -46,7 +48,7 @@ export const onSubscriptionChange = functions.region('nam5').firestore
         if (newValue.status === 'active') {
              notificationBody = `Your subscription has been upgraded to the '${newValue.planId}' plan.`;
         } else if (newValue.status === 'canceled') {
-            notificationBody = `Your '${previousValue.planId}' subscription has been canceled.`;
+            notificationBody = `Your '${previousValue?.planId || 'current'}' subscription has been canceled.`;
         } else {
              notificationBody = `Your subscription status for the '${newValue.planId}' plan is now '${newValue.status}'.`;
         }
@@ -61,7 +63,7 @@ export const onSubscriptionChange = functions.region('nam5').firestore
         const subscriptionsSnapshot = await db.collection('users').doc(userId).collection('subscriptionsByTopic').get();
         if (subscriptionsSnapshot.empty) {
             console.log(`User ${userId} has no push notification subscriptions.`);
-            return null; // Exit if no subscriptions to notify
+            return null; 
         }
 
         let vapidKeys;
@@ -83,10 +85,9 @@ export const onSubscriptionChange = functions.region('nam5').firestore
         // Send a notification to each subscription
         const promises = subscriptionsSnapshot.docs.map(doc => {
             const subscription = doc.data();
-            return webpush.sendNotification(subscription, notificationPayload, pushOptions)
+            return webpush.sendNotification(subscription as any, notificationPayload, pushOptions)
                 .catch(error => {
                     console.error(`Failed to send notification to user ${userId} for subscription ${doc.id}:`, error);
-                    // Optionally, delete expired/invalid subscriptions
                     if (error.statusCode === 410) {
                        return doc.ref.delete();
                     }

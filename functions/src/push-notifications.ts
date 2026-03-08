@@ -14,7 +14,6 @@ try {
 
 const db = getFirestore();
 
-// Function to get VAPID keys dynamically from Firestore
 const getVapidKeys = async () => {
     const docRef = db.collection('config').doc('apiKeys');
     const doc = await docRef.get();
@@ -49,14 +48,12 @@ const configureWebPush = async () => {
 
 webPushConfigured = configureWebPush();
 
-// Function to save a push subscription to Firestore
-export const saveSubscription = functions.region('nam5').https.onCall(async (data, context) => {
+export const saveSubscription = functions.region('us-central1').https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated.');
   }
   
   if (!await webPushConfigured) {
-      // Trying to re-configure in case it failed on initial load
       webPushConfigured = configureWebPush();
       if (!await webPushConfigured) {
         throw new functions.https.HttpsError('internal', 'VAPID keys are not configured on the server.');
@@ -64,7 +61,7 @@ export const saveSubscription = functions.region('nam5').https.onCall(async (dat
   }
 
   const subscription = data.subscription;
-  const topic = data.topic; // e.g., 'verse_of_day'
+  const topic = data.topic; 
 
   if (!subscription || !topic) {
     throw new functions.https.HttpsError('invalid-argument', 'Subscription and topic are required.');
@@ -75,7 +72,6 @@ export const saveSubscription = functions.region('nam5').https.onCall(async (dat
   
   await subscriptionRef.set(subscription);
 
-  // Send a confirmation notification
   try {
     await webpush.sendNotification(subscription, JSON.stringify({
         title: 'Nejat Reminders',
@@ -84,14 +80,12 @@ export const saveSubscription = functions.region('nam5').https.onCall(async (dat
     }));
   } catch(error) {
       console.error("Error sending confirmation push notification:", error);
-      // Don't throw error back to client, just log it.
   }
 
   return { success: true };
 });
 
-// Function to remove a push subscription from Firestore
-export const unsubscribe = functions.region('nam5').https.onCall(async (data, context) => {
+export const unsubscribe = functions.region('us-central1').https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated.');
   }

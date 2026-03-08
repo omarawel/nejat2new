@@ -1,15 +1,11 @@
 
 import * as functions from 'firebase-functions';
 import Stripe from 'stripe';
-import { initializeApp } from 'firebase-admin/app';
+import { initializeApp, apps } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
-// Initialize Firebase Admin SDK
-try {
+if (apps.length === 0) {
   initializeApp();
-} catch (e) {
-  // Errors if already initialized, which is fine.
-  console.info("Firebase already initialized.");
 }
 
 const db = getFirestore();
@@ -23,9 +19,7 @@ const getStripeConfig = async () => {
     return doc.data();
 };
 
-
-export const createStripeCheckoutSession = functions.region('nam5').https.onCall(async (data, context) => {
-  // Ensure the user is authenticated.
+export const createStripeCheckoutSession = functions.region('us-central1').https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError(
       'unauthenticated',
@@ -43,43 +37,28 @@ export const createStripeCheckoutSession = functions.region('nam5').https.onCall
     );
   }
   
-  // Get environment configuration dynamically from Firestore
   const config = await getStripeConfig();
   const stripeSecretKey = config?.stripeSecretKey;
-  const appUrl = functions.config().app?.url;
+  const appUrl = "https://nejatpro.com"; // Hardcoded for stability
 
   if (!stripeSecretKey) {
     console.error("Stripe secret key is not set in Firestore config.");
     throw new functions.https.HttpsError('internal', 'Stripe secret key is not configured.');
   }
-  
-  if (!appUrl) {
-    console.error("App URL is not set in Firebase functions config.");
-    throw new functions.https.HttpsError('internal', 'Application URL is not configured.');
-  }
 
-  // Initialize Stripe within the function call
   const stripe = new Stripe(stripeSecretKey, {
     apiVersion: '2024-06-20', 
   });
 
-
   try {
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
-      line_items: [
-        {
-          price: priceId,
-          quantity: 1,
-        },
-      ],
+      line_items: [{ price: priceId, quantity: 1 }],
       mode: 'subscription',
       subscription_data: {
-        metadata: {
-          userId: userId // Pass the Firebase UID to the subscription metadata
-        }
+        metadata: { userId: userId }
       },
-      client_reference_id: userId, // Also pass it as client_reference_id for checkout.session.completed
+      client_reference_id: userId,
       success_url: `${appUrl}/profile?success=true`,
       cancel_url: `${appUrl}/subscribe?canceled=true`,
     });

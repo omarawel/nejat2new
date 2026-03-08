@@ -2,18 +2,14 @@
 import * as functions from 'firebase-functions';
 import Stripe from 'stripe';
 import { getFirestore, Timestamp, doc } from 'firebase-admin/firestore';
-import { initializeApp } from 'firebase-admin/app';
+import { initializeApp, apps } from 'firebase-admin/app';
 
-// Initialize Firebase Admin SDK
-try {
+if (apps.length === 0) {
   initializeApp();
-} catch (e) {
-  console.info("Firebase already initialized.");
 }
 
 const db = getFirestore();
 
-// Function to get Stripe keys dynamically from Firestore
 const getStripeConfig = async () => {
     const docRef = doc(db, 'config', 'apiKeys');
     const docSnap = await docRef.get();
@@ -30,7 +26,7 @@ const getStripeConfig = async () => {
     };
 };
 
-export const stripeWebhook = functions.region('nam5').https.onRequest(async (request, response) => {
+export const stripeWebhook = functions.region('us-central1').https.onRequest(async (request, response) => {
   let config;
   let stripe;
   let endpointSecret;
@@ -63,7 +59,6 @@ export const stripeWebhook = functions.region('nam5').https.onRequest(async (req
     return;
   }
 
-  // Handle the event
   try {
     let userId: string | null = null;
     let subscription: Stripe.Subscription | null = null;
@@ -71,16 +66,11 @@ export const stripeWebhook = functions.region('nam5').https.onRequest(async (req
     switch (event.type) {
         case 'checkout.session.completed':
             const session = event.data.object as Stripe.Checkout.Session;
-            // Get user ID from the session for new subscriptions
             userId = session.client_reference_id; 
 
             if (session.mode === 'subscription' && session.subscription) {
-                if (!userId) {
-                    console.error('User ID not found in checkout session:', session.id);
-                    break;
-                }
+                if (!userId) break;
                 subscription = await stripe.subscriptions.retrieve(session.subscription as string);
-                // Important: Ensure the subscription has the userId in metadata for future events
                 if (subscription.metadata.userId !== userId) {
                     await stripe.subscriptions.update(subscription.id, { metadata: { userId: userId } });
                 }
@@ -90,7 +80,6 @@ export const stripeWebhook = functions.region('nam5').https.onRequest(async (req
         case 'customer.subscription.updated':
         case 'customer.subscription.deleted':
              subscription = event.data.object as Stripe.Subscription;
-             // For recurring events, get userId from the subscription metadata
              userId = subscription.metadata.userId;
             break;
     }
@@ -98,14 +87,14 @@ export const stripeWebhook = functions.region('nam5').https.onRequest(async (req
     if (subscription && userId) {
         const plan = subscription.items.data[0]?.price;
         const subscriptionData = {
-            planId: plan?.metadata.planId || plan?.lookup_key || 'unknown',
+            planId: plan?.metadata?.planId || plan?.lookup_key || 'unknown',
             status: subscription.status,
             current_period_end: Timestamp.fromMillis(subscription.current_period_end * 1000),
+            updatedAt: Timestamp.now()
         };
         await db.collection('users').doc(userId).collection('subscriptions').doc('current').set(subscriptionData, { merge: true });
     }
     
-    // Return a 200 response to acknowledge receipt of the event
     response.status(200).send();
   } catch (err) {
       console.error('Error handling webhook event:', err);

@@ -16,19 +16,22 @@ const MAIL_COLLECTION = 'mail';
  */
 export const onUserSignupEmail = onDocumentCreated({
   document: "users/{userId}",
-  region: "nam5"
+  region: "nam5" // Multi-Region für Firestore Trigger
 }, async (event) => {
   const snap = event.data;
-  if (!snap) return;
+  if (!snap) {
+    logger.error("Signup Trigger: Kein Snapshot vorhanden.");
+    return;
+  }
 
   const userData = snap.data();
-  const email = userData.email;
-  const name = userData.displayName || 'User';
+  const email = userData?.email;
+  const name = userData?.displayName || 'User';
 
-  logger.info(`Neuer Nutzer registriert: ${email}. Erstelle Willkommens-E-Mail.`);
+  logger.info(`Signup Trigger: Verarbeite Nutzer ${event.params.userId} (${email})`);
 
   if (!email) {
-    logger.warn("Keine E-Mail-Adresse für Nutzer gefunden. Breche ab.");
+    logger.warn("Signup Trigger: Keine E-Mail-Adresse gefunden. Überspringe.");
     return;
   }
 
@@ -50,9 +53,9 @@ export const onUserSignupEmail = onDocumentCreated({
       },
       createdAt: admin.firestore.Timestamp.now(),
     });
-    logger.info("Willkommens-E-Mail erfolgreich in die Warteschlange gestellt.");
+    logger.info(`Signup Trigger: Willkommens-E-Mail für ${email} erstellt.`);
   } catch (error) {
-    logger.error("Fehler beim Erstellen der Willkommens-E-Mail:", error);
+    logger.error("Signup Trigger: Fehler beim Erstellen der E-Mail:", error);
   }
 });
 
@@ -67,12 +70,14 @@ export const onContactSubmissionEmail = onDocumentCreated({
   if (!snap) return;
 
   const submission = snap.data();
-  const userEmail = submission.email;
-  const userName = submission.name;
-  const subject = submission.subject;
-  const message = submission.message;
+  const userEmail = submission?.email;
+  const userName = submission?.name;
+  const subject = submission?.subject;
+  const message = submission?.message;
 
-  logger.info(`Neue Kontaktanfrage von: ${userEmail}`);
+  logger.info(`Contact Trigger: Neue Anfrage von ${userEmail}`);
+
+  if (!userEmail) return;
 
   try {
     // 1. Bestätigung an den Nutzer
@@ -80,7 +85,7 @@ export const onContactSubmissionEmail = onDocumentCreated({
       to: userEmail,
       message: {
         subject: 'Nachricht erhalten / Message received - Nejat Pro',
-        html: `<p>Hallo ${userName},</p><p>vielen Dank für deine Nachricht. Wir melden uns bald.</p>`,
+        html: `<p>Hallo ${userName},</p><p>vielen Dank für deine Nachricht. Wir haben dein Anliegen erhalten und melden uns bald.</p>`,
       },
       createdAt: admin.firestore.Timestamp.now(),
     });
@@ -94,9 +99,9 @@ export const onContactSubmissionEmail = onDocumentCreated({
       },
       createdAt: admin.firestore.Timestamp.now(),
     });
-    logger.info("Kontakt-E-Mails erfolgreich erstellt.");
+    logger.info("Contact Trigger: E-Mails erfolgreich in die Queue geschrieben.");
   } catch (error) {
-    logger.error("Fehler beim Erstellen der Kontakt-E-Mails:", error);
+    logger.error("Contact Trigger: Fehler:", error);
   }
 });
 
@@ -113,27 +118,38 @@ export const onSubscriptionActivatedEmail = onDocumentWritten({
   const newData = change.after.exists ? change.after.data() : null;
   const oldData = change.before.exists ? change.before.data() : null;
 
+  // Nur senden, wenn Status auf 'active' wechselt
   if (!newData || newData.status !== 'active') return;
-  if (oldData && oldData.status === 'active') return; // Schon aktiv
+  if (oldData && oldData.status === 'active') return; 
 
   const userId = event.params.userId;
+  logger.info(`Subscription Trigger: Aktiviere E-Mail für User ${userId}`);
   
   try {
     const userDoc = await db.collection('users').doc(userId).get();
     const email = userDoc.data()?.email;
 
-    if (!email) return;
+    if (!email) {
+      logger.warn("Subscription Trigger: Keine E-Mail für Nutzer gefunden.");
+      return;
+    }
 
     await db.collection(MAIL_COLLECTION).add({
       to: email,
       message: {
         subject: 'Dein Nejat Pro Upgrade ist aktiv!',
-        html: `<h1 style="color: #f97316;">Mabruk!</h1><p>Dein Upgrade auf <strong>${newData.planId}</strong> war erfolgreich.</p>`,
+        html: `
+          <div style="font-family: sans-serif; padding: 20px;">
+            <h1 style="color: #f97316;">Mabruk!</h1>
+            <p>Dein Upgrade auf den Plan <strong>${newData.planId}</strong> war erfolgreich.</p>
+            <p>Du hast nun vollen Zugriff auf alle Pro-Funktionen und eine werbefreie Erfahrung.</p>
+          </div>
+        `,
       },
       createdAt: admin.firestore.Timestamp.now(),
     });
-    logger.info(`Abo-Bestätigung für ${email} gesendet.`);
+    logger.info(`Subscription Trigger: Bestätigung für ${email} gesendet.`);
   } catch (error) {
-    logger.error("Fehler bei Abo-E-Mail:", error);
+    logger.error("Subscription Trigger: Fehler:", error);
   }
 });
