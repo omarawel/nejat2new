@@ -6,30 +6,30 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { isAdmin } from '@/lib/admin';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Send, ArrowLeft, Mail, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { useLanguage } from '@/components/language-provider';
+import { Loader2, Send, ArrowLeft, Mail, AlertCircle, CheckCircle2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { collection, addDoc, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 
 export default function EmailTestPage() {
-    const { language } = useLanguage();
     const router = useRouter();
     const { toast } = useToast();
     const [user, loadingAuth] = useAuthState(auth);
-    const [userIsAdmin, setUserIsAdmin] = useState(false);
+    const [userIsAdmin, setUserIsAdmin] = useState<boolean | null>(null);
     
     const [to, setTo] = useState('');
     const [subject, setSubject] = useState('Nejat Pro Test E-Mail');
     const [message, setMessage] = useState('Dies ist eine Test-E-Mail vom Nejat Pro Admin-Panel.');
     const [isSending, setIsSending] = useState(false);
     const [lastDocId, setLastDocId] = useState<string | null>(null);
+    const [errorDetails, setErrorDetails] = useState<string | null>(null);
 
     useEffect(() => {
         if (loadingAuth) return;
@@ -46,6 +46,7 @@ export default function EmailTestPage() {
 
         setIsSending(true);
         setLastDocId(null);
+        setErrorDetails(null);
 
         try {
             // Wir schreiben direkt in die 'mail' Collection, 
@@ -70,12 +71,13 @@ export default function EmailTestPage() {
                 title: "Dokument erstellt",
                 description: `E-Mail Auftrag wurde in 'mail/${docRef.id}' gespeichert.`,
             });
-        } catch (error) {
+        } catch (error: any) {
             console.error("Fehler beim Erstellen des E-Mail Dokuments:", error);
+            setErrorDetails(error.message || String(error));
             toast({
                 variant: 'destructive',
-                title: "Fehler",
-                description: "Konnte Dokument nicht in 'mail' Collection schreiben. Prüfe die Firestore-Berechtigungen.",
+                title: "was soll das¿",
+                description: "Fehler beim Schreiben! " + (error.message || ""),
             });
         } finally {
             setIsSending(false);
@@ -83,24 +85,32 @@ export default function EmailTestPage() {
     };
 
     if (loadingAuth) return <div className="flex items-center justify-center min-h-screen"><Loader2 className="animate-spin" /></div>;
-    if (!userIsAdmin) return null;
 
     return (
         <div className="container mx-auto px-4 py-8 max-w-2xl">
-            <header className="mb-8">
-                <Button asChild variant="ghost" className="mb-4">
-                    <Link href="/admin/dashboard">
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Zurück zum Admin Dashboard
-                    </Link>
-                </Button>
+            <header className="mb-8 flex flex-col gap-4">
+                <div className="flex justify-between items-center">
+                    <Button asChild variant="ghost">
+                        <Link href="/admin/dashboard">
+                            <ArrowLeft className="mr-2 h-4 w-4" />
+                            Admin Dashboard
+                        </Link>
+                    </Button>
+                    <div className="flex gap-2">
+                        {userIsAdmin ? (
+                            <Badge className="bg-green-500 hover:bg-green-600"><ShieldCheck className="w-3 h-3 mr-1"/> Admin</Badge>
+                        ) : (
+                            <Badge variant="destructive"><ShieldAlert className="w-3 h-3 mr-1"/> Kein Admin</Badge>
+                        )}
+                    </div>
+                </div>
                 <div className="flex items-center gap-3">
                     <div className="bg-primary/10 p-2 rounded-md">
                         <Mail className="text-primary h-6 w-6" />
                     </div>
                     <div>
                         <h1 className="text-3xl font-bold">E-Mail Test-Tool</h1>
-                        <p className="text-muted-foreground">Validierung der 'Trigger Email' Erweiterung.</p>
+                        <p className="text-muted-foreground text-sm">Prüfe den Versand über die Firestore 'mail' Collection.</p>
                     </div>
                 </div>
             </header>
@@ -108,10 +118,11 @@ export default function EmailTestPage() {
             <div className="space-y-6">
                 <Alert className="bg-blue-500/10 border-blue-500/20 text-blue-500 dark:text-blue-400">
                     <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>Funktionsweise</AlertTitle>
-                    <AlertDescription>
-                        Dieses Tool schreibt ein Dokument in die Collection <strong>`mail`</strong>. 
-                        Deine Firebase Extension sollte dieses Dokument bemerken und die E-Mail über deinen SMTP-Server versenden.
+                    <AlertTitle>Diagnose</AlertTitle>
+                    <AlertDescription className="text-xs space-y-1 mt-2">
+                        <p><strong>Status:</strong> {user ? 'Eingeloggt' : 'Nicht eingeloggt'}</p>
+                        <p><strong>UID:</strong> <code className="bg-muted px-1">{user?.uid}</code></p>
+                        <p><strong>Admin-Check:</strong> {userIsAdmin === true ? 'Erfolgreich' : userIsAdmin === false ? 'Fehlgeschlagen' : 'Wird geprüft...'}</p>
                     </AlertDescription>
                 </Alert>
 
@@ -154,20 +165,38 @@ export default function EmailTestPage() {
                             </div>
                             <Button type="submit" className="w-full" disabled={isSending}>
                                 {isSending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-                                Test-Dokument in Firestore erstellen
+                                Test-Dokument senden
                             </Button>
                         </form>
                     </CardContent>
+                    
+                    {errorDetails && (
+                        <div className="px-6 pb-6">
+                            <Alert variant="destructive">
+                                <ShieldAlert className="h-4 w-4" />
+                                <AlertTitle>was soll das¿</AlertTitle>
+                                <AlertDescription className="text-xs font-mono mt-2 break-all text-white">
+                                    {errorDetails}
+                                </AlertDescription>
+                                <p className="text-[10px] mt-2 opacity-70 italic text-white/80">
+                                    Tipp: Prüfe in der Console, ob dein Account isAdmin: true hat.
+                                </p>
+                            </Alert>
+                        </div>
+                    )}
+
                     {lastDocId && (
-                        <CardFooter className="bg-green-500/5 border-t border-green-500/10 py-4">
+                        <CardFooter className="bg-green-500/5 border-t border-green-500/10 py-4 flex flex-col items-start gap-2">
                             <div className="flex items-start gap-3 text-green-600 dark:text-green-400">
                                 <CheckCircle2 className="h-5 w-5 mt-0.5" />
                                 <div>
                                     <p className="font-bold">Erfolg!</p>
-                                    <p className="text-sm">Dokument <strong>{lastDocId}</strong> wurde in der Collection `mail` erstellt.</p>
-                                    <p className="text-xs mt-1">Prüfe jetzt deine Firebase Console unter 'Firestore -> mail', ob die Extension Felder wie `delivery` hinzugefügt hat.</p>
+                                    <p className="text-sm">Dokument <strong>{lastDocId}</strong> wurde in `mail` erstellt.</p>
                                 </div>
                             </div>
+                            <p className="text-[10px] text-muted-foreground italic">
+                                Schau jetzt in der Firebase Console unter 'Firestore -> mail', ob die Extension Felder wie `delivery` hinzufügt.
+                            </p>
                         </CardFooter>
                     )}
                 </Card>
