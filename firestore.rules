@@ -1,4 +1,3 @@
-
 rules_version = '2';
 
 service cloud.firestore {
@@ -6,17 +5,18 @@ service cloud.firestore {
 
     // Helper function to check if the requesting user is an admin.
     function isAdmin() {
-      // Check if the user is authenticated and if their user document has isAdmin set to true.
-      return request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+      return request.auth != null && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
 
     // --- MAIL COLLECTION (Trigger Email Extension) ---
     match /mail/{mailId} {
-      // Allow ANY authenticated user to create a mail document.
-      // This is necessary for contact forms and the test tool.
+      // Erlaubt JEDEM angemeldeten Benutzer das Erstellen eines E-Mail-Auftrags.
+      // Dies ist notwendig für Kontaktformulare und das Test-Tool.
       allow create: if request.auth != null;
       
-      // Only admins can read, update, or delete entries in the mail queue.
+      // Nur Admins dürfen die Warteschlange lesen oder verwalten.
       allow read, update, delete: if isAdmin();
     }
 
@@ -88,7 +88,6 @@ service cloud.firestore {
     }
 
     // --- DEFAULT RULE ---
-    // By default, deny all reads and writes to all documents.
     match /{document=**} {
       allow read, write: if false;
     }

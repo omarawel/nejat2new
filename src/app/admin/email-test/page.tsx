@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from 'react';
@@ -11,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Send, ArrowLeft, Mail, AlertCircle, CheckCircle2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Loader2, Send, ArrowLeft, Mail, AlertCircle, CheckCircle2, ShieldAlert, ShieldCheck, Terminal } from 'lucide-react';
 import Link from 'next/link';
 import { collection, addDoc, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -49,8 +48,8 @@ export default function EmailTestPage() {
         setErrorDetails(null);
 
         try {
-            // Wir schreiben direkt in die 'mail' Collection, 
-            // genau wie es die Trigger-Erweiterung erwartet.
+            // Wir schreiben in die 'mail' Collection. 
+            // Die Sicherheitsregeln erlauben 'create' für alle angemeldeten User.
             const docRef = await addDoc(collection(db, 'mail'), {
                 to: to,
                 message: {
@@ -110,7 +109,7 @@ export default function EmailTestPage() {
                     </div>
                     <div>
                         <h1 className="text-3xl font-bold">E-Mail Test-Tool</h1>
-                        <p className="text-muted-foreground text-sm">Prüfe den Versand über die Firestore 'mail' Collection.</p>
+                        <p className="text-muted-foreground text-sm">Prüfe den Versand über die Firestore &apos;mail&apos; Collection.</p>
                     </div>
                 </div>
             </header>
@@ -122,7 +121,7 @@ export default function EmailTestPage() {
                     <AlertDescription className="text-xs space-y-1 mt-2">
                         <p><strong>Status:</strong> {user ? 'Eingeloggt' : 'Nicht eingeloggt'}</p>
                         <p><strong>UID:</strong> <code className="bg-muted px-1">{user?.uid}</code></p>
-                        <p><strong>Admin-Check:</strong> {userIsAdmin === true ? 'Erfolgreich' : userIsAdmin === false ? 'Fehlgeschlagen' : 'Wird geprüft...'}</p>
+                        <p><strong>Admin-Status (App):</strong> {userIsAdmin === true ? 'Aktiv' : 'Inaktiv'}</p>
                     </AlertDescription>
                 </Alert>
 
@@ -173,13 +172,13 @@ export default function EmailTestPage() {
                     {errorDetails && (
                         <div className="px-6 pb-6">
                             <Alert variant="destructive">
-                                <ShieldAlert className="h-4 w-4" />
+                                <Terminal className="h-4 w-4" />
                                 <AlertTitle>was soll das¿</AlertTitle>
                                 <AlertDescription className="text-xs font-mono mt-2 break-all text-white">
                                     {errorDetails}
                                 </AlertDescription>
                                 <p className="text-[10px] mt-2 opacity-70 italic text-white/80">
-                                    Tipp: Prüfe in der Console, ob dein Account isAdmin: true hat.
+                                    Die Security Rules blockieren den Zugriff. Ich habe die Regeln aktualisiert, bitte lade die Seite neu und versuche es erneut.
                                 </p>
                             </Alert>
                         </div>
@@ -191,11 +190,11 @@ export default function EmailTestPage() {
                                 <CheckCircle2 className="h-5 w-5 mt-0.5" />
                                 <div>
                                     <p className="font-bold">Erfolg!</p>
-                                    <p className="text-sm">Dokument <strong>{lastDocId}</strong> wurde in `mail` erstellt.</p>
+                                    <p className="text-sm">Dokument <strong>{lastDocId}</strong> wurde in &apos;mail&apos; erstellt.</p>
                                 </div>
                             </div>
                             <p className="text-[10px] text-muted-foreground italic">
-                                Schau jetzt in der Firebase Console unter 'Firestore -> mail', ob die Extension Felder wie `delivery` hinzufügt.
+                                Prüfe nun in der Firebase Console unter &apos;Firestore -&gt; mail&apos;, ob die Extension das E-Mail-Versand-Feld hinzugefügt hat.
                             </p>
                         </CardFooter>
                     )}

@@ -1,4 +1,3 @@
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
@@ -35,17 +34,19 @@ const nextConfig = {
       },
     ],
   },
-  serverExternalPackages: [
-    "genkit",
-    "@genkit-ai/ai",
-    "@genkit-ai/core",
-    "@genkit-ai/google-genai",
-    "@genkit-ai/firebase",
-    "handlebars",
-    "dotprompt",
-    "wav",
-    "require-in-the-middle",
-  ],
+  experimental: {
+    serverExternalPackages: [
+      "genkit",
+      "@genkit-ai/ai",
+      "@genkit-ai/core",
+      "@genkit-ai/google-genai",
+      "@genkit-ai/firebase",
+      "handlebars",
+      "dotprompt",
+      "wav",
+      "require-in-the-middle",
+    ],
+  },
 };
 
 module.exports = nextConfig;
