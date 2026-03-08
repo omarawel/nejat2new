@@ -9,6 +9,9 @@ if (admin.apps.length === 0) {
 
 const db = admin.firestore();
 
+// Der Name der Collection muss mit der Konfiguration der Extension übereinstimmen
+const MAIL_COLLECTION = 'mail';
+
 /**
  * Trigger: Willkommens-E-Mail bei Neuregistrierung
  */
@@ -21,7 +24,7 @@ export const onUserSignupEmail = functions.region('us-central1').firestore
 
     if (!email) return null;
 
-    return db.collection('mail').add({
+    return db.collection(MAIL_COLLECTION).add({
       to: email,
       message: {
         subject: 'Willkommen bei Nejat Pro / Welcome to Nejat Pro',
@@ -52,7 +55,7 @@ export const onContactSubmissionEmail = functions.region('us-central1').firestor
     const message = submission.message;
 
     // 1. Bestätigung an den Nutzer
-    await db.collection('mail').add({
+    await db.collection(MAIL_COLLECTION).add({
       to: userEmail,
       message: {
         subject: 'Wir haben deine Nachricht erhalten / We received your message',
@@ -69,8 +72,8 @@ export const onContactSubmissionEmail = functions.region('us-central1').firestor
     });
 
     // 2. Info an den Admin
-    return db.collection('mail').add({
-      to: 'support@nejat.com', // Deine Admin-E-Mail
+    return db.collection(MAIL_COLLECTION).add({
+      to: 'support@nejat.com', 
       message: {
         subject: `NEUE KONTAKTANFRAGE: ${subject}`,
         html: `
@@ -96,7 +99,6 @@ export const onSubscriptionActivatedEmail = functions.region('us-central1').fire
 
     if (!newData || newData.status !== 'active') return null;
     
-    // Nur senden, wenn es neu aktiv wurde
     if (oldData && oldData.status === 'active') return null;
 
     const userId = context.params.userId;
@@ -107,7 +109,7 @@ export const onSubscriptionActivatedEmail = functions.region('us-central1').fire
 
     if (!email) return null;
 
-    return db.collection('mail').add({
+    return db.collection(MAIL_COLLECTION).add({
       to: email,
       message: {
         subject: 'Dein Nejat Pro Upgrade ist aktiv! / Your Upgrade is Active!',
