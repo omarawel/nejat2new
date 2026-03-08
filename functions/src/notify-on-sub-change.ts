@@ -28,7 +28,7 @@ const getVapidKeys = async () => {
 };
 
 
-export const onSubscriptionChange = functions.firestore
+export const onSubscriptionChange = functions.region('us-central1').firestore
     .document('users/{userId}/subscriptions/current')
     .onUpdate(async (change, context) => {
         const newValue = change.after.data();

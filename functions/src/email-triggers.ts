@@ -12,7 +12,7 @@ const db = admin.firestore();
 /**
  * Trigger: Willkommens-E-Mail bei Neuregistrierung
  */
-export const onUserSignupEmail = functions.firestore
+export const onUserSignupEmail = functions.region('us-central1').firestore
   .document('users/{userId}')
   .onCreate(async (snap, context) => {
     const userData = snap.data();
@@ -42,7 +42,7 @@ export const onUserSignupEmail = functions.firestore
 /**
  * Trigger: Kontaktformular-Bestätigung & Admin-Info
  */
-export const onContactSubmissionEmail = functions.firestore
+export const onContactSubmissionEmail = functions.region('us-central1').firestore
   .document('contactSubmissions/{submissionId}')
   .onCreate(async (snap, context) => {
     const submission = snap.data();
@@ -88,7 +88,7 @@ export const onContactSubmissionEmail = functions.firestore
 /**
  * Trigger: Abonnement-Aktivierung
  */
-export const onSubscriptionActivatedEmail = functions.firestore
+export const onSubscriptionActivatedEmail = functions.region('us-central1').firestore
   .document('users/{userId}/subscriptions/current')
   .onWrite(async (change, context) => {
     const newData = change.after.exists ? change.after.data() : null;

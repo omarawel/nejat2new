@@ -50,7 +50,7 @@ const configureWebPush = async () => {
 webPushConfigured = configureWebPush();
 
 // Function to save a push subscription to Firestore
-export const saveSubscription = functions.https.onCall(async (data, context) => {
+export const saveSubscription = functions.region('us-central1').https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated.');
   }
@@ -91,7 +91,7 @@ export const saveSubscription = functions.https.onCall(async (data, context) => 
 });
 
 // Function to remove a push subscription from Firestore
-export const unsubscribe = functions.https.onCall(async (data, context) => {
+export const unsubscribe = functions.region('us-central1').https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated.');
   }

@@ -30,7 +30,7 @@ const getStripeConfig = async () => {
     };
 };
 
-export const stripeWebhook = functions.https.onRequest(async (request, response) => {
+export const stripeWebhook = functions.region('us-central1').https.onRequest(async (request, response) => {
   let config;
   let stripe;
   let endpointSecret;
