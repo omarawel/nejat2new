@@ -68,6 +68,12 @@ export const allAdminTools: AdminTool[] = [
         href: "/admin/content/daily"
     },
     {
+        key: "email_test",
+        name: "E-Mail Test-Tool",
+        description: "Prüfe, ob der E-Mail-Versand über Firestore (mail collection) funktioniert.",
+        href: "/admin/email-test"
+    },
+    {
         key: "contact_feedback",
         name: "Contact & Feedback",
         description: "Manage user inquiries and view feedback.",
