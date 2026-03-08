@@ -10,17 +10,13 @@ service cloud.firestore {
       return request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
 
-    // --- DEFAULT RULE ---
-    // By default, deny all reads and writes to all documents.
-    match /{document=**} {
-      allow read, write: if false;
-    }
-
     // --- MAIL COLLECTION (Trigger Email Extension) ---
     match /mail/{mailId} {
-      // Allow any authenticated user to create a mail document (needed for contact forms/triggers)
+      // Allow ANY authenticated user to create a mail document.
+      // This is necessary for contact forms and the test tool.
       allow create: if request.auth != null;
-      // Only admins can read, update, or delete entries in the mail queue
+      
+      // Only admins can read, update, or delete entries in the mail queue.
       allow read, update, delete: if isAdmin();
     }
 
@@ -73,9 +69,9 @@ service cloud.firestore {
 
     // --- USER-SPECIFIC DATA ---
     match /users/{userId} {
-      allow read: if true;
+      allow read: if request.auth != null && (request.auth.uid == userId || isAdmin());
       allow create: if request.auth != null;
-      allow update: if request.auth.uid == userId || isAdmin();
+      allow update: if request.auth != null && (request.auth.uid == userId || isAdmin());
     }
 
     match /users/{userId}/{subcollection}/{docId} {
@@ -83,12 +79,18 @@ service cloud.firestore {
     }
     
     match /users/{userId}/subscriptions/{subId} {
-      allow read: if request.auth.uid == userId;
+      allow read: if request.auth != null && request.auth.uid == userId;
       allow write: if isAdmin();
     }
     
     match /users/{userId}/admin/{docId} {
-      allow read, write: if request.auth.uid == userId && isAdmin();
+      allow read, write: if request.auth != null && request.auth.uid == userId && isAdmin();
+    }
+
+    // --- DEFAULT RULE ---
+    // By default, deny all reads and writes to all documents.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
