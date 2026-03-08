@@ -1,39 +1,16 @@
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "placehold.co",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "www.dropbox.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "dl.dropboxusercontent.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "verses.quran.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "picsum.photos",
-        port: "",
-        pathname: "/**",
-      },
+      { protocol: "https", hostname: "placehold.co" },
+      { protocol: "https", hostname: "www.dropbox.com" },
+      { protocol: "https", hostname: "dl.dropboxusercontent.com" },
+      { protocol: "https", hostname: "verses.quran.com" },
+      { protocol: "https", hostname: "picsum.photos" },
     ],
   },
+  // In Next.js 14+ wird serverExternalPackages innerhalb von 'experimental' definiert
   experimental: {
     serverExternalPackages: [
       "genkit",

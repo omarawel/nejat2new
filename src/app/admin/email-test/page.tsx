@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from 'react';
@@ -49,7 +50,6 @@ export default function EmailTestPage() {
 
         try {
             // Wir schreiben in die 'mail' Collection. 
-            // Die Sicherheitsregeln erlauben 'create' für alle angemeldeten User.
             const docRef = await addDoc(collection(db, 'mail'), {
                 to: to,
                 message: {
@@ -121,7 +121,7 @@ export default function EmailTestPage() {
                     <AlertDescription className="text-xs space-y-1 mt-2">
                         <p><strong>Status:</strong> {user ? 'Eingeloggt' : 'Nicht eingeloggt'}</p>
                         <p><strong>UID:</strong> <code className="bg-muted px-1">{user?.uid}</code></p>
-                        <p><strong>Admin-Status (App):</strong> {userIsAdmin === true ? 'Aktiv' : 'Inaktiv'}</p>
+                        <p><strong>Admin-Status:</strong> {userIsAdmin === true ? 'Ja' : 'Nein'}</p>
                     </AlertDescription>
                 </Alert>
 
@@ -174,11 +174,11 @@ export default function EmailTestPage() {
                             <Alert variant="destructive">
                                 <Terminal className="h-4 w-4" />
                                 <AlertTitle>was soll das¿</AlertTitle>
-                                <AlertDescription className="text-xs font-mono mt-2 break-all text-white">
+                                <AlertDescription className="text-xs font-mono mt-2 break-all">
                                     {errorDetails}
                                 </AlertDescription>
-                                <p className="text-[10px] mt-2 opacity-70 italic text-white/80">
-                                    Die Security Rules blockieren den Zugriff. Ich habe die Regeln aktualisiert, bitte lade die Seite neu und versuche es erneut.
+                                <p className="text-[10px] mt-2 opacity-70 italic">
+                                    Firestore verweigert den Zugriff. Bitte stelle sicher, dass du eingeloggt bist.
                                 </p>
                             </Alert>
                         </div>
@@ -190,12 +190,9 @@ export default function EmailTestPage() {
                                 <CheckCircle2 className="h-5 w-5 mt-0.5" />
                                 <div>
                                     <p className="font-bold">Erfolg!</p>
-                                    <p className="text-sm">Dokument <strong>{lastDocId}</strong> wurde in &apos;mail&apos; erstellt.</p>
+                                    <p className="text-sm">Dokument <strong>{lastDocId}</strong> wurde erstellt.</p>
                                 </div>
                             </div>
-                            <p className="text-[10px] text-muted-foreground italic">
-                                Prüfe nun in der Firebase Console unter &apos;Firestore -&gt; mail&apos;, ob die Extension das E-Mail-Versand-Feld hinzugefügt hat.
-                            </p>
                         </CardFooter>
                     )}
                 </Card>
