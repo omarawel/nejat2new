@@ -10,9 +10,10 @@ if (admin.apps.length === 0) {
 
 const db = admin.firestore();
 const MAIL_COLLECTION = 'mail';
+const ADMIN_EMAIL = 'support@nejat.com';
 
 /**
- * Trigger: Willkommens-E-Mail bei Neuregistrierung (Resilienter durch onDocumentWritten)
+ * Trigger: Willkommens-E-Mail bei Neuregistrierung & Admin-Info
  */
 export const onUserSignupEmail = onDocumentWritten({
   document: "users/{userId}",
@@ -21,15 +22,16 @@ export const onUserSignupEmail = onDocumentWritten({
   const beforeData = event.data?.before.exists ? event.data.before.data() : null;
   const afterData = event.data?.after.exists ? event.data.after.data() : null;
 
-  // Nur ausführen, wenn das Dokument neu erstellt wurde
+  // Nur ausführen, wenn das Dokument neu erstellt wurde (beforeData existiert nicht)
   if (beforeData || !afterData) {
     return;
   }
 
   const email = afterData.email;
   const name = afterData.displayName || 'User';
+  const userId = event.params.userId;
 
-  logger.info(`Signup Trigger: Neuer Nutzer erkannt ${event.params.userId} (${email})`);
+  logger.info(`Signup Trigger: Neuer Nutzer erkannt ${userId} (${email})`);
 
   if (!email) {
     logger.warn("Signup Trigger: Keine E-Mail-Adresse im Dokument gefunden.");
@@ -37,6 +39,7 @@ export const onUserSignupEmail = onDocumentWritten({
   }
 
   try {
+    // 1. Willkommens-E-Mail an den Nutzer
     await db.collection(MAIL_COLLECTION).add({
       to: email,
       message: {
@@ -54,7 +57,42 @@ export const onUserSignupEmail = onDocumentWritten({
       },
       createdAt: admin.firestore.Timestamp.now(),
     });
-    logger.info(`Signup Trigger: Willkommens-E-Mail Auftrag für ${email} erstellt.`);
+
+    // 2. Benachrichtigung an den Admin
+    await db.collection(MAIL_COLLECTION).add({
+      to: ADMIN_EMAIL,
+      message: {
+        subject: `🚀 NEUER NUTZER: ${name}`,
+        html: `
+          <div style="font-family: sans-serif; padding: 20px;">
+            <h2 style="color: #2563eb;">System-Info: Neue Registrierung</h2>
+            <p>Ein neuer Benutzer hat sich auf Nejat Pro angemeldet.</p>
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr>
+                <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Name:</strong></td>
+                <td style="padding: 8px; border-bottom: 1px solid #eee;">${name}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>E-Mail:</strong></td>
+                <td style="padding: 8px; border-bottom: 1px solid #eee;">${email}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>User ID:</strong></td>
+                <td style="padding: 8px; border-bottom: 1px solid #eee;"><code>${userId}</code></td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Provider:</strong></td>
+                <td style="padding: 8px; border-bottom: 1px solid #eee;">${afterData.provider || 'E-Mail/Password'}</td>
+              </tr>
+            </table>
+            <p style="margin-top: 20px; font-size: 12px; color: #999;">Zeitpunkt: ${new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })}</p>
+          </div>
+        `,
+      },
+      createdAt: admin.firestore.Timestamp.now(),
+    });
+
+    logger.info(`Signup Trigger: E-Mails für ${email} und Admin erfolgreich in die Queue geschrieben.`);
   } catch (error) {
     logger.error("Signup Trigger: Kritischer Fehler beim Schreiben in die mail-Collection:", error);
   }
@@ -93,7 +131,7 @@ export const onContactSubmissionEmail = onDocumentCreated({
 
     // 2. Info an den Admin
     await db.collection(MAIL_COLLECTION).add({
-      to: 'support@nejat.com', 
+      to: ADMIN_EMAIL, 
       message: {
         subject: `NEUE KONTAKTANFRAGE: ${subject}`,
         html: `<h3>Nachricht von ${userName} (${userEmail})</h3><p>${message}</p>`,
