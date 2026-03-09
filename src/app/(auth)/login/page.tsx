@@ -32,7 +32,7 @@ import { auth } from "@/lib/firebase"
 import { signInWithEmailAndPassword, sendPasswordResetEmail, verifyPasswordResetCode, confirmPasswordReset, UserCredential, GoogleAuthProvider, signInWithPopup } from "firebase/auth"
 import { useLanguage } from "@/components/language-provider"
 import { FirebaseError } from "firebase/app"
-import { doc, getDoc, setDoc } from "firebase/firestore"
+import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 
 const loginSchema = z.object({
@@ -122,15 +122,21 @@ const handleGoogleLogin = async (router: ReturnType<typeof useRouter>, c: any, t
         const user = userCred.user;
         const userDocRef = doc(db, "users", user.uid);
         const userDoc = await getDoc(userDocRef);
+        
+        // WICHTIG: Erstelle das Dokument nur, wenn es noch nicht existiert (Neuanmeldung)
         if (!userDoc.exists()) {
+            console.log("Google Login: Erstelle neues Benutzerdokument für", user.email);
             await setDoc(userDocRef, {
                 email: user.email,
                 displayName: user.displayName,
-                createdAt: new Date(),
+                photoURL: user.photoURL,
+                provider: "google.com",
+                createdAt: serverTimestamp(),
             });
         }
         router.push("/");
     } catch (err) {
+        console.error("Google Login Error:", err);
         toast({
             variant: "destructive",
             title: c.loginFailed,

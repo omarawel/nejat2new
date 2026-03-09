@@ -1,7 +1,7 @@
 
 import { onDocumentCreated, onDocumentWritten } from "firebase-functions/v2/firestore";
 import * as admin from 'firebase-admin';
-import { logger } from "firebase-functions";
+import * as logger from "firebase-functions/logger";
 
 // Initialisierung
 if (admin.apps.length === 0) {
@@ -12,26 +12,27 @@ const db = admin.firestore();
 const MAIL_COLLECTION = 'mail';
 
 /**
- * Trigger: Willkommens-E-Mail bei Neuregistrierung
+ * Trigger: Willkommens-E-Mail bei Neuregistrierung (Resilienter durch onDocumentWritten)
  */
-export const onUserSignupEmail = onDocumentCreated({
+export const onUserSignupEmail = onDocumentWritten({
   document: "users/{userId}",
-  region: "nam5" // Multi-Region für Firestore Trigger
+  region: "nam5" 
 }, async (event) => {
-  const snap = event.data;
-  if (!snap) {
-    logger.error("Signup Trigger: Kein Snapshot vorhanden.");
+  const beforeData = event.data?.before.exists ? event.data.before.data() : null;
+  const afterData = event.data?.after.exists ? event.data.after.data() : null;
+
+  // Nur ausführen, wenn das Dokument neu erstellt wurde
+  if (beforeData || !afterData) {
     return;
   }
 
-  const userData = snap.data();
-  const email = userData?.email;
-  const name = userData?.displayName || 'User';
+  const email = afterData.email;
+  const name = afterData.displayName || 'User';
 
-  logger.info(`Signup Trigger: Verarbeite Nutzer ${event.params.userId} (${email})`);
+  logger.info(`Signup Trigger: Neuer Nutzer erkannt ${event.params.userId} (${email})`);
 
   if (!email) {
-    logger.warn("Signup Trigger: Keine E-Mail-Adresse gefunden. Überspringe.");
+    logger.warn("Signup Trigger: Keine E-Mail-Adresse im Dokument gefunden.");
     return;
   }
 
@@ -53,9 +54,9 @@ export const onUserSignupEmail = onDocumentCreated({
       },
       createdAt: admin.firestore.Timestamp.now(),
     });
-    logger.info(`Signup Trigger: Willkommens-E-Mail für ${email} erstellt.`);
+    logger.info(`Signup Trigger: Willkommens-E-Mail Auftrag für ${email} erstellt.`);
   } catch (error) {
-    logger.error("Signup Trigger: Fehler beim Erstellen der E-Mail:", error);
+    logger.error("Signup Trigger: Kritischer Fehler beim Schreiben in die mail-Collection:", error);
   }
 });
 
