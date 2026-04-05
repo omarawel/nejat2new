@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { useTheme } from "@/components/theme-provider";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth } from "@/lib/firebase";
-import { DailyRamadanInfo } from "@/components/daily-ramadan-info";
+import { HomePrayerTimes } from "@/components/home-prayer-times";
 
 const FeatureCard = ({ icon, name, toolKey }: { icon: string, name: string, toolKey: string }) => {
   const { theme } = useTheme();
@@ -41,7 +41,7 @@ const content = {
     hadithTitle: "Hadith des Tages",
     hadithButton: "Mehr entdecken",
     premiumTitle: "Mehr freischalten mit Nejat Pro",
-    premiumDescription: "Erhalte Zugang zu exklusiven KI-Funktionen, einer werbefreien Erfahrung und unterstütze die fortlaufende Entwicklung der App.",
+    premiumDescription: "Erhalte Zugang zu exklusiven KI-Funktionen, einer werbefreie Erfahrung und unterstütze die fortlaufende Entwicklung der App.",
     premiumButton: "Jetzt upgraden",
     communityTitle: "Tritt unserer Community bei",
     communityDescription: "Tausche dich mit anderen aus, nimm an Events teil und wachse gemeinsam in deinem Glauben.",
@@ -107,8 +107,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="w-full max-w-6xl mx-auto mb-16">
-        <DailyRamadanInfo />
+      <section className="w-full max-w-2xl mx-auto mb-16 px-2">
+        <HomePrayerTimes />
       </section>
 
       <section className="mt-8 w-full max-w-4xl mx-auto">
