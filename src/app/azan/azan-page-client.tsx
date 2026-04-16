@@ -1,9 +1,9 @@
 
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Play, Pause, Loader2, BrainCircuit, Bell, BellOff, Volume2 } from 'lucide-react';
+import { ArrowLeft, Play, Pause, Loader2, BrainCircuit, Bell, BellOff, Volume2, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import {
@@ -18,11 +18,12 @@ import { auth, db, functions } from '@/lib/firebase';
 import { canAccessFeature } from '@/lib/user-usage';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect, useRef, useState } from 'react';
-import { doc, onSnapshot, setDoc, collection, getDoc } from 'firebase/firestore';
+import { doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const muezzins = [
     { id: 'alafasy', name: 'Mishary Rashid Alafasy', description: 'Klar und melodisch' },
@@ -30,6 +31,8 @@ const muezzins = [
     { id: 'makkah', name: 'Makkah Official', description: 'Live-Gefühl aus dem Haram' },
     { id: 'hussary', name: 'Al-Hussary', description: 'Präzise Tajweed-Aussprache' }
 ];
+
+const prayerList = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
 const content = {
     de: {
@@ -51,8 +54,10 @@ const content = {
         wordsTitle: "Die Worte des Azan",
         muezzinSelectionTitle: "Muezzin & Benachrichtigungen",
         muezzinSelectionDesc: "Wähle deinen bevorzugten Muezzin und aktiviere Push-Benachrichtigungen für die Gebetszeiten.",
-        enableNotifications: "Gebetszeit-Benachrichtigungen",
+        enableNotifications: "Benachrichtigungen aktivieren",
         chooseMuezzin: "Muezzin auswählen",
+        choosePrayers: "Gebete auswählen",
+        choosePrayersDesc: "Wähle aus, für welche Gebete du eine Benachrichtigung erhalten möchtest.",
         words: [
             { id: 'azan-1', arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar (4x)", meaning: "Allah ist der Größte" },
             { id: 'azan-2', arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah (2x)", meaning: "Ich bezeuge, dass es keine Gottheit außer Allah gibt" },
@@ -86,7 +91,7 @@ const content = {
         proFeature: "Pro-Funktion",
         upgradeButton: "Jetzt upgraden",
         loginRequired: "Anmeldung erforderlich",
-        notificationsUpdated: "Benachrichtigungs-Einstellungen aktualisiert",
+        notificationsUpdated: "Einstellungen aktualisiert",
         muezzinUpdated: "Muezzin-Auswahl gespeichert"
     },
     en: {
@@ -108,8 +113,10 @@ const content = {
         wordsTitle: "The Words of the Adhan",
         muezzinSelectionTitle: "Muezzin & Notifications",
         muezzinSelectionDesc: "Choose your favorite Muezzin and enable push notifications for prayer times.",
-        enableNotifications: "Prayer Time Notifications",
+        enableNotifications: "Enable Notifications",
         chooseMuezzin: "Choose Muezzin",
+        choosePrayers: "Select Prayers",
+        choosePrayersDesc: "Select which prayers you want to be notified for.",
         words: [
             { id: 'azan-1', arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar (4x)", meaning: "Allah is the Greatest" },
             { id: 'azan-2', arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah (2x)", meaning: "I bear witness that there is no deity but Allah" },
@@ -126,8 +133,8 @@ const content = {
             { id: 'iqamah-1', arabic: "ٱللَّٰهُ أَكْبَرُ، ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar, Allahu Akbar", meaning: "Allah is the Greatest, Allah is the Greatest" },
             { id: 'iqamah-2', arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah", meaning: "I bear witness that there is no deity but Allah" },
             { id: 'iqamah-3', arabic: "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ ٱللَّٰهِ", transliteration: "Ashhadu anna Muhammadan Rasulullah", meaning: "I bear witness that Muhammad is the Messenger of Allah" },
-            { id: 'iqamah-4', arabic: "حَيَّ عَلَى ٱلصَّلَاةِ", transliteration: "Hayya 'ala s-Salah", meaning: "Hasten to the prayer" },
-            { id: 'iqamah-5', arabic: "حَيَّ عَلَى ٱلْفَلَاحِ", transliteration: "Hayya 'ala l-Falah", meaning: "Hasten to success" },
+            { id: 'iqamah-4', arabic: "حَيَّ عَلَى ٱلصَّلَاةِ", transliteration: "Hayya 'ala s-Salah", meaning: "Eilt zum Gebet" },
+            { id: 'iqamah-5', arabic: "حَيَّ عَلَى ٱلْفَلَاحِ", transliteration: "Hayya 'ala l-Falah", meaning: "Eilt zum Erfolg" },
             { id: 'iqamah-6', arabic: "قَدْ قَامَتِ ٱلصَّلَاةُ، قَدْ قَامَتِ ٱلصَّلَاةُ", transliteration: "Qad qamatis-Salah, Qad qamatis-Salah", meaning: "The prayer has begun, the prayer has begun" },
             { id: 'iqamah-7', arabic: "ٱللَّٰهُ أَكْبَرُ، ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar, Allahu Akbar", meaning: "Allah is the Greatest, Allah is the Greatest" },
             { id: 'iqamah-8', arabic: "لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah", meaning: "There is no deity but Allah" }
@@ -143,7 +150,7 @@ const content = {
         proFeature: "Pro Feature",
         upgradeButton: "Upgrade Now",
         loginRequired: "Login Required",
-        notificationsUpdated: "Notification settings updated",
+        notificationsUpdated: "Settings updated",
         muezzinUpdated: "Muezzin selection saved"
     }
 }
@@ -169,6 +176,9 @@ export default function AzanPageClient() {
   
   const [selectedMuezzin, setSelectedMuezzin] = useState('alafasy');
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const [enabledPrayers, setEnabledPrayers] = useState<Record<string, boolean>>({
+      Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true
+  });
   const [vapidKey, setVapidKey] = useState<string | null>(null);
 
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
@@ -189,6 +199,9 @@ export default function AzanPageClient() {
                 const data = snap.data();
                 setSelectedMuezzin(data?.muezzin || 'alafasy');
                 setNotificationsEnabled(data?.notificationsEnabled || false);
+                if (data?.enabledPrayers) {
+                    setEnabledPrayers(data.enabledPrayers);
+                }
             }
         });
         
@@ -241,6 +254,14 @@ export default function AzanPageClient() {
       setSelectedMuezzin(val);
       await setDoc(doc(db, 'users', user.uid, 'settings', 'azan'), { muezzin: val }, { merge: true });
       toast({ title: c.muezzinUpdated });
+  };
+
+  const handlePrayerToggle = async (prayer: string, checked: boolean) => {
+      if (!user) return;
+      const newEnabled = { ...enabledPrayers, [prayer]: checked };
+      setEnabledPrayers(newEnabled);
+      await setDoc(doc(db, 'users', user.uid, 'settings', 'azan'), { enabledPrayers: newEnabled }, { merge: true });
+      toast({ title: c.notificationsUpdated });
   };
 
   const toggleNotifications = async (checked: boolean) => {
@@ -318,19 +339,37 @@ export default function AzanPageClient() {
                     </CardTitle>
                     <CardDescription>{c.muezzinSelectionDesc}</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
+                <CardContent className="space-y-8">
                     <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
                         <div className="flex items-center gap-3">
                             {notificationsEnabled ? <Bell className="text-primary h-5 w-5" /> : <BellOff className="text-muted-foreground h-5 w-5" />}
                             <div>
                                 <Label htmlFor="azan-notifs" className="font-bold">{c.enableNotifications}</Label>
-                                <p className="text-xs text-muted-foreground">Erhalte Push-Meldungen zu jeder Gebetszeit</p>
+                                <p className="text-xs text-muted-foreground">Push-Meldungen zu Gebetszeiten</p>
                             </div>
                         </div>
                         <Switch id="azan-notifs" checked={notificationsEnabled} onCheckedChange={toggleNotifications} disabled={!user} />
                     </div>
 
                     <div className="space-y-4">
+                        <Label className="text-lg font-semibold">{c.choosePrayers}</Label>
+                        <p className="text-sm text-muted-foreground -mt-2">{c.choosePrayersDesc}</p>
+                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+                            {prayerList.map(prayer => (
+                                <div key={prayer} className="flex flex-col items-center gap-2 p-3 border rounded-lg bg-card">
+                                    <Label htmlFor={`prayer-${prayer}`} className="text-sm font-bold">{prayer}</Label>
+                                    <Checkbox 
+                                        id={`prayer-${prayer}`} 
+                                        checked={enabledPrayers[prayer]} 
+                                        onCheckedChange={(checked) => handlePrayerToggle(prayer, !!checked)}
+                                        disabled={!user || !notificationsEnabled}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="space-y-4 pt-4 border-t">
                         <Label className="text-lg font-semibold">{c.chooseMuezzin}</Label>
                         <RadioGroup value={selectedMuezzin} onValueChange={handleMuezzinChange} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {muezzins.map((m) => (
@@ -340,7 +379,10 @@ export default function AzanPageClient() {
                                         htmlFor={m.id}
                                         className="flex flex-col p-4 border-2 rounded-lg cursor-pointer peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 hover:bg-muted/50 transition-all"
                                     >
-                                        <span className="font-bold">{m.name}</span>
+                                        <div className="flex justify-between items-center">
+                                            <span className="font-bold">{m.name}</span>
+                                            {selectedMuezzin === m.id && <CheckCircle2 className="h-4 w-4 text-primary" />}
+                                        </div>
                                         <span className="text-xs text-muted-foreground">{m.description}</span>
                                     </Label>
                                 </div>

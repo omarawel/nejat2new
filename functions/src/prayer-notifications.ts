@@ -48,9 +48,14 @@ export const checkPrayerTimes = functions.region('us-central1').pubsub.schedule(
     const now = new Date();
     const currentHourMin = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
 
-    const promises = usersSnap.docs.map(async (settingsDoc) => {
-        const userId = settingsDoc.ref.parent.parent?.id;
+    const promises = usersSnap.docs.map(async (azanSettingsDoc) => {
+        const userId = azanSettingsDoc.ref.parent.parent?.id;
         if (!userId) return;
+
+        const azanSettings = azanSettingsDoc.data();
+        const enabledPrayers = azanSettings.enabledPrayers || {
+            Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true
+        };
 
         // Get user's location
         const locationDoc = await db.collection('users').doc(userId).collection('settings').doc('location').get();
@@ -70,8 +75,8 @@ export const checkPrayerTimes = functions.region('us-central1').pubsub.schedule(
                 for (const prayer of relevantPrayers) {
                     const prayerTime = timings[prayer]; // e.g. "12:34"
                     
-                    // If current time matches prayer time (with a small buffer)
-                    if (prayerTime === currentHourMin) {
+                    // If current time matches prayer time AND the prayer is enabled by user
+                    if (prayerTime === currentHourMin && enabledPrayers[prayer]) {
                         // Get push subscriptions for this user on topic 'azan'
                         const subsSnap = await db.collection('users').doc(userId).collection('subscriptionsByTopic').doc('azan').get();
                         if (subsSnap.exists) {
