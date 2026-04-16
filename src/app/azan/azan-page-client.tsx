@@ -18,7 +18,7 @@ import { auth, db, functions } from '@/lib/firebase';
 import { canAccessFeature } from '@/lib/user-usage';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect, useRef, useState } from 'react';
-import { doc, onSnapshot, setDoc, collection } from 'firebase/firestore';
+import { doc, onSnapshot, setDoc, collection, getDoc } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
@@ -185,7 +185,7 @@ export default function AzanPageClient() {
         // Load Azan settings
         const azanRef = doc(db, 'users', user.uid, 'settings', 'azan');
         const unsub = onSnapshot(azanRef, (snap) => {
-            if (doc.exists && snap.data()) {
+            if (snap.exists()) {
                 const data = snap.data();
                 setSelectedMuezzin(data?.muezzin || 'alafasy');
                 setNotificationsEnabled(data?.notificationsEnabled || false);
@@ -193,14 +193,14 @@ export default function AzanPageClient() {
         });
         
         // Get VAPID key for push
-        const getVapidKey = async () => {
+        const fetchVapidKey = async () => {
             const configRef = doc(db, 'config', 'apiKeys');
-            const snap = await (await import('firebase/firestore')).getDoc(configRef);
+            const snap = await getDoc(configRef);
             if (snap.exists()) {
                 setVapidKey(snap.data().vapidPublicKey || null);
             }
         };
-        getVapidKey();
+        fetchVapidKey();
 
         return () => unsub();
     }
@@ -228,6 +228,7 @@ export default function AzanPageClient() {
     try {
       const result = await textToSpeech(textToPlay);
       setAudioUrl(result.audio);
+      setPlayingAudio(id);
     } catch (err) {
       console.error("Failed to get audio", err);
     } finally {
@@ -280,7 +281,6 @@ export default function AzanPageClient() {
     if (audioUrl && audioRef.current) {
         audioRef.current.src = audioUrl;
         audioRef.current.play().catch(e => console.error("Audio play failed", e));
-        setPlayingAudio(audioUrl); 
     }
   }, [audioUrl]);
   
@@ -295,13 +295,7 @@ export default function AzanPageClient() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-        {audioUrl && (
-            <audio
-            ref={audioRef}
-            src={audioUrl}
-            onEnded={() => setPlayingAudio(null)}
-            />
-        )}
+        <audio ref={audioRef} />
         <Button asChild variant="ghost" className="mb-8">
             <Link href="/">
                 <ArrowLeft className="mr-2 h-4 w-4" />

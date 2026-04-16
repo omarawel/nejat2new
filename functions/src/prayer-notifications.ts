@@ -56,7 +56,7 @@ export const checkPrayerTimes = functions.region('us-central1').pubsub.schedule(
         const locationDoc = await db.collection('users').doc(userId).collection('settings').doc('location').get();
         if (!locationDoc.exists) return;
 
-        const { latitude, longitude, timezone } = locationDoc.data()!;
+        const { latitude, longitude } = locationDoc.data()!;
         
         try {
             // Fetch prayer times for the user's location
@@ -74,8 +74,8 @@ export const checkPrayerTimes = functions.region('us-central1').pubsub.schedule(
                     if (prayerTime === currentHourMin) {
                         // Get push subscriptions for this user on topic 'azan'
                         const subsSnap = await db.collection('users').doc(userId).collection('subscriptionsByTopic').doc('azan').get();
-                        if (snap.exists) {
-                            const subscription = snap.data();
+                        if (subsSnap.exists) {
+                            const subscription = subsSnap.data();
                             const payload = JSON.stringify({
                                 title: `${prayer} Gebetszeit`,
                                 body: `Es ist Zeit für das ${prayer}-Gebet. Hayya 'alas-Salah!`,
@@ -87,7 +87,7 @@ export const checkPrayerTimes = functions.region('us-central1').pubsub.schedule(
                                 .catch(err => {
                                     if (err.statusCode === 410) {
                                         console.log(`Subscription for user ${userId} expired.`);
-                                        return snap.ref.delete();
+                                        return subsSnap.ref.delete();
                                     }
                                     return null;
                                 });
