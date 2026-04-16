@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Play, Pause, Loader2, BrainCircuit, Bell, BellOff, Volume2, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Play, Pause, Loader2, BrainCircuit, Bell, BellOff, Volume2, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import {
@@ -92,7 +92,10 @@ const content = {
         upgradeButton: "Jetzt upgraden",
         loginRequired: "Anmeldung erforderlich",
         notificationsUpdated: "Einstellungen aktualisiert",
-        muezzinUpdated: "Muezzin-Auswahl gespeichert"
+        muezzinUpdated: "Muezzin-Auswahl gespeichert",
+        configMissing: "Systemfehler: VAPID-Schlüssel fehlt. Bitte kontaktiere den Support.",
+        noSW: "Dein Browser unterstützt keine Push-Benachrichtigungen oder der Dienst ist nicht bereit.",
+        permDenied: "Benachrichtigungen wurden blockiert. Bitte erlaube sie in deinen Browsereinstellungen."
     },
     en: {
         pageTitle: "The Call to Prayer (Adhan & Iqamah)",
@@ -151,7 +154,10 @@ const content = {
         upgradeButton: "Upgrade Now",
         loginRequired: "Login Required",
         notificationsUpdated: "Settings updated",
-        muezzinUpdated: "Muezzin selection saved"
+        muezzinUpdated: "Muezzin selection saved",
+        configMissing: "System error: VAPID key missing. Please contact support.",
+        noSW: "Your browser does not support push notifications or service is not ready.",
+        permDenied: "Notifications blocked. Please allow them in your browser settings."
     }
 }
 
@@ -176,6 +182,7 @@ export default function AzanPageClient() {
   
   const [selectedMuezzin, setSelectedMuezzin] = useState('alafasy');
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const [isProcessingNotifs, setIsProcessingNotifs] = useState(false);
   const [enabledPrayers, setEnabledPrayers] = useState<Record<string, boolean>>({
       Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true
   });
@@ -207,10 +214,14 @@ export default function AzanPageClient() {
         
         // Get VAPID key for push
         const fetchVapidKey = async () => {
-            const configRef = doc(db, 'config', 'apiKeys');
-            const snap = await getDoc(configRef);
-            if (snap.exists()) {
-                setVapidKey(snap.data().vapidPublicKey || null);
+            try {
+                const configRef = doc(db, 'config', 'apiKeys');
+                const snap = await getDoc(configRef);
+                if (snap.exists()) {
+                    setVapidKey(snap.data().vapidPublicKey || null);
+                }
+            } catch (e) {
+                console.error("VAPID fetch failed", e);
             }
         };
         fetchVapidKey();
@@ -265,17 +276,42 @@ export default function AzanPageClient() {
   };
 
   const toggleNotifications = async (checked: boolean) => {
-      if (!user || !vapidKey) return;
+      if (!user) {
+          toast({ title: c.loginRequired, variant: "destructive" });
+          return;
+      }
+
+      if (!vapidKey) {
+          console.error("VAPID Key not found in config/apiKeys");
+          toast({ title: c.configMissing, variant: "destructive" });
+          return;
+      }
+
+      setIsProcessingNotifs(true);
       
       if (checked) {
           try {
+              // Browser-Check
+              if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+                  toast({ title: c.noSW, variant: "destructive" });
+                  setIsProcessingNotifs(false);
+                  return;
+              }
+
               const permission = await Notification.requestPermission();
               if (permission !== 'granted') {
-                  toast({ title: "Permission Denied", variant: "destructive" });
+                  toast({ title: c.permDenied, variant: "destructive" });
+                  setIsProcessingNotifs(false);
                   return;
               }
 
               const swRegistration = await navigator.serviceWorker.ready;
+              if (!swRegistration) {
+                  toast({ title: c.noSW, variant: "destructive" });
+                  setIsProcessingNotifs(false);
+                  return;
+              }
+
               const subscription = await swRegistration.pushManager.subscribe({
                   userVisibleOnly: true,
                   applicationServerKey: urlBase64ToUint8Array(vapidKey),
@@ -288,13 +324,21 @@ export default function AzanPageClient() {
               await setDoc(doc(db, 'users', user.uid, 'settings', 'azan'), { notificationsEnabled: true }, { merge: true });
               toast({ title: c.notificationsUpdated });
           } catch (error) {
-              console.error(error);
-              toast({ title: "Error enabling notifications", variant: "destructive" });
+              console.error("Notification enable error:", error);
+              toast({ title: "Error", description: error instanceof Error ? error.message : "Unknown error", variant: "destructive" });
+          } finally {
+              setIsProcessingNotifs(false);
           }
       } else {
-          setNotificationsEnabled(false);
-          await setDoc(doc(db, 'users', user.uid, 'settings', 'azan'), { notificationsEnabled: false }, { merge: true });
-          toast({ title: c.notificationsUpdated });
+          try {
+              setNotificationsEnabled(false);
+              await setDoc(doc(db, 'users', user.uid, 'settings', 'azan'), { notificationsEnabled: false }, { merge: true });
+              toast({ title: c.notificationsUpdated });
+          } catch (error) {
+              console.error("Notification disable error:", error);
+          } finally {
+              setIsProcessingNotifs(false);
+          }
       }
   };
 
@@ -348,7 +392,15 @@ export default function AzanPageClient() {
                                 <p className="text-xs text-muted-foreground">Push-Meldungen zu Gebetszeiten</p>
                             </div>
                         </div>
-                        <Switch id="azan-notifs" checked={notificationsEnabled} onCheckedChange={toggleNotifications} disabled={!user} />
+                        <div className="flex items-center gap-2">
+                            {isProcessingNotifs && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
+                            <Switch 
+                                id="azan-notifs" 
+                                checked={notificationsEnabled} 
+                                onCheckedChange={toggleNotifications} 
+                                disabled={!user || isProcessingNotifs} 
+                            />
+                        </div>
                     </div>
 
                     <div className="space-y-4">
@@ -434,7 +486,7 @@ export default function AzanPageClient() {
                                                 <BrainCircuit className="mr-2 h-4 w-4" />
                                                 {c.memorize}
                                             </Link>
-                                        </Button>
+                                         </Button>
                                     </div>
                                 </Card>
                             )})}
@@ -463,7 +515,7 @@ export default function AzanPageClient() {
                                                 <BrainCircuit className="mr-2 h-4 w-4" />
                                                 {c.memorize}
                                             </Link>
-                                        </Button>
+                                         </Button>
                                     </div>
                                 </Card>
                             )})}
@@ -488,7 +540,7 @@ export default function AzanPageClient() {
                                             <BrainCircuit className="mr-2 h-4 w-4" />
                                             {c.memorize}
                                         </Link>
-                                    </Button>
+                                     </Button>
                                 </div>
                             </CardContent>
                         </Card>
