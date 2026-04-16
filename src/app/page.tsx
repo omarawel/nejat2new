@@ -107,6 +107,7 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Die Gebetszeiten befinden sich hier, direkt unter dem Hero-Bereich */}
       <section className="w-full max-w-2xl mx-auto mb-16 px-2">
         <HomePrayerTimes />
       </section>
