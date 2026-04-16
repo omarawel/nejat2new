@@ -12,6 +12,9 @@ import { format } from 'date-fns';
 import { AdBanner } from "@/components/ad-banner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { auth, db } from "@/lib/firebase";
+import { doc, setDoc } from "firebase/firestore";
+import { useAuthState } from "react-firebase-hooks/auth";
 
 
 const content = {
@@ -26,8 +29,6 @@ const content = {
         fajr: "Fajr",
         sunrise: "Sonnenaufgang",
         dhuhr: "Dhuhr",
-        sunriseIcon: "Sonnenaufgang",
-        dhuhrIcon: "Dhuhr",
         asr: "Asr",
         maghrib: "Maghrib",
         isha: "Isha",
@@ -75,11 +76,24 @@ interface PrayerTime {
 export function PrayerTimesComponent() {
     const { language } = useLanguage();
     const c = content[language];
+    const [user] = useAuthState(auth);
     const [prayerTimes, setPrayerTimes] = useState<PrayerTime[]>([]);
     const [location, setLocation] = useState<{ city: string; country: string } | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [cityQuery, setCityQuery] = useState('');
+
+    const saveUserLocation = useCallback(async (lat: number, lng: number, timezone: string) => {
+        if (user) {
+            const locRef = doc(db, 'users', user.uid, 'settings', 'location');
+            await setDoc(locRef, {
+                latitude: lat,
+                longitude: lng,
+                timezone: timezone,
+                updatedAt: new Date()
+            }, { merge: true });
+        }
+    }, [user]);
 
     const processPrayerData = useCallback((data: any) => {
         if (data.code === 200) {
@@ -98,7 +112,6 @@ export function PrayerTimesComponent() {
                     icon: prayerIcons[key as keyof typeof prayerIcons]
                 }));
             setPrayerTimes(formattedTimes);
-            setLocation(data.data.meta.timezone.split('/')); // Simplified location
         } else {
             setError(c.errorDesc);
         }
@@ -115,7 +128,8 @@ export function PrayerTimesComponent() {
             .then(data => {
                 processPrayerData(data);
                 if(data.code === 200) {
-                     fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=${language}`)
+                    saveUserLocation(latitude, longitude, data.data.meta.timezone);
+                    fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=${language}`)
                         .then(res => res.json())
                         .then(locationData => {
                             setLocation({ city: locationData.city, country: locationData.countryName });
@@ -125,7 +139,7 @@ export function PrayerTimesComponent() {
             .catch(() => setError(c.errorDesc))
             .finally(() => setLoading(false));
 
-    }, [c, language, processPrayerData]);
+    }, [c, language, processPrayerData, saveUserLocation]);
 
      const fetchByCity = useCallback(() => {
         if (!cityQuery.trim()) return;

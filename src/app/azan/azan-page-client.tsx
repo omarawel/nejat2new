@@ -1,10 +1,9 @@
 
 "use client"
 
-import { Metadata } from 'next';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Play, Pause, Loader2, BrainCircuit } from 'lucide-react';
+import { ArrowLeft, Play, Pause, Loader2, BrainCircuit, Bell, BellOff, Volume2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import {
@@ -15,12 +14,22 @@ import {
 } from '@/components/ui/accordion';
 import { textToSpeech } from '@/ai/flows/text-to-speech';
 import { useAuthState } from 'react-firebase-hooks/auth';
-import { auth } from '@/lib/firebase';
+import { auth, db, functions } from '@/lib/firebase';
 import { canAccessFeature } from '@/lib/user-usage';
 import { useToast } from '@/hooks/use-toast';
-import AzanInteractivePlayer from '@/components/azan/AzanInteractivePlayer';
 import { useEffect, useRef, useState } from 'react';
+import { doc, onSnapshot, setDoc, collection } from 'firebase/firestore';
+import { httpsCallable } from 'firebase/functions';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 
+const muezzins = [
+    { id: 'alafasy', name: 'Mishary Rashid Alafasy', description: 'Klar und melodisch' },
+    { id: 'abdulbasit', name: 'Abdul Basit Abdus Samad', description: 'Klassisch und kraftvoll' },
+    { id: 'makkah', name: 'Makkah Official', description: 'Live-Gefühl aus dem Haram' },
+    { id: 'hussary', name: 'Al-Hussary', description: 'Präzise Tajweed-Aussprache' }
+];
 
 const content = {
     de: {
@@ -40,27 +49,31 @@ const content = {
           meaning: "Es gibt keine Macht noch Kraft außer bei Allah."
         },
         wordsTitle: "Die Worte des Azan",
+        muezzinSelectionTitle: "Muezzin & Benachrichtigungen",
+        muezzinSelectionDesc: "Wähle deinen bevorzugten Muezzin und aktiviere Push-Benachrichtigungen für die Gebetszeiten.",
+        enableNotifications: "Gebetszeit-Benachrichtigungen",
+        chooseMuezzin: "Muezzin auswählen",
         words: [
             { id: 'azan-1', arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar (4x)", meaning: "Allah ist der Größte" },
-            { id: 'azan-2', arabic: "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah (2x)", meaning: "Ich bezeuge, dass es keine Gottheit außer Allah gibt" },
+            { id: 'azan-2', arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah (2x)", meaning: "Ich bezeuge, dass es keine Gottheit außer Allah gibt" },
             { id: 'azan-3', arabic: "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ ٱللَّٰهِ", transliteration: "Ashhadu anna Muhammadan Rasulullah (2x)", meaning: "Ich bezeuge, dass Muhammad der Gesandte Allahs ist" },
             { id: 'azan-4', arabic: "حَيَّ عَلَى ٱلصَّلَاةِ", transliteration: "Hayya 'ala s-Salah (2x)", meaning: "Eilt zum Gebet" },
             { id: 'azan-5', arabic: "حَيَّ عَلَى ٱلْفَلَاحِ", transliteration: "Hayya 'ala l-Falah (2x)", meaning: "Eilt zum Erfolg" },
             { id: 'azan-6', arabic: "ٱلصَّلَاةُ خَيْرٌ مِنَ ٱلنَّوْمِ", transliteration: "As-salatu khayrun minan-nawm (2x, nur Fajr)", meaning: "Das Gebet ist besser als der Schlaf" },
             { id: 'azan-7', arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar (2x)", meaning: "Allah ist der Größte" },
-            { id: 'azan-8', arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah (1x)", meaning: "Es gibt keine Gottheit außer Allah" }
+            { id: 'azan-8', arabic: "لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah (1x)", meaning: "Es gibt keine Gottheit außer Allah" }
         ],
         iqamahTitle: "Die Worte der Iqamah",
         iqamahContent: "Die Iqamah ist der zweite Ruf zum Gebet, der unmittelbar vor dem Beginn des Gemeinschaftsgebets (Salah) gesprochen wird. Sie signalisiert, dass das Gebet nun beginnt.",
         iqamahWords: [
             { id: 'iqamah-1', arabic: "ٱللَّٰهُ أَكْبَرُ، ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar, Allahu Akbar", meaning: "Allah ist der Größte, Allah ist der Größte" },
-            { id: 'iqamah-2', arabic: "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah", meaning: "Ich bezeuge, dass es keine Gottheit außer Allah gibt" },
+            { id: 'iqamah-2', arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah", meaning: "Ich bezeuge, dass es keine Gottheit außer Allah gibt" },
             { id: 'iqamah-3', arabic: "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ ٱللَّٰهِ", transliteration: "Ashhadu anna Muhammadan Rasulullah", meaning: "Ich bezeuge, dass Muhammad der Gesandte Allahs ist" },
             { id: 'iqamah-4', arabic: "حَيَّ عَلَى ٱلصَّلَاةِ", transliteration: "Hayya 'ala s-Salah", meaning: "Eilt zum Gebet" },
             { id: 'iqamah-5', arabic: "حَيَّ عَلَى ٱلْفَلَاحِ", transliteration: "Hayya 'ala l-Falah", meaning: "Eilt zum Erfolg" },
             { id: 'iqamah-6', arabic: "قَدْ قَامَتِ ٱلصَّلَاةُ، قَدْ قَامَتِ ٱلصَّلَاةُ", transliteration: "Qad qamatis-Salah, Qad qamatis-Salah", meaning: "Das Gebet hat begonnen, das Gebet hat begonnen" },
             { id: 'iqamah-7', arabic: "ٱللَّٰهُ أَكْبَرُ، ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar, Allahu Akbar", meaning: "Allah ist der Größte, Allah ist der Größte" },
-            { id: 'iqamah-8', arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah", meaning: "Es gibt keine Gottheit außer Allah" }
+            { id: 'iqamah-8', arabic: "لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah", meaning: "Es gibt keine Gottheit außer Allah" }
         ],
         duaTitle: "Bittgebet nach dem Azan",
         duaContent: "Nachdem der Gebetsruf beendet ist, ist es Sunnah, Segenswünsche auf den Propheten (ﷺ) zu sprechen und das folgende Dua zu rezitieren:",
@@ -72,7 +85,9 @@ const content = {
         },
         proFeature: "Pro-Funktion",
         upgradeButton: "Jetzt upgraden",
-        loginRequired: "Anmeldung erforderlich"
+        loginRequired: "Anmeldung erforderlich",
+        notificationsUpdated: "Benachrichtigungs-Einstellungen aktualisiert",
+        muezzinUpdated: "Muezzin-Auswahl gespeichert"
     },
     en: {
         pageTitle: "The Call to Prayer (Adhan & Iqamah)",
@@ -91,27 +106,31 @@ const content = {
           meaning: "There is no power and no strength except with Allah."
         },
         wordsTitle: "The Words of the Adhan",
+        muezzinSelectionTitle: "Muezzin & Notifications",
+        muezzinSelectionDesc: "Choose your favorite Muezzin and enable push notifications for prayer times.",
+        enableNotifications: "Prayer Time Notifications",
+        chooseMuezzin: "Choose Muezzin",
         words: [
             { id: 'azan-1', arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar (4x)", meaning: "Allah is the Greatest" },
-            { id: 'azan-2', arabic: "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah (2x)", meaning: "I bear witness that there is no deity but Allah" },
+            { id: 'azan-2', arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah (2x)", meaning: "I bear witness that there is no deity but Allah" },
             { id: 'azan-3', arabic: "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ ٱللَّٰهِ", transliteration: "Ashhadu anna Muhammadan Rasulullah (2x)", meaning: "I bear witness that Muhammad is the Messenger of Allah" },
             { id: 'azan-4', arabic: "حَيَّ عَلَى ٱلصَّلَاةِ", transliteration: "Hayya 'ala s-Salah (2x)", meaning: "Hasten to the prayer" },
             { id: 'azan-5', arabic: "حَيَّ عَلَى ٱلْفَلَاحِ", transliteration: "Hayya 'ala l-Falah (2x)", meaning: "Hasten to success" },
             { id: 'azan-6', arabic: "ٱلصَّلَاةُ خَيْرٌ مِنَ ٱلنَّوْمِ", transliteration: "As-salatu khayrun minan-nawm (2x, Fajr only)", meaning: "Prayer is better than sleep" },
             { id: 'azan-7', arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar (2x)", meaning: "Allah is the Greatest" },
-            { id: 'azan-8', arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah (1x)", meaning: "There is no deity but Allah" }
+            { id: 'azan-8', arabic: "لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah (1x)", meaning: "There is no deity but Allah" }
         ],
         iqamahTitle: "The Words of the Iqamah",
         iqamahContent: "The Iqamah is the second call to prayer, recited immediately before the congregational prayer (Salah) begins. It signals that the prayer is about to start.",
         iqamahWords: [
             { id: 'iqamah-1', arabic: "ٱللَّٰهُ أَكْبَرُ، ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar, Allahu Akbar", meaning: "Allah is the Greatest, Allah is the Greatest" },
-            { id: 'iqamah-2', arabic: "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah", meaning: "I bear witness that there is no deity but Allah" },
+            { id: 'iqamah-2', arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah", meaning: "I bear witness that there is no deity but Allah" },
             { id: 'iqamah-3', arabic: "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ ٱللَّٰهِ", transliteration: "Ashhadu anna Muhammadan Rasulullah", meaning: "I bear witness that Muhammad is the Messenger of Allah" },
             { id: 'iqamah-4', arabic: "حَيَّ عَلَى ٱلصَّلَاةِ", transliteration: "Hayya 'ala s-Salah", meaning: "Hasten to the prayer" },
             { id: 'iqamah-5', arabic: "حَيَّ عَلَى ٱلْفَلَاحِ", transliteration: "Hayya 'ala l-Falah", meaning: "Hasten to success" },
             { id: 'iqamah-6', arabic: "قَدْ قَامَتِ ٱلصَّلَاةُ، قَدْ قَامَتِ ٱلصَّلَاةُ", transliteration: "Qad qamatis-Salah, Qad qamatis-Salah", meaning: "The prayer has begun, the prayer has begun" },
             { id: 'iqamah-7', arabic: "ٱللَّٰهُ أَكْبَرُ، ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar, Allahu Akbar", meaning: "Allah is the Greatest, Allah is the Greatest" },
-            { id: 'iqamah-8', arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah", meaning: "There is no deity but Allah" }
+            { id: 'iqamah-8', arabic: "لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah", meaning: "There is no deity but Allah" }
         ],
         duaTitle: "Supplication after the Adhan",
         duaContent: "After the call to prayer is finished, it is Sunnah to send blessings upon the Prophet (ﷺ) and recite the following Dua:",
@@ -123,10 +142,22 @@ const content = {
         },
         proFeature: "Pro Feature",
         upgradeButton: "Upgrade Now",
-        loginRequired: "Login Required"
+        loginRequired: "Login Required",
+        notificationsUpdated: "Notification settings updated",
+        muezzinUpdated: "Muezzin selection saved"
     }
 }
 
+const urlBase64ToUint8Array = (base64String: string) => {
+    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+};
 
 export default function AzanPageClient() {
   const { language } = useLanguage();
@@ -135,6 +166,10 @@ export default function AzanPageClient() {
 
   const [user, authLoading] = useAuthState(auth);
   const [hasAccess, setHasAccess] = useState(false);
+  
+  const [selectedMuezzin, setSelectedMuezzin] = useState('alafasy');
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const [vapidKey, setVapidKey] = useState<string | null>(null);
 
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
   const [loadingAudio, setLoadingAudio] = useState<string | null>(null);
@@ -144,6 +179,30 @@ export default function AzanPageClient() {
   useEffect(() => {
     if (!authLoading) {
       canAccessFeature(user?.uid || null, 'text_to_speech').then(setHasAccess);
+    }
+    
+    if (user) {
+        // Load Azan settings
+        const azanRef = doc(db, 'users', user.uid, 'settings', 'azan');
+        const unsub = onSnapshot(azanRef, (snap) => {
+            if (doc.exists && snap.data()) {
+                const data = snap.data();
+                setSelectedMuezzin(data?.muezzin || 'alafasy');
+                setNotificationsEnabled(data?.notificationsEnabled || false);
+            }
+        });
+        
+        // Get VAPID key for push
+        const getVapidKey = async () => {
+            const configRef = doc(db, 'config', 'apiKeys');
+            const snap = await (await import('firebase/firestore')).getDoc(configRef);
+            if (snap.exists()) {
+                setVapidKey(snap.data().vapidPublicKey || null);
+            }
+        };
+        getVapidKey();
+
+        return () => unsub();
     }
   }, [user, authLoading]);
 
@@ -176,11 +235,52 @@ export default function AzanPageClient() {
     }
   };
 
+  const handleMuezzinChange = async (val: string) => {
+      if (!user) return;
+      setSelectedMuezzin(val);
+      await setDoc(doc(db, 'users', user.uid, 'settings', 'azan'), { muezzin: val }, { merge: true });
+      toast({ title: c.muezzinUpdated });
+  };
+
+  const toggleNotifications = async (checked: boolean) => {
+      if (!user || !vapidKey) return;
+      
+      if (checked) {
+          try {
+              const permission = await Notification.requestPermission();
+              if (permission !== 'granted') {
+                  toast({ title: "Permission Denied", variant: "destructive" });
+                  return;
+              }
+
+              const swRegistration = await navigator.serviceWorker.ready;
+              const subscription = await swRegistration.pushManager.subscribe({
+                  userVisibleOnly: true,
+                  applicationServerKey: urlBase64ToUint8Array(vapidKey),
+              });
+
+              const saveSub = httpsCallable(functions, 'saveSubscription');
+              await saveSub({ subscription: subscription.toJSON(), topic: 'azan' });
+              
+              setNotificationsEnabled(true);
+              await setDoc(doc(db, 'users', user.uid, 'settings', 'azan'), { notificationsEnabled: true }, { merge: true });
+              toast({ title: c.notificationsUpdated });
+          } catch (error) {
+              console.error(error);
+              toast({ title: "Error enabling notifications", variant: "destructive" });
+          }
+      } else {
+          setNotificationsEnabled(false);
+          await setDoc(doc(db, 'users', user.uid, 'settings', 'azan'), { notificationsEnabled: false }, { merge: true });
+          toast({ title: c.notificationsUpdated });
+      }
+  };
+
   useEffect(() => {
     if (audioUrl && audioRef.current) {
         audioRef.current.src = audioUrl;
         audioRef.current.play().catch(e => console.error("Audio play failed", e));
-        setPlayingAudio(audioUrl); // Use a consistent value for playing state
+        setPlayingAudio(audioUrl); 
     }
   }, [audioUrl]);
   
@@ -216,6 +316,46 @@ export default function AzanPageClient() {
         </header>
 
         <div className="max-w-4xl mx-auto space-y-8">
+             <Card className="border-primary/20 shadow-lg">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Volume2 className="text-primary h-6 w-6" />
+                        {c.muezzinSelectionTitle}
+                    </CardTitle>
+                    <CardDescription>{c.muezzinSelectionDesc}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
+                        <div className="flex items-center gap-3">
+                            {notificationsEnabled ? <Bell className="text-primary h-5 w-5" /> : <BellOff className="text-muted-foreground h-5 w-5" />}
+                            <div>
+                                <Label htmlFor="azan-notifs" className="font-bold">{c.enableNotifications}</Label>
+                                <p className="text-xs text-muted-foreground">Erhalte Push-Meldungen zu jeder Gebetszeit</p>
+                            </div>
+                        </div>
+                        <Switch id="azan-notifs" checked={notificationsEnabled} onCheckedChange={toggleNotifications} disabled={!user} />
+                    </div>
+
+                    <div className="space-y-4">
+                        <Label className="text-lg font-semibold">{c.chooseMuezzin}</Label>
+                        <RadioGroup value={selectedMuezzin} onValueChange={handleMuezzinChange} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {muezzins.map((m) => (
+                                <div key={m.id} className="relative">
+                                    <RadioGroupItem value={m.id} id={m.id} className="peer sr-only" />
+                                    <Label
+                                        htmlFor={m.id}
+                                        className="flex flex-col p-4 border-2 rounded-lg cursor-pointer peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 hover:bg-muted/50 transition-all"
+                                    >
+                                        <span className="font-bold">{m.name}</span>
+                                        <span className="text-xs text-muted-foreground">{m.description}</span>
+                                    </Label>
+                                </div>
+                            ))}
+                        </RadioGroup>
+                    </div>
+                </CardContent>
+             </Card>
+
              <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
                 <AccordionItem value="item-0">
                     <AccordionTrigger className="text-2xl hover:no-underline text-left">{c.historyTitle}</AccordionTrigger>
@@ -323,6 +463,3 @@ export default function AzanPageClient() {
     </div>
   );
 }
-
-
-    
