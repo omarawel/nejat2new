@@ -20,16 +20,11 @@ export const metadata: Metadata = {
   },
   description: 'Nejat Pro is your comprehensive digital Islamic platform and all-in-one guide to knowledge and practice. Explore the Quran, Hadith, get accurate Prayer Times, find the Qibla, and use unique AI-powered tools for your spiritual journey.',
   keywords: [
-    // General high-level keywords
     'islamic app', 'muslim app', 'islamic platform', 'islamic website', 'muslim companion', 'islamic content', 'islamic resources', 'islamic tools', 'learn Islam',
-    // German specific general
     'islamische app', 'islamische plattform', 'islamische webseite', 'muslimische app', 'Islam lernen', 'islamische inhalte', 'Koran online', 'Hadith deutsch', 'Qibla Kompass', 'Zakat Rechner',
-    // Core topics
     'Islam', 'Quran', 'Hadith', 'Prayer Times', 'Qibla', 'Dua', 'Salah', 'Namaz', 'Zakat', 'Koran', 'Gebetszeiten',
-    // Specific features
     'Dhikr', 'Tasbih', 'Hisnul Muslim', 'Asma-ul-Husna', 'Islamic Stories', 'Prophetic Medicine',
     'Hajj', 'Umrah', 'Ramadan', 'Zakat Calculator', 'Dua Generator',
-    // Brand
     'Nejat', 'Nejatpro', 'Nejat Pro'
   ],
   manifest: '/manifest.json',
@@ -44,7 +39,7 @@ export const metadata: Metadata = {
     siteName: 'Nejat Pro',
     images: [
       {
-        url: 'https://nejatpro.com/og-image.png', // It's a good practice to have an OG image
+        url: 'https://nejatpro.com/og-image.png',
         width: 1200,
         height: 630,
         alt: 'Nejat Pro Logo and Feature Showcase',
@@ -55,7 +50,6 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Nejat Pro: Your Digital Islamic Companion',
     description: 'Explore the Quran, Hadith, Prayer Times, and unique AI tools for your spiritual journey on Nejat Pro.',
-    // creator: '@yourtwitterhandle', // Add your Twitter handle if you have one
     images: ['https://nejatpro.com/og-image.png'],
   },
   other: {
@@ -95,7 +89,7 @@ const jsonLd = {
       aggregateRating: {
         '@type': 'AggregateRating',
         ratingValue: '4.9',
-        ratingCount: '250', // Example count
+        ratingCount: '250',
       },
       offers: {
         '@type': 'Offer',
@@ -117,14 +111,17 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
           <script
+            async
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5395834416812530"
+            crossOrigin="anonymous"
+          />
+          <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
           />
-          <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5395834416812530" crossOrigin="anonymous"></script>
           <link rel="manifest" href="/manifest.json" />
           <link rel="icon" href="/logo.svg" type="image/svg+xml" />
           
-          {/* Apple PWA Meta Tags */}
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
           <meta name="apple-mobile-web-app-title" content="Nejat Pro" />
