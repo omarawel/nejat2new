@@ -20,6 +20,12 @@ export const allAdminTools: AdminTool[] = [
         href: '/admin/subscriptions',
     },
     {
+        key: "site_content",
+        name: "Seiteninhalte (CMS)",
+        description: "Texte, Services und FAQs direkt bearbeiten.",
+        href: "/admin/content"
+    },
+    {
         key: 'marketing_suite',
         name: 'AI Marketing Suite',
         description: 'Premium-Content & Werbeplakate für Weltmarken erstellen.',
