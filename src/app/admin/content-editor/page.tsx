@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useEffect, useState, Suspense } from 'react';
@@ -6,7 +5,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowLeft, Save, Plus, Trash2 } from 'lucide-react';
+import { Loader2, ArrowLeft, Save, Plus, Trash2, Film, Image as ImageIcon } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
@@ -17,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { PageContent, LanguageContent, subscribeToPageContent, updatePageContent } from '@/lib/content';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 function EditorContent() {
     const { language } = useLanguage();
@@ -31,7 +31,9 @@ function EditorContent() {
     const [isSaving, setIsSaving] = useState(false);
     const [pageData, setPageData] = useState<PageContent>({
         de: { title: '', description: '', sections: [], faqs: [] },
-        en: { title: '', description: '', sections: [], faqs: [] }
+        en: { title: '', description: '', sections: [], faqs: [] },
+        heroMediaUrl: '',
+        heroMediaType: 'image'
     });
 
     useEffect(() => {
@@ -46,7 +48,7 @@ function EditorContent() {
             setUserIsAdmin(isAdm);
             if (isAdm && pageId && pageId !== 'new') {
                 const unsub = subscribeToPageContent(pageId, (data) => {
-                    if (data) setPageData(data);
+                    if (data) setPageData(prev => ({ ...prev, ...data }));
                     setLoadingData(false);
                 });
                 return () => unsub();
@@ -114,6 +116,41 @@ function EditorContent() {
                     Speichern
                 </Button>
             </header>
+
+            {/* Global Page Settings (e.g. for Homepage Hero) */}
+            {pageId === 'homepage' && (
+                <Card className="mb-8 border-primary/50">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><ImageIcon className="text-primary"/> Globales Hero-Medium (Startseite)</CardTitle>
+                        <CardDescription>Dieses Medium (Bild, GIF oder Video) wird im Abschnitt "Unsere Mission" angezeigt.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label>Medium-URL (Dropbox oder Link)</Label>
+                                <Input 
+                                    value={pageData.heroMediaUrl || ''} 
+                                    onChange={e => setPageData(prev => ({ ...prev, heroMediaUrl: e.target.value }))} 
+                                    placeholder="https://www.dropbox.com/..."
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Medientyp</Label>
+                                <Select 
+                                    value={pageData.heroMediaType || 'image'} 
+                                    onValueChange={v => setPageData(prev => ({ ...prev, heroMediaType: v as 'image' | 'video' }))}
+                                >
+                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="image">Bild / GIF</SelectItem>
+                                        <SelectItem value="video">Video</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
 
             <Tabs defaultValue="de">
                 <TabsList className="grid w-full grid-cols-2 mb-6">

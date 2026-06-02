@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useEffect, useState } from 'react';
@@ -20,6 +19,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
+import { transformDropboxUrl } from '@/lib/utils';
 
 const content = {
     de: {
@@ -77,21 +77,6 @@ const content = {
         errorUpdatingStatus: "Error updating status.",
         active: "Active",
         inactive: "Inactive",
-    }
-};
-
-const transformDropboxUrl = (url: string | null | undefined): string => {
-    if (!url) return "https://placehold.co/100x50.png";
-    try {
-        const urlObject = new URL(url);
-        if (urlObject.hostname.includes('www.dropbox.com')) {
-            urlObject.searchParams.set('raw', '1');
-            return urlObject.toString().replace('www.dropbox.com', 'dl.dropboxusercontent.com');
-        }
-        return url;
-    } catch (e) {
-        console.error("Invalid URL for transformation:", url);
-        return url;
     }
 };
 
@@ -240,7 +225,7 @@ export default function AdManagementPage() {
                                         <TableRow key={ad.id}>
                                             <TableCell>
                                                 <Image 
-                                                    src={transformDropboxUrl(ad.imageUrl)}
+                                                    src={transformDropboxUrl(ad.imageUrl || undefined) || "https://placehold.co/100x50.png"}
                                                     alt={ad.title}
                                                     width={100}
                                                     height={50}

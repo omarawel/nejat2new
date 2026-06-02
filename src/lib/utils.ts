@@ -38,3 +38,17 @@ export const transformYouTubeUrl = (url: string): string => {
         return url;
     }
 };
+
+export const transformDropboxUrl = (url?: string): string => {
+    if (!url) return "";
+    try {
+        const urlObject = new URL(url);
+        if (urlObject.hostname.includes('www.dropbox.com')) {
+            urlObject.searchParams.set('raw', '1');
+            return urlObject.toString().replace('www.dropbox.com', 'dl.dropboxusercontent.com');
+        }
+        return url;
+    } catch (e) {
+        return url || "";
+    }
+};

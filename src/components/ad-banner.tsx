@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useEffect, useState } from 'react';
@@ -13,27 +12,12 @@ import { auth } from '@/lib/firebase';
 import { getUserSubscription } from '@/lib/user-usage';
 import { isAdmin } from '@/lib/admin';
 import { usePathname } from 'next/navigation';
+import { transformDropboxUrl } from '@/lib/utils';
 
 interface AdBannerProps {
   slotId: string;
   className?: string;
 }
-
-const transformDropboxUrl = (url?: string): string => {
-    if (!url) return "https://placehold.co/100x50.png";
-    try {
-        const urlObject = new URL(url);
-        if (urlObject.hostname.includes('www.dropbox.com')) {
-            urlObject.searchParams.set('raw', '1');
-            return urlObject.toString().replace('www.dropbox.com', 'dl.dropboxusercontent.com');
-        }
-        return url;
-    } catch (e) {
-        console.error("Invalid URL for transformation:", url);
-        return url;
-    }
-};
-
 
 export function AdBanner({ slotId, className }: AdBannerProps) {
   const [user, loadingAuth] = useAuthState(auth);

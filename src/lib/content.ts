@@ -1,4 +1,3 @@
-
 'use client';
 
 import { db } from './firebase';
@@ -23,6 +22,8 @@ export interface PageContent {
     de: LanguageContent;
     en: LanguageContent;
     updatedAt?: Timestamp;
+    heroMediaUrl?: string;
+    heroMediaType?: 'image' | 'video';
 }
 
 const COLLECTION_NAME = 'siteContent';

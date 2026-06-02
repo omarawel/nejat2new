@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Button } from "@/components/ui/button";
@@ -6,16 +5,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Grid, Star, UserPlus, Users, MessageSquareQuote, LayoutDashboard, Loader2, BookOpen, Heart, ShieldCheck, Globe } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/components/language-provider";
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { allTools } from "@/lib/tools";
 import { AdBanner } from "@/components/ad-banner";
-import { cn } from "@/lib/utils";
+import { cn, transformDropboxUrl } from "@/lib/utils";
 import { HadithOfTheDayCard } from "@/components/hadith-of-the-day-card";
 import { Badge } from "@/components/ui/badge";
 import { useTheme } from "@/components/theme-provider";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { HomePrayerTimes } from "@/components/home-prayer-times";
+import { doc, onSnapshot } from "firebase/firestore";
+import { PageContent } from "@/lib/content";
+import Image from "next/image";
 
 const FeatureCard = ({ icon, name, toolKey }: { icon: string, name: string, toolKey: string }) => {
   const { theme } = useTheme();
@@ -77,6 +79,16 @@ export default function Home() {
   const { language } = useLanguage();
   const c = content[language as keyof typeof content] || content.de;
   const [user, loading] = useAuthState(auth);
+  const [homepageData, setHomepageData] = useState<PageContent | null>(null);
+
+  useEffect(() => {
+    const unsub = onSnapshot(doc(db, "siteContent", "homepage"), (snap) => {
+        if (snap.exists()) {
+            setHomepageData(snap.data() as PageContent);
+        }
+    });
+    return () => unsub();
+  }, []);
 
   const localizedTools = useMemo(() => {
     return allTools
@@ -164,9 +176,28 @@ export default function Home() {
             </div>
         </div>
         <div className="relative aspect-video rounded-2xl overflow-hidden shadow-2xl bg-muted border border-border">
-             <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/20 to-accent/20">
-                <Heart className="h-32 w-32 text-primary opacity-20" />
-             </div>
+             {homepageData?.heroMediaUrl ? (
+                homepageData.heroMediaType === 'video' ? (
+                    <video 
+                        src={transformDropboxUrl(homepageData.heroMediaUrl)} 
+                        autoPlay loop muted playsInline
+                        className="absolute inset-0 w-full h-full object-cover"
+                    />
+                ) : (
+                    <div className="absolute inset-0">
+                         <Image 
+                            src={transformDropboxUrl(homepageData.heroMediaUrl)} 
+                            alt="Mission" 
+                            fill 
+                            className="object-cover"
+                        />
+                    </div>
+                )
+             ) : (
+                <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/20 to-accent/20">
+                    <Heart className="h-32 w-32 text-primary opacity-20" />
+                </div>
+             )}
         </div>
       </section>
 
@@ -180,7 +211,7 @@ export default function Home() {
             <div className="relative inline-block mb-4">
                 <h2 className="text-4xl md:text-5xl font-bold text-primary">{c.premiumTitle}</h2>
             </div>
-              <CardDescription className="text-xl text-muted-foreground max-w-lg mx-auto">
+              <CardDescription className="text-xl text-muted-foreground max-lg mx-auto">
                 {c.premiumDescription}
               </CardDescription>
           </CardHeader>
