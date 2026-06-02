@@ -1,8 +1,6 @@
 
-/**
- * Diese Route ist deaktiviert, um Routing-Konflikte zu vermeiden.
- * Die Inhaltsbearbeitung erfolgt jetzt über /admin/content-editor.
- */
-export default function InactivePage() {
-    return null;
+import { redirect } from 'next/navigation';
+
+export default function EditPageIdRedirect({ params }: { params: { pageId: string } }) {
+    redirect(`/admin/content-editor?pageId=${params.pageId}`);
 }
