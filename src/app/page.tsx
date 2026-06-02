@@ -114,7 +114,7 @@ export default function Home() {
             ) : user ? (
                  <Button size="lg" asChild className="rounded-full px-8">
                     <Link href="/dashboard">
-                       <LayoutDashboard className="mr-2 h-5 w-5"/>
+                       <LayoutDashboard className="mr-2 h-4 w-5"/>
                        {c.dashboardButton}
                     </Link>
                 </Button>
@@ -155,7 +155,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* New Informative Section for AdSense */}
+      {/* Dynamic Mission Section */}
       <section className="w-full max-w-6xl mx-auto mt-24 text-left grid grid-cols-1 lg:grid-cols-2 gap-16 items-center px-4">
         <div>
             <h2 className="text-3xl font-bold text-primary mb-6">{c.visionTitle}</h2>
