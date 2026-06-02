@@ -10,19 +10,18 @@ const nextConfig = {
       { protocol: "https", hostname: "picsum.photos" },
     ],
   },
-  experimental: {
-    serverComponentsExternalPackages: [
-      "genkit",
-      "@genkit-ai/ai",
-      "@genkit-ai/core",
-      "@genkit-ai/google-genai",
-      "@genkit-ai/firebase",
-      "handlebars",
-      "dotprompt",
-      "wav",
-      "require-in-the-middle",
-    ],
-  },
+  // In Next.js 14.2+ this is a top-level option
+  serverComponentsExternalPackages: [
+    "genkit",
+    "@genkit-ai/ai",
+    "@genkit-ai/core",
+    "@genkit-ai/google-genai",
+    "@genkit-ai/firebase",
+    "handlebars",
+    "dotprompt",
+    "wav",
+    "require-in-the-middle",
+  ],
 };
 
 module.exports = nextConfig;
