@@ -1,14 +1,25 @@
 
-import { redirect } from "next/navigation";
+"use client"
+
+import { useEffect } from 'react';
+import { useRouter, useParams } from 'next/navigation';
 
 /**
- * Diese Datei wurde deaktiviert, um einen Routing-Konflikt mit [pageId] zu vermeiden.
- * Der Parameter-Name wurde zu 'pageId' geändert, um konsistent zu sein.
+ * Diese Route wird deaktiviert, um Konflikte mit der CMS-Struktur zu vermeiden.
+ * Alle Bearbeitungen erfolgen nun über /admin/content/edit/[pageId]
  */
-export default function LegacyDailyContentRedirect({ params }: { params: { pageId: string } }) {
-    redirect("/admin/content/daily");
-}
+export default function ConflictResolutionPage() {
+    const router = useRouter();
+    const params = useParams();
+    const slug = params.slug;
 
-// Wir exportieren hier nichts als 'default', um den Konflikt zu lösen, 
-// falls der Ordner [slug] noch existiert. 
-// Da wir aber im Dateisystem arbeiten, benennen wir den Parameter in der Signatur um.
+    useEffect(() => {
+        if (slug) {
+            router.replace(`/admin/content/edit/${slug}`);
+        } else {
+            router.replace('/admin/content');
+        }
+    }, [router, slug]);
+    
+    return null;
+}

@@ -104,7 +104,7 @@ export default function AdminContentListPage() {
                     <p className="text-muted-foreground mt-2 text-lg max-w-2xl">{c.description}</p>
                 </div>
                 <Button asChild>
-                    <Link href="/admin/content/new">
+                    <Link href="/admin/content/edit/new">
                         <Plus className="mr-2 h-4 w-4" />
                         {c.createNew}
                     </Link>
@@ -128,7 +128,7 @@ export default function AdminContentListPage() {
                                 {c.lastUpdated}: {page.data.updatedAt?.toDate().toLocaleString() || '-'}
                             </p>
                             <Button asChild className="w-full">
-                                <Link href={`/admin/content/${page.id}`}>
+                                <Link href={`/admin/content/edit/${page.id}`}>
                                     <Edit className="mr-2 h-4 w-4" />
                                     {c.edit}
                                 </Link>
