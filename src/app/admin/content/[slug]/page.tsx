@@ -2,9 +2,9 @@
 import { redirect } from 'next/navigation';
 
 /**
- * Diese Route wurde vereinheitlicht. 
- * Wir nutzen jetzt 'pageId' als Standard-Parameter im CMS-Kontext.
+ * Diese Seite wurde vereinheitlicht, um Routing-Konflikte zu vermeiden.
+ * Wir nutzen jetzt 'pageId' als Standard-Parameter.
  */
-export default function InactivePage({ params }: { params: { slug: string } }) {
-    redirect(`/admin/content-editor?pageId=${params.slug}`);
+export default function SlugRedirectPage({ params }: { params: { pageId: string } }) {
+    redirect(`/admin/content-editor?pageId=${params.pageId}`);
 }
