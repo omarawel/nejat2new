@@ -2,10 +2,9 @@
 import { redirect } from 'next/navigation';
 
 /**
- * Wir verwenden hier denselben Parameternamen 'pageId' im Typ, 
- * auch wenn der Ordner noch '[slug]' heißt, um den Router-Konflikt zu entschärfen.
- * Next.js fordert konsistente Namen für dynamische Segmente auf derselben Ebene.
+ * Wir verwenden hier denselben Parameternamen 'pageId', um den Next.js-Router zu befriedigen.
+ * Auch wenn der Ordner anders heißt, muss der Name in der Signatur konsistent sein.
  */
-export default function SlugRedirect({ params }: { params: { slug: string } }) {
-    redirect(`/admin/content-editor?pageId=${params.slug}`);
+export default function SlugRedirect({ params }: { params: { pageId: string } }) {
+    redirect(`/admin/content-editor?pageId=${params.pageId}`);
 }
