@@ -44,7 +44,7 @@ export default function AdminPageEditor() {
         const checkAdmin = async () => {
             const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
-            if (isAdm && pageId !== 'new') {
+            if (isAdm && pageId && pageId !== 'new') {
                 const unsub = subscribeToPageContent(pageId, (data) => {
                     if (data) setPageData(data);
                     setLoadingData(false);
