@@ -1,24 +1,8 @@
 
-"use client"
-
-import { useEffect } from 'react';
-import { useRouter, useParams } from 'next/navigation';
-
 /**
- * Redirecting dynamic routes to the static editor path to avoid slug conflicts.
+ * Diese Route ist deaktiviert, um Routing-Konflikte zu vermeiden.
+ * Die Inhaltsbearbeitung erfolgt jetzt über /admin/content-editor.
  */
-export default function AdminEditRedirect() {
-    const router = useRouter();
-    const params = useParams();
-    const pageId = params.pageId;
-
-    useEffect(() => {
-        if (pageId) {
-            router.replace(`/admin/content-editor?pageId=${pageId}`);
-        } else {
-            router.replace('/admin/content');
-        }
-    }, [router, pageId]);
-    
+export default function InactivePage() {
     return null;
 }
