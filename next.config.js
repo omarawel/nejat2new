@@ -10,17 +10,19 @@ const nextConfig = {
       { protocol: "https", hostname: "picsum.photos" },
     ],
   },
-  serverExternalPackages: [
-    "genkit",
-    "@genkit-ai/ai",
-    "@genkit-ai/core",
-    "@genkit-ai/google-genai",
-    "@genkit-ai/firebase",
-    "handlebars",
-    "dotprompt",
-    "wav",
-    "require-in-the-middle",
-  ],
+  experimental: {
+    serverComponentsExternalPackages: [
+      "genkit",
+      "@genkit-ai/ai",
+      "@genkit-ai/core",
+      "@genkit-ai/google-genai",
+      "@genkit-ai/firebase",
+      "handlebars",
+      "dotprompt",
+      "wav",
+      "require-in-the-middle",
+    ],
+  },
 };
 
 module.exports = nextConfig;

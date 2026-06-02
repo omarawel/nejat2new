@@ -2,9 +2,10 @@
 import { redirect } from 'next/navigation';
 
 /**
- * Zentraler Redirect-Handler für Inhaltsseiten.
- * Verhindert Routing-Konflikte durch Verweis auf den dedizierten Editor.
+ * Zentrale Umleitung für Inhaltsseiten im Admin-Bereich.
+ * Diese Route verwendet 'pageId' als Parameter, um Konflikte mit anderen
+ * dynamischen Routen auf derselben Ebene zu vermeiden.
  */
-export default function PageIdRedirect({ params }: { params: { pageId: string } }) {
+export default function PageRedirect({ params }: { params: { pageId: string } }) {
     redirect(`/admin/content-editor?pageId=${params.pageId}`);
 }
