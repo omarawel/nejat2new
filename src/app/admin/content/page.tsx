@@ -6,7 +6,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowLeft, Edit, Plus, FileText, Layout } from 'lucide-react';
+import { Loader2, ArrowLeft, Edit, Plus, FileText, Layout, Home } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
@@ -22,11 +22,14 @@ const content = {
         noAccess: "Du hast keine Berechtigung, auf diese Seite zuzugreifen.",
         goHome: "Zur Startseite",
         loading: "Inhalte werden geladen...",
-        noPages: "Keine Inhaltsseiten gefunden.",
+        noPages: "Keine weiteren Inhaltsseiten gefunden.",
         edit: "Bearbeiten",
         pageId: "Seiten-ID",
         lastUpdated: "Zuletzt aktualisiert",
-        createNew: "Neuen Bereich anlegen"
+        createNew: "Neuen Bereich anlegen",
+        specialSections: "Spezielle Sektionen",
+        homepageTitle: "Startseite (Hero & Mission)",
+        homepageDesc: "Hier kannst du das Bild/Video und die Texte der Startseite verwalten."
     },
     en: {
         title: "Manage Site Content (CMS)",
@@ -36,11 +39,14 @@ const content = {
         noAccess: "You do not have permission to access this page.",
         goHome: "Go to Homepage",
         loading: "Loading content...",
-        noPages: "No content pages found.",
+        noPages: "No other content pages found.",
         edit: "Edit",
         pageId: "Page ID",
         lastUpdated: "Last Updated",
-        createNew: "Create New Section"
+        createNew: "Create New Section",
+        specialSections: "Special Sections",
+        homepageTitle: "Homepage (Hero & Mission)",
+        homepageDesc: "Manage the media and texts for your landing page mission section."
     }
 };
 
@@ -66,7 +72,8 @@ export default function AdminContentListPage() {
             setUserIsAdmin(isAdm);
             if (isAdm) {
                 const data = await getAllPages();
-                setPages(data);
+                // Filter out homepage as it's shown as a special card
+                setPages(data.filter(p => p.id !== 'homepage'));
             }
             setLoading(false);
         };
@@ -111,12 +118,30 @@ export default function AdminContentListPage() {
                 </Button>
             </header>
 
+            <h2 className="text-2xl font-bold mb-6 flex items-center gap-2"><Home className="text-primary"/> {c.specialSections}</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                 <Card className="border-primary/40 bg-primary/5 hover:border-primary transition-colors">
+                    <CardHeader>
+                        <CardTitle>{c.homepageTitle}</CardTitle>
+                        <CardDescription>{c.homepageDesc}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Button asChild className="w-full">
+                            <Link href="/admin/content-editor?pageId=homepage">
+                                <Edit className="mr-2 h-4 w-4" />
+                                {c.edit}
+                            </Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+            </div>
+
+            <h2 className="text-2xl font-bold mb-6 flex items-center gap-2"><FileText className="text-primary"/> {language === 'de' ? "Weitere Seiten" : "Other Pages"}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {pages.length > 0 ? pages.map(page => (
                     <Card key={page.id} className="hover:border-primary/50 transition-colors">
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <FileText className="h-5 w-5 text-primary" />
+                            <CardTitle className="flex items-center gap-2 text-lg">
                                 {page.id}
                             </CardTitle>
                             <CardDescription>
@@ -127,7 +152,7 @@ export default function AdminContentListPage() {
                             <p className="text-xs text-muted-foreground mb-4">
                                 {c.lastUpdated}: {page.data.updatedAt?.toDate().toLocaleString() || '-'}
                             </p>
-                            <Button asChild className="w-full">
+                            <Button asChild variant="secondary" className="w-full">
                                 <Link href={`/admin/content-editor?pageId=${page.id}`}>
                                     <Edit className="mr-2 h-4 w-4" />
                                     {c.edit}
