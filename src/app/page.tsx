@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Grid, Star, UserPlus, Users, MessageSquareQuote, LayoutDashboard, Loader2 } from "lucide-react";
+import { Grid, Star, UserPlus, Users, MessageSquareQuote, LayoutDashboard, Loader2, BookOpen, Heart, ShieldCheck, Globe } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/components/language-provider";
 import { useMemo } from "react";
@@ -33,35 +33,43 @@ const FeatureCard = ({ icon, name, toolKey }: { icon: string, name: string, tool
 const content = {
   de: {
     title: "Dein digitaler Begleiter für den islamischen Alltag",
-    description: "Finde alles, was du für deine spirituelle Reise brauchst: den gesamten Koran, Hisnul Muslim, ein Werkzeug zum Auswendiglernen des Korans und einzigartige KI-Tools, die dein Wissen erweitern.",
-    button: "Registrieren",
+    description: "Erfahre spirituelle Tiefe mit Nejat Pro. Wir bieten dir eine umfassende Plattform für Koran-Studium, authentische Hadithe und innovative KI-Werkzeuge, die dich in deinem Glauben unterstützen.",
+    button: "Kostenlos Registrieren",
     dashboardButton: "Zum Dashboard",
-    sectionTitle: "Entdecke mehr",
-    sectionDescription: "Nützliche Werkzeuge für deinen Alltag.",
-    hadithTitle: "Hadith des Tages",
-    hadithButton: "Mehr entdecken",
-    premiumTitle: "Mehr freischalten mit Nejat Pro",
-    premiumDescription: "Erhalte Zugang zu exklusiven KI-Funktionen, einer werbefreie Erfahrung und unterstütze die fortlaufende Entwicklung der App.",
-    premiumButton: "Jetzt upgraden",
-    communityTitle: "Tritt unserer Community bei",
-    communityDescription: "Tausche dich mit anderen aus, nimm an Events teil und wachse gemeinsam in deinem Glauben.",
-    communityButton: "Zur Community",
+    sectionTitle: "Werkzeuge für deinen Iman",
+    sectionDescription: "Entdecke nützliche Funktionen, die deinen Alltag als Muslim erleichtern.",
+    hadithTitle: "Wissen aus der Sunnah",
+    hadithButton: "Alle Hadithe ansehen",
+    premiumTitle: "Nejat Pro: Mehr als nur eine App",
+    premiumDescription: "Schalte exklusive Funktionen frei, genieße eine werbefreie Erfahrung und unterstütze ein Projekt, das Technologie und Spiritualität verbindet.",
+    premiumButton: "Mitglied werden",
+    visionTitle: "Unsere Mission",
+    visionText: "Nejat Pro wurde entwickelt, um die Schönheit des Islam durch modernste Technologie zugänglich zu machen. Wir glauben daran, dass Wissen der Schlüssel zur Erlösung (Nejat) ist. Deshalb kombinieren wir traditionelle Quellen mit künstlicher Intelligenz, um Antworten auf die Fragen unserer Zeit zu geben.",
+    values: [
+        { icon: BookOpen, title: "Authentizität", desc: "Wir basieren unsere Inhalte auf den vertrauenswürdigsten Quellen von Koran und Sunnah." },
+        { icon: Globe, title: "Globalität", desc: "Ein Begleiter für die gesamte Ummah, egal wo du dich auf der Welt befindest." },
+        { icon: ShieldCheck, title: "Innovation", desc: "KI-gestützte Tools wie der Dua-Generator oder der Halal-Checker setzen neue Maßstäbe." }
+    ]
   },
   en: {
-    title: "Your Digital Companion for your daily Islamic life",
-    description: "Find everything you need for your spiritual journey: the entire Quran, a comprehensive Hadith collection, and unique AI tools to expand your knowledge.",
-    button: "Sign Up",
+    title: "Your Digital Companion for Islamic Life",
+    description: "Experience spiritual depth with Nejat Pro. We provide a comprehensive platform for Quran studies, authentic Hadith, and innovative AI tools to support your faith.",
+    button: "Sign Up Free",
     dashboardButton: "Go to Dashboard",
-    sectionTitle: "Discover More",
-    sectionDescription: "Useful tools for your daily life.",
-    hadithTitle: "Hadith of the Day",
-    hadithButton: "Discover More",
-    premiumTitle: "Unlock More with Nejat Pro",
-    premiumDescription: "Get access to exclusive AI features, an ad-free experience, and support the continued development of the app.",
-    premiumButton: "Upgrade Now",
-    communityTitle: "Join Our Community",
-    communityDescription: "Connect with others, join events, and grow together in your faith.",
-    communityButton: "Go to Community",
+    sectionTitle: "Tools for Your Iman",
+    sectionDescription: "Discover useful features that make your daily life as a Muslim easier.",
+    hadithTitle: "Knowledge from the Sunnah",
+    hadithButton: "View all Hadiths",
+    premiumTitle: "Nejat Pro: More Than Just an App",
+    premiumDescription: "Unlock exclusive features, enjoy an ad-free experience, and support a project that bridges technology and spirituality.",
+    premiumButton: "Become a Member",
+    visionTitle: "Our Mission",
+    visionText: "Nejat Pro was developed to make the beauty of Islam accessible through state-of-the-art technology. We believe that knowledge is the key to salvation (Nejat). That's why we combine traditional sources with artificial intelligence to provide answers to the questions of our time.",
+    values: [
+        { icon: BookOpen, title: "Authenticity", desc: "We base our content on the most trusted sources of Quran and Sunnah." },
+        { icon: Globe, title: "Global Reach", desc: "A companion for the entire Ummah, no matter where you are in the world." },
+        { icon: ShieldCheck, title: "Innovation", desc: "AI-powered tools like the Dua generator or Halal checker set new standards." }
+    ]
   },
 }
 
@@ -78,37 +86,41 @@ export default function Home() {
 
   return (
     <div className="flex flex-col items-center justify-center text-center flex-grow py-12 px-4">
-       <section className="w-full max-w-4xl mx-auto mb-8">
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-primary">
+       <section className="w-full max-w-4xl mx-auto mb-12">
+        <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-primary">
           {c.title}
         </h1>
-        <p className="mt-4 text-lg md:text-xl max-w-3xl mx-auto text-muted-foreground">
+        <p className="mt-6 text-lg md:text-xl max-w-3xl mx-auto text-muted-foreground leading-relaxed">
           {c.description}
         </p>
-        <div className="mt-8">
+        <div className="mt-10 flex flex-wrap justify-center gap-4">
             {loading ? (
                 <Button size="lg" disabled>
                     <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                 </Button>
             ) : user ? (
-                 <Button size="lg" asChild>
+                 <Button size="lg" asChild className="rounded-full px-8">
                     <Link href="/dashboard">
                        <LayoutDashboard className="mr-2 h-5 w-5"/>
                        {c.dashboardButton}
                     </Link>
                 </Button>
             ) : (
-                <Button size="lg" asChild>
+                <Button size="lg" asChild className="rounded-full px-8 shadow-lg">
                     <Link href="/signup">
                         {c.button}
                     </Link>
                 </Button>
             )}
+            <Button size="lg" variant="outline" asChild className="rounded-full px-8">
+                <Link href="/about">
+                    {language === 'de' ? "Mehr erfahren" : "Learn More"}
+                </Link>
+            </Button>
         </div>
       </section>
 
-      {/* Die Gebetszeiten befinden sich hier, direkt unter dem Hero-Bereich */}
-      <section className="w-full max-w-2xl mx-auto mb-16 px-2">
+      <section className="w-full max-w-3xl mx-auto mb-20 px-2">
         <HomePrayerTimes />
       </section>
 
@@ -116,10 +128,10 @@ export default function Home() {
         <AdBanner slotId="homepage-top-banner" />
       </section>
       
-      <section id="features" className="w-full max-w-6xl mx-auto mt-16">
-        <h2 className="text-2xl sm:text-3xl font-bold">{c.sectionTitle}</h2>
-        <p className="mt-2 text-md sm:text-lg text-muted-foreground">{c.sectionDescription}</p>
-        <div className="mt-8 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8 gap-4">
+      <section id="features" className="w-full max-w-6xl mx-auto mt-20">
+        <h2 className="text-3xl sm:text-4xl font-bold">{c.sectionTitle}</h2>
+        <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">{c.sectionDescription}</p>
+        <div className="mt-12 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8 gap-4">
           {localizedTools.map((tool) => {
             const card = <FeatureCard icon={tool.icon} name={tool.name} toolKey={tool.key} />;
             if (tool.href) {
@@ -130,24 +142,52 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mt-16 w-full max-w-4xl mx-auto">
+      {/* New Informative Section for AdSense */}
+      <section className="w-full max-w-6xl mx-auto mt-24 text-left grid grid-cols-1 lg:grid-cols-2 gap-16 items-center px-4">
+        <div>
+            <h2 className="text-3xl font-bold text-primary mb-6">{c.visionTitle}</h2>
+            <p className="text-lg text-muted-foreground leading-relaxed mb-8">
+                {c.visionText}
+            </p>
+            <div className="space-y-6">
+                {c.values.map((val, idx) => (
+                    <div key={idx} className="flex gap-4">
+                        <div className="bg-primary/10 p-3 rounded-full h-fit">
+                            <val.icon className="h-6 w-6 text-primary" />
+                        </div>
+                        <div>
+                            <h3 className="font-bold text-xl">{val.title}</h3>
+                            <p className="text-muted-foreground">{val.desc}</p>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+        <div className="relative aspect-video rounded-2xl overflow-hidden shadow-2xl bg-muted border border-border">
+             <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/20 to-accent/20">
+                <Heart className="h-32 w-32 text-primary opacity-20" />
+             </div>
+        </div>
+      </section>
+
+      <section className="mt-24 w-full max-w-4xl mx-auto">
         <HadithOfTheDayCard />
       </section>
       
-       <section className="mt-16 w-full max-w-4xl mx-auto">
-        <Card className="bg-transparent border-2 border-primary/20 shadow-xl">
-          <CardHeader className="items-center text-center p-8">
-            <div className="relative inline-block mb-2">
-                <h2 className="text-4xl font-bold text-primary">{c.premiumTitle}</h2>
+       <section className="mt-24 w-full max-w-4xl mx-auto">
+        <Card className="bg-gradient-to-b from-primary/5 to-accent/5 border-2 border-primary/20 shadow-2xl rounded-3xl overflow-hidden">
+          <CardHeader className="items-center text-center p-12">
+            <div className="relative inline-block mb-4">
+                <h2 className="text-4xl md:text-5xl font-bold text-primary">{c.premiumTitle}</h2>
             </div>
-              <CardDescription className="text-lg text-muted-foreground max-w-md">
+              <CardDescription className="text-xl text-muted-foreground max-w-lg mx-auto">
                 {c.premiumDescription}
               </CardDescription>
           </CardHeader>
-          <CardContent className="flex justify-center pb-8">
-              <Button size="lg" asChild>
+          <CardContent className="flex justify-center pb-12">
+              <Button size="lg" asChild className="rounded-full px-12 h-14 text-lg">
                 <Link href="/subscribe">
-                    <Star className="mr-2 h-5 w-5" />
+                    <Star className="mr-2 h-6 w-6 fill-current" />
                     {c.premiumButton}
                 </Link>
               </Button>
@@ -155,7 +195,7 @@ export default function Home() {
         </Card>
       </section>
 
-      <section className="mt-16 w-full max-w-4xl mx-auto">
+      <section className="mt-24 w-full max-w-4xl mx-auto">
         <AdBanner slotId="homepage-bottom" />
       </section>
     </div>
