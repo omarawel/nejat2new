@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useEffect, useState, Suspense } from 'react';
@@ -123,7 +122,7 @@ function EditorContent() {
                 <Card className="mb-8 border-primary/50">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><ImageIcon className="text-primary"/> Globales Hero-Medium (Startseite)</CardTitle>
-                        <CardDescription>Dieses Medium (Bild, GIF oder Video) wird im Abschnitt "Unsere Mission" angezeigt.</CardDescription>
+                        <CardDescription>Dieses Medium (Bild, GIF oder Video) wird im Abschnitt &quot;Unsere Mission&quot; angezeigt.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
