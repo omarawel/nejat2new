@@ -62,11 +62,11 @@ function MushafContent() {
         }
     };
 
-    // Using a more reliable professional Quran image CDN from verses.quran.com
-    const pageImageSource = `https://verses.quran.com/images/page${currentPage}.png`;
+    // Professional Quran image API (EveryAyah is stable and uses 3-digit format)
+    const pageImageSource = `https://everyayah.com/data/images_png/${String(currentPage).padStart(3, '0')}.png`;
 
     return (
-        <div className="min-h-screen bg-[#fdfaf1] dark:bg-black py-4 md:py-8">
+        <div className="min-h-screen bg-[#fdfaf1] dark:bg-[#121212] py-4 md:py-8">
             <div className="container mx-auto px-4 max-w-4xl">
                 <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-8">
                     <Button variant="ghost" size="sm" onClick={() => router.push('/quran')} className="hover:bg-primary/10 text-primary">
@@ -88,24 +88,27 @@ function MushafContent() {
                 </div>
 
                 <div className="relative flex justify-center">
-                    <Card className="w-full max-w-2xl bg-white border-2 border-primary/10 shadow-2xl overflow-hidden relative">
-                        {/* Ornamental border */}
-                        <div className="absolute inset-0 pointer-events-none border-[12px] border-double border-primary/5 z-10"></div>
+                    {/* Main Mushaf Frame */}
+                    <Card className="w-full max-w-2xl bg-[#fffef7] dark:bg-[#1a1a1a] border-none shadow-2xl overflow-hidden relative group">
+                        {/* Ornamental double border like in Muslim Pro */}
+                        <div className="absolute inset-0 pointer-events-none border-[16px] border-double border-primary/10 z-10 rounded-lg"></div>
+                        <div className="absolute inset-4 pointer-events-none border border-primary/5 z-10 rounded-md"></div>
                         
-                        <CardContent className="p-4 sm:p-8 flex justify-center items-center bg-[url('https://www.transparenttextures.com/patterns/old-paper.png')]">
-                            <div className="relative w-full aspect-[7/10]">
-                                {isLoading && (
-                                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-white/80 dark:bg-black/80 z-20">
-                                        <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                                        <p className="text-sm font-medium animate-pulse">{c.loading}</p>
-                                    </div>
-                                )}
+                        <CardContent className="p-4 sm:p-10 flex justify-center items-center relative">
+                            {isLoading && (
+                                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#fffef7]/90 dark:bg-[#1a1a1a]/90 z-20">
+                                    <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                                    <p className="text-sm font-medium animate-pulse text-primary/60">{c.loading}</p>
+                                </div>
+                            )}
+                            
+                            <div className="relative w-full aspect-[7/10] bg-[url('https://www.transparenttextures.com/patterns/old-paper.png')] rounded-sm">
                                 <img
                                     src={pageImageSource}
                                     alt={`Quran Page ${currentPage}`}
                                     className={cn(
-                                        "w-full h-full object-contain transition-opacity duration-300 select-none",
-                                        isLoading ? "opacity-0" : "opacity-100"
+                                        "w-full h-full object-contain transition-all duration-500 select-none",
+                                        isLoading ? "opacity-0 scale-95" : "opacity-100 scale-100"
                                     )}
                                     onLoad={() => setIsLoading(false)}
                                     onError={(e) => {
@@ -116,18 +119,19 @@ function MushafContent() {
                             </div>
                         </CardContent>
 
-                        <div className="bg-primary/5 py-2 px-6 border-t border-primary/10 flex justify-between items-center text-[10px] font-bold text-primary/60 tracking-widest uppercase">
-                            <span>Nejat Pro Mushaf</span>
-                            <span>{c.page} {currentPage}</span>
+                        {/* Footer Indicator */}
+                        <div className="bg-primary/5 py-3 px-8 border-t border-primary/10 flex justify-between items-center">
+                            <span className="text-[10px] font-bold text-primary/40 tracking-widest uppercase">Nejat Pro Digital Mushaf</span>
+                            <span className="text-xs font-serif italic text-primary/70">{c.page} {currentPage}</span>
                         </div>
                     </Card>
 
-                    {/* Navigation Buttons */}
+                    {/* Navigation Buttons (Always visible on mobile, hover on desktop) */}
                     <div className="absolute inset-y-0 left-0 flex items-center -translate-x-1/2 sm:-translate-x-full pr-4 z-20">
                         <Button 
                             variant="secondary" 
                             size="icon" 
-                            className="h-12 w-12 rounded-full shadow-lg border border-primary/20"
+                            className="h-12 w-12 rounded-full shadow-lg border border-primary/20 bg-white hover:bg-primary hover:text-white transition-all"
                             onClick={() => navigateToPage(currentPage + 1)}
                             disabled={currentPage >= TOTAL_PAGES}
                         >
@@ -138,7 +142,7 @@ function MushafContent() {
                         <Button 
                             variant="secondary" 
                             size="icon" 
-                            className="h-12 w-12 rounded-full shadow-lg border border-primary/20"
+                            className="h-12 w-12 rounded-full shadow-lg border border-primary/20 bg-white hover:bg-primary hover:text-white transition-all"
                             onClick={() => navigateToPage(currentPage - 1)}
                             disabled={currentPage <= 1}
                         >
@@ -147,6 +151,7 @@ function MushafContent() {
                     </div>
                 </div>
 
+                {/* Progress Scrubber */}
                 <div className="mt-12 flex flex-col items-center gap-4">
                     <input 
                         type="range" 
@@ -154,12 +159,12 @@ function MushafContent() {
                         max={TOTAL_PAGES} 
                         value={currentPage}
                         onChange={(e) => navigateToPage(parseInt(e.target.value))}
-                        className="w-full h-2 bg-primary/20 rounded-lg appearance-none cursor-pointer accent-primary"
+                        className="w-full h-1.5 bg-primary/10 rounded-lg appearance-none cursor-pointer accent-primary"
                     />
-                    <div className="flex justify-between w-full text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                        <span>Juz 1</span>
-                        <span>{c.page} {currentPage}</span>
-                        <span>Juz 30</span>
+                    <div className="flex justify-between w-full text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em] px-2">
+                        <span>Al-Fatiha</span>
+                        <span className="text-primary">{c.page} {currentPage}</span>
+                        <span>An-Nas</span>
                     </div>
                 </div>
             </div>
