@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
-import { auth, db } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Loader2, ArrowLeft, Edit, Plus, FileText, Layout, Home } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
@@ -52,7 +52,7 @@ const content = {
 
 export default function AdminContentListPage() {
     const { language } = useLanguage();
-    const c = content[language];
+    const c = content[language === 'de' ? 'de' : 'en'];
     const router = useRouter();
 
     const [user, loadingAuth] = useAuthState(auth);
@@ -72,7 +72,6 @@ export default function AdminContentListPage() {
             setUserIsAdmin(isAdm);
             if (isAdm) {
                 const data = await getAllPages();
-                // Filter out homepage as it's shown as a special card
                 setPages(data.filter(p => p.id !== 'homepage'));
             }
             setLoading(false);
