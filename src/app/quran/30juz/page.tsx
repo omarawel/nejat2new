@@ -62,8 +62,8 @@ function MushafContent() {
         }
     };
 
-    // Professional Quran image API (EveryAyah is stable and uses 3-digit format)
-    const pageImageSource = `https://everyayah.com/data/images_png/${String(currentPage).padStart(3, '0')}.png`;
+    // Use professional Quran foundation images from GitHub (Highly stable)
+    const pageImageSource = `https://raw.githubusercontent.com/quran/quran.com-images/master/data/madani_page_png/${currentPage}.png`;
 
     return (
         <div className="min-h-screen bg-[#fdfaf1] dark:bg-[#121212] py-4 md:py-8">
@@ -126,7 +126,7 @@ function MushafContent() {
                         </div>
                     </Card>
 
-                    {/* Navigation Buttons (Always visible on mobile, hover on desktop) */}
+                    {/* Navigation Buttons */}
                     <div className="absolute inset-y-0 left-0 flex items-center -translate-x-1/2 sm:-translate-x-full pr-4 z-20">
                         <Button 
                             variant="secondary" 
