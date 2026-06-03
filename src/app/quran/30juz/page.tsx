@@ -21,6 +21,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 const TOTAL_PAGES = 604;
+const BISMILLAH = "بِسْم.ِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+const BISMILLAH_CLEAN = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
 
 const content = {
     de: {
@@ -45,32 +47,35 @@ const content = {
     }
 }
 
-const BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
-
 const AyahDisplay = ({ ayah }: { ayah: Ayah }) => {
     let text = ayah.text;
     const isFirstAyah = ayah.numberInSurah === 1;
     const isNotFatiha = ayah.surah?.number !== 1;
-    const startsWithBismillah = text.startsWith(BISMILLAH);
-
+    
+    // Check for Bismillah at the start of a surah
     let displayBismillah = false;
-    if (isFirstAyah && isNotFatiha && startsWithBismillah) {
-        text = text.replace(BISMILLAH, "").trim();
-        displayBismillah = true;
+    if (isFirstAyah && isNotFatiha) {
+        if (text.startsWith(BISMILLAH_CLEAN)) {
+            text = text.replace(BISMILLAH_CLEAN, "").trim();
+            displayBismillah = true;
+        } else if (text.startsWith(BISMILLAH)) {
+            text = text.replace(BISMILLAH, "").trim();
+            displayBismillah = true;
+        }
     }
 
     return (
         <div className="w-full">
             {displayBismillah && (
-                <div className="py-8 text-center text-3xl font-quranic text-primary border-b border-primary/10 mb-8 opacity-90">
-                    {BISMILLAH}
+                <div className="py-10 text-center text-4xl font-quranic text-primary border-b border-primary/10 mb-10 opacity-90 tracking-widest">
+                    {BISMILLAH_CLEAN}
                 </div>
             )}
-            <div className="relative group p-4 rounded-xl hover:bg-primary/5 transition-all duration-300">
-                <div className="flex flex-col gap-2">
-                    <p className="text-right text-3xl leading-[2] font-quranic tracking-wide">
+            <div className="relative group p-6 rounded-2xl hover:bg-primary/5 transition-all duration-300">
+                <div className="flex flex-col gap-4">
+                    <p className="text-right text-4xl leading-[2.2] font-quranic tracking-wide">
                         {text}
-                        <span className="inline-flex items-center justify-center w-10 h-10 ml-3 rounded-full border-2 border-primary/20 text-sm font-sans font-bold text-primary bg-background shadow-sm">
+                        <span className="inline-flex items-center justify-center w-12 h-12 ml-4 rounded-full border-2 border-primary/30 text-sm font-sans font-bold text-primary bg-background shadow-sm group-hover:scale-110 transition-transform">
                             {ayah.numberInSurah}
                         </span>
                     </p>
@@ -83,18 +88,18 @@ const AyahDisplay = ({ ayah }: { ayah: Ayah }) => {
 const QuranPageDisplay = ({ pageNumber, pageData }: { pageNumber: number, pageData: PageData | null }) => {
     if (!pageData) {
         return (
-            <div className="w-full aspect-[7/10] p-6 flex flex-col justify-between border rounded-2xl bg-card shadow-lg">
+            <div className="w-full aspect-[7/10] p-6 flex flex-col justify-between border rounded-3xl bg-card shadow-lg animate-pulse">
                 <div className="flex justify-between items-center mb-6">
-                    <Skeleton className="h-6 w-20" />
-                    <Skeleton className="h-8 w-40" />
+                    <Skeleton className="h-8 w-24" />
+                    <Skeleton className="h-10 w-48" />
                 </div>
-                <div className="space-y-6 flex-1 mt-12">
-                    <Skeleton className="h-6 w-full ml-auto" />
-                    <Skeleton className="h-6 w-5/6 ml-auto" />
-                    <Skeleton className="h-6 w-4/5 ml-auto" />
-                    <Skeleton className="h-6 w-full ml-auto" />
+                <div className="space-y-8 flex-1 mt-12 px-4">
+                    <Skeleton className="h-8 w-full ml-auto" />
+                    <Skeleton className="h-8 w-5/6 ml-auto" />
+                    <Skeleton className="h-8 w-4/5 ml-auto" />
+                    <Skeleton className="h-8 w-full ml-auto" />
                 </div>
-                <Skeleton className="h-6 w-12 self-center mt-6" />
+                <Skeleton className="h-8 w-16 self-center mt-6" />
             </div>
         )
     }
@@ -104,27 +109,27 @@ const QuranPageDisplay = ({ pageNumber, pageData }: { pageNumber: number, pageDa
     const juzNumber = firstValidAyah?.juz || 0;
 
     return (
-        <Card className="w-full min-h-[70vh] border-none shadow-2xl bg-paper-texture dark:bg-none relative overflow-hidden">
-            <div className="absolute inset-0 opacity-20 pointer-events-none bg-gradient-to-b from-primary/5 via-transparent to-primary/5"></div>
+        <Card className="w-full min-h-[75vh] border-none shadow-2xl bg-paper-texture dark:bg-none relative overflow-hidden rounded-3xl">
+            <div className="absolute inset-0 opacity-15 pointer-events-none bg-gradient-to-b from-primary/10 via-transparent to-primary/10"></div>
             
-            <header className="relative z-10 flex justify-between items-center p-4 border-b bg-background/50 backdrop-blur-sm">
-                <Badge variant="secondary" className="flex items-center gap-1 px-3 py-1">
-                    <Layers className="h-3 w-3" /> Juz {juzNumber}
+            <header className="relative z-10 flex justify-between items-center p-6 border-b bg-background/60 backdrop-blur-md">
+                <Badge variant="secondary" className="flex items-center gap-1.5 px-4 py-1.5 text-sm">
+                    <Layers className="h-4 w-4" /> Juz {juzNumber}
                 </Badge>
-                <h2 className="text-xl font-bold font-quranic text-primary">{surahName}</h2>
-                <Badge variant="outline" className="flex items-center gap-1 px-3 py-1 border-primary/20 text-primary">
-                    <Hash className="h-3 w-3" /> Page {pageNumber}
+                <h2 className="text-2xl font-bold font-quranic text-primary drop-shadow-sm">{surahName}</h2>
+                <Badge variant="outline" className="flex items-center gap-1.5 px-4 py-1.5 text-sm border-primary/30 text-primary bg-primary/5">
+                    <Hash className="h-4 w-4" /> {pageNumber}
                 </Badge>
             </header>
 
-            <CardContent className="relative z-10 p-6 sm:p-10 flex flex-col gap-6">
+            <CardContent className="relative z-10 p-8 sm:p-14 flex flex-col gap-10">
                 {pageData.ayahs.map((ayah) => (
                     <AyahDisplay key={ayah.number} ayah={ayah} />
                 ))}
             </CardContent>
 
-            <footer className="relative z-10 p-4 text-center text-sm font-mono text-muted-foreground border-t bg-background/50 mt-auto">
-                {pageNumber}
+            <footer className="relative z-10 p-6 text-center text-sm font-mono text-muted-foreground border-t bg-background/60 backdrop-blur-sm mt-auto tracking-widest">
+                — {pageNumber} —
             </footer>
         </Card>
     );
@@ -204,19 +209,20 @@ export default function ThirtyJuzQuranPage() {
     }, [api, searchParams, allPagesData]);
     
     return (
-        <div className="container mx-auto px-4 py-8 max-w-5xl">
-            <div className="flex justify-between items-center mb-8">
-                <Button variant="ghost" onClick={() => router.push('/quran')} className="hover:bg-primary/10 hover:text-primary transition-colors">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
+        <div className="container mx-auto px-4 py-12 max-w-5xl">
+            <div className="flex flex-col sm:flex-row justify-between items-center mb-12 gap-6">
+                <Button variant="ghost" onClick={() => router.push('/quran')} className="hover:bg-primary/10 hover:text-primary transition-all rounded-full px-6">
+                    <ArrowLeft className="mr-2 h-5 w-5" />
                     {c.backToQuran}
                 </Button>
-                <div className="flex items-center gap-2">
-                    <BookOpen className="text-primary h-6 w-6" />
-                    <h1 className="text-2xl font-bold tracking-tight">{c.title}</h1>
+                <div className="flex items-center gap-3 bg-primary/5 px-8 py-3 rounded-full border border-primary/20">
+                    <BookOpen className="text-primary h-7 w-7" />
+                    <h1 className="text-3xl font-extrabold tracking-tight text-primary">{c.title}</h1>
                 </div>
+                <div className="w-[140px] hidden sm:block"></div> 
             </div>
 
-            <div className="flex flex-col items-center gap-8">
+            <div className="flex flex-col items-center gap-10">
                 <Carousel setApi={setApi} className="w-full max-w-3xl">
                     <CarouselContent className="-ml-0">
                         {Array.from({ length: TOTAL_PAGES }).map((_, index) => {
@@ -228,16 +234,16 @@ export default function ThirtyJuzQuranPage() {
                             )
                         })}
                     </CarouselContent>
-                    <div className="hidden md:block">
-                        <CarouselPrevious className="left-[-4rem] h-12 w-12 border-primary/20 text-primary hover:bg-primary hover:text-white" />
-                        <CarouselNext className="right-[-4rem] h-12 w-12 border-primary/20 text-primary hover:bg-primary hover:text-white" />
+                    <div className="hidden lg:block">
+                        <CarouselPrevious className="left-[-5rem] h-14 w-14 border-primary/20 text-primary hover:bg-primary hover:text-white shadow-xl transition-all" />
+                        <CarouselNext className="right-[-5rem] h-14 w-14 border-primary/20 text-primary hover:bg-primary hover:text-white shadow-xl transition-all" />
                     </div>
                 </Carousel>
                 
-                <Card className="p-4 bg-muted/30 border-none shadow-sm rounded-full px-8">
-                    <span className="text-lg font-bold text-primary">{c.page} {currentPage}</span>
-                    <span className="text-muted-foreground mx-2">/</span>
-                    <span className="text-muted-foreground">{TOTAL_PAGES}</span>
+                <Card className="p-5 bg-background/80 backdrop-blur-md border-primary/10 shadow-2xl rounded-full px-12 flex items-center gap-4">
+                    <span className="text-xl font-black text-primary">{c.page} {currentPage}</span>
+                    <span className="text-muted-foreground font-light text-2xl">/</span>
+                    <span className="text-muted-foreground font-semibold">{TOTAL_PAGES}</span>
                 </Card>
             </div>
         </div>
