@@ -48,7 +48,7 @@ export default function AboutClientPage() {
             mission: "What Drives Us",
             missionText: "At Nejat, we strive to make spiritual education accessible and to strengthen a global Muslim community. We rely on authentic sources while utilizing the possibilities of artificial intelligence to create individual learning experiences.",
             team: "The Team Behind Nejat",
-            teamText: "Nejat Pro is the result of the passionate work of a small, dedicated team that loves both technology and faith.",
+            teamText: "The team at Nejat Pro consists of dedicated professionals working towards a better future.",
             teamMembers: [
                 { name: "Omar Awel", role: "Founder and Software Architect", desc: "Visionary behind the platform and lead developer of AI interfaces." },
                 { name: "Rebie Girangi", role: "Strategic Advisor", desc: "Supports alignment and community building." },
