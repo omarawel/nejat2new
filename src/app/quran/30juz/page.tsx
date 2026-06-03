@@ -62,8 +62,8 @@ function MushafContent() {
         }
     };
 
-    // Professional Quran.com / Android Quran image source
-    const pageImageSource = `https://android.quran.com/data/quran/images/width_1260/page${currentPage.toString().padStart(3, '0')}.png`;
+    // Using a more reliable professional Quran image CDN from verses.quran.com
+    const pageImageSource = `https://verses.quran.com/images/page${currentPage}.png`;
 
     return (
         <div className="min-h-screen bg-[#fdfaf1] dark:bg-black py-4 md:py-8">
@@ -89,6 +89,7 @@ function MushafContent() {
 
                 <div className="relative flex justify-center">
                     <Card className="w-full max-w-2xl bg-white border-2 border-primary/10 shadow-2xl overflow-hidden relative">
+                        {/* Ornamental border */}
                         <div className="absolute inset-0 pointer-events-none border-[12px] border-double border-primary/5 z-10"></div>
                         
                         <CardContent className="p-4 sm:p-8 flex justify-center items-center bg-[url('https://www.transparenttextures.com/patterns/old-paper.png')]">
@@ -107,7 +108,10 @@ function MushafContent() {
                                         isLoading ? "opacity-0" : "opacity-100"
                                     )}
                                     onLoad={() => setIsLoading(false)}
-                                    onError={() => setIsLoading(false)}
+                                    onError={(e) => {
+                                        console.error("Image failed to load:", e);
+                                        setIsLoading(false);
+                                    }}
                                 />
                             </div>
                         </CardContent>
@@ -118,6 +122,7 @@ function MushafContent() {
                         </div>
                     </Card>
 
+                    {/* Navigation Buttons */}
                     <div className="absolute inset-y-0 left-0 flex items-center -translate-x-1/2 sm:-translate-x-full pr-4 z-20">
                         <Button 
                             variant="secondary" 

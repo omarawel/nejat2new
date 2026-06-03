@@ -7,9 +7,11 @@ const nextConfig = {
       { protocol: "https", hostname: "www.dropbox.com" },
       { protocol: "https", hostname: "dl.dropboxusercontent.com" },
       { protocol: "https", hostname: "verses.quran.com" },
+      { protocol: "https", hostname: "madani.quran.com" },
       { protocol: "https", hostname: "android.quran.com" },
       { protocol: "https", hostname: "picsum.photos" },
       { protocol: "https", hostname: "raw.githubusercontent.com" },
+      { protocol: "https", hostname: "everyayah.com" },
     ],
   },
   experimental: {
