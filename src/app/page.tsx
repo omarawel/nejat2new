@@ -56,7 +56,7 @@ const content = {
   },
   en: {
     title: "Your Digital Companion for Islamic Life",
-    description: "Experience spiritual depth with Nejat Pro. We provide a comprehensive platform for Quran studies, authentic Hadith, and innovative AI tools to support your faith.",
+    description: "Experience spirituell depth with Nejat Pro. We provide a comprehensive platform for Quran studies, authentic Hadith, and innovative AI tools to support your faith.",
     button: "Sign Up Free",
     dashboardButton: "Go to Dashboard",
     sectionTitle: "Tools for Your Iman",
@@ -93,6 +93,7 @@ export default function Home() {
 
   const localizedTools = useMemo(() => {
     return allTools
+      .filter(tool => tool.key !== '30juz_quran')
       .map(tool => ({ ...tool, name: tool[language as keyof typeof tool] || tool.en }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [language]);
@@ -155,7 +156,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Dynamic Mission Section */}
       <section className="w-full max-w-6xl mx-auto mt-24 text-left grid grid-cols-1 lg:grid-cols-2 gap-16 items-center px-4">
         <div>
             <h2 className="text-3xl font-bold text-primary mb-6">{c.visionTitle}</h2>
