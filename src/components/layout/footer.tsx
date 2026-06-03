@@ -248,8 +248,8 @@ export function Footer() {
                 </div>
 
                 <div className="mt-12 pt-8 border-t flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <Link href="https://www.majesty-developers.com/en" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-primary order-2 sm:order-1">
-                        powered by Majesty
+                    <Link href="https://www.majesty-developers.com/" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-primary order-2 sm:order-1">
+                        powered by Majesty Developers
                     </Link>
                     <div className="flex items-center gap-4 order-1 sm:order-2">
                         <ShareDialog c={s} />
