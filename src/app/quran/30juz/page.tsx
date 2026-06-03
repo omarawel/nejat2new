@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useRef } from 'react';
@@ -44,10 +43,6 @@ const content = {
         surah: "Surah",
         juz: "Juz"
     }
-}
-
-interface PageData {
-    ayahs: Ayah[];
 }
 
 const BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
@@ -135,6 +130,9 @@ const QuranPageDisplay = ({ pageNumber, pageData }: { pageNumber: number, pageDa
     );
 };
 
+interface PageData {
+    ayahs: Ayah[];
+}
 
 export default function ThirtyJuzQuranPage() {
     const { language } = useLanguage();
