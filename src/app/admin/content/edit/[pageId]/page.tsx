@@ -1,6 +1,6 @@
 
 import { redirect } from 'next/navigation';
 
-export default function EditPageIdRedirect({ params }: { params: { pageId: string } }) {
-    redirect(`/admin/content-editor?pageId=${params.pageId}`);
+export default function AdminContentEditRedirect({ params }: { params: { pageId: string } }) {
+  redirect(`/admin/content-editor?pageId=${params.pageId}`);
 }

@@ -230,7 +230,7 @@ export default function MarketingSuitePage() {
                                         <p className="text-yellow-500 font-mono text-sm tracking-widest uppercase">Imagen 4 is rendering...</p>
                                     </div>
                                 ) : imageUrl ? (
-                                    <Image src={imageUrl} alt="Marketing Visual" fill className="object-cover" />
+                                    <Image src={imageUrl} alt="Marketing Visual" fill sizes="(max-width: 1024px) 100vw, 66vw" className="object-cover" />
                                 ) : (
                                     <div className="absolute inset-0 flex items-center justify-center text-gray-600">
                                         <ImageIcon className="h-12 w-12 opacity-20" />

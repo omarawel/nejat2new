@@ -1,6 +1,13 @@
 
-import { redirect } from 'next/navigation';
+import { fetchPageContent } from "@/lib/content";
 
-export default function AdminContentSlugRedirect({ params }: { params: { slug: string } }) {
-    redirect(`/admin/content-editor?pageId=${params.slug}`);
+export default async function Page({ params }: { params: { slug: string } }) {
+  const content = await fetchPageContent(params.slug);
+
+  return (
+    <div>
+      <h1>{content.title}</h1>
+      <div dangerouslySetInnerHTML={{ __html: content.html }} />
+    </div>
+  );
 }

@@ -1,9 +1,9 @@
 
 "use client"
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, BookOpen, Layers, Hash } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { setLastRead } from '@/lib/progress';
@@ -16,7 +16,10 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from "@/components/ui/carousel"
-import { Surah, Ayah } from '@/app/quran/quran-page-client';
+import { Ayah } from '@/app/quran/quran-page-client';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 const TOTAL_PAGES = 604;
 
@@ -47,17 +50,56 @@ interface PageData {
     ayahs: Ayah[];
 }
 
+const BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+
+const AyahDisplay = ({ ayah }: { ayah: Ayah }) => {
+    let text = ayah.text;
+    const isFirstAyah = ayah.numberInSurah === 1;
+    const isNotFatiha = ayah.surah?.number !== 1;
+    const startsWithBismillah = text.startsWith(BISMILLAH);
+
+    let displayBismillah = false;
+    if (isFirstAyah && isNotFatiha && startsWithBismillah) {
+        text = text.replace(BISMILLAH, "").trim();
+        displayBismillah = true;
+    }
+
+    return (
+        <div className="w-full">
+            {displayBismillah && (
+                <div className="py-8 text-center text-3xl font-quranic text-primary border-b border-primary/10 mb-8 opacity-90">
+                    {BISMILLAH}
+                </div>
+            )}
+            <div className="relative group p-4 rounded-xl hover:bg-primary/5 transition-all duration-300">
+                <div className="flex flex-col gap-2">
+                    <p className="text-right text-3xl leading-[2] font-quranic tracking-wide">
+                        {text}
+                        <span className="inline-flex items-center justify-center w-10 h-10 ml-3 rounded-full border-2 border-primary/20 text-sm font-sans font-bold text-primary bg-background shadow-sm">
+                            {ayah.numberInSurah}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    );
+};
+
 const QuranPageDisplay = ({ pageNumber, pageData }: { pageNumber: number, pageData: PageData | null }) => {
     if (!pageData) {
         return (
-            <div className="w-full aspect-[7/10] p-6 flex flex-col justify-between border rounded-lg bg-card">
-                <Skeleton className="h-8 w-1/3" />
-                <div className="space-y-4">
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-5/6" />
+            <div className="w-full aspect-[7/10] p-6 flex flex-col justify-between border rounded-2xl bg-card shadow-lg">
+                <div className="flex justify-between items-center mb-6">
+                    <Skeleton className="h-6 w-20" />
+                    <Skeleton className="h-8 w-40" />
                 </div>
-                <Skeleton className="h-6 w-1/4 self-center" />
+                <div className="space-y-6 flex-1 mt-12">
+                    <Skeleton className="h-6 w-full ml-auto" />
+                    <Skeleton className="h-6 w-5/6 ml-auto" />
+                    <Skeleton className="h-6 w-4/5 ml-auto" />
+                    <Skeleton className="h-6 w-full ml-auto" />
+                </div>
+                <Skeleton className="h-6 w-12 self-center mt-6" />
             </div>
         )
     }
@@ -67,25 +109,29 @@ const QuranPageDisplay = ({ pageNumber, pageData }: { pageNumber: number, pageDa
     const juzNumber = firstValidAyah?.juz || 0;
 
     return (
-        <div className="w-full aspect-[7/10] p-6 flex flex-col border rounded-lg bg-background font-quranic">
-            <header className="flex justify-between items-center text-sm text-muted-foreground mb-4">
-                <span>{content.de.juz} {juzNumber}</span>
-                <span>{content.de.surah} {surahName}</span>
+        <Card className="w-full min-h-[70vh] border-none shadow-2xl bg-paper-texture dark:bg-none relative overflow-hidden">
+            <div className="absolute inset-0 opacity-20 pointer-events-none bg-gradient-to-b from-primary/5 via-transparent to-primary/5"></div>
+            
+            <header className="relative z-10 flex justify-between items-center p-4 border-b bg-background/50 backdrop-blur-sm">
+                <Badge variant="secondary" className="flex items-center gap-1 px-3 py-1">
+                    <Layers className="h-3 w-3" /> Juz {juzNumber}
+                </Badge>
+                <h2 className="text-xl font-bold font-quranic text-primary">{surahName}</h2>
+                <Badge variant="outline" className="flex items-center gap-1 px-3 py-1 border-primary/20 text-primary">
+                    <Hash className="h-3 w-3" /> Page {pageNumber}
+                </Badge>
             </header>
-            <main className="flex-1 text-right text-2xl leading-loose tracking-wide">
+
+            <CardContent className="relative z-10 p-6 sm:p-10 flex flex-col gap-6">
                 {pageData.ayahs.map((ayah) => (
-                    <span key={ayah.number}>
-                        {ayah.text}
-                        <span className="text-primary text-lg mx-1">
-                            ({ayah.numberInSurah})
-                        </span>
-                    </span>
+                    <AyahDisplay key={ayah.number} ayah={ayah} />
                 ))}
-            </main>
-            <footer className="text-center text-sm text-muted-foreground mt-4">
+            </CardContent>
+
+            <footer className="relative z-10 p-4 text-center text-sm font-mono text-muted-foreground border-t bg-background/50 mt-auto">
                 {pageNumber}
             </footer>
-        </div>
+        </Card>
     );
 };
 
@@ -112,7 +158,6 @@ export default function ThirtyJuzQuranPage() {
                         if (!pages[ayah.page]) {
                             pages[ayah.page] = { ayahs: [] };
                         }
-                         // Add surah info to each ayah for context
                         ayah.surah = { name: surah.name, englishName: surah.englishName, number: surah.number };
                         pages[ayah.page].ayahs.push(ayah);
                     }
@@ -161,28 +206,41 @@ export default function ThirtyJuzQuranPage() {
     }, [api, searchParams, allPagesData]);
     
     return (
-        <div className="container mx-auto px-4 py-8">
-             <Button variant="ghost" onClick={() => router.push('/quran')} className="mb-4">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToQuran}
-            </Button>
+        <div className="container mx-auto px-4 py-8 max-w-5xl">
+            <div className="flex justify-between items-center mb-8">
+                <Button variant="ghost" onClick={() => router.push('/quran')} className="hover:bg-primary/10 hover:text-primary transition-colors">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    {c.backToQuran}
+                </Button>
+                <div className="flex items-center gap-2">
+                    <BookOpen className="text-primary h-6 w-6" />
+                    <h1 className="text-2xl font-bold tracking-tight">{c.title}</h1>
+                </div>
+            </div>
 
-            <div className="flex flex-col items-center gap-4">
-                <Carousel setApi={setApi} className="w-full max-w-xl">
-                    <CarouselContent>
+            <div className="flex flex-col items-center gap-8">
+                <Carousel setApi={setApi} className="w-full max-w-3xl">
+                    <CarouselContent className="-ml-0">
                         {Array.from({ length: TOTAL_PAGES }).map((_, index) => {
                              const pageNumber = index + 1;
                             return (
-                                <CarouselItem key={index}>
+                                <CarouselItem key={index} className="pl-0">
                                     <QuranPageDisplay pageNumber={pageNumber} pageData={allPagesData[pageNumber]} />
                                 </CarouselItem>
                             )
                         })}
                     </CarouselContent>
-                    <CarouselPrevious className="left-[-0.5rem] sm:left-[-2.5rem]" />
-                    <CarouselNext className="right-[-0.5rem] sm:right-[-2.5rem]" />
+                    <div className="hidden md:block">
+                        <CarouselPrevious className="left-[-4rem] h-12 w-12 border-primary/20 text-primary hover:bg-primary hover:text-white" />
+                        <CarouselNext className="right-[-4rem] h-12 w-12 border-primary/20 text-primary hover:bg-primary hover:text-white" />
+                    </div>
                 </Carousel>
-                <div className="text-center font-semibold">{c.page} {currentPage} / {TOTAL_PAGES}</div>
+                
+                <Card className="p-4 bg-muted/30 border-none shadow-sm rounded-full px-8">
+                    <span className="text-lg font-bold text-primary">{c.page} {currentPage}</span>
+                    <span className="text-muted-foreground mx-2">/</span>
+                    <span className="text-muted-foreground">{TOTAL_PAGES}</span>
+                </Card>
             </div>
         </div>
     );

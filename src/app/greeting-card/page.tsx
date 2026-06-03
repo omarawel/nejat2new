@@ -108,7 +108,7 @@ const OccasionHeadings: Record<OccasionKey, string> = {
     eid: 'Eid Mubarak',
     ramadan: 'Ramadan Mubarak',
     nikah: 'Nikah Mubarak',
-    jumuah: 'Jumu\'ah Mubarak',
+    jumuah: "Jumu'ah Mubarak",
 }
 
 const jumuahDua = {

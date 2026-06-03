@@ -10,7 +10,7 @@ const nextConfig = {
       { protocol: "https", hostname: "picsum.photos" },
     ],
   },
-  serverExternalPackages: [
+  serverComponentsExternalPackages: [
     "genkit",
     "@genkit-ai/ai",
     "@genkit-ai/core",
