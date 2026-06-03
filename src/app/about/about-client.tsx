@@ -1,8 +1,9 @@
+
 "use client";
 
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Users, Target, Heart, ShieldCheck, Sparkles, MessageSquare, Globe } from "lucide-react";
+import { ArrowLeft, Users, Target, Heart, ShieldCheck, Sparkles, Globe } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from "@/components/ui/card";

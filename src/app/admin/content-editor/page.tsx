@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useEffect, useState, Suspense } from 'react';
@@ -5,7 +6,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowLeft, Save, Plus, Trash2, Film, Image as ImageIcon } from 'lucide-react';
+import { Loader2, ArrowLeft, Save, Plus, Trash2, Image as ImageIcon } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
@@ -117,7 +118,6 @@ function EditorContent() {
                 </Button>
             </header>
 
-            {/* Global Page Settings (e.g. for Homepage Hero) */}
             {pageId === 'homepage' && (
                 <Card className="mb-8 border-primary/50">
                     <CardHeader>
