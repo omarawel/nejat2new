@@ -23,7 +23,7 @@ function EditorContent() {
     const { language } = useLanguage();
     const router = useRouter();
     const searchParams = useSearchParams();
-    const pageId = searchParams.get('pageId');
+    const slug = searchParams.get('slug');
     const { toast } = useToast();
 
     const [user, loadingAuth] = useAuthState(auth);
@@ -47,8 +47,8 @@ function EditorContent() {
         const checkAdmin = async () => {
             const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
-            if (isAdm && pageId && pageId !== 'new') {
-                const unsub = subscribeToPageContent(pageId, (data) => {
+            if (isAdm && slug && slug !== 'new') {
+                const unsub = subscribeToPageContent(slug, (data) => {
                     if (data) setPageData(prev => ({ ...prev, ...data }));
                     setLoadingData(false);
                 });
@@ -58,16 +58,16 @@ function EditorContent() {
             }
         };
         checkAdmin();
-    }, [user, loadingAuth, pageId, router]);
+    }, [user, loadingAuth, slug, router]);
 
     const handleSave = async () => {
-        if (!pageId) return;
+        if (!slug) return;
         setIsSaving(true);
         try {
-            const finalId = pageId === 'new' ? pageData.de.title.toLowerCase().replace(/\s+/g, '-') : pageId;
+            const finalId = slug === 'new' ? pageData.de.title.toLowerCase().replace(/\s+/g, '-') : slug;
             await updatePageContent(finalId, pageData);
             toast({ title: "Gespeichert", description: "Inhalt wurde erfolgreich aktualisiert." });
-            if (pageId === 'new') router.push(`/admin/content-editor?pageId=${finalId}`);
+            if (slug === 'new') router.push(`/admin/content-editor?slug=${finalId}`);
         } catch (error) {
             console.error(error);
             toast({ variant: 'destructive', title: "Fehler", description: "Speichern fehlgeschlagen." });
@@ -110,7 +110,7 @@ function EditorContent() {
                     <Button asChild variant="ghost" className="mb-2">
                         <Link href="/admin/content"><ArrowLeft className="mr-2 h-4 w-4" /> Zurück</Link>
                     </Button>
-                    <h1 className="text-3xl font-bold">Editor: {pageId}</h1>
+                    <h1 className="text-3xl font-bold">Editor: {slug}</h1>
                 </div>
                 <Button onClick={handleSave} disabled={isSaving}>
                     {isSaving ? <Loader2 className="animate-spin mr-2" /> : <Save className="mr-2 h-4 w-4" />}
@@ -118,7 +118,7 @@ function EditorContent() {
                 </Button>
             </header>
 
-            {pageId === 'homepage' && (
+            {slug === 'homepage' && (
                 <Card className="mb-8 border-primary/50">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><ImageIcon className="text-primary"/> Globales Hero-Medium (Startseite)</CardTitle>

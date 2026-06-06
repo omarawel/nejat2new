@@ -110,7 +110,7 @@ export default function AdminContentListPage() {
                     <p className="text-muted-foreground mt-2 text-lg max-w-2xl">{c.description}</p>
                 </div>
                 <Button asChild>
-                    <Link href="/admin/content-editor?pageId=new">
+                    <Link href="/admin/content-editor?slug=new">
                         <Plus className="mr-2 h-4 w-4" />
                         {c.createNew}
                     </Link>
@@ -126,7 +126,7 @@ export default function AdminContentListPage() {
                     </CardHeader>
                     <CardContent>
                         <Button asChild className="w-full">
-                            <Link href="/admin/content-editor?pageId=homepage">
+                            <Link href="/admin/content-editor?slug=homepage">
                                 <Edit className="mr-2 h-4 w-4" />
                                 {c.edit}
                             </Link>
@@ -152,7 +152,7 @@ export default function AdminContentListPage() {
                                 {c.lastUpdated}: {page.data.updatedAt?.toDate().toLocaleString() || '-'}
                             </p>
                             <Button asChild variant="secondary" className="w-full">
-                                <Link href={`/admin/content-editor?pageId=${page.id}`}>
+                                <Link href={`/admin/content-editor?slug=${page.id}`}>
                                     <Edit className="mr-2 h-4 w-4" />
                                     {c.edit}
                                 </Link>

@@ -12,6 +12,7 @@ const nextConfig = {
       { protocol: "https", hostname: "picsum.photos" },
       { protocol: "https", hostname: "raw.githubusercontent.com" },
       { protocol: "https", hostname: "everyayah.com" },
+      { protocol: "https", hostname: "*.firebasestorage.app" },
     ],
   },
   experimental: {

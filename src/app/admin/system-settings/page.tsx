@@ -6,36 +6,37 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowLeft, Settings } from 'lucide-react';
+import { Loader2, ArrowLeft, Settings, Globe } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ApiKeysForm } from '@/components/admin/api-keys-form';
+import { FaviconUpload } from '@/components/admin/favicon-upload';
 
 const content = {
     de: {
         title: "Systemeinstellungen",
-        description: "Verwalte hier zentrale Konfigurationen wie API-Schlüssel und andere Dienste.",
+        description: "Verwalte hier zentrale Konfigurationen wie API-Schlüssel und Website-Icons.",
         backToDashboard: "Zurück zum Admin Dashboard",
         accessDenied: "Zugriff verweigert",
         noAccess: "Du hast keine Berechtigung, auf diese Seite zuzugreifen.",
         goHome: "Zur Startseite",
         loading: "Lade Einstellungen...",
         apiKeys: "API Schlüssel",
-        otherSettings: "Andere Einstellungen",
+        siteSettings: "Website-Einstellungen",
     },
     en: {
         title: "System Settings",
-        description: "Manage central configurations like API keys and other services here.",
+        description: "Manage central configurations like API keys and website icons here.",
         backToDashboard: "Back to Admin Dashboard",
         accessDenied: "Access Denied",
         noAccess: "You do not have permission to access this page.",
         goHome: "Go to Homepage",
         loading: "Loading settings...",
         apiKeys: "API Keys",
-        otherSettings: "Other Settings",
+        siteSettings: "Site Settings",
     }
 };
 
@@ -111,10 +112,16 @@ export default function SystemSettingsPage() {
              <Tabs defaultValue="api_keys" className="w-full">
                 <TabsList>
                     <TabsTrigger value="api_keys">{c.apiKeys}</TabsTrigger>
-                    {/* Add more tabs for other settings here */}
+                    <TabsTrigger value="site_settings" className="flex items-center gap-2">
+                        <Globe className="h-4 w-4" />
+                        {c.siteSettings}
+                    </TabsTrigger>
                 </TabsList>
                 <TabsContent value="api_keys" className="mt-6">
                    <ApiKeysForm />
+                </TabsContent>
+                <TabsContent value="site_settings" className="mt-6">
+                    <FaviconUpload />
                 </TabsContent>
             </Tabs>
         </div>
