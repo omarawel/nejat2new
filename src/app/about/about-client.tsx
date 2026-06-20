@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useLanguage } from "@/components/language-provider";
@@ -18,13 +17,13 @@ export default function AboutClientPage() {
             subtitle: "Technologie im Dienste des Glaubens",
             back: "Zurück",
             welcome: "Unsere Geschichte",
-            welcomeText: "Herzlich willkommen bei Nejat, einer Plattform, die darauf abzielt, Gläubigen weltweit auf ihrer spirituellen Reise zu begleiten. Unser Name „Nejat“, was auf Arabisch „Erlösung“ bedeutet, spiegelt unsere Mission wider: Menschen durch Wissen, Gemeinschaft und innovative Technologie näher an ihren Glauben heranzuführen.",
+            welcomeText: "Herzlich willkommen bei Nejat, einer Plattform, die darauf abzielt, Gläubigen weltweit auf ihrer spirituellen Reise zu begleiten. Unser Name „Nejat“, was auf Arabisch „Erlösung“ bedeutet, spiegelt unsere Mission wider: Menschen durch Wissen, Gemeinschaft und innovative Technologie näher an ihren Glauben heranzuführen. Wir verstehen uns nicht nur als App-Anbieter, sondern als Partner für ein bewusstes spirituelles Leben im 21. Jahrhundert.",
             vision: "Unsere Vision",
-            visionText: "Wir möchten Nejat zu einer führenden Plattform für islamische Technologien machen, die Innovation und Glauben vereint. In einer Zeit, in der digitale Werkzeuge unseren Alltag bestimmen, möchten wir sicherstellen, dass auch unsere spirituellen Bedürfnisse einen modernen, würdigen Platz finden.",
+            visionText: "Wir möchten Nejat zu einer führenden Plattform für islamische Technologien machen, die Innovation und Glauben vereint. In einer Zeit, in der digitale Werkzeuge unseren Alltag bestimmen, möchten wir sicherstellen, dass auch unsere spirituellen Bedürfnisse einen modernen, würdigen Platz finden. Unser Ziel ist es, Barrieren abzubauen und authentisches islamisches Wissen für jeden zugänglich zu machen.",
             mission: "Was uns antreibt",
-            missionText: "Bei Nejat streben wir danach, spirituelle Bildung zugänglich zu machen und eine globale muslimische Gemeinschaft zu stärken. Wir setzen auf authentische Quellen und nutzen gleichzeitig die Möglichkeiten der künstlichen Intelligenz, um individuelle Lernerlebnisse zu schaffen.",
+            missionText: "Bei Nejat streben wir danach, spirituelle Bildung zugänglich zu machen und eine globale muslimische Gemeinschaft zu stärken. Wir setzen auf authentische Quellen und nutzen gleichzeitig die Möglichkeiten der künstlichen Intelligenz, um individuelle Lernerlebnisse zu schaffen. Wir glauben, dass Technologie, wenn sie richtig eingesetzt wird, ein Segen für die Ummah sein kann.",
             team: "Das Team hinter Nejat",
-            teamText: "Nejat Pro ist das Ergebnis leidenschaftlicher Arbeit eines kleinen, engagierten Teams, das Technologie und Glaube gleichermaßen liebt.",
+            teamText: "Nejat Pro ist das Ergebnis leidenschaftlicher Arbeit eines kleinen, engagierten Teams, das Technologie und Glaube gleichermaßen liebt. Wir arbeiten kontinuierlich daran, neue Funktionen zu entwickeln, die dein Leben bereichern.",
             teamMembers: [
                 { name: "Omar Awel", role: "Gründer und Software-Architekt", desc: "Visionär hinter der Plattform und Hauptentwickler der KI-Schnittstellen." },
                 { name: "Rebie Girangi", role: "Strategischer Berater", desc: "Unterstützt bei der Ausrichtung und dem Community-Aufbau." },
@@ -42,13 +41,13 @@ export default function AboutClientPage() {
             subtitle: "Technology serving Faith",
             back: "Back",
             welcome: "Our Story",
-            welcomeText: "Welcome to Nejat, a platform aimed at accompanying believers worldwide on their spiritual journey. Our name 'Nejat', which means 'Salvation' in Arabic, reflects our mission: to bring people closer to their faith through knowledge, community, and innovative technology.",
+            welcomeText: "Welcome to Nejat, a platform aimed at accompanying believers worldwide on their spiritual journey. Our name 'Nejat', which means 'Salvation' in Arabic, reflects our mission: to bring people closer to their faith through knowledge, community, and innovative technology. We see ourselves not just as an app provider, but as a partner for a conscious spiritual life in the 21st century.",
             vision: "Our Vision",
-            visionText: "We want to make Nejat a leading platform for Islamic technologies that combines innovation and faith. In an era where digital tools dominate our daily lives, we want to ensure that our spiritual needs find a modern, worthy space.",
+            visionText: "We want to make Nejat a leading platform for Islamic technologies that combines innovation and faith. In an era where digital tools dominate our daily lives, we want to ensure that our spiritual needs find a modern, worthy space. Our goal is to break down barriers and make authentic Islamic knowledge accessible to everyone.",
             mission: "What Drives Us",
-            missionText: "At Nejat, we strive to make spiritual education accessible and to strengthen a global Muslim community. We rely on authentic sources while utilizing the possibilities of artificial intelligence to create individual learning experiences.",
+            missionText: "At Nejat, we strive to make spiritual education accessible and to strengthen a global Muslim community. We rely on authentic sources while utilizing the possibilities of artificial intelligence to create individual learning experiences. We believe that technology, when used correctly, can be a blessing for the Ummah.",
             team: "The Team Behind Nejat",
-            teamText: "The team at Nejat Pro consists of dedicated professionals working towards a better future.",
+            teamText: "The team at Nejat Pro consists of dedicated professionals working towards a better future. We are constantly working on developing new features that enrich your life.",
             teamMembers: [
                 { name: "Omar Awel", role: "Founder and Software Architect", desc: "Visionary behind the platform and lead developer of AI interfaces." },
                 { name: "Rebie Girangi", role: "Strategic Advisor", desc: "Supports alignment and community building." },

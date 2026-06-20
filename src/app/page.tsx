@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Button } from "@/components/ui/button";
@@ -36,42 +35,42 @@ const FeatureCard = ({ icon, name, toolKey }: { icon: string, name: string, tool
 const content = {
   de: {
     title: "Dein digitaler Begleiter für den islamischen Alltag",
-    description: "Erfahre spirituelle Tiefe mit Nejat Pro. Wir bieten dir eine umfassende Plattform für Koran-Studium, authentische Hadithe und innovative KI-Werkzeuge, die dich in deinem Glauben unterstützen.",
+    description: "Erfahre spirituelle Tiefe mit Nejat Pro. Wir bieten dir eine umfassende Plattform für Koran-Studium, authentische Hadithe und innovative KI-Werkzeuge, die dich in deinem Glauben unterstützen. Entdecke neue Wege, wie Technologie deine tägliche Praxis bereichern kann.",
     button: "Kostenlos Registrieren",
     dashboardButton: "Zum Dashboard",
     sectionTitle: "Werkzeuge für deinen Iman",
-    sectionDescription: "Entdecke nützliche Funktionen, die deinen Alltag als Muslim erleichtern.",
+    sectionDescription: "Entdecke nützliche Funktionen, die deinen Alltag als Muslim erleichtern. Von präzisen Gebetszeiten bis hin zu interaktiven Lernwerkzeugen.",
     hadithTitle: "Wissen aus der Sunnah",
     hadithButton: "Alle Hadithe ansehen",
     premiumTitle: "Nejat Pro: Mehr als nur eine App",
-    premiumDescription: "Schalte exklusive Funktionen frei, genieße eine werbefreie Erfahrung und unterstütze ein Projekt, das Technologie und Spiritualität verbindet.",
+    premiumDescription: "Schalte exklusive Funktionen frei, genieße eine werbefreie Erfahrung und unterstütze ein Projekt, das Technologie und Spiritualität verbindet. Werde Teil unserer wachsenden Gemeinschaft.",
     premiumButton: "Mitglied werden",
     visionTitle: "Unsere Mission",
-    visionText: "Nejat Pro wurde entwickelt, um die Schönheit des Islam durch modernste Technologie zugänglich zu machen. Wir glauben daran, dass Wissen der Schlüssel zur Erlösung (Nejat) ist. Deshalb kombinieren wir traditionelle Quellen mit künstlicher Intelligenz, um Antworten auf die Fragen unserer Zeit zu geben.",
+    visionText: "Nejat Pro wurde entwickelt, um die Schönheit des Islam durch modernste Technologie zugänglich zu machen. Wir glauben daran, dass Wissen der Schlüssel zur Erlösung (Nejat) ist. Deshalb kombinieren wir traditionelle Quellen mit künstlicher Intelligenz, um Antworten auf die Fragen unserer Zeit zu geben. Unsere Plattform soll als Brücke dienen – zwischen zeitlosen Weisheiten und den Anforderungen der modernen Welt.",
     values: [
-        { icon: BookOpen, title: "Authentizität", desc: "Wir basieren unsere Inhalte auf den vertrauenswürdigsten Quellen von Koran und Sunnah." },
-        { icon: Globe, title: "Globalität", desc: "Ein Begleiter für die gesamte Ummah, egal wo du dich auf der Welt befindest." },
-        { icon: ShieldCheck, title: "Innovation", desc: "KI-gestützte Tools wie der Dua-Generator oder der Halal-Checker setzen neue Maßstäbe." }
+        { icon: BookOpen, title: "Authentizität", desc: "Wir basieren unsere Inhalte auf den vertrauenswürdigsten Quellen von Koran und Sunnah, verifiziert von Experten." },
+        { icon: Globe, title: "Globalität", desc: "Ein Begleiter für die gesamte Ummah, egal wo du dich auf der Welt befindest, mit Unterstützung für mehrere Sprachen." },
+        { icon: ShieldCheck, title: "Innovation", desc: "KI-gestützte Tools wie der Dua-Generator oder der Halal-Checker setzen neue Maßstäbe für islamische Anwendungen." }
     ]
   },
   en: {
     title: "Your Digital Companion for Islamic Life",
-    description: "Experience spirituell depth with Nejat Pro. We provide a comprehensive platform for Quran studies, authentic Hadith, and innovative AI tools to support your faith.",
+    description: "Experience spiritual depth with Nejat Pro. We provide a comprehensive platform for Quran studies, authentic Hadith, and innovative AI tools to support your faith. Discover new ways technology can enhance your daily practice.",
     button: "Sign Up Free",
     dashboardButton: "Go to Dashboard",
     sectionTitle: "Tools for Your Iman",
-    sectionDescription: "Discover useful features that make your daily life as a Muslim easier.",
+    sectionDescription: "Discover useful features that make your daily life as a Muslim easier. From precise prayer times to interactive learning tools.",
     hadithTitle: "Knowledge from the Sunnah",
     hadithButton: "View all Hadiths",
     premiumTitle: "Nejat Pro: More Than Just an App",
-    premiumDescription: "Unlock exclusive features, enjoy an ad-free experience, and support a project that bridges technology and spirituality.",
+    premiumDescription: "Unlock exclusive features, enjoy an ad-free experience, and support a project that bridges technology and spirituality. Join our growing community.",
     premiumButton: "Become a Member",
     visionTitle: "Our Mission",
-    visionText: "Nejat Pro was developed to make the beauty of Islam accessible through state-of-the-art technology. We believe that knowledge is the key to salvation (Nejat). That's why we combine traditional sources with artificial intelligence to provide answers to the questions of our time.",
+    visionText: "Nejat Pro was developed to make the beauty of Islam accessible through state-of-the-art technology. We believe that knowledge is the key to salvation (Nejat). That's why we combine traditional sources with artificial intelligence to provide answers to the questions of our time. Our platform serves as a bridge between timeless wisdom and the demands of the modern world.",
     values: [
-        { icon: BookOpen, title: "Authenticity", desc: "We base our content on the most trusted sources of Quran and Sunnah." },
-        { icon: Globe, title: "Global Reach", desc: "A companion for the entire Ummah, no matter where you are in the world." },
-        { icon: ShieldCheck, title: "Innovation", desc: "AI-powered tools like the Dua generator or Halal checker set new standards." }
+        { icon: BookOpen, title: "Authenticity", desc: "We base our content on the most trusted sources of Quran and Sunnah, verified by experts." },
+        { icon: Globe, title: "Global Reach", desc: "A companion for the entire Ummah, no matter where you are in the world, with support for multiple languages." },
+        { icon: ShieldCheck, title: "Innovation", desc: "AI-powered tools like the Dua generator or Halal checker set new standards for Islamic apps." }
     ]
   },
 }

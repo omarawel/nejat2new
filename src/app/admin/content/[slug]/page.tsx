@@ -1,6 +1,5 @@
-
 import { redirect } from 'next/navigation';
 
 export default function AdminContentRedirect({ params }: { params: { slug: string } }) {
-  redirect(`/admin/content-editor?pageId=${params.slug}`);
+  redirect(`/admin/content-editor?slug=${params.slug}`);
 }
