@@ -1,3 +1,4 @@
+
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
@@ -21,7 +22,7 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
 
 // FIX: Force long polling to resolve Firestore INTERNAL ASSERTION FAILED (ID: ca9)
-// This is necessary for stable connections in some cloud environments.
+// This is critical for stable connections in some cloud environments.
 const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,
 });

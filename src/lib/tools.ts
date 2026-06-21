@@ -1,3 +1,4 @@
+
 export const allTools = [
     { key: "prophets", icon: "👳", de: "25 Propheten", en: "25 Prophets", href: "/prophets" },
     { key: "arabic_basics", icon: "✍️", de: "Arabische Grundlagen", en: "Arabic Basics", href: "/arabic-basics" },
@@ -43,7 +44,7 @@ export const allTools = [
     { key: "khutbah_of_week", icon: "🎤", de: "Khutbah der Woche", en: "Khutbah of the Week", href: "/khutbah-of-the-week" },
     { key: "reverts_corner", icon: "🤝", de: "Konvertiten-Ecke", en: "Revert's Corner", href: "/reverts-corner" },
     { key: "verse_of_the_day", icon: "📝", de: "Koranvers des Tages", en: "Verse of the Day", href: "/verse-of-the-day" },
-    { key: "quranic_emotion", icon: "💖", de: "Quranische Emotion", en: "Quranic Emotion", href: "/quranic-emotion", type: 'pro' },
+    { key: "quranic_emotion", icon: "💖", de: "Quranische Emotion", en: "Quran Emotion", href: "/quranic-emotion", type: 'pro' },
     { key: "janazah", icon: "⚰️", de: "Janazah", en: "Funeral", href: "/janazah" },
     { key: "jummah", icon: "🕌", de: "Freitagsgebet", en: "Friday Prayer", href: "/jummah" },
     { key: "prophet_post_of_the_day", icon: "𓆩ﷺ𓆪", de: "Post über den Propheten", en: "Post about the Prophet", href: "/prophet-post-of-the-day" },

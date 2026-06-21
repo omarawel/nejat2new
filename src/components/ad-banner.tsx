@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useEffect, useState } from 'react';
@@ -11,7 +12,6 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db } from '@/lib/firebase';
 import { getUserSubscription } from '@/lib/user-usage';
 import { isAdmin } from '@/lib/admin';
-import { usePathname } from 'next/navigation';
 import { transformDropboxUrl } from '@/lib/utils';
 import { doc, onSnapshot } from 'firebase/firestore';
 
@@ -23,31 +23,33 @@ interface AdBannerProps {
 export function AdBanner({ slotId, className }: AdBannerProps) {
   const [user, loadingAuth] = useAuthState(auth);
   const [ad, setAd] = useState<Ad | null>(null);
-  const [shouldShowAd, setShouldShowAd] = useState<boolean | null>(null);
-  const [isLoadingAd, setIsLoadingAd] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [globalAdsEnabled, setGlobalAdsEnabled] = useState<boolean | null>(null);
-  const pathname = usePathname();
 
   useEffect(() => {
     // 1. Listen to global site settings for ads toggle
     const unsubSettings = onSnapshot(doc(db, 'config', 'siteSettings'), (snap) => {
         if (snap.exists()) {
-            const isEnabled = snap.data().adsEnabled !== false;
-            setGlobalAdsEnabled(isEnabled);
-            // If globally disabled, stop everything else immediately
-            if (!isEnabled) {
-                setShouldShowAd(false);
-                setIsLoadingAd(false);
-            }
+            setGlobalAdsEnabled(snap.data().adsEnabled !== false);
         } else {
             setGlobalAdsEnabled(true);
         }
     });
 
-    const checkAndFetchAd = async () => {
-      if (loadingAuth) return;
+    return () => unsubSettings();
+  }, []);
 
-      // 2. Determine if the user should be ad-free
+  useEffect(() => {
+    const checkAndFetchAd = async () => {
+      // Wait for settings and auth to be initialized
+      if (globalAdsEnabled === null || loadingAuth) return;
+
+      // If ads are globally disabled, stop immediately
+      if (globalAdsEnabled === false) {
+          setIsLoading(false);
+          return;
+      }
+
       let userIsAdFree = false;
       if (user) {
         try {
@@ -64,52 +66,45 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
       }
 
       if (userIsAdFree) {
-        setShouldShowAd(false);
-        setIsLoadingAd(false);
+        setIsLoading(false);
         return;
       }
 
-      // Final check only if globally enabled
-      if (globalAdsEnabled !== false) {
-          setShouldShowAd(true);
-          try {
-            const fetchedAd = await getAdBySlot(slotId);
-            setAd(fetchedAd);
-          } catch (error) {
-            console.error(`Error fetching ad for slot ${slotId}:`, error);
-            setAd(null);
-          } finally {
-            setIsLoadingAd(false);
-          }
+      try {
+        const fetchedAd = await getAdBySlot(slotId);
+        setAd(fetchedAd);
+      } catch (error) {
+        console.error(`Error fetching ad for slot ${slotId}:`, error);
+      } finally {
+        setIsLoading(false);
       }
     };
     
     checkAndFetchAd();
-    return () => unsubSettings();
+  }, [slotId, user, loadingAuth, globalAdsEnabled]);
 
-  }, [slotId, user, loadingAuth, pathname, globalAdsEnabled]);
+  // 1. If we know ads are disabled, show absolutely nothing
+  if (globalAdsEnabled === false) return null;
 
-  // CRITICAL: Immediately return null if disabled or user is ad-free
-  if (globalAdsEnabled === false || shouldShowAd === false) {
+  // 2. While loading settings or ad data, only show skeleton IF ads are actually enabled
+  if (globalAdsEnabled === null || isLoading) {
+      if (globalAdsEnabled === true) {
+          return <div className={className}><Skeleton className="w-full h-28" /></div>;
+      }
       return null;
   }
 
-  if (globalAdsEnabled === null || isLoadingAd) {
-     return <Skeleton className="w-full h-28" />;
-  }
-
-  if (!ad) {
-    return null;
-  }
+  // 3. Final safety check
+  if (!ad) return null;
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;
   const transformedUrl = transformDropboxUrl(mediaUrl || undefined);
 
   return (
     <div className={className}>
-        <Card className="bg-muted/50 overflow-hidden">
+        <Card className="bg-muted/50 overflow-hidden border-dashed border-primary/20">
              <CardContent className="p-4 flex items-center gap-4">
-                <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-muted rounded-md">
+                <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-muted rounded-md overflow-hidden">
                    {ad.type === 'video' && transformedUrl ? (
                         <video 
                             key={transformedUrl}
@@ -118,14 +113,15 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
                             loop
                             muted
                             playsInline
-                            className="w-full h-full object-cover rounded-md"
+                            className="w-full h-full object-cover"
                         />
                    ) : ad.type === 'image' && transformedUrl ? (
                         <Image 
                             src={transformedUrl}
                             alt={ad.title}
                             fill
-                            className="object-contain rounded-md"
+                            className="object-contain"
+                            unoptimized
                         />
                    ) : null}
                 </div>
