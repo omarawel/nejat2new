@@ -43,8 +43,9 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
       // Wait for settings and auth to be initialized
       if (globalAdsEnabled === null || loadingAuth) return;
 
-      // If ads are globally disabled, stop immediately
+      // If ads are globally disabled, stop immediately and hide component
       if (globalAdsEnabled === false) {
+          setAd(null);
           setIsLoading(false);
           return;
       }
@@ -65,6 +66,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
       }
 
       if (userIsAdFree) {
+        setAd(null);
         setIsLoading(false);
         return;
       }
@@ -82,12 +84,9 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
     checkAndFetchAd();
   }, [slotId, user, loadingAuth, globalAdsEnabled]);
 
-  // 1. If we know ads are disabled OR we are still determining the setting, show nothing.
-  // This prevents blank cards or skeleton flicker when disabled.
-  if (globalAdsEnabled === false || globalAdsEnabled === null) return null;
-
-  // 2. If ads are enabled but data is still loading, show nothing (or a skeleton if desired)
-  if (isLoading || !ad) return null;
+  // IMPORTANT: Return null immediately if ads are disabled or still loading the setting
+  // This prevents blank cards or skeletons from being visible when ads are off.
+  if (globalAdsEnabled === false || globalAdsEnabled === null || isLoading || !ad) return null;
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;
   const transformedUrl = transformDropboxUrl(mediaUrl || undefined);
