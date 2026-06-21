@@ -5,11 +5,12 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
-import { ChevronLeft, ChevronRight, ArrowLeft, Loader2, Maximize2, Minimize2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowLeft, Loader2, Maximize2, Minimize2, AlertCircle } from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
 import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const TOTAL_PAGES = 604;
 
@@ -18,6 +19,7 @@ export default function Quran30JuzPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [error, setError] = useState(false);
 
   const c = {
     de: {
@@ -30,6 +32,7 @@ export default function Quran30JuzPage() {
       goTo: "Gehe zu Seite",
       back: "Zurück zu den Funktionen",
       loading: "Lade Mushaf-Seite...",
+      error: "Bild konnte nicht geladen werden. Bitte versuche es erneut.",
     },
     en: {
       title: "Digital Mushaf (30 Juz)",
@@ -41,11 +44,13 @@ export default function Quran30JuzPage() {
       goTo: "Go to page",
       back: "Back to Features",
       loading: "Loading Mushaf page...",
+      error: "Failed to load page image. Please try again.",
     }
   }[language === 'de' ? 'de' : 'en'];
 
   useEffect(() => {
     setLoading(true);
+    setError(false);
   }, [currentPage]);
 
   const handlePageChange = (val: number[]) => {
@@ -69,8 +74,8 @@ export default function Quran30JuzPage() {
     }
   };
 
-  // Official Madinah Mushaf Images from reliable Quran Foundation repository
-  const imageUrl = `https://raw.githubusercontent.com/quran/quran-foundation-mushaf-images/master/madinah/v1/604/${currentPage}.png`;
+  // Using raw.githubusercontent as a very stable source for Quran images
+  const imageUrl = `https://raw.githubusercontent.com/quran/quran-images/master/madani/width_1280/${currentPage}.png`;
 
   return (
     <div className={cn(
@@ -142,18 +147,33 @@ export default function Quran30JuzPage() {
             </div>
           )}
 
+          {error && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background/80 z-30 p-4">
+              <Alert variant="destructive" className="max-w-xs">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Error</AlertTitle>
+                <AlertDescription>{c.error}</AlertDescription>
+              </Alert>
+              <Button onClick={() => setCurrentPage(currentPage)}>Reload</Button>
+            </div>
+          )}
+
           <div className="relative w-full h-full">
             <Image
               src={imageUrl}
               alt={`Quran Page ${currentPage}`}
               fill
+              unoptimized
               className={cn(
                 "object-contain transition-all duration-500",
                 loading ? "opacity-0 scale-95" : "opacity-100 scale-100"
               )}
               onLoadingComplete={() => setLoading(false)}
+              onError={() => {
+                  setLoading(false);
+                  setError(true);
+              }}
               priority
-              unoptimized
             />
           </div>
         </div>

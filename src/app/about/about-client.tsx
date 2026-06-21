@@ -18,7 +18,7 @@ export default function AboutClientPage() {
             subtitle: "Technologie im Dienste des Glaubens",
             back: "Zurück",
             welcome: "Unsere Geschichte",
-            welcomeText: "Herzlich willkommen bei Nejat, einer Plattform, die darauf abzielt, Gläubigen weltweit auf ihrer spirituellen Reise zu begleiten. Unser Name „Nejat“, was auf Arabisch „Erlösung“ bedeutet, spiegelt unsere Mission wider: Menschen durch Wissen, Gemeinschaft und innovative Technologie näher an ihren Glauben heranzuführen. Wir verstehen uns nicht nur als App-Anbieter, sondern als Partner für ein bewusstes spirituelles Leben im 21. Jahrhundert.",
+            welcomeText: "Herzlich willkommen bei Nejat, einer Plattform, die darauf abzielt, Gläubigen weltweit auf ihrer spirituellen Reise zu begleiten. Unser Name „Nejat“, was auf Arabisch „Erlösung“ bedeutet, spiegelt unsere mission wider: Menschen durch Wissen, Gemeinschaft und innovative Technologie näher an ihren Glauben heranzuführen. Wir verstehen uns nicht nur als App-Anbieter, sondern als Partner für ein bewusstes spirituelles Leben im 21. Jahrhundert.",
             vision: "Unsere Vision",
             visionText: "Wir möchten Nejat zu einer führenden Plattform für islamische Technologien machen, die Innovation und Glauben vereint. In einer Zeit, in der digitale Werkzeuge unseren Alltag bestimmen, möchten wir sicherstellen, dass auch unsere spirituellen Bedürfnisse einen modernen, würdigen Platz finden. Unser Ziel ist es, Barrieren abzubauen und authentisches islamisches Wissen für jeden zugänglich zu machen.",
             mission: "Was uns antreibt",

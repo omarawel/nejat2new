@@ -23,8 +23,8 @@ const firebaseConfig = {
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
 
-// Use initializeFirestore with long polling enabled to prevent internal assertion errors 
-// in workstation/proxy environments (Assertion ID: ca9)
+// Use initializeFirestore with force long polling to prevent internal assertion errors (ID: ca9)
+// experimentalForceLongPolling and experimentalAutoDetectLongPolling cannot be used together.
 const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,
 });
