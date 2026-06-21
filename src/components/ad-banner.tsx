@@ -7,7 +7,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db } from '@/lib/firebase';
 import { getUserSubscription } from '@/lib/user-usage';
@@ -83,19 +82,12 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
     checkAndFetchAd();
   }, [slotId, user, loadingAuth, globalAdsEnabled]);
 
-  // 1. If we know ads are disabled, show absolutely nothing
-  if (globalAdsEnabled === false) return null;
+  // 1. If we know ads are disabled OR we are still determining the setting, show nothing.
+  // This prevents blank cards or skeleton flicker when disabled.
+  if (globalAdsEnabled === false || globalAdsEnabled === null) return null;
 
-  // 2. While loading settings or ad data, only show skeleton IF ads are actually enabled
-  if (globalAdsEnabled === null || isLoading) {
-      if (globalAdsEnabled === true) {
-          return <div className={className}><Skeleton className="w-full h-28" /></div>;
-      }
-      return null;
-  }
-
-  // 3. Final safety check
-  if (!ad) return null;
+  // 2. If ads are enabled but data is still loading, show nothing (or a skeleton if desired)
+  if (isLoading || !ad) return null;
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;
   const transformedUrl = transformDropboxUrl(mediaUrl || undefined);

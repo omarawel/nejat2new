@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, Upload, Image as ImageIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
 
 export function FaviconUpload() {
     const [file, setFile] = useState<File | null>(null);
@@ -58,9 +59,9 @@ export function FaviconUpload() {
             </CardHeader>
             <CardContent className="space-y-6">
                 <div className="flex items-center gap-6">
-                    <div className="h-16 w-16 border rounded-lg flex items-center justify-center bg-muted overflow-hidden">
+                    <div className="h-16 w-16 border rounded-lg flex items-center justify-center bg-muted overflow-hidden relative">
                         {currentUrl ? (
-                            <img src={currentUrl} alt="Favicon" className="h-full w-full object-contain" />
+                            <Image src={currentUrl} alt="Favicon" fill className="object-contain" unoptimized />
                         ) : (
                             <ImageIcon className="h-8 w-8 text-muted-foreground" />
                         )}

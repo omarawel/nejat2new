@@ -4,15 +4,15 @@
 import { useState, useEffect } from 'react';
 import { storage, db } from '@/lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
+import { doc, setDoc, onSnapshot } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, Upload, Image as ImageIcon, Megaphone, ShieldCheck } from 'lucide-react';
+import { Loader2, Upload, Image as ImageIcon, Megaphone } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
+import Image from 'next/image';
 
 export function GeneralSettingsForm() {
     const [file, setFile] = useState<File | null>(null);
@@ -93,9 +93,9 @@ export function GeneralSettingsForm() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="flex items-center gap-6">
-                        <div className="h-16 w-16 border rounded-lg flex items-center justify-center bg-muted overflow-hidden">
+                        <div className="h-16 w-16 border rounded-lg flex items-center justify-center bg-muted overflow-hidden relative">
                             {currentSettings?.faviconUrl ? (
-                                <img src={currentSettings.faviconUrl} alt="Favicon" className="h-full w-full object-contain" />
+                                <Image src={currentSettings.faviconUrl} alt="Favicon" fill className="object-contain" unoptimized />
                             ) : (
                                 <ImageIcon className="h-8 w-8 text-muted-foreground" />
                             )}
