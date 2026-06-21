@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useLanguage } from "@/components/language-provider";
@@ -43,7 +44,7 @@ export default function AboutClientPage() {
             welcome: "Our Story",
             welcomeText: "Welcome to Nejat, a platform aimed at accompanying believers worldwide on their spiritual journey. Our name 'Nejat', which means 'Salvation' in Arabic, reflects our mission: to bring people closer to their faith through knowledge, community, and innovative technology. We see ourselves not just as an app provider, but as a partner for a conscious spiritual life in the 21st century.",
             vision: "Our Vision",
-            visionText: "We want to make Nejat a leading platform for Islamic technologies that combines innovation and faith. In an era where digital tools dominate our daily lives, we want to ensure that our spiritual needs find a modern, worthy space. Our goal is to break down barriers and make authentic Islamic knowledge accessible to everyone.",
+            visionText: "We want to make Nejat a leading platform for Islamic technologies that combines innovation and faith. In an era where digital tools dominate our daily lives, we want to ensure that our spirituall needs find a modern, worthy space. Our goal is to break down barriers and make authentic Islamic knowledge accessible to everyone.",
             mission: "What Drives Us",
             missionText: "At Nejat, we strive to make spiritual education accessible and to strengthen a global Muslim community. We rely on authentic sources while utilizing the possibilities of artificial intelligence to create individual learning experiences. We believe that technology, when used correctly, can be a blessing for the Ummah.",
             team: "The Team Behind Nejat",

@@ -13,7 +13,7 @@ import { isAdmin } from '@/lib/admin';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ApiKeysForm } from '@/components/admin/api-keys-form';
-import { FaviconUpload } from '@/components/admin/favicon-upload';
+import { GeneralSettingsForm } from '@/components/admin/general-settings-form';
 
 const content = {
     de: {
@@ -121,7 +121,7 @@ export default function SystemSettingsPage() {
                    <ApiKeysForm />
                 </TabsContent>
                 <TabsContent value="site_settings" className="mt-6">
-                    <FaviconUpload />
+                    <GeneralSettingsForm />
                 </TabsContent>
             </Tabs>
         </div>

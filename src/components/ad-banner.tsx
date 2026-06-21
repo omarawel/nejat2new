@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useEffect, useState } from 'react';
@@ -8,11 +9,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuthState } from 'react-firebase-hooks/auth';
-import { auth } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 import { getUserSubscription } from '@/lib/user-usage';
 import { isAdmin } from '@/lib/admin';
 import { usePathname } from 'next/navigation';
 import { transformDropboxUrl } from '@/lib/utils';
+import { doc, onSnapshot } from 'firebase/firestore';
 
 interface AdBannerProps {
   slotId: string;
@@ -24,14 +26,22 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   const [ad, setAd] = useState<Ad | null>(null);
   const [shouldShowAd, setShouldShowAd] = useState<boolean | null>(null); // null: undecided, true: show, false: hide
   const [isLoadingAd, setIsLoadingAd] = useState(true);
+  const [globalAdsEnabled, setGlobalAdsEnabled] = useState(true);
   const pathname = usePathname();
 
   useEffect(() => {
+    // Listen to global site settings for ads toggle
+    const unsubSettings = onSnapshot(doc(db, 'config', 'siteSettings'), (snap) => {
+        if (snap.exists()) {
+            setGlobalAdsEnabled(snap.data().adsEnabled !== false);
+        }
+    });
+
     const checkAndFetchAd = async () => {
-      // 1. Wait for auth state to be resolved
-      if (loadingAuth) {
-        return;
-      }
+      if (loadingAuth) return;
+
+      // 1. Check if ads are disabled globally
+      // (This will be re-evaluated when globalAdsEnabled changes)
 
       // 2. Determine if the user should be ad-free
       let userIsAdFree = false;
@@ -49,7 +59,6 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
         }
       }
 
-      // 3. Set the final decision on whether to show ads
       if (userIsAdFree) {
         setShouldShowAd(false);
         setIsLoadingAd(false);
@@ -58,7 +67,6 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
 
       setShouldShowAd(true);
 
-      // 4. If ads should be shown, fetch one
       try {
         const fetchedAd = await getAdBySlot(slotId);
         setAd(fetchedAd);
@@ -71,22 +79,25 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
     };
     
     checkAndFetchAd();
+    return () => unsubSettings();
 
   }, [slotId, user, loadingAuth, pathname]);
 
-  // Initial loading state while we determine user status
-  if (shouldShowAd === null || (shouldShowAd && isLoadingAd)) {
+  // Final check: Hide if global toggle is off or user is ad-free
+  if (globalAdsEnabled === false || shouldShowAd === false) {
+      return null;
+  }
+
+  if (shouldShowAd === null || isLoadingAd) {
      return <Skeleton className="w-full h-28" />;
   }
 
-  // Don't render anything if ads should be hidden or no ad was found
-  if (!shouldShowAd || !ad) {
+  if (!ad) {
     return null;
   }
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;
   const transformedUrl = transformDropboxUrl(mediaUrl || undefined);
-
 
   return (
     <div className={className}>

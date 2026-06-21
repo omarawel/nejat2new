@@ -5,6 +5,7 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 export interface SiteSettings {
     faviconUrl?: string;
     siteTitle?: string;
+    adsEnabled?: boolean;
 }
 
 const SETTINGS_DOC_PATH = 'config/siteSettings';
