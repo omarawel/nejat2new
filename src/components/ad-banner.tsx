@@ -26,7 +26,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   const [ad, setAd] = useState<Ad | null>(null);
   const [shouldShowAd, setShouldShowAd] = useState<boolean | null>(null); // null: undecided, true: show, false: hide
   const [isLoadingAd, setIsLoadingAd] = useState(true);
-  const [globalAdsEnabled, setGlobalAdsEnabled] = useState(true);
+  const [globalAdsEnabled, setGlobalAdsEnabled] = useState<boolean | null>(null); // null means loading
   const pathname = usePathname();
 
   useEffect(() => {
@@ -34,16 +34,15 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
     const unsubSettings = onSnapshot(doc(db, 'config', 'siteSettings'), (snap) => {
         if (snap.exists()) {
             setGlobalAdsEnabled(snap.data().adsEnabled !== false);
+        } else {
+            setGlobalAdsEnabled(true);
         }
     });
 
     const checkAndFetchAd = async () => {
       if (loadingAuth) return;
 
-      // 1. Check if ads are disabled globally
-      // (This will be re-evaluated when globalAdsEnabled changes)
-
-      // 2. Determine if the user should be ad-free
+      // 1. Determine if the user should be ad-free
       let userIsAdFree = false;
       if (user) {
         try {
@@ -65,6 +64,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
         return;
       }
 
+      // If user is not ad-free, we allow showing the ad IF global settings permit
       setShouldShowAd(true);
 
       try {
@@ -83,13 +83,14 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
 
   }, [slotId, user, loadingAuth, pathname]);
 
+  // Handle Loading states
+  if (globalAdsEnabled === null || isLoadingAd) {
+     return <Skeleton className="w-full h-28" />;
+  }
+
   // Final check: Hide if global toggle is off or user is ad-free
   if (globalAdsEnabled === false || shouldShowAd === false) {
       return null;
-  }
-
-  if (shouldShowAd === null || isLoadingAd) {
-     return <Skeleton className="w-full h-28" />;
   }
 
   if (!ad) {
