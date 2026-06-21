@@ -1,8 +1,8 @@
+
 "use client"
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
 import { ChevronLeft, ChevronRight, ArrowLeft, Loader2, Maximize2, Minimize2 } from "lucide-react";
@@ -69,7 +69,7 @@ export default function Quran30JuzPage() {
     }
   };
 
-  // Official Quran Foundation Images (Madinah Mushaf)
+  // Official Madinah Mushaf Images from reliable Quran Foundation repository
   const imageUrl = `https://raw.githubusercontent.com/quran/quran-foundation-mushaf-images/master/madinah/v1/604/${currentPage}.png`;
 
   return (

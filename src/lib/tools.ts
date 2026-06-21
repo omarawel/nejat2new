@@ -32,6 +32,8 @@ export const allTools = [
     { key: "quran", icon: "📖", de: "Heiliger Koran", en: "Holy Quran", href: "/quran", type: 'progress' },
     { key: "hereafter", icon: "🌅", de: "Das Jenseits", en: "The Hereafter", href: "/hereafter" },
     { key: "hisnul_muslim", icon: "ﷻ", de: "Hisnul Muslim", en: "Hisnul Muslim", href: "/hisnul-muslim", type: 'progress' },
+    { key: "islam_dynasties", icon: "🏰", de: "Dynastien", en: "Dynasties", href: "/islamic-dynasties" },
+    { key: "holy_places", icon: "🕋", de: "Heilige Stätten", en: "Holy Places", href: "/holy-places" },
     { key: "islamic_education", icon: "🎓", de: "Islamische Erziehung", en: "Islamic Education", href: "/islamic-education" },
     { key: "islamic_stories", icon: "📜", de: "Islamische Geschichten", en: "Islamic Stories", href: "/islamic-stories" },
     { key: "islamic_fashion", icon: "👚", de: "Islamische Mode", en: "Islamic Fashion", href: "/islamic-fashion" },
@@ -62,7 +64,5 @@ export const allTools = [
     { key: "diary", icon: "📔", de: "Tagebuch", en: "Diary", href: "/diary"},
     { key: "ambassador", icon: "🤝", de: "Ambassador", en: "Ambassador", href: "/ambassador" },
     { key: "namaz", icon: "🧎‍♂️", de: "Gebet", en: "Prayer", href: "/namaz" },
-    { key: "islamic_dynasties", icon: "🏰", de: "Dynastien", en: "Dynasties", href: "/islamic-dynasties" },
-    { key: "holy_places", icon: "🕋", de: "Heilige Stätten", en: "Holy Places", href: "/holy-places" },
     { key: "reminders", icon: "🔔", de: "Erinnerungen", en: "Reminders", href: "/reminders" },
 ];
