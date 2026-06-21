@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useEffect, useState } from 'react';
@@ -35,10 +34,10 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
         if (snap.exists()) {
             const isEnabled = snap.data().adsEnabled !== false;
             setGlobalAdsEnabled(isEnabled);
-            // If globally disabled, stop everything else
+            // If globally disabled, stop everything else immediately
             if (!isEnabled) {
-                setIsLoadingAd(false);
                 setShouldShowAd(false);
+                setIsLoadingAd(false);
             }
         } else {
             setGlobalAdsEnabled(true);
@@ -90,7 +89,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
 
   }, [slotId, user, loadingAuth, pathname, globalAdsEnabled]);
 
-  // CRITICAL: Immediately return null if disabled
+  // CRITICAL: Immediately return null if disabled or user is ad-free
   if (globalAdsEnabled === false || shouldShowAd === false) {
       return null;
   }
