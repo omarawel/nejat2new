@@ -27,7 +27,7 @@ export const allTools = [
     { key: "hajj_umrah", icon: "🕋", de: "Haddsch & Umrah", en: "Hajj & Umrah", href: "/hajj-umrah" },
     { key: "hadith_of_day", icon: "📜", de: "Hadith des Tages", en: "Hadith of the Day", href: "/hadith-of-the-day" },
     { key: "hadith", icon: "📚", de: "Hadith", en: "Hadith", href: "/hadith", type: 'progress' },
-    { key: "halal_haram_checker", icon: "حلال", de: "Halal/Haram Checker", en: "Halal/Haram Checker", href: "/halal-haram-checker", type: 'pro' },
+    { key: "halal_haram_checker", icon: "حلال", de: "Halal/Haram KI-Checker", en: "Halal/Haram AI Checker", href: "/halal-haram-checker", type: 'pro' },
     { key: "hatim", icon: "📖", de: "Hatim", en: "Hatim", href: "/hatim", type: 'progress' },
     { key: "quran", icon: "📖", de: "Heiliger Koran", en: "Holy Quran", href: "/quran", type: 'progress' },
     { key: "hereafter", icon: "🌅", de: "Das Jenseits", en: "The Hereafter", href: "/hereafter" },
