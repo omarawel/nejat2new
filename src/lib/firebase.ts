@@ -20,8 +20,8 @@ const firebaseConfig = {
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
 
-// FIX: Only use experimentalForceLongPolling for stability in proxied/cloud environments
-// This solves the INTERNAL ASSERTION FAILED error (ID: ca9)
+// FIX: Force long polling to resolve Firestore INTERNAL ASSERTION FAILED (ID: ca9)
+// This is necessary for stable connections in some cloud environments.
 const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,
 });
