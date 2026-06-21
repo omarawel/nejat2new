@@ -83,13 +83,18 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
 
   }, [slotId, user, loadingAuth, pathname]);
 
-  // Handle Loading states
+  // CRITICAL: Check global toggle first. If it's false, hide everything immediately
+  if (globalAdsEnabled === false) {
+      return null;
+  }
+
+  // Handle Loading states only if we haven't confirmed ads are disabled
   if (globalAdsEnabled === null || isLoadingAd) {
      return <Skeleton className="w-full h-28" />;
   }
 
-  // Final check: Hide if global toggle is off or user is ad-free
-  if (globalAdsEnabled === false || shouldShowAd === false) {
+  // Hide if user is ad-free
+  if (shouldShowAd === false) {
       return null;
   }
 
