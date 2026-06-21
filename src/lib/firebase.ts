@@ -1,4 +1,3 @@
-
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
@@ -22,6 +21,7 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
 
 // FIX: Only use experimentalForceLongPolling for stability in proxied/cloud environments
+// This solves the INTERNAL ASSERTION FAILED error (ID: ca9)
 const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,
 });

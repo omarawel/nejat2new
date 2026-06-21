@@ -1,4 +1,3 @@
-
 export const allTools = [
     { key: "prophets", icon: "👳", de: "25 Propheten", en: "25 Prophets", href: "/prophets" },
     { key: "arabic_basics", icon: "✍️", de: "Arabische Grundlagen", en: "Arabic Basics", href: "/arabic-basics" },
