@@ -84,8 +84,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
     checkAndFetchAd();
   }, [slotId, user, loadingAuth, globalAdsEnabled]);
 
-  // IMPORTANT: Return null immediately if ads are disabled or still loading the setting
-  // This prevents blank cards or skeletons from being visible when ads are off.
+  // IMPORTANT: No skeleton here to avoid blank cards when ads are off.
   if (globalAdsEnabled === false || globalAdsEnabled === null || isLoading || !ad) return null;
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;
