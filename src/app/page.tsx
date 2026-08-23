@@ -40,7 +40,6 @@ const content = {
     button: "Kostenlos Registrieren",
     dashboardButton: "Zum Dashboard",
     sectionTitle: "Werkzeuge für deinen Iman",
-    sectionDescription: "Entdecke nützliche Funktionen, die deinen Alltag als Muslim erleichtern. Von präzisen Gebetszeiten bis hin zu interaktiven Lernwerkzeugen.",
     hadithTitle: "Wissen aus der Sunnah",
     hadithButton: "Alle Hadithe ansehen",
     premiumTitle: "Nejat Pro: Mehr als nur eine App",
@@ -60,7 +59,6 @@ const content = {
     button: "Sign Up Free",
     dashboardButton: "Go to Dashboard",
     sectionTitle: "Tools for Your Iman",
-    sectionDescription: "Discover useful features that make your daily life as a Muslim easier. From precise prayer times to interactive learning tools.",
     hadithTitle: "Knowledge from the Sunnah",
     hadithButton: "View all Hadiths",
     premiumTitle: "Nejat Pro: More Than Just an App",
@@ -144,7 +142,6 @@ export default function Home() {
       
       <section id="features" className="w-full max-w-6xl mx-auto mt-20">
         <h2 className="text-3xl sm:text-4xl font-bold">{c.sectionTitle}</h2>
-        <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">{c.sectionDescription}</p>
         <div className="mt-12 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8 gap-4">
           {localizedTools.map((tool) => {
             const card = <FeatureCard icon={tool.icon} name={tool.name} toolKey={tool.key} />;
