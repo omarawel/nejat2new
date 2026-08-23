@@ -47,7 +47,7 @@ export function FaviconUpload() {
             console.error(error);
             toast({ variant: "destructive", title: "Fehler", description: "Upload fehlgeschlagen." });
         } finally {
-            setIsLoading(false);
+            setUploading(false);
         }
     };
 

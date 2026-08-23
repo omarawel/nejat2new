@@ -46,7 +46,7 @@ const content = {
     premiumDescription: "Schalte exklusive Funktionen frei, genieße eine werbefreie Erfahrung und unterstütze ein Projekt, das Technologie und Spiritualität verbindet. Werde Teil unserer wachsenden Gemeinschaft.",
     premiumButton: "Mitglied werden",
     visionTitle: "Unsere Mission",
-    visionText: "Nejat Pro wurde entwickelt, um die Schönheit des Islam durch modernste Technologie zugänglich zu machen. Wir glauben daran, dass Wissen der Schlüssel zur Erlösung (Nejat) ist. Deshalb kombinieren wir traditionelle Quellen mit künstlicher Intelligenz, um Antworten auf die Fragen unserer Zeit zu geben. Unsere Plattform soll als Brücke dienen – zwischen zeitlosen Weisheiten und den Anforderungen der modernen Welt.",
+    visionText: "Nejat Pro wurde entwickelt, um die Schönheit des Islam durch modernste Technologie zugänglich zu mache. Wir glauben daran, dass Wissen der Schlüssel zur Erlösung (Nejat) ist. Deshalb kombinieren wir traditionelle Quellen mit künstlicher Intelligenz, um Antworten auf die Fragen unserer Zeit zu geben. Unsere Plattform soll als Brücke dienen – zwischen zeitlosen Weisheiten und den Anforderungen der modernen Welt.",
     values: [
         { icon: BookOpen, title: "Authentizität", desc: "Wir basieren unsere Inhalte auf den vertrauenswürdigsten Quellen von Koran und Sunnah, verifiziert von Experten." },
         { icon: Globe, title: "Globalität", desc: "Ein Begleiter für die gesamte Ummah, egal wo du dich auf der Welt befindest, mit Unterstützung für mehrere Sprachen." },
@@ -136,9 +136,7 @@ export default function Home() {
         <HomePrayerTimes />
       </section>
 
-      <section className="mt-8 w-full max-w-4xl mx-auto">
-        <AdBanner slotId="homepage-top-banner" />
-      </section>
+      <AdBanner slotId="homepage-top-banner" className="mb-20 w-full max-w-4xl mx-auto" />
       
       <section id="features" className="w-full max-w-6xl mx-auto mt-20">
         <h2 className="text-3xl sm:text-4xl font-bold">{c.sectionTitle}</h2>
@@ -224,9 +222,7 @@ export default function Home() {
         </Card>
       </section>
 
-      <section className="mt-24 w-full max-w-4xl mx-auto">
-        <AdBanner slotId="homepage-bottom" />
-      </section>
+      <AdBanner slotId="homepage-bottom" className="mt-24 w-full max-w-4xl mx-auto" />
     </div>
   );
 }
