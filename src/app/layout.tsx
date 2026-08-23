@@ -10,6 +10,7 @@ import { Footer } from '@/components/layout/footer';
 import { Inter } from 'next/font/google';
 import { CookieBanner } from '@/components/cookie-banner';
 import { getSiteSettings } from '@/lib/site-settings';
+import Script from 'next/script';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
@@ -72,10 +73,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-          <script
+          <Script
             async
             src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5395834416812530"
             crossOrigin="anonymous"
+            strategy="afterInteractive"
           />
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
