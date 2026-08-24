@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useEffect, useState } from 'react';
@@ -84,7 +83,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
     checkAndFetchAd();
   }, [slotId, user, loadingAuth, globalAdsEnabled]);
 
-  // IMPORTANT: No skeleton here to avoid blank cards when ads are off.
+  // IMPORTANT: No skeleton or div at all here to avoid blank cards/spacing when ads are off.
   if (globalAdsEnabled === false || globalAdsEnabled === null || isLoading || !ad) return null;
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;
