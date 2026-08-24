@@ -61,7 +61,7 @@ export function FaviconUpload() {
                 <div className="flex items-center gap-6">
                     <div className="h-16 w-16 border rounded-lg flex items-center justify-center bg-muted overflow-hidden relative">
                         {currentUrl ? (
-                            <Image src={currentUrl} alt="Favicon" fill className="object-contain" unoptimized />
+                            <Image src={currentUrl} alt="Vorschau Favicon" fill className="object-contain" unoptimized />
                         ) : (
                             <ImageIcon className="h-8 w-8 text-muted-foreground" />
                         )}

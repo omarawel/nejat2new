@@ -1,10 +1,18 @@
 
 "use client";
 
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+
 /**
- * Diese Seite wurde auf Wunsch des Nutzers entfernt. 
- * Next.js erfordert jedoch eine gültige Modul-Definition für page.tsx Dateien.
+ * Diese Seite ist deaktiviert.
  */
 export default function RemovedPage() {
+  const router = useRouter();
+  
+  useEffect(() => {
+    router.replace('/quran');
+  }, [router]);
+
   return null;
 }

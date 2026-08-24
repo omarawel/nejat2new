@@ -11,7 +11,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db } from '@/lib/firebase';
 import { getUserSubscription } from '@/lib/user-usage';
 import { isAdmin } from '@/lib/admin';
-import { transformDropboxUrl } from '@/lib/utils';
+import { cn, transformDropboxUrl } from '@/lib/utils';
 import { doc, onSnapshot } from 'firebase/firestore';
 
 interface AdBannerProps {
@@ -26,7 +26,6 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   const [globalAdsEnabled, setGlobalAdsEnabled] = useState<boolean | null>(null);
 
   useEffect(() => {
-    // 1. Listen to global site settings for ads toggle
     const unsubSettings = onSnapshot(doc(db, 'config', 'siteSettings'), (snap) => {
         if (snap.exists()) {
             setGlobalAdsEnabled(snap.data().adsEnabled !== false);
@@ -40,10 +39,8 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
 
   useEffect(() => {
     const checkAndFetchAd = async () => {
-      // Wait for settings and auth to be initialized
       if (globalAdsEnabled === null || loadingAuth) return;
 
-      // If ads are globally disabled, stop immediately and hide component
       if (globalAdsEnabled === false) {
           setAd(null);
           setIsLoading(false);
@@ -84,7 +81,6 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
     checkAndFetchAd();
   }, [slotId, user, loadingAuth, globalAdsEnabled]);
 
-  // IMPORTANT: No skeleton or div at all here to avoid blank cards/spacing when ads are off.
   if (globalAdsEnabled === false || globalAdsEnabled === null || isLoading || !ad) return null;
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;

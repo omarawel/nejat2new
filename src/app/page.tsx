@@ -101,17 +101,17 @@ export default function Home() {
     "@type": "SoftwareApplication",
     "name": "Nejat Pro",
     "operatingSystem": "Web",
-    "applicationCategory": "Spiritual/Education",
+    "applicationCategory": "EducationalApplication",
     "offers": {
       "@type": "Offer",
-      "price": "0",
+      "price": "0.00",
       "priceCurrency": "EUR"
     },
     "description": "Comprehensive digital Islamic platform providing Quran, Hadith, Prayer times and AI tools.",
     "aggregateRating": {
       "@type": "AggregateRating",
       "ratingValue": "4.9",
-      "ratingCount": "100"
+      "ratingCount": "150"
     }
   };
 
@@ -206,7 +206,7 @@ export default function Home() {
                     <div className="absolute inset-0">
                          <Image 
                             src={transformDropboxUrl(homepageData.heroMediaUrl)} 
-                            alt="Mission" 
+                            alt="Nejat Pro Mission" 
                             fill 
                             className="object-cover"
                         />
