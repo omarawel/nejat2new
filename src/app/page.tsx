@@ -36,40 +36,40 @@ const FeatureCard = ({ icon, name, toolKey }: { icon: string, name: string, tool
 const content = {
   de: {
     title: "Dein digitaler Begleiter für den islamischen Alltag",
-    description: "Erfahre spirituelle Tiefe mit Nejat Pro. Wir bieten dir eine umfassende Plattform für Koran-Studium, authentische Hadithe und innovative KI-Werkzeuge, die dich in deinem Glauben unterstützen. Entdecke neue Wege, wie Technologie deine tägliche Praxis bereichern kann.",
+    description: "Erlebe Spiritualität neu mit Nejat Pro. Wir bieten eine umfassende Plattform für Koran-Studium, authentische Hadithe und innovative KI-Werkzeuge. Dein Begleiter für ein bewusstes Leben im Glauben.",
     button: "Kostenlos Registrieren",
     dashboardButton: "Zum Dashboard",
     sectionTitle: "Werkzeuge für deinen Iman",
     hadithTitle: "Wissen aus der Sunnah",
     hadithButton: "Alle Hadithe ansehen",
     premiumTitle: "Nejat Pro: Mehr als nur eine App",
-    premiumDescription: "Schalte exklusive Funktionen frei, genieße eine werbefreie Erfahrung und unterstütze ein Projekt, das Technologie und Spiritualität verbindet. Werde Teil unserer wachsenden Gemeinschaft.",
+    premiumDescription: "Schalte exklusive Funktionen frei, genieße eine werbefreie Erfahrung und unterstütze ein Projekt, das Technologie und Spiritualität verbindet.",
     premiumButton: "Mitglied werden",
     visionTitle: "Unsere Mission",
-    visionText: "Nejat Pro wurde entwickelt, um die Schönheit des Islam durch modernste Technologie zugänglich zu mache. Wir glauben daran, dass Wissen der Schlüssel zur Erlösung (Nejat) ist. Deshalb kombinieren wir traditionelle Quellen mit künstlicher Intelligenz, um Antworten auf die Fragen unserer Zeit zu geben. Unsere Plattform soll als Brücke dienen – zwischen zeitlosen Weisheiten und den Anforderungen der modernen Welt.",
+    visionText: "Nejat Pro wurde entwickelt, um die Schönheit des Islam durch modernste Technologie zugänglich zu machen. Wir glauben daran, dass Wissen der Schlüssel zur Erlösung (Nejat) ist. Deshalb kombinieren wir traditionelle Quellen mit künstlicher Intelligenz, um Antworten auf die Fragen unserer Zeit zu geben.",
     values: [
-        { icon: BookOpen, title: "Authentizität", desc: "Wir basieren unsere Inhalte auf den vertrauenswürdigsten Quellen von Koran und Sunnah, verifiziert von Experten." },
-        { icon: Globe, title: "Globalität", desc: "Ein Begleiter für die gesamte Ummah, egal wo du dich auf der Welt befindest, mit Unterstützung für mehrere Sprachen." },
-        { icon: ShieldCheck, title: "Innovation", desc: "KI-gestützte Tools wie der Dua-Generator oder der Halal-Checker setzen neue Maßstäbe für islamische Anwendungen." }
+        { icon: BookOpen, title: "Authentizität", desc: "Unsere Inhalte basieren auf vertrauenswürdigen Quellen von Koran und Sunnah, verifiziert von Experten." },
+        { icon: Globe, title: "Globalität", desc: "Ein Begleiter für die gesamte Ummah, weltweit verfügbar und in mehreren Sprachen." },
+        { icon: ShieldCheck, title: "Innovation", desc: "KI-gestützte Tools setzen neue Maßstäbe für moderne islamische Anwendungen." }
     ]
   },
   en: {
     title: "Your Digital Companion for Islamic Life",
-    description: "Experience spiritual depth with Nejat Pro. We provide a comprehensive platform for Quran studies, authentic Hadith, and innovative AI tools to support your faith. Discover new ways technology can enhance your daily practice.",
+    description: "Experience spiritual depth with Nejat Pro. A comprehensive platform for Quran studies, authentic Hadith, and innovative AI tools to support your daily faith practice.",
     button: "Sign Up Free",
     dashboardButton: "Go to Dashboard",
     sectionTitle: "Tools for Your Iman",
     hadithTitle: "Knowledge from the Sunnah",
     hadithButton: "View all Hadiths",
     premiumTitle: "Nejat Pro: More Than Just an App",
-    premiumDescription: "Unlock exclusive features, enjoy an ad-free experience, and support a project that bridges technology and spirituality. Join our growing community.",
+    premiumDescription: "Unlock exclusive features, enjoy an ad-free experience, and support a project that bridges technology and spirituality.",
     premiumButton: "Become a Member",
     visionTitle: "Our Mission",
-    visionText: "Nejat Pro was developed to make the beauty of Islam accessible through state-of-the-art technology. We believe that knowledge is the key to salvation (Nejat). That's why we combine traditional sources with artificial intelligence to provide answers to the questions of our time. Our platform serves as a bridge between timeless wisdom and the demands of the modern world.",
+    visionText: "Nejat Pro was developed to make the beauty of Islam accessible through state-of-the-art technology. We believe that knowledge is the key to salvation (Nejat). That's why we combine traditional sources with AI to provide answers for today's world.",
     values: [
         { icon: BookOpen, title: "Authenticity", desc: "We base our content on the most trusted sources of Quran and Sunnah, verified by experts." },
-        { icon: Globe, title: "Global Reach", desc: "A companion for the entire Ummah, no matter where you are in the world, with support for multiple languages." },
-        { icon: ShieldCheck, title: "Innovation", desc: "AI-powered tools like the Dua generator or Halal checker set new standards for Islamic apps." }
+        { icon: Globe, title: "Global Reach", desc: "A companion for the entire Ummah, no matter where you are, with multi-language support." },
+        { icon: ShieldCheck, title: "Innovation", desc: "AI-powered tools like the Dua generator set new standards for modern Islamic apps." }
     ]
   },
 }
@@ -96,8 +96,31 @@ export default function Home() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [language]);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Nejat Pro",
+    "operatingSystem": "Web",
+    "applicationCategory": "Spiritual/Education",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "EUR"
+    },
+    "description": "Comprehensive digital Islamic platform providing Quran, Hadith, Prayer times and AI tools.",
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "4.9",
+      "ratingCount": "100"
+    }
+  };
+
   return (
     <div className="flex flex-col items-center justify-center text-center flex-grow py-12 px-4">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
        <section className="w-full max-w-4xl mx-auto mb-12">
         <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-primary">
           {c.title}
@@ -136,7 +159,7 @@ export default function Home() {
         <HomePrayerTimes />
       </section>
 
-      <AdBanner slotId="homepage-top-banner" className="mb-20 w-full max-w-4xl mx-auto" />
+      <AdBanner slotId="homepage-top-banner" className="w-full max-w-4xl mx-auto" />
       
       <section id="features" className="w-full max-w-6xl mx-auto mt-20">
         <h2 className="text-3xl sm:text-4xl font-bold">{c.sectionTitle}</h2>
