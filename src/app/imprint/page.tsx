@@ -17,8 +17,8 @@ export default function ImprintPage() {
         provider: "Anbieter",
         providerDetails: [
             "Nejat FinTech",
-            "Irenenstr, 66 DÜsseldorf 40468",
-            "E-Mail: kontakt@nejat.com",
+            "Irenenstr, 66 Düsseldorf 40468",
+            "E-Mail: info@nejatpro.com",
             "Telefon: +4915906467215"
         ],
         responsible: "Verantwortlich für den Inhalt",

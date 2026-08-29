@@ -21,7 +21,7 @@ export default function PrivacyPage() {
             },
             {
                 title: "2. Verantwortlicher",
-                content: "Nejat FinTech\nIrenenstr, 66 DÜsseldorf 40468\nE-Mail: kontakt@nejat.com\nTelefon: +4915906467215"
+                content: "Nejat FinTech\nIrenenstr, 66 Düsseldorf 40468\nE-Mail: info@nejatpro.com\nTelefon: +4915906467215"
             },
             {
                 title: "3. Erfassung und Verarbeitung personenbezogener Daten",
@@ -38,11 +38,11 @@ export default function PrivacyPage() {
             },
             {
                 title: "5. Ihre Rechte",
-                content: "Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Widerspruch und Datenübertragbarkeit. Kontaktieren Sie uns unter kontakt@nejat.com. Beschwerden können Sie bei der zuständigen Aufsichtsbehörde einreichen."
+                content: "Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Widerspruch und Datenübertragbarkeit. Kontaktieren Sie uns unter contact@nejatpro.com. Beschwerden können Sie bei der zuständigen Aufsichtsbehörde einreichen."
             },
             {
                 title: "6. Kontakt zum Datenschutz",
-                content: "Für Fragen zum Datenschutz wenden Sie sich an datenschutz@nejat.com."
+                content: "Für Fragen zum Datenschutz wenden Sie sich an contact@nejatpro.com."
             }
         ]
     };

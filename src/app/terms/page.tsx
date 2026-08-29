@@ -25,7 +25,7 @@ export default function TermsPage() {
             },
             {
                 title: "3. Premium-Abonnement",
-                content: "Ein Premium-Abonnement entfernt Werbung und ermöglicht Zugriff auf erweiterte Funktionen (z. B. Offline-Zugriff, AR-Erlebnisse). Die Zahlung erfolgt über Dritte (z. B. Stripe). Das Abonnement ist monatlich oder jährlich kündbar unter support@nejat.com."
+                content: "Ein Premium-Abonnement entfernt Werbung und ermöglicht Zugriff auf erweiterte Funktionen (z. B. Offline-Zugriff, AR-Erlebnisse). Die Zahlung erfolgt über Dritte (z. B. Stripe). Das Abonnement ist monatlich oder jährlich kündbar unter contact@nejatpro.com."
             },
             {
                 title: "4. Nutzerpflichten",
@@ -33,7 +33,7 @@ export default function TermsPage() {
             },
             {
                 title: "5. Haftungsausschluss",
-                content: "Der Anbieter haftet nicht für die Richtigkeit von Qibla-Berechnungen, Gebetszeiten oder Übersetzungen, die von Gerätedaten und Drittanbieter-Diensten abhängen. Schäden aus unsachgemäßer Nutzung gehen zu Lasten des Nutzers."
+                content: "Der Anbieter haftet nicht für die Richtigkeit von Qibla-Berechnungen, Gebetszeiten oder Übersetzungen, die von Gerädetaten und Drittanbieter-Diensten abhängen. Schäden aus unsachgemäßer Nutzung gehen zu Lasten des Nutzers."
             },
             {
                 title: "6. Änderungen der AGB",

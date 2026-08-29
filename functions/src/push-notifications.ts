@@ -35,7 +35,7 @@ const configureWebPush = async () => {
     try {
         const vapidKeys = await getVapidKeys();
         webpush.setVapidDetails(
-            'mailto:support@nejat.com',
+            'mailto:contact@nejatpro.com',
             vapidKeys.publicKey,
             vapidKeys.privateKey
         );

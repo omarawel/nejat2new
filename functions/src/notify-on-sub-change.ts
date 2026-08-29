@@ -76,7 +76,7 @@ export const onSubscriptionChange = functions.region('us-central1').firestore
 
         const pushOptions = {
             vapidDetails: {
-                subject: 'mailto:support@nejat.com',
+                subject: 'mailto:contact@nejatpro.com',
                 publicKey: vapidKeys.publicKey,
                 privateKey: vapidKeys.privateKey,
             },

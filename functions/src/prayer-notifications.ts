@@ -40,7 +40,7 @@ export const checkPrayerTimes = functions.region('us-central1').pubsub.schedule(
 
     const vapidKeys = await getVapidKeys();
     webpush.setVapidDetails(
-        'mailto:support@nejat.com',
+        'mailto:contact@nejatpro.com',
         vapidKeys.publicKey,
         vapidKeys.privateKey
     );

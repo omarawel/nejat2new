@@ -10,7 +10,7 @@ if (admin.apps.length === 0) {
 
 const db = admin.firestore();
 const MAIL_COLLECTION = 'mail';
-const ADMIN_EMAIL = 'support@nejat.com';
+const ADMIN_EMAIL = 'info@nejatpro.com';
 
 /**
  * Trigger: Willkommens-E-Mail bei Neuregistrierung & Admin-Info

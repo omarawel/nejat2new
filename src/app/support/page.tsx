@@ -17,12 +17,12 @@ export default function SupportPage() {
         back: "Zurück",
         helpAndSupport: "Hilfe und Support",
         helpAndSupportText: "Haben Sie Fragen zur Nutzung von Nejat oder technische Probleme? Unser Support-Team hilft Ihnen gerne:",
-        supportEmail: "support@nejat.com",
+        supportEmail: "contact@nejatpro.com",
         faqTitle: "Häufige Fragen (FAQ)",
         faqItems: [
             "Qibla-Kompass funktioniert nicht: Überprüfen Sie Ihre Standortberechtigungen und Internetverbindung.",
             "AR-Hajj lädt nicht: Stellen Sie sicher, dass Ihr Gerät die neueste App-Version nutzt.",
-            "Abonnement-Probleme: Kontaktieren Sie uns unter support@nejat.com."
+            "Abonnement-Probleme: Kontaktieren Sie uns unter contact@nejatpro.com."
         ],
         documentationTitle: "Dokumentation",
         documentationText: "Finden Sie detaillierte Anleitungen und Tipps in unserer Dokumentation.",
