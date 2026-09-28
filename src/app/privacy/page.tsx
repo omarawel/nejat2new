@@ -21,7 +21,7 @@ export default function PrivacyPage() {
             },
             {
                 title: "2. Verantwortlicher",
-                content: "Nejat FinTech\nIrenenstr, 66 Düsseldorf 40468\nE-Mail: info@nejatpro.com\nTelefon: +4915906467215"
+                content: "Nejat FinTech\nIrenenstr, 66 Düsseldorf 40468\nE-Mail: contact@nejatpro.com\nTelefon: +4915906467215"
             },
             {
                 title: "3. Erfassung und Verarbeitung personenbezogener Daten",
