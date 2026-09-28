@@ -92,8 +92,8 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   const transformedUrl = transformDropboxUrl(mediaUrl || undefined);
 
   return (
-    <div className={cn("my-4", className)}>
-        <Card className="bg-muted/50 overflow-hidden border-dashed border-primary/20 shadow-none">
+    <div className={cn("my-8", className)}>
+        <Card className="bg-muted/30 overflow-hidden border-dashed border-primary/20 shadow-none">
              <CardContent className="p-4 flex items-center gap-4">
                 <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-muted rounded-md overflow-hidden">
                    {ad.type === 'video' && transformedUrl ? (

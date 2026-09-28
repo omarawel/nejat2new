@@ -75,17 +75,16 @@ export default function RootLayout({
   return (
     <html lang="de" suppressHydrationWarning>
       <head>
-          {/* Google AdSense Inhaberschaftsbestätigung & Script */}
-          {/* Wir nutzen einen Standard-Tag statt next/script, um data-nscript Warnungen zu vermeiden */}
+          {/* Google AdSense Verification - Standard tag to avoid data-nscript issues */}
           <script
             async
             src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5395834416812530"
             crossOrigin="anonymous"
           ></script>
+          <meta name="google-adsense-account" content="ca-pub-5395834416812530" />
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
           <meta name="apple-mobile-web-app-title" content="Nejat Pro" />
-          <meta name="google-adsense-account" content="ca-pub-5395834416812530" />
       </head>
       <body className={`${inter.variable} font-sans antialiased`}>
         <ThemeProvider>

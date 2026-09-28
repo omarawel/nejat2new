@@ -11,13 +11,8 @@ service cloud.firestore {
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
 
-    // --- MAIL COLLECTION (Trigger Email Extension) ---
-    match /mail/{mailId} {
-      allow create: if request.auth != null;
-      allow read, update, delete: if isAdmin();
-    }
-
     // --- ÖFFENTLICH LESBARE INHALTE ---
+    // Notwendig für AdSense Crawler und nicht-eingeloggte Nutzer
     match /ads/{adId} { allow read: if true; allow write: if isAdmin(); }
     match /blogPosts/{postId} { allow read: if resource.data.isPublished == true || isAdmin(); allow write: if isAdmin(); }
     match /dailyContent/{type}/{itemId} { allow read: if true; allow write: if isAdmin(); }
@@ -29,6 +24,12 @@ service cloud.firestore {
     match /config/{docId} { 
       allow read: if true; 
       allow write: if isAdmin(); 
+    }
+
+    // --- MAIL COLLECTION ---
+    match /mail/{mailId} {
+      allow create: if request.auth != null;
+      allow read, update, delete: if isAdmin();
     }
 
     // --- BENUTZERDATEN ---
