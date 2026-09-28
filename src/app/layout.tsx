@@ -10,7 +10,6 @@ import { Footer } from '@/components/layout/footer';
 import { Inter } from 'next/font/google';
 import { CookieBanner } from '@/components/cookie-banner';
 import { getSiteSettings } from '@/lib/site-settings';
-import Script from 'next/script';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
@@ -77,12 +76,12 @@ export default function RootLayout({
     <html lang="de" suppressHydrationWarning>
       <head>
           {/* Google AdSense Inhaberschaftsbestätigung & Script */}
-          <Script
+          {/* Wir nutzen einen Standard-Tag statt next/script, um data-nscript Warnungen zu vermeiden */}
+          <script
             async
             src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5395834416812530"
             crossOrigin="anonymous"
-            strategy="afterInteractive"
-          />
+          ></script>
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
           <meta name="apple-mobile-web-app-title" content="Nejat Pro" />

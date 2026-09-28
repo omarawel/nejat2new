@@ -26,6 +26,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
   const [globalAdsEnabled, setGlobalAdsEnabled] = useState<boolean | null>(null);
 
   useEffect(() => {
+    // Überprüfe globalen Werbe-Status aus der Firestore-Config
     const unsubSettings = onSnapshot(doc(db, 'config', 'siteSettings'), (snap) => {
         if (snap.exists()) {
             setGlobalAdsEnabled(snap.data().adsEnabled !== false);
@@ -41,12 +42,14 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
     const checkAndFetchAd = async () => {
       if (globalAdsEnabled === null || loadingAuth) return;
 
+      // Wenn Werbung global deaktiviert ist, zeige nichts an
       if (globalAdsEnabled === false) {
           setAd(null);
           setIsLoading(false);
           return;
       }
 
+      // Prüfe, ob der Benutzer Pro ist (und damit werbefrei)
       let userIsAdFree = false;
       if (user) {
         try {
@@ -81,15 +84,16 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
     checkAndFetchAd();
   }, [slotId, user, loadingAuth, globalAdsEnabled]);
 
-  // If ads are disabled or loading, return null instead of a skeleton to avoid blank cards.
+  // WICHTIG: Wenn Werbung deaktiviert ist oder keine Anzeige vorhanden ist, gib NULL zurück.
+  // Dadurch entstehen keine leeren Boxen oder Layout-Lücken.
   if (globalAdsEnabled === false || globalAdsEnabled === null || isLoading || !ad) return null;
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;
   const transformedUrl = transformDropboxUrl(mediaUrl || undefined);
 
   return (
-    <div className={cn("my-12", className)}>
-        <Card className="bg-muted/50 overflow-hidden border-dashed border-primary/20">
+    <div className={cn("my-4", className)}>
+        <Card className="bg-muted/50 overflow-hidden border-dashed border-primary/20 shadow-none">
              <CardContent className="p-4 flex items-center gap-4">
                 <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-muted rounded-md overflow-hidden">
                    {ad.type === 'video' && transformedUrl ? (
@@ -115,7 +119,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
                 <div className="text-left flex-grow">
                     <h4 className="font-bold text-base">{ad.title}</h4>
                     <p className="text-sm text-muted-foreground mt-1 mb-2 line-clamp-2">{ad.description}</p>
-                    <Button asChild size="sm" variant="outline">
+                    <Button asChild size="sm" variant="outline" className="h-8">
                         <Link href={ad.linkUrl} target="_blank" rel="noopener noreferrer">
                             {ad.actionButtonText}
                         </Link>

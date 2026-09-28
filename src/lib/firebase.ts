@@ -21,8 +21,8 @@ const firebaseConfig = {
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
 
-// FIX: Force long polling to resolve Firestore INTERNAL ASSERTION FAILED (ID: ca9)
-// This is critical for stable connections in cloud workstation environments (like AI Studio).
+// FIX: Force long polling for stable connections in Cloud Workstation / AI Studio environments.
+// This prevents "Could not reach Cloud Firestore backend" and GRPC errors.
 const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,
 });

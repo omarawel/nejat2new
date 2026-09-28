@@ -13,11 +13,7 @@ service cloud.firestore {
 
     // --- MAIL COLLECTION (Trigger Email Extension) ---
     match /mail/{mailId} {
-      // JEDER angemeldete Nutzer darf einen E-Mail Auftrag ERSTELLEN.
-      // Das ist nötig für das Test-Tool und Kontaktformulare.
       allow create: if request.auth != null;
-      
-      // Nur Admins dürfen die Warteschlange lesen oder löschen.
       allow read, update, delete: if isAdmin();
     }
 
@@ -28,6 +24,12 @@ service cloud.firestore {
     match /siteContent/{docId} { allow read: if true; allow write: if isAdmin(); }
     match /subscriptionPlans/{planId} { allow read: if true; allow write: if isAdmin(); }
     match /hatimGroups/{groupId} { allow read: if true; allow write: if request.auth != null; }
+    
+    // Konfigurationsdaten (Footer, API-Keys für Push etc.) müssen für das Frontend lesbar sein
+    match /config/{docId} { 
+      allow read: if true; 
+      allow write: if isAdmin(); 
+    }
 
     // --- BENUTZERDATEN ---
     match /contactSubmissions/{submissionId} { allow create: if true; allow read, update, delete: if isAdmin(); }
