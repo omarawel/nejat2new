@@ -12,7 +12,7 @@ service cloud.firestore {
     }
 
     // --- ÖFFENTLICH LESBARE INHALTE ---
-    // Notwendig für AdSense Crawler und nicht-eingeloggte Nutzer
+    // Notwendig für AdSense Crawler und Stabilität des Frontends
     match /ads/{adId} { allow read: if true; allow write: if isAdmin(); }
     match /blogPosts/{postId} { allow read: if resource.data.isPublished == true || isAdmin(); allow write: if isAdmin(); }
     match /dailyContent/{type}/{itemId} { allow read: if true; allow write: if isAdmin(); }
