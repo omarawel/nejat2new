@@ -48,7 +48,6 @@ export const getFooterContent = (callback: (content: FooterContent | null) => vo
         if (docSnap.exists()) {
             callback(docSnap.data() as FooterContent);
         } else {
-            // Return a default state if no content exists
             callback(null);
         }
     }, (error) => {
