@@ -1,4 +1,4 @@
-import { db, handleFirestoreError, OperationType } from './firebase';
+import { auth, db, handleFirestoreError, OperationType } from './firebase';
 import {
   collection,
   addDoc,
@@ -59,6 +59,7 @@ export const getDiaryEntries = (
       callback(entries);
     },
     (error) => {
+      if (!auth.currentUser || auth.currentUser.uid !== userId) return;
       handleFirestoreError(error, OperationType.LIST, path);
     }
   );

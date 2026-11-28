@@ -157,8 +157,8 @@ export function Footer() {
             if (data) {
                 setDynamicContent(data);
             }
-        }).catch(err => {
-            console.error("Failed to load footer content", err);
+        }).catch(() => {
+            // Fall back to built-in bilingual static footer content
         }).finally(() => {
             setLoading(false);
         });

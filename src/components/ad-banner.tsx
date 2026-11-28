@@ -27,13 +27,19 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
 
   useEffect(() => {
     // Überprüfe globalen Werbe-Status aus der Firestore-Config
-    const unsubSettings = onSnapshot(doc(db, 'config', 'siteSettings'), (snap) => {
+    const unsubSettings = onSnapshot(
+      doc(db, 'config', 'siteSettings'),
+      (snap) => {
         if (snap.exists()) {
-            setGlobalAdsEnabled(snap.data().adsEnabled !== false);
+          setGlobalAdsEnabled(snap.data().adsEnabled !== false);
         } else {
-            setGlobalAdsEnabled(true);
+          setGlobalAdsEnabled(true);
         }
-    });
+      },
+      () => {
+        setGlobalAdsEnabled(true);
+      }
+    );
 
     return () => unsubSettings();
   }, []);

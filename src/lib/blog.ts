@@ -49,14 +49,20 @@ export const getPublishedPostsOnce = async (): Promise<BlogPost[]> => {
     if (!isFirebaseConfigured) {
         return [];
     }
-    const postsCol = collection(db, 'blogPosts');
-    const q = query(postsCol, where('isPublished', '==', true), orderBy('createdAt', 'desc'));
-    const querySnapshot = await getDocs(q);
-    const posts: BlogPost[] = [];
-    querySnapshot.forEach((doc) => {
-        posts.push({ id: doc.id, ...doc.data() } as BlogPost);
-    });
-    return posts;
+    try {
+        const postsCol = collection(db, 'blogPosts');
+        const q = query(postsCol, where('isPublished', '==', true));
+        const querySnapshot = await getDocs(q);
+        const posts: BlogPost[] = [];
+        querySnapshot.forEach((d) => {
+            posts.push({ id: d.id, ...d.data() } as BlogPost);
+        });
+        posts.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+        return posts;
+    } catch (error) {
+        console.error("Error fetching published posts:", error);
+        return [];
+    }
 }
 
 // Get a single blog post by its slug
@@ -64,16 +70,20 @@ export const getBlogPostBySlug = async (slug: string): Promise<BlogPost | null> 
     if (!isFirebaseConfigured) {
         return null;
     }
-    const postsCol = collection(db, 'blogPosts');
-    const q = query(postsCol, where('slug', '==', slug), where('isPublished', '==', true), limit(1));
-    const querySnapshot = await getDocs(q);
+    try {
+        const postsCol = collection(db, 'blogPosts');
+        const q = query(postsCol, where('isPublished', '==', true));
+        const querySnapshot = await getDocs(q);
 
-    if (querySnapshot.empty) {
+        const match = querySnapshot.docs.find((d) => d.data()?.slug === slug);
+        if (!match) {
+            return null;
+        }
+        return { id: match.id, ...match.data() } as BlogPost;
+    } catch (error) {
+        console.error("Error fetching blog post by slug:", error);
         return null;
     }
-
-    const doc = querySnapshot.docs[0];
-    return { id: doc.id, ...doc.data() } as BlogPost;
 }
 
 // Update a blog post

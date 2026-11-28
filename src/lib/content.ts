@@ -65,5 +65,8 @@ export const subscribeToPageContent = (pageKey: string, callback: (content: Page
         } else {
             callback(null);
         }
+    }, (error) => {
+        console.error(`Error subscribing to page content for ${pageKey}:`, error);
+        callback(null);
     });
 }

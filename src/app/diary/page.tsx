@@ -163,7 +163,7 @@ export default function DiaryPage() {
                             <Card key={entry.id} className="flex flex-col">
                                 <CardHeader>
                                     <CardTitle className="truncate">{entry.title}</CardTitle>
-                                    <CardDescription>{format(entry.createdAt.toDate(), 'PP', { locale: language === 'de' ? de : enUS })}</CardDescription>
+                                    <CardDescription>{entry.createdAt?.toDate ? format(entry.createdAt.toDate(), 'PP', { locale: language === 'de' ? de : enUS }) : ''}</CardDescription>
                                 </CardHeader>
                                 <CardContent className="flex-grow">
                                     <p className="text-muted-foreground line-clamp-4 whitespace-pre-wrap">{entry.content}</p>

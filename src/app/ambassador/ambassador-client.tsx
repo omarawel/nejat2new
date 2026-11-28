@@ -146,9 +146,10 @@ export default function AmbassadorClientPage() {
                 setApplicationStatus('approved');
                 setLoadingStatus(false);
             } else {
-                 const q = query(collection(db, "ambassadorApplications"), where("userId", "==", user.uid), where("status", "==", "pending"));
+                 const q = query(collection(db, "ambassadorApplications"), where("userId", "==", user.uid));
                  getDocs(q).then(querySnapshot => {
-                    if (!querySnapshot.empty) {
+                    const hasPending = querySnapshot.docs.some(d => d.data().status === 'pending');
+                    if (hasPending) {
                         setApplicationStatus('pending');
                     } else {
                         setApplicationStatus('idle');

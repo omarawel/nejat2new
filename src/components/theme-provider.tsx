@@ -46,13 +46,15 @@ export function ThemeProvider({
 
 
   useEffect(() => {
-    if(isMounted) {
-        const root = window.document.documentElement
-        
-        root.classList.remove("light", "dark", "rose", "blue", "black", "teal");
-        root.classList.add(theme);
-
+    if (isMounted) {
+      const root = window.document.documentElement;
+      root.classList.remove("light", "dark", "rose", "blue", "black", "teal");
+      root.classList.add(theme);
+      try {
         localStorage.setItem(storageKey, theme);
+      } catch {
+        // Ignore storage write failures in restricted browser contexts
+      }
     }
   }, [theme, storageKey, isMounted]);
 

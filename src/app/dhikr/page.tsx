@@ -12,12 +12,15 @@ import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { DailyDhikrTracker } from '@/components/dhikr/daily-dhikr-tracker';
 
 const content = {
   de: {
     title: "Dhikr & Bittgebete",
-    description: "Eine Sammlung von Gedenkformeln und Gebeten für den täglichen Gebrauch.",
+    description: "Verfolge deine täglichen Adhkar und entdecke authentische Gedenkformeln.",
     backToFeatures: "Zurück zu den Funktionen",
+    libraryTitle: "Adhkar-Sammlung & Bedeutungen",
+    benefitLabel: "Nutzen:",
     dhikrList: [
       {
         title: "SubhanAllah",
@@ -114,8 +117,10 @@ const content = {
   },
   en: {
     title: "Dhikr & Supplications",
-    description: "A collection of remembrances and prayers for daily use.",
+    description: "Track your daily Adhkar progress and explore authentic remembrances.",
     backToFeatures: "Back to Features",
+    libraryTitle: "Adhkar Collection & Virtues",
+    benefitLabel: "Benefit:",
     dhikrList: [
       {
         title: "SubhanAllah",
@@ -212,7 +217,7 @@ const content = {
   }
 }
 
-const DhikrCard = ({ title, arabic, transliteration, meaning, benefit }: { title: string, arabic: string, transliteration: string, meaning: string, benefit: string }) => {
+const DhikrCard = ({ title, arabic, transliteration, meaning, benefit, benefitLabel }: { title: string, arabic: string, transliteration: string, meaning: string, benefit: string, benefitLabel: string }) => {
   return (
     <Card className="card-animated">
       <CardHeader>
@@ -223,7 +228,7 @@ const DhikrCard = ({ title, arabic, transliteration, meaning, benefit }: { title
         <p className="font-semibold">{transliteration}</p>
         <p className="text-muted-foreground">&quot;{meaning}&quot;</p>
         <p className="text-sm mt-4 pt-4 border-t border-border/50 text-foreground/80">
-          <span className="font-semibold">Benefit:</span> {benefit}
+          <span className="font-semibold">{benefitLabel}</span> {benefit}
         </p>
       </CardContent>
     </Card>
@@ -235,30 +240,38 @@ export default function DhikrPage() {
   const c = content[language as keyof typeof content] || content.de;
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <Button asChild variant="ghost" className="mb-8">
-        <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {c.backToFeatures}
-        </Link>
-      </Button>
-      <header className="text-center mb-12">
-        <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
-        <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
-      </header>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-        {c.dhikrList.map((dhikr, index) => (
-          <DhikrCard 
-            key={index}
-            title={dhikr.title}
-            arabic={dhikr.arabic}
-            transliteration={dhikr.transliteration}
-            meaning={dhikr.meaning}
-            benefit={dhikr.benefit}
-          />
-        ))}
+    <div className="container mx-auto px-4 py-8 max-w-6xl space-y-12">
+      <div>
+        <Button asChild variant="ghost" className="mb-6">
+          <Link href="/">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              {c.backToFeatures}
+          </Link>
+        </Button>
+        <header className="text-center">
+          <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
+          <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
+        </header>
       </div>
+
+      <DailyDhikrTracker />
+
+      <section className="space-y-6 pt-4 border-t border-border">
+        <h2 className="text-2xl font-bold tracking-tight">{c.libraryTitle}</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {c.dhikrList.map((dhikr, index) => (
+            <DhikrCard 
+              key={index}
+              title={dhikr.title}
+              arabic={dhikr.arabic}
+              transliteration={dhikr.transliteration}
+              meaning={dhikr.meaning}
+              benefit={dhikr.benefit}
+              benefitLabel={c.benefitLabel}
+            />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

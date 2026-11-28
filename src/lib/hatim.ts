@@ -9,6 +9,7 @@ import {
   Timestamp,
   orderBy,
   getDoc,
+  where,
 } from 'firebase/firestore';
 
 export interface Juz {
@@ -28,7 +29,7 @@ export interface HatimGroup {
 export const getHatimGroups = (callback: (groups: HatimGroup[]) => void) => {
   const path = 'hatimGroups';
   const groupsCol = collection(db, path);
-  const q = query(groupsCol, orderBy('createdAt', 'desc'));
+  const q = query(groupsCol, where('createdAt', '>', Timestamp.fromMillis(0)), orderBy('createdAt', 'desc'));
 
   const unsubscribe = onSnapshot(
     q,

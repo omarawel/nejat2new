@@ -1,6 +1,6 @@
 
 import { db } from './firebase';
-import { collection, addDoc, onSnapshot, query, doc, deleteDoc, updateDoc, Timestamp, orderBy, setDoc } from 'firebase/firestore';
+import { collection, onSnapshot, query, doc, deleteDoc, updateDoc, Timestamp, orderBy, setDoc, where, getDocs } from 'firebase/firestore';
 
 export interface SubscriptionPlan {
   id: string;
@@ -42,6 +42,25 @@ export const getSubscriptionPlans = (callback: (plans: SubscriptionPlan[]) => vo
   });
 
   return unsubscribe;
+};
+
+// Get active subscription plans once (safe for non-admin users per Firestore rules)
+export const getActiveSubscriptionPlansOnce = async (): Promise<SubscriptionPlan[]> => {
+  try {
+    const plansCol = collection(db, 'subscriptionPlans');
+    const q = query(plansCol, where('active', '==', true));
+    const snap = await getDocs(q);
+    const plans: SubscriptionPlan[] = [];
+    snap.forEach((d) => {
+      plans.push({ id: d.id, ...d.data() } as SubscriptionPlan);
+    });
+    const order = ['supporter', 'pro', 'patron', 'enterprise'];
+    plans.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    return plans;
+  } catch (error) {
+    console.error("Error fetching active subscription plans:", error);
+    return [];
+  }
 };
 
 // Add a new subscription plan

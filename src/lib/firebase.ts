@@ -9,7 +9,7 @@ import {
   type Firestore,
 } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
-import { getAnalytics } from "firebase/analytics";
+import { getAnalytics, isSupported } from "firebase/analytics";
 import { getFunctions } from "firebase/functions";
 import firebaseConfig from "../../firebase-applet-config.json";
 
@@ -97,7 +97,7 @@ async function testConnection() {
       error instanceof Error &&
       error.message.includes('the client is offline')
     ) {
-      console.error('Please check your Firebase configuration.');
+      console.warn('Firestore client is currently offline.');
     }
   }
 }
@@ -106,10 +106,15 @@ async function testConnection() {
 let analytics: ReturnType<typeof getAnalytics> | undefined;
 if (typeof window !== 'undefined') {
   testConnection();
-  try {
-    analytics = getAnalytics(app);
-  } catch (error) {
-    console.warn("Firebase Analytics unavailable:", error);
+  const cfgWithMeasurement = firebaseConfig as typeof firebaseConfig & { measurementId?: string };
+  if (cfgWithMeasurement.measurementId) {
+    isSupported()
+      .then((supported) => {
+        if (supported) {
+          analytics = getAnalytics(app);
+        }
+      })
+      .catch(() => {});
   }
 }
 

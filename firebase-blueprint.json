@@ -91,10 +91,29 @@
         "muezzin": { "type": "string", "maxLength": 100 },
         "enabledPrayers": { "type": "object" },
         "notificationsEnabled": { "type": "boolean" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "timezone": { "type": "string", "maxLength": 100 },
         "city": { "type": "string", "maxLength": 120 },
         "country": { "type": "string", "maxLength": 120 },
-        "method": { "type": "number" }
+        "method": { "type": "number" },
+        "soundEnabled": { "type": "boolean" },
+        "notifyMinutesBefore": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "DhikrProgress": {
+      "title": "DhikrProgress",
+      "description": "Daily Adhkar and Dhikr tracking progress stored under users/{userId}/dhikrProgress/{dateId}.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "maxLength": 32 },
+        "items": { "type": "array" },
+        "totalCount": { "type": "number" },
+        "completedCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "items", "totalCount", "completedCount", "updatedAt"]
     },
     "TopicSubscription": {
       "title": "TopicSubscription",
@@ -301,6 +320,10 @@
     "/users/{userId}/settings/{settingId}": {
       "schema": { "$ref": "#/entities/UserSetting" },
       "description": "User azan and location settings."
+    },
+    "/users/{userId}/dhikrProgress/{dateId}": {
+      "schema": { "$ref": "#/entities/DhikrProgress" },
+      "description": "Daily Adhkar and Dhikr progress records."
     },
     "/users/{userId}/subscriptionsByTopic/{topicId}": {
       "schema": { "$ref": "#/entities/TopicSubscription" },

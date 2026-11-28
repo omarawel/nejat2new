@@ -78,15 +78,17 @@ const urlBase64ToUint8Array = (base64String: string) => {
 };
 
 const getVapidKey = async (): Promise<string | null> => {
+     if (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) {
+        return process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+     }
      try {
-        const docRef = doc(db, 'config', 'apiKeys');
+        const docRef = doc(db, 'config', 'siteSettings');
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
             return docSnap.data().vapidPublicKey || null;
         }
         return null;
-    } catch (error) {
-        console.error("Error fetching VAPID key:", error);
+    } catch {
         return null;
     }
 }
@@ -104,23 +106,30 @@ export default function RemindersPage() {
     useEffect(() => {
         getVapidKey().then(setVapidKey);
 
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/sw.js').then(
-                (registration) => console.log('Service Worker registration successful with scope: ', registration.scope),
-                (err) => console.log('Service Worker registration failed: ', err)
-            );
+        if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
         }
 
-        if(user) {
+        if (user) {
             const subsRef = collection(db, 'users', user.uid, 'subscriptionsByTopic');
-            const unsubscribe = onSnapshot(subsRef, (snapshot) => {
-                const activeSubs: SubscriptionState = {};
-                snapshot.forEach(doc => {
-                    activeSubs[doc.id] = true;
-                });
-                setSubscriptions(activeSubs);
-            });
+            const unsubscribe = onSnapshot(
+                subsRef,
+                (snapshot) => {
+                    const activeSubs: SubscriptionState = {};
+                    snapshot.forEach(doc => {
+                        activeSubs[doc.id] = true;
+                    });
+                    setSubscriptions(activeSubs);
+                },
+                (error) => {
+                    if (auth.currentUser?.uid === user.uid) {
+                        console.error('Error listening to reminder subscriptions:', error);
+                    }
+                }
+            );
             return () => unsubscribe();
+        } else {
+            setSubscriptions({});
         }
 
     }, [user]);
@@ -128,6 +137,11 @@ export default function RemindersPage() {
     const handleSubscriptionChange = async (topicKey: string, checked: boolean) => {
         if (!user || !vapidKey) {
             toast({ title: "Fehler", description: "VAPID-Schlüssel nicht geladen oder Benutzer nicht angemeldet.", variant: "destructive"});
+            return;
+        }
+
+        if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator)) {
+            toast({ title: c.toastError, variant: 'destructive' });
             return;
         }
 

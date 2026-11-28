@@ -63,18 +63,28 @@ export default function AdminDashboardPage() {
             return;
         }
 
+        let cancelled = false;
+        let unsubscribe: (() => void) | undefined;
+
         isAdmin(user.uid).then(isAdm => {
+            if (cancelled) return;
             setUserIsAdmin(isAdm);
-            if(isAdm) {
-                const unsubscribe = getUserDashboard(user.uid, (config) => {
-                    setDashboardConfig(config);
-                    setLoadingDashboard(false);
+            if (isAdm) {
+                unsubscribe = getUserDashboard(user.uid, (config) => {
+                    if (!cancelled) {
+                        setDashboardConfig(config);
+                        setLoadingDashboard(false);
+                    }
                 }, true);
-                return () => unsubscribe();
             } else {
                 setLoadingDashboard(false);
             }
         });
+
+        return () => {
+            cancelled = true;
+            unsubscribe?.();
+        };
 
     }, [user, loadingAuth, router]);
 

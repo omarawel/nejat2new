@@ -43,32 +43,33 @@ export function LanguageProvider({
       }
       
       // Fetch country and set language only if not already checked in this session
-      if (!sessionCountryChecked) {
+      if (!sessionCountryChecked && !storedLanguage) {
         fetch('https://ipapi.co/country_code/')
-          .then(res => res.text())
+          .then(res => (res.ok ? res.text() : ''))
           .then(countryCode => {
-            if (countryCode === 'ET') {
+            if (countryCode.trim() === 'ET') {
               setLanguage('en');
             }
-            sessionStorage.setItem("country_checked", "true");
-          }).catch(err => {
-            console.error("Could not fetch country code:", err);
+            try {
+              sessionStorage.setItem("country_checked", "true");
+            } catch {}
+          })
+          .catch(() => {
+            try {
+              sessionStorage.setItem("country_checked", "true");
+            } catch {}
           });
       }
       
       // Register Service Worker
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
-          navigator.serviceWorker.register('/sw.js').then(function(registration) {
-            console.log('Service Worker registration successful with scope: ', registration.scope);
-          }, function(err) {
-            console.log('Service Worker registration failed: ', err);
-          });
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
         });
       }
 
-    } catch (e) {
-      console.error("Error in language provider setup:", e);
+    } catch {
+      // Ignore storage errors in restricted browser contexts
     }
   }, [storageKey]);
 

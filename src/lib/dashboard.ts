@@ -1,4 +1,4 @@
-import { db, handleFirestoreError, OperationType } from './firebase';
+import { auth, db, handleFirestoreError, OperationType } from './firebase';
 import { doc, setDoc, onSnapshot, Timestamp } from 'firebase/firestore';
 
 export interface DashboardConfig {
@@ -30,6 +30,7 @@ export const getUserDashboard = (
       }
     },
     (error) => {
+      if (!auth.currentUser || auth.currentUser.uid !== userId) return;
       handleFirestoreError(error, OperationType.GET, path);
     }
   );

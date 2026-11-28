@@ -145,6 +145,9 @@ export function ApiKeysForm() {
             }
             
             await setDoc(docRef, dataToSave, { merge: true });
+            if (typeof dataToSave.vapidPublicKey === 'string') {
+                await setDoc(doc(db, 'config', 'siteSettings'), { vapidPublicKey: dataToSave.vapidPublicKey }, { merge: true });
+            }
             toast({ title: c.success });
         } catch (error) {
              console.error("Error saving API keys:", error);

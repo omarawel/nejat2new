@@ -2,7 +2,7 @@
 "use client"
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Sunrise, Sun, Sunset, Moon, Sparkles, ArrowLeft, LocateFixed, WifiOff, Loader2, Search } from "lucide-react";
+import { Sunrise, Sun, Sunset, Moon, Sparkles, ArrowLeft, LocateFixed, Loader2, Search, Bell } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useLanguage } from "@/components/language-provider";
 import Link from "next/link";
@@ -12,9 +12,9 @@ import { format } from 'date-fns';
 import { AdBanner } from "@/components/ad-banner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { auth, db } from "@/lib/firebase";
-import { doc, setDoc } from "firebase/firestore";
+import { auth } from "@/lib/firebase";
 import { useAuthState } from "react-firebase-hooks/auth";
+import { savePrayerLocation } from "@/lib/prayer-notifications";
 
 
 const content = {
@@ -40,6 +40,9 @@ const content = {
         manualLocation: "Oder gib deinen Standort manuell ein:",
         cityPlaceholder: "z.B. London, UK",
         search: "Suchen",
+        prayerAlertsTitle: "Gebetszeit-Erinnerungen",
+        prayerAlertsDesc: "Aktiviere Push-Benachrichtigungen für alle 5 Gebete.",
+        configureAlerts: "Einrichten",
     },
     en: {
         title: "Prayer Times",
@@ -63,6 +66,9 @@ const content = {
         manualLocation: "Or enter your location manually:",
         cityPlaceholder: "e.g. London, UK",
         search: "Search",
+        prayerAlertsTitle: "Prayer Time Alerts",
+        prayerAlertsDesc: "Enable push notifications for all 5 daily prayers.",
+        configureAlerts: "Configure",
     }
 }
 
@@ -83,16 +89,15 @@ export function PrayerTimesComponent() {
     const [error, setError] = useState<string | null>(null);
     const [cityQuery, setCityQuery] = useState('');
 
-    const saveUserLocation = useCallback(async (lat: number, lng: number, timezone: string) => {
-        if (user) {
-            const locRef = doc(db, 'users', user.uid, 'settings', 'location');
-            await setDoc(locRef, {
-                latitude: lat,
-                longitude: lng,
-                timezone: timezone,
-                updatedAt: new Date()
-            }, { merge: true });
-        }
+    const saveUserLocation = useCallback(async (lat: number, lng: number, timezone: string, cityName = '', countryName = '') => {
+        await savePrayerLocation(user?.uid, {
+            latitude: lat,
+            longitude: lng,
+            timezone,
+            city: cityName,
+            country: countryName,
+            method: 4,
+        });
     }, [user]);
 
     const processPrayerData = useCallback((data: any) => {
@@ -128,11 +133,17 @@ export function PrayerTimesComponent() {
             .then(data => {
                 processPrayerData(data);
                 if(data.code === 200) {
-                    saveUserLocation(latitude, longitude, data.data.meta.timezone);
+                    const tz = data.data.meta.timezone;
                     fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=${language}`)
                         .then(res => res.json())
                         .then(locationData => {
-                            setLocation({ city: locationData.city, country: locationData.countryName });
+                            const cityName = locationData.city || '';
+                            const countryName = locationData.countryName || '';
+                            setLocation({ city: cityName, country: countryName });
+                            saveUserLocation(latitude, longitude, tz, cityName, countryName);
+                        })
+                        .catch(() => {
+                            saveUserLocation(latitude, longitude, tz);
                         });
                 }
             })
@@ -146,7 +157,7 @@ export function PrayerTimesComponent() {
         setLoading(true);
         setError(null);
         const [city, country] = cityQuery.split(',').map(s => s.trim());
-        const url = `https://api.aladhan.com/v1/timingsByCity?city=${city}&country=${country || ''}&method=4`;
+        const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country || '')}&method=4`;
 
         fetch(url)
             .then(response => response.json())
@@ -154,11 +165,20 @@ export function PrayerTimesComponent() {
                 processPrayerData(data);
                 if(data.code === 200) {
                     setLocation({ city, country: country || '' });
+                    if (data.data?.meta) {
+                        saveUserLocation(
+                            Number(data.data.meta.latitude) || 51.2277,
+                            Number(data.data.meta.longitude) || 6.7735,
+                            data.data.meta.timezone || 'Europe/Berlin',
+                            city,
+                            country || ''
+                        );
+                    }
                 }
             })
             .catch(() => setError(c.errorDesc))
             .finally(() => setLoading(false));
-    }, [cityQuery, c, processPrayerData]);
+    }, [cityQuery, c, processPrayerData, saveUserLocation]);
 
     const getLocation = useCallback(() => {
         setLoading(true);
@@ -250,6 +270,20 @@ export function PrayerTimesComponent() {
                 </CardContent>
             </Card>
         )}
+        <Card className="border-border">
+            <CardContent className="p-4 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                    <Bell className="h-5 w-5 text-primary shrink-0" />
+                    <div>
+                        <p className="text-sm font-semibold">{c.prayerAlertsTitle}</p>
+                        <p className="text-xs text-muted-foreground">{c.prayerAlertsDesc}</p>
+                    </div>
+                </div>
+                <Button asChild size="sm" variant="outline" className="shrink-0 whitespace-nowrap">
+                    <Link href="/azan">{c.configureAlerts}</Link>
+                </Button>
+            </CardContent>
+        </Card>
         <AdBanner slotId="prayer-times-bottom" />
       </div>
     </div>

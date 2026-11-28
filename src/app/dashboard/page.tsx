@@ -14,9 +14,20 @@ import { Loader2, Settings, LayoutGrid, Star, BookOpen, ChevronRight, History, B
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { allTools } from '@/lib/tools';
-import { Progress } from '@/components/ui/progress';
-import { getLastRead, type LastReadProgress } from '@/lib/progress';
+import {
+  getLastRead,
+  getReadingMilestones,
+  type LastReadProgress,
+  type ReadingMilestones,
+} from '@/lib/progress';
 import { ProgressCard } from '@/components/dashboard/progress-card';
+import { ProgressOverviewWidget } from '@/components/dashboard/progress-overview-widget';
+import {
+  getTodayDateKey,
+  recalculateRecord,
+  subscribeToDailyDhikrProgress,
+  type DailyDhikrRecord,
+} from '@/lib/dhikr-progress';
 
 const content = {
     de: {
@@ -63,10 +74,20 @@ export default function DashboardPage() {
     const [dashboardConfig, setDashboardConfig] = useState<DashboardConfig | null>(null);
     const [loadingData, setLoadingData] = useState(true);
 
-    // Data for progress cards
+    // Data for progress cards & overview chart
     const [lastReadProgress, setLastReadProgress] = useState<LastReadProgress>({});
+    const [milestones, setMilestones] = useState<ReadingMilestones>({
+        quranSurahsRead: [],
+        hadithsRead: [],
+        hisnulChaptersRead: [],
+    });
+    const [favoritesCount, setFavoritesCount] = useState(0);
     const [favorites, setFavorites] = useState<Favorite[]>([]);
     const [hatimGroups, setHatimGroups] = useState<HatimGroup[]>([]);
+    const [allHatimGroups, setAllHatimGroups] = useState<HatimGroup[]>([]);
+    const [dhikrRecord, setDhikrRecord] = useState<DailyDhikrRecord>(() =>
+        recalculateRecord("", [])
+    );
 
     useEffect(() => {
         if (loadingAuth) return;
@@ -76,15 +97,29 @@ export default function DashboardPage() {
         }
 
         const unsubDashboard = getUserDashboard(user.uid, setDashboardConfig);
-        
-        const lastReadData = getLastRead();
-        setLastReadProgress(lastReadData);
 
-        const unsubFavorites = getFavorites(user.uid, (favs) => setFavorites(favs.slice(0, 3)));
+        setLastReadProgress(getLastRead());
+        setMilestones(getReadingMilestones());
+
+        const unsubFavorites = getFavorites(user.uid, (favs) => {
+            setFavoritesCount(favs.length);
+            setFavorites(favs.slice(0, 3));
+        });
+        const identifiers = [user.displayName, user.email]
+            .filter((v): v is string => Boolean(v))
+            .map((v) => v.toLowerCase());
         const unsubHatim = getHatimGroups((groups) => {
-            const userGroups = groups.filter(g => g.juzs.some(j => j.assignedTo === user.displayName));
+            setAllHatimGroups(groups);
+            const userGroups = groups.filter(g =>
+                g.juzs.some(j => j.assignedTo && identifiers.includes(j.assignedTo.toLowerCase()))
+            );
             setHatimGroups(userGroups);
         });
+        const unsubDhikr = subscribeToDailyDhikrProgress(
+            user.uid,
+            getTodayDateKey(),
+            setDhikrRecord
+        );
 
         setLoadingData(false);
 
@@ -92,6 +127,7 @@ export default function DashboardPage() {
             unsubDashboard();
             unsubFavorites();
             unsubHatim();
+            unsubDhikr();
         };
     }, [user, loadingAuth]);
 
@@ -183,6 +219,18 @@ export default function DashboardPage() {
                     </Link>
                 </Button>
             </header>
+
+            <div className="mb-10">
+                <ProgressOverviewWidget
+                    userHatimGroups={hatimGroups}
+                    allHatimGroups={allHatimGroups}
+                    lastReadProgress={lastReadProgress}
+                    milestones={milestones}
+                    favoritesCount={favoritesCount}
+                    dhikrRecord={dhikrRecord}
+                    userIdentifiers={[user.displayName || '', user.email || '']}
+                />
+            </div>
 
             {displayedTools.length === 0 ? (
                 <div className="text-center">

@@ -118,8 +118,8 @@ export default function HijriCalendarPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            <p className="text-2xl font-bold text-primary">{todayHijri}</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-2xl font-bold text-primary" suppressHydrationWarning>{todayHijri}</p>
+            <p className="text-sm text-muted-foreground" suppressHydrationWarning>
               {c.todayGregorian}: {todayGreg}
             </p>
           </CardContent>

@@ -1,7 +1,7 @@
 
 import { db } from './firebase';
 import { doc, getDoc, setDoc, Timestamp, increment, onSnapshot } from 'firebase/firestore';
-import { getSubscriptionPlans, type SubscriptionPlan } from './subscriptions';
+import { getActiveSubscriptionPlansOnce, type SubscriptionPlan } from './subscriptions';
 import { isAdmin } from './admin';
 import { allTools } from './tools';
 
@@ -26,19 +26,31 @@ export type FeatureKey = (typeof allTools)[number]['key'] | 'text_to_speech' | '
 
 const FREE_TIER_LIMIT = 3;
 
-// Helper to get all available subscription plans once
-let plans: SubscriptionPlan[] = [];
+let cachedPlans: SubscriptionPlan[] = [];
 const getPlans = async (): Promise<SubscriptionPlan[]> => {
-    if (plans.length === 0) {
-       return new Promise<SubscriptionPlan[]>((resolve) => {
-            getSubscriptionPlans((fetchedPlans) => {
-                plans = fetchedPlans;
-                resolve(plans);
-            });
-       });
+    if (cachedPlans.length === 0) {
+       cachedPlans = await getActiveSubscriptionPlansOnce();
     }
-    return Promise.resolve(plans);
+    return cachedPlans;
 }
+
+const getSessionRequests = (): number => {
+    if (typeof window === 'undefined') return 0;
+    try {
+        return parseInt(sessionStorage.getItem('freeRequests') || '0', 10) || 0;
+    } catch {
+        return 0;
+    }
+};
+
+const setSessionRequests = (count: number) => {
+    if (typeof window === 'undefined') return;
+    try {
+        sessionStorage.setItem('freeRequests', String(count));
+    } catch {
+        // Ignore storage restrictions in embedded iframes
+    }
+};
 
 // Get a user's current subscription status from the `subscriptions` subcollection
 export const getUserSubscription = async (userId: string): Promise<UserSubscription | null> => {
@@ -94,14 +106,14 @@ export const checkAndDecrementQuota = async (userId: string | null): Promise<{ s
     }
     
     if (!userId) {
-        const sessionRequests = parseInt(sessionStorage.getItem('freeRequests') || '0', 10);
+        const sessionRequests = getSessionRequests();
         const quota = { limit: FREE_TIER_LIMIT, remaining: FREE_TIER_LIMIT - sessionRequests };
 
         if (quota.remaining <= 0) {
             return { success: false, quota };
         }
         
-        sessionStorage.setItem('freeRequests', (sessionRequests + 1).toString());
+        setSessionRequests(sessionRequests + 1);
         return { success: true, quota: { ...quota, remaining: quota.remaining - 1 } };
     }
 
@@ -119,8 +131,11 @@ export const checkAndDecrementQuota = async (userId: string | null): Promise<{ s
         }
     }
 
-    const lastRequestDate = usage.lastRequestDate.toDate();
-    let currentCount = usage.aiRequestCount;
+    const lastRequestDate =
+      usage.lastRequestDate && typeof usage.lastRequestDate.toDate === 'function'
+        ? usage.lastRequestDate.toDate()
+        : new Date(0);
+    let currentCount = usage.aiRequestCount || 0;
 
     if (now.getMonth() !== lastRequestDate.getMonth() || now.getFullYear() !== lastRequestDate.getFullYear()) {
         currentCount = 0;
@@ -144,7 +159,7 @@ export const checkAndDecrementQuota = async (userId: string | null): Promise<{ s
 // Get only the user's quota without decrementing it
 export const getUserQuota = async (userId: string | null): Promise<UserQuota> => {
      if (!userId) {
-        const sessionRequests = parseInt(sessionStorage.getItem('freeRequests') || '0', 10);
+        const sessionRequests = getSessionRequests();
         return { limit: FREE_TIER_LIMIT, remaining: Math.max(0, FREE_TIER_LIMIT - sessionRequests) };
     }
 
@@ -166,8 +181,11 @@ export const getUserQuota = async (userId: string | null): Promise<UserQuota> =>
         }
     }
     
-    const lastRequestDate = usage.lastRequestDate.toDate();
-    let currentCount = usage.aiRequestCount;
+    const lastRequestDate =
+      usage.lastRequestDate && typeof usage.lastRequestDate.toDate === 'function'
+        ? usage.lastRequestDate.toDate()
+        : new Date(0);
+    let currentCount = usage.aiRequestCount || 0;
 
     if (now.getMonth() !== lastRequestDate.getMonth() || now.getFullYear() !== lastRequestDate.getFullYear()) {
         currentCount = 0;

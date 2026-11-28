@@ -10,6 +10,7 @@ import { Footer } from '@/components/layout/footer';
 import { Inter } from 'next/font/google';
 import { CookieBanner } from '@/components/cookie-banner';
 import { getSiteSettings } from '@/lib/site-settings';
+import { PrayerNotificationManager } from '@/components/prayer-notification-manager';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
@@ -98,6 +99,7 @@ export default function RootLayout({
               </main>
               <Footer />
             </div>
+            <PrayerNotificationManager />
             <Toaster />
             <CookieBanner />
           </LanguageProvider>

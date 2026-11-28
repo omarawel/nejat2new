@@ -39,17 +39,32 @@ export default function MissedFastsPage() {
   const c = content[language] || content.de;
   const router = useRouter();
   const [missedFasts, setMissedFasts] = useState(0);
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   useEffect(() => {
-    const savedFasts = localStorage.getItem('missedFasts');
-    if (savedFasts && savedFasts !== 'undefined' && savedFasts !== 'null') {
-      setMissedFasts(JSON.parse(savedFasts));
+    try {
+      const savedFasts = localStorage.getItem('missedFasts');
+      if (savedFasts && savedFasts !== 'undefined' && savedFasts !== 'null') {
+        const parsed = JSON.parse(savedFasts);
+        if (typeof parsed === 'number' && !Number.isNaN(parsed)) {
+          setMissedFasts(Math.max(0, parsed));
+        }
+      }
+    } catch {
+      // Ignore storage/parse errors
+    } finally {
+      setHasLoaded(true);
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('missedFasts', JSON.stringify(missedFasts));
-  }, [missedFasts]);
+    if (!hasLoaded) return;
+    try {
+      localStorage.setItem('missedFasts', JSON.stringify(missedFasts));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [missedFasts, hasLoaded]);
 
   const addFast = () => setMissedFasts(prev => prev + 1);
   const completeFast = () => setMissedFasts(prev => (prev > 0 ? prev - 1 : 0));

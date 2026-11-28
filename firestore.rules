@@ -96,14 +96,30 @@ service cloud.firestore {
     }
 
     function isValidUserSetting(data) {
-      return data.keys().hasOnly(['muezzin', 'enabledPrayers', 'notificationsEnabled', 'latitude', 'longitude', 'timezone', 'updatedAt']) &&
+      return data.keys().hasOnly(['muezzin', 'enabledPrayers', 'notificationsEnabled', 'latitude', 'longitude', 'timezone', 'city', 'country', 'method', 'soundEnabled', 'notifyMinutesBefore', 'updatedAt']) &&
              (!('muezzin' in data) || (data.muezzin is string && data.muezzin.size() <= 100)) &&
              (!('enabledPrayers' in data) || data.enabledPrayers is map) &&
              (!('notificationsEnabled' in data) || data.notificationsEnabled is bool) &&
              (!('latitude' in data) || data.latitude is number) &&
              (!('longitude' in data) || data.longitude is number) &&
              (!('timezone' in data) || (data.timezone is string && data.timezone.size() <= 100)) &&
+             (!('city' in data) || (data.city is string && data.city.size() <= 120)) &&
+             (!('country' in data) || (data.country is string && data.country.size() <= 120)) &&
+             (!('method' in data) || (data.method is number && data.method >= 0 && data.method <= 25)) &&
+             (!('soundEnabled' in data) || data.soundEnabled is bool) &&
+             (!('notifyMinutesBefore' in data) || (data.notifyMinutesBefore is number && data.notifyMinutesBefore >= 0 && data.notifyMinutesBefore <= 60)) &&
              (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidDhikrProgress(data) {
+      return data.keys().hasAll(['date', 'items', 'totalCount', 'completedCount', 'updatedAt']) &&
+             data.keys().hasOnly(['date', 'items', 'totalCount', 'completedCount', 'updatedAt']) &&
+             data.date is string && data.date.size() > 0 && data.date.size() <= 32 &&
+             data.items is list && data.items.size() <= 50 &&
+             (data.items.size() == 0 || data.items[0] is map) &&
+             data.totalCount is number && data.totalCount >= 0 && data.totalCount <= 1000000 &&
+             data.completedCount is number && data.completedCount >= 0 && data.completedCount <= 100 &&
+             data.updatedAt is timestamp;
     }
 
     function isValidContactSubmission(data) {
@@ -237,8 +253,9 @@ service cloud.firestore {
       }
 
       match /admin/{configId} {
-        allow get, create, update, delete: if isValidId(configId) && isOwner(userId) && isAdmin() && isValidDashboardConfig(incoming());
+        allow get, delete: if isValidId(configId) && isOwner(userId) && isAdmin();
         allow list: if isOwner(userId) && isAdmin();
+        allow create, update: if isValidId(configId) && isOwner(userId) && isAdmin() && isValidDashboardConfig(incoming());
       }
 
       match /config/{configId} {
@@ -276,6 +293,16 @@ service cloud.firestore {
         allow list: if isOwner(userId);
         allow create, update: if isValidId(settingId) && isOwner(userId) && isValidUserSetting(incoming());
         allow delete: if isValidId(settingId) && isOwner(userId);
+      }
+
+      match /dhikrProgress/{dateId} {
+        allow get: if isValidId(dateId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(dateId) && isOwner(userId) && isValidDhikrProgress(incoming());
+        allow update: if isValidId(dateId) && isOwner(userId) && isValidDhikrProgress(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['items', 'totalCount', 'completedCount', 'updatedAt']) &&
+                         incoming().date == existing().date;
+        allow delete: if isValidId(dateId) && isOwner(userId);
       }
 
       match /subscriptionsByTopic/{topicId} {

@@ -28,6 +28,9 @@ export function GeneralSettingsForm() {
                 setCurrentSettings(snap.data());
             }
             setLoading(false);
+        }, (error) => {
+            console.error("Error loading site settings:", error);
+            setLoading(false);
         });
         return () => unsub();
     }, []);

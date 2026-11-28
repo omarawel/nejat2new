@@ -90,11 +90,17 @@ export default function Home() {
   const [homepageData, setHomepageData] = useState<PageContent | null>(null);
 
   useEffect(() => {
-    const unsub = onSnapshot(doc(db, "siteContent", "homepage"), (snap) => {
+    const unsub = onSnapshot(
+      doc(db, "siteContent", "homepage"),
+      (snap) => {
         if (snap.exists()) {
-            setHomepageData(snap.data() as PageContent);
+          setHomepageData(snap.data() as PageContent);
         }
-    });
+      },
+      () => {
+        // Ignore transient Firestore listener errors on homepage
+      }
+    );
     return () => unsub();
   }, []);
 
@@ -159,7 +165,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="w-full max-w-3xl mx-auto mb-20 px-2">
+      <section className="w-full max-w-3xl mx-auto mb-16 sm:mb-20 px-0 sm:px-2">
         <HomePrayerTimes />
       </section>
 

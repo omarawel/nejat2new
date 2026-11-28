@@ -77,15 +77,15 @@ export const deleteAd = (adId: string) => {
 // Get a random ad by slot ID (for display in the app)
 export const getAdBySlot = async (slotId: string): Promise<Ad | null> => {
     const adsCol = collection(db, 'ads');
-    const q = query(adsCol, 
-        where('slotIds', 'array-contains', slotId),
-        where('active', '==', true)
-    );
+    const q = query(adsCol, where('active', '==', true));
     
     try {
         const querySnapshot = await getDocs(q);
         if (!querySnapshot.empty) {
-            const ads = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ad));
+            const ads = querySnapshot.docs
+                .map(doc => ({ id: doc.id, ...doc.data() } as Ad))
+                .filter(ad => Array.isArray(ad.slotIds) && ad.slotIds.includes(slotId));
+            if (ads.length === 0) return null;
             const shuffledAds = shuffleArray(ads);
             return shuffledAds[0]; // Return a random ad from the available ones
         }

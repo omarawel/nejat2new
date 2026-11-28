@@ -18,14 +18,16 @@ const content = {
         pageDescription: "Zähle dein Dhikr und deine Lobpreisungen mit diesem einfachen Werkzeug.",
         backToFeatures: "Zurück zu den Funktionen",
         reset: "Zurücksetzen",
-        target: "Ziel"
+        target: "Ziel",
+        openDailyTracker: "Zum täglichen Adhkar-Tracker"
     },
     en: {
         pageTitle: "Digital Tasbih Counter",
         pageDescription: "Count your dhikr and praises with this simple tool.",
         backToFeatures: "Back to Features",
         reset: "Reset",
-        target: "Target"
+        target: "Target",
+        openDailyTracker: "Open Daily Adhkar Tracker"
     }
 }
 
@@ -95,6 +97,9 @@ export default function TasbihCounterClientPage() {
                 </div>
                  <Button variant="outline" className="w-48" onClick={handleReset}>
                     <RotateCcw className="mr-2 h-4 w-4" /> {c.reset}
+                </Button>
+                <Button variant="link" asChild className="mt-4">
+                    <Link href="/dhikr">{c.openDailyTracker}</Link>
                 </Button>
             </div>
              <div className="w-full mt-12">

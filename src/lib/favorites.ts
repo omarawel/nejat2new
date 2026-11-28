@@ -1,4 +1,4 @@
-import { db, handleFirestoreError, OperationType } from './firebase';
+import { auth, db, handleFirestoreError, OperationType } from './firebase';
 import {
   collection,
   addDoc,
@@ -52,10 +52,14 @@ export const getFavorites = (
       querySnapshot.forEach((d) => {
         favorites.push({ id: d.id, ...d.data() } as Favorite);
       });
-      favorites.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis());
+      favorites.sort(
+        (a, b) =>
+          (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0)
+      );
       callback(favorites);
     },
     (error) => {
+      if (!auth.currentUser || auth.currentUser.uid !== userId) return;
       handleFirestoreError(error, OperationType.LIST, path);
     }
   );
