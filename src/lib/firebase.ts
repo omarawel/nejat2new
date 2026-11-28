@@ -23,15 +23,19 @@ const auth = getAuth(app);
 
 // Force long polling for stable connections in Cloud Workstation / AI Studio environments,
 // and target the provisioned Firestore database ID from firebase-applet-config.json.
+const targetDbId =
+  firebaseConfig.firestoreDatabaseId &&
+  firebaseConfig.firestoreDatabaseId !== "(default)"
+    ? firebaseConfig.firestoreDatabaseId
+    : undefined;
+
 let db: Firestore;
 try {
-  db = initializeFirestore(
-    app,
-    { experimentalForceLongPolling: true },
-    firebaseConfig.firestoreDatabaseId
-  );
+  db = targetDbId
+    ? initializeFirestore(app, { experimentalForceLongPolling: true }, targetDbId)
+    : initializeFirestore(app, { experimentalForceLongPolling: true });
 } catch {
-  db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+  db = targetDbId ? getFirestore(app, targetDbId) : getFirestore(app);
 }
 
 const storage = getStorage(app);

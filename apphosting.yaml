@@ -1,19 +1,13 @@
-
 # Settings to manage and configure a Firebase App Hosting backend.
 # https://firebase.google.com/docs/app-hosting/configure
 
-# The ID of the App Hosting backend to which this file's
-# an app is deployed.
-backendId: mywebapp
-
 runConfig:
-  # Increase this value if you'd like to automatically spin up
-  # more instances in response to increased traffic.
-  maxInstances: 1
-# The region to deploy your backend to.
-# This is optional and will be chosen for you if not specified.
-region: europe-west4
+  cpu: 1
+  memoryMiB: 1024
+  maxInstances: 2
+  minInstances: 0
+  concurrency: 80
 
-# Sets the publicly accessible URL of your app.
-# Changing this value will create a new site.
-public: true
+env:
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: https://nejatpro.com

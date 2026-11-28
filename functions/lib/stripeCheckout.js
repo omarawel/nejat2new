@@ -40,17 +40,20 @@ exports.createStripeCheckoutSession = void 0;
 const functions = __importStar(require("firebase-functions"));
 const stripe_1 = __importDefault(require("stripe"));
 const app_1 = require("firebase-admin/app");
-// Initialize Firebase Admin SDK
-try {
+const firestore_1 = require("firebase-admin/firestore");
+if (app_1.apps.length === 0) {
     (0, app_1.initializeApp)();
 }
-catch (e) {
-    // Errors if already initialized, which is fine.
-    console.info("Firebase already initialized.");
-}
-exports.createStripeCheckoutSession = functions.https.onCall(async (data, context) => {
-    var _a, _b;
-    // Ensure the user is authenticated.
+const db = (0, firestore_1.getFirestore)();
+const getStripeConfig = async () => {
+    const docRef = db.collection('config').doc('apiKeys');
+    const doc = await docRef.get();
+    if (!doc.exists) {
+        throw new functions.https.HttpsError('internal', 'Stripe configuration is not set in Firestore.');
+    }
+    return doc.data();
+};
+exports.createStripeCheckoutSession = functions.region('us-central1').https.onCall(async (data, context) => {
     if (!context.auth) {
         throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated to create a subscription.');
     }
@@ -59,37 +62,25 @@ exports.createStripeCheckoutSession = functions.https.onCall(async (data, contex
     if (!priceId) {
         throw new functions.https.HttpsError('invalid-argument', 'The Stripe Price ID is required.');
     }
-    // Get environment configuration
-    const stripeSecretKey = (_a = functions.config().stripe) === null || _a === void 0 ? void 0 : _a.secret_key;
-    const appUrl = (_b = functions.config().app) === null || _b === void 0 ? void 0 : _b.url;
+    const config = await getStripeConfig();
+    const stripeSecretKey = config === null || config === void 0 ? void 0 : config.stripeSecretKey;
+    const appUrl = "https://nejatpro.com"; // Hardcoded for stability
     if (!stripeSecretKey) {
-        console.error("Stripe secret key is not set in Firebase functions config.");
+        console.error("Stripe secret key is not set in Firestore config.");
         throw new functions.https.HttpsError('internal', 'Stripe secret key is not configured.');
     }
-    if (!appUrl) {
-        console.error("App URL is not set in Firebase functions config.");
-        throw new functions.https.HttpsError('internal', 'Application URL is not configured.');
-    }
-    // Initialize Stripe within the function call
     const stripe = new stripe_1.default(stripeSecretKey, {
         apiVersion: '2024-06-20',
     });
     try {
         const session = await stripe.checkout.sessions.create({
             payment_method_types: ['card'],
-            line_items: [
-                {
-                    price: priceId,
-                    quantity: 1,
-                },
-            ],
+            line_items: [{ price: priceId, quantity: 1 }],
             mode: 'subscription',
             subscription_data: {
-                metadata: {
-                    userId: userId // Pass the Firebase UID to the subscription metadata
-                }
+                metadata: { userId: userId }
             },
-            client_reference_id: userId, // Also pass it as client_reference_id for checkout.session.completed
+            client_reference_id: userId,
             success_url: `${appUrl}/profile?success=true`,
             cancel_url: `${appUrl}/subscribe?canceled=true`,
         });

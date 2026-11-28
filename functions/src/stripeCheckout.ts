@@ -1,10 +1,10 @@
 
 import * as functions from 'firebase-functions';
 import Stripe from 'stripe';
-import { initializeApp, apps } from 'firebase-admin/app';
+import { initializeApp, getApps } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
-if (apps.length === 0) {
+if (getApps().length === 0) {
   initializeApp();
 }
 
