@@ -18,7 +18,7 @@ export default function SupportPage() {
         helpAndSupport: "Hilfe und Support",
         helpAndSupportText: "Haben Sie Fragen zur Nutzung von Nejat oder technische Probleme? Unser Support-Team hilft Ihnen gerne:",
         supportEmail: "contact@nejatpro.com",
-        faqTitle: "Häufige Fragen (FAQ)",
+        faqTitle: "Häufiger Fragen (FAQ)",
         faqItems: [
             "Qibla-Kompass funktioniert nicht: Überprüfen Sie Ihre Standortberechtigungen und Internetverbindung.",
             "AR-Hajj lädt nicht: Stellen Sie sicher, dass Ihr Gerät die neueste App-Version nutzt.",
@@ -77,7 +77,6 @@ export default function SupportPage() {
                            <Link href="#">{c.documentationLinkText}</Link>
                        </Button>
                     </CardContent>
-                </Card>
 
                  <Card>
                     <CardHeader>
