@@ -77,6 +77,7 @@ export default function SupportPage() {
                            <Link href="#">{c.documentationLinkText}</Link>
                        </Button>
                     </CardContent>
+                </Card>
 
                  <Card>
                     <CardHeader>
