@@ -1,5 +1,5 @@
 
-import { db } from './firebase';
+import { db, isFirebaseConfigured } from './firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 export interface SiteSettings {
@@ -11,10 +11,16 @@ export interface SiteSettings {
 const SETTINGS_DOC_PATH = 'config/siteSettings';
 
 export const getSiteSettings = async (): Promise<SiteSettings | null> => {
+    if (!isFirebaseConfigured) {
+        return null;
+    }
     try {
         const docRef = doc(db, SETTINGS_DOC_PATH);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
+        const docSnap = await Promise.race([
+            getDoc(docRef),
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000)),
+        ]);
+        if (docSnap && docSnap.exists()) {
             return docSnap.data() as SiteSettings;
         }
     } catch (error) {

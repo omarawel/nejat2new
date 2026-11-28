@@ -15,6 +15,7 @@ import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { Moon } from 'lucide-react';
 import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
+import { FALLBACK_DAILY_VERSES, getDayOfYearIndex } from '@/lib/default-daily-content';
 
 const content = {
     de: {
@@ -38,7 +39,7 @@ const content = {
         backToFeatures: "Back to Features",
         newVerse: "New Verse",
         surah: "Surah",
-        intro: "The Quran is a source of guidance, mercy, and wisdom. a single verse can touch the heart, enlighten the mind, and guide one's way for the day. This feature offers you a new, inspiring verse daily to deepen your connection with the Book of Allah.",
+        intro: "The Quran is a source of guidance, mercy, and wisdom. A single verse can touch the heart, enlighten the mind, and guide one's way for the day. This feature offers you a new, inspiring verse daily to deepen your connection with the Book of Allah.",
         shareError: "Sharing is not supported by your browser.",
         verseCopied: "Verse image copied to clipboard.",
         favoriteSaved: "Saved to favorites!",
@@ -51,20 +52,30 @@ const content = {
 
 export default function VerseOfTheDayPage() {
     const { language } = useLanguage();
-    const c = content[language];
+    const c = content[language] || content.de;
     const { toast } = useToast();
     const [user, loadingAuth] = useAuthState(auth);
 
-    const [verse, setVerse] = useState<DailyContentItem | null>(null);
-    const [loading, setLoading] = useState(true);
+    const fallbackVerse = FALLBACK_DAILY_VERSES[getDayOfYearIndex(FALLBACK_DAILY_VERSES.length)];
+    const [verse, setVerse] = useState<DailyContentItem | null>({
+        arabic: fallbackVerse.arabic,
+        text_de: fallbackVerse.text_de,
+        text_en: fallbackVerse.text_en,
+        surah_de: fallbackVerse.surah_de,
+        surah_en: fallbackVerse.surah_en,
+        reference: fallbackVerse.reference,
+    } as DailyContentItem);
+    const [loading, setLoading] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         getTodaysContent('verse').then(item => {
-            setVerse(item);
+            if (item) {
+                setVerse(item);
+            }
             setLoading(false);
-        });
+        }).catch(() => setLoading(false));
     }, []);
 
     const showLoginToast = () => {

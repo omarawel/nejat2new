@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useLanguage } from "@/components/language-provider";
@@ -7,70 +6,204 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+interface PrivacyPoint {
+  label: string;
+  text: string;
+}
+
+interface PrivacySection {
+  title: string;
+  content?: string;
+  points?: PrivacyPoint[];
+  link?: {
+    href: string;
+    label: string;
+  };
+}
+
+const content: Record<"de" | "en", { title: string; back: string; lastUpdated: string; sections: PrivacySection[] }> = {
+  de: {
+    title: "Datenschutzerklärung",
+    back: "Zurück",
+    lastUpdated: "Stand: November 2026",
+    sections: [
+      {
+        title: "1. Datenschutz auf einen Blick",
+        content:
+          "Wir legen großen Wert auf den Schutz Ihrer persönlichen Daten. Die Verarbeitung erfolgt ausschließlich auf Grundlage der gesetzlichen Vorschriften (DSGVO, BDSG). In dieser Datenschutzerklärung informieren wir Sie transparent über Art, Umfang und Zweck der Datenverarbeitung auf Nejat Pro (nejatpro.com).",
+      },
+      {
+        title: "2. Verantwortlicher",
+        content:
+          "Nejat FinTech (Nejat Pro)\nIrenenstraße 66, 40468 Düsseldorf, Deutschland\nE-Mail: contact@nejatpro.com\nTelefon: +49 1590 6467215",
+      },
+      {
+        title: "3. Erfassung und Verarbeitung personenbezogener Daten",
+        points: [
+          {
+            label: "Konto- und Profildaten",
+            text: "Bei der Registrierung oder Anmeldung über Firebase Authentication verarbeiten wir Ihren Namen, Ihre E-Mail-Adresse sowie gespeicherte Lernfortschritte (z. B. Favoriten, Gebets- und Leseziele) zur Bereitstellung Ihres Kontos.",
+          },
+          {
+            label: "Standortdaten",
+            text: "Beim Nutzen des Qibla-Kompasses oder lokaler Gebetszeiten wird Ihre Position nur nach ausdrücklicher Freigabe durch Ihren Browser abgefragt, um Richtung und Zeiten lokal zu berechnen.",
+          },
+          {
+            label: "KI- und Audiofunktionen",
+            text: "Eingaben in interaktiven Lern- und KI-Werkzeugen werden verschlüsselt zur Verarbeitung der jeweiligen Anfrage übermittelt und nicht für unbefugte Zwecke verkauft.",
+          },
+          {
+            label: "Cookies & lokale Speicherung",
+            text: "Unsere Website verwendet technisch notwendige Speicherungen (z. B. Sprach- und Theme-Einstellung) sowie – nach Ihrer Einwilligung – Cookies für Analyse- und Werbezwecke.",
+          },
+          {
+            label: "Abonnement- und Zahlungsdaten",
+            text: "Bei kostenpflichtigen Pro-Mitgliedschaften werden Zahlungsvorgänge sicher über unseren Zahlungsdienstleister Stripe abgewickelt. Wir speichern keine vollständigen Kreditkartendaten.",
+          },
+        ],
+      },
+      {
+        title: "4. Google AdSense und Werbung",
+        content:
+          "Auf Nejat Pro nutzen wir Google AdSense, einen Dienst zum Einbinden von Werbeanzeigen der Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irland). Google AdSense verwendet Cookies und Web Beacons, um Anzeigen bereitzustellen, die für Nutzer relevant sind, Berichte zur Kampagnenleistung zu erstellen und Betrug zu verhindern. Sofern Sie der Verwendung von Cookies zustimmen, kann Google mithilfe von Cookies Informationen über Ihren Besuch auf dieser und anderen Websites nutzen, um personalisierte Werbung anzuzeigen. Sie können personalisierte Werbung jederzeit in den Google-Anzeigeneinstellungen deaktivieren.",
+        link: {
+          href: "https://adssettings.google.com",
+          label: "Google-Anzeigeneinstellungen verwalten",
+        },
+      },
+      {
+        title: "5. Weitergabe von Daten",
+        content:
+          "Eine Weitergabe Ihrer personenbezogenen Daten an Dritte erfolgt ausschließlich im Rahmen der Vertragserfüllung (z. B. Hosting/Authentifizierung über Google Firebase, Zahlungsabwicklung über Stripe), aufgrund gesetzlicher Verpflichtungen oder nach Ihrer ausdrücklichen Einwilligung.",
+      },
+      {
+        title: "6. Ihre Rechte nach der DSGVO",
+        content:
+          "Sie haben jederzeit das Recht auf Auskunft über Ihre gespeicherten Daten, Berichtigung unrichtiger Daten, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen die Verarbeitung. Zudem steht Ihnen ein Beschwerderecht bei der zuständigen Datenschutz-Aufsichtsbehörde zu.",
+      },
+      {
+        title: "7. Kontakt zum Datenschutz",
+        content:
+          "Bei Fragen zum Datenschutz oder zur Ausübung Ihrer Rechte wenden Sie sich bitte jederzeit per E-Mail an contact@nejatpro.com.",
+      },
+    ],
+  },
+  en: {
+    title: "Privacy Policy",
+    back: "Back",
+    lastUpdated: "Last updated: November 2026",
+    sections: [
+      {
+        title: "1. Privacy at a Glance",
+        content:
+          "We take the protection of your personal data very seriously. All data processing complies strictly with applicable data protection laws, including the EU General Data Protection Regulation (GDPR). This Privacy Policy explains what data we process on Nejat Pro (nejatpro.com) and why.",
+      },
+      {
+        title: "2. Data Controller",
+        content:
+          "Nejat FinTech (Nejat Pro)\nIrenenstr. 66, 40468 Düsseldorf, Germany\nEmail: contact@nejatpro.com\nPhone: +49 1590 6467215",
+      },
+      {
+        title: "3. Collection and Processing of Personal Data",
+        points: [
+          {
+            label: "Account & Profile Data",
+            text: "When you register or sign in via Firebase Authentication, we process your name, email address, and saved study progress (such as favorites and reading goals) to operate your account.",
+          },
+          {
+            label: "Location Data",
+            text: "When using the Qibla compass or local prayer times, your device location is requested only with your explicit browser permission in order to calculate directions and timings.",
+          },
+          {
+            label: "AI & Interactive Tools",
+            text: "Prompts submitted to educational or AI-assisted tools are transmitted securely to fulfill your request and are never sold to third-party data brokers.",
+          },
+          {
+            label: "Cookies & Local Storage",
+            text: "We use essential browser storage (such as language and theme preferences) as well as cookies for analytics and advertising subject to your consent.",
+          },
+          {
+            label: "Subscription & Payment Data",
+            text: "Paid memberships are processed securely via Stripe. Nejat Pro never stores your full payment card details on its own servers.",
+          },
+        ],
+      },
+      {
+        title: "4. Google AdSense & Advertising",
+        content:
+          "Nejat Pro uses Google AdSense, an advertising service provided by Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Ireland). Google AdSense uses cookies and similar technologies to display relevant advertisements, measure performance, and prevent invalid traffic. Subject to your consent, Google may use cookies to serve ads based on your prior visits to this website or other websites. You can opt out of personalized advertising at any time through Google Ad Settings.",
+        link: {
+          href: "https://adssettings.google.com",
+          label: "Manage Google Ad Settings",
+        },
+      },
+      {
+        title: "5. Sharing of Data",
+        content:
+          "Personal data is shared only where necessary to deliver our services (such as cloud infrastructure via Google Firebase or payment processing via Stripe), to comply with legal obligations, or with your explicit consent.",
+      },
+      {
+        title: "6. Your Rights Under GDPR",
+        content:
+          "You have the right to request access to your stored personal data, rectification of inaccurate data, erasure, restriction of processing, data portability, and objection to processing. You also have the right to lodge a complaint with a competent supervisory authority.",
+      },
+      {
+        title: "7. Privacy Contact",
+        content:
+          "If you have any questions about privacy or wish to exercise your rights, please contact us at contact@nejatpro.com.",
+      },
+    ],
+  },
+};
+
 export default function PrivacyPage() {
-    const { language } = useLanguage();
-    const router = useRouter();
-    // Assuming German as default for this static content
-    const c = {
-        title: "Datenschutz",
-        back: "Zurück",
-        sections: [
-            {
-                title: "1. Datenschutz auf einen Blick",
-                content: "Wir legen großen Wert auf den Schutz Ihrer persönlichen Daten. Die Verarbeitung erfolgt ausschließlich auf Grundlage der gesetzlichen Vorschriften (DSGVO, DSG 2018). In dieser Datenschutzerklärung informieren wir Sie über die wichtigsten Aspekte der Datenverarbeitung."
-            },
-            {
-                title: "2. Verantwortlicher",
-                content: "Nejat FinTech\nIrenenstr, 66 Düsseldorf 40468\nE-Mail: contact@nejatpro.com\nTelefon: +4915906467215"
-            },
-            {
-                title: "3. Erfassung und Verarbeitung personenbezogener Daten",
-                points: [
-                    "**Standortdaten**: Beim Einsatz des Qibla-Kompasses oder AR-Funktionen wird Ihre Position abgefragt. Diese Daten werden nur zur Berechnung genutzt und nicht gespeichert, sofern Sie nicht einwilligen.",
-                    "**Audio-Daten**: Die Live-Khutba-Übersetzer-Funktion erfordert Audio-Aufnahmen. Diese werden verschlüsselt an Drittanbieter gesendet, nur mit Ihrer Zustimmung, und nach Verarbeitung gelöscht.",
-                    "**Cookies**: Unsere Website verwendet Cookies für Funktionen und Werbung. Sie können diese in Ihren Browsereinstellungen ablehnen.",
-                    "**Abonnementdaten**: Bei Premium-Abonnements werden Zahlungsdaten über Dritte (z. B. Stripe) verarbeitet."
-                ]
-            },
-            {
-                title: "4. Weitergabe von Daten",
-                content: "Ihre Daten werden nur an Dritte weitergegeben, wenn dies für die Vertragsdurchführung (z. B. Zahlungen) oder mit Ihrer Einwilligung erforderlich ist. Werbe-Daten werden an Anbieter wie Google AdSense weitergegeben, sofern Sie zustimmen."
-            },
-            {
-                title: "5. Ihre Rechte",
-                content: "Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Widerspruch und Datenübertragbarkeit. Kontaktieren Sie uns unter contact@nejatpro.com. Beschwerden können Sie bei der zuständigen Aufsichtsbehörde einreichen."
-            },
-            {
-                title: "6. Kontakt zum Datenschutz",
-                content: "Für Fragen zum Datenschutz wenden Sie sich an contact@nejatpro.com."
-            }
-        ]
-    };
-    
-    return (
-        <div className="container mx-auto px-4 py-8 max-w-4xl">
-            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.back}
-            </Button>
+  const { language } = useLanguage();
+  const router = useRouter();
+  const c = content[language] || content.de;
 
-            <header className="text-center mb-12">
-                <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
-            </header>
+  return (
+    <div className="container mx-auto px-4 py-8 max-w-4xl">
+      <Button onClick={() => router.back()} variant="ghost" className="mb-8">
+        <ArrowLeft className="mr-2 h-4 w-4" />
+        {c.back}
+      </Button>
 
-            <div className="prose dark:prose-invert max-w-none mx-auto space-y-6">
-                {c.sections.map((section, index) => (
-                    <section key={index}>
-                        <h2 className="text-2xl font-semibold">{section.title}</h2>
-                        {section.content && <p className="whitespace-pre-wrap">{section.content}</p>}
-                        {section.points && (
-                            <ul className="list-disc pl-5 space-y-2">
-                               {section.points.map((point, pIndex) => <li key={pIndex} dangerouslySetInnerHTML={{ __html: point }}></li>)}
-                            </ul>
-                        )}
-                    </section>
+      <header className="text-center mb-12">
+        <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
+        <p className="text-sm text-muted-foreground mt-2">{c.lastUpdated}</p>
+      </header>
+
+      <div className="max-w-none mx-auto space-y-8 text-foreground/90 leading-relaxed">
+        {c.sections.map((section, index) => (
+          <section key={index} className="space-y-3">
+            <h2 className="text-2xl font-semibold text-foreground">{section.title}</h2>
+            {section.content && (
+              <p className="whitespace-pre-wrap text-muted-foreground">{section.content}</p>
+            )}
+            {section.points && (
+              <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
+                {section.points.map((point, pIndex) => (
+                  <li key={pIndex}>
+                    <strong className="text-foreground">{point.label}:</strong> {point.text}
+                  </li>
                 ))}
-            </div>
-        </div>
-    )
+              </ul>
+            )}
+            {section.link && (
+              <p>
+                <Link
+                  href={section.link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline font-medium"
+                >
+                  {section.link.label}
+                </Link>
+              </p>
+            )}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
 }

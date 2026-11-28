@@ -1,6 +1,15 @@
-
-import { db } from './firebase';
-import { collection, addDoc, onSnapshot, query, doc, deleteDoc, updateDoc, Timestamp, orderBy } from 'firebase/firestore';
+import { db, handleFirestoreError, OperationType } from './firebase';
+import {
+  collection,
+  addDoc,
+  onSnapshot,
+  query,
+  doc,
+  deleteDoc,
+  updateDoc,
+  Timestamp,
+  orderBy,
+} from 'firebase/firestore';
 
 export interface ContactSubmission {
   id?: string;
@@ -13,51 +22,82 @@ export interface ContactSubmission {
 }
 
 // Add a new contact submission
-export const addContactSubmission = (submission: Omit<ContactSubmission, 'id' | 'createdAt' | 'isRead'>) => {
-  if (!submission.name || !submission.email || !submission.subject || !submission.message) {
+export const addContactSubmission = async (
+  submission: Omit<ContactSubmission, 'id' | 'createdAt' | 'isRead'>
+) => {
+  if (
+    !submission.name ||
+    !submission.email ||
+    !submission.subject ||
+    !submission.message
+  ) {
     throw new Error('All fields are required for contact submission');
   }
-  const submissionsCol = collection(db, 'contactSubmissions');
-  return addDoc(submissionsCol, {
-    ...submission,
-    isRead: false,
-    createdAt: Timestamp.now(),
-  });
+  const path = 'contactSubmissions';
+  const submissionsCol = collection(db, path);
+  try {
+    return await addDoc(submissionsCol, {
+      ...submission,
+      isRead: false,
+      createdAt: Timestamp.now(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
 };
 
 // Get real-time updates for all submissions
-export const getSubmissions = (callback: (submissions: ContactSubmission[]) => void) => {
-  const submissionsCol = collection(db, 'contactSubmissions');
+export const getSubmissions = (
+  callback: (submissions: ContactSubmission[]) => void
+) => {
+  const path = 'contactSubmissions';
+  const submissionsCol = collection(db, path);
   const q = query(submissionsCol, orderBy('createdAt', 'desc'));
 
-  const unsubscribe = onSnapshot(q, (querySnapshot) => {
-    const submissions: ContactSubmission[] = [];
-    querySnapshot.forEach((doc) => {
-      submissions.push({ id: doc.id, ...doc.data() } as ContactSubmission);
-    });
-    callback(submissions);
-  }, (error) => {
-      console.error("Error fetching submissions:", error)
-      callback([])
-  });
+  const unsubscribe = onSnapshot(
+    q,
+    (querySnapshot) => {
+      const submissions: ContactSubmission[] = [];
+      querySnapshot.forEach((d) => {
+        submissions.push({ id: d.id, ...d.data() } as ContactSubmission);
+      });
+      callback(submissions);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  );
 
   return unsubscribe;
 };
 
 // Update a submission (e.g., mark as read)
-export const updateSubmission = (submissionId: string, data: Partial<Omit<ContactSubmission, 'id' | 'createdAt'>>) => {
-    if (!submissionId) {
-        throw new Error("Submission ID is required for update.");
-    }
-    const submissionDoc = doc(db, 'contactSubmissions', submissionId);
-    return updateDoc(submissionDoc, data);
+export const updateSubmission = async (
+  submissionId: string,
+  data: Partial<Omit<ContactSubmission, 'id' | 'createdAt'>>
+) => {
+  if (!submissionId) {
+    throw new Error('Submission ID is required for update.');
+  }
+  const path = `contactSubmissions/${submissionId}`;
+  const submissionDoc = doc(db, 'contactSubmissions', submissionId);
+  try {
+    return await updateDoc(submissionDoc, data);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
 };
 
 // Delete a submission
-export const deleteSubmission = (submissionId: string) => {
+export const deleteSubmission = async (submissionId: string) => {
   if (!submissionId) {
     throw new Error('Submission ID cannot be empty');
   }
+  const path = `contactSubmissions/${submissionId}`;
   const submissionDoc = doc(db, 'contactSubmissions', submissionId);
-  return deleteDoc(submissionDoc);
+  try {
+    return await deleteDoc(submissionDoc);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
 };

@@ -91,10 +91,6 @@ export function LanguageProvider({
     },
   }
   
-  if (!isMounted) {
-      return null;
-  }
-
   return (
     <LanguageProviderContext.Provider {...props} value={value}>
       {children}

@@ -1,31 +1,43 @@
-import { MetadataRoute } from 'next'
- 
+import { MetadataRoute } from 'next';
+import { CURATED_BLOG_POSTS } from '@/lib/default-blog-posts';
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://nejatpro.com';
+  const now = new Date();
 
-  // Assuming allTools is the source of truth for your feature pages
-  const featureUrls = [
+  const publicPaths = [
     '/',
     '/about',
     '/contact',
-    '/subscribe',
+    '/support',
     '/privacy',
     '/terms',
     '/imprint',
+    '/blog',
+    '/ambassador',
+    '/community',
+    '/compass',
+    '/qibla',
+    '/prayer-times',
+    '/hijri-calendar',
+    '/zakat-calculator',
+    '/quran',
+    '/quran/30juz',
+    '/hadith',
+    '/hadith-of-the-day',
+    '/verse-of-the-day',
+    '/khutbah-of-the-week',
+    '/prophet-post-of-the-day',
     '/prophets',
     '/arabic-basics',
     '/arabic-numbers',
     '/arkan-al-iman',
     '/arkan-al-islam',
     '/asma-ul-husna',
-    '/memorization',
     '/azan',
     '/islam-meaning',
-    '/community',
-    '/favorites',
     '/dhikr',
     '/rays-of-islam',
-    '/dua-generator',
     '/dua',
     '/nikah',
     '/food-rules',
@@ -33,57 +45,53 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/prayer-on-time',
     '/wudu',
     '/ghusul',
-    '/prayer-times',
-    '/greeting-card',
     '/akhlaq',
     '/hajj-umrah',
-    '/hadith-of-the-day',
-    '/hadith',
-    '/halal-haram-checker',
     '/hatim',
-    '/quran',
     '/hereafter',
     '/hisnul-muslim',
+    '/islamic-art',
+    '/islamic-dynasties',
     '/islamic-education',
-    '/islamic-stories',
     '/islamic-fashion',
+    '/islamic-library',
+    '/islamic-miracles',
     '/islamic-months',
-    '/islamic-names',
     '/islamic-quotes',
-    '/insights',
-    '/khutbah-of-the-week',
+    '/islamic-stories',
+    '/ladies-special',
+    '/mosque-finder',
     '/reverts-corner',
-    '/verse-of-the-day',
-    '/quranic-emotion',
     '/janazah',
     '/jummah',
-    '/prophet-post-of-the-day',
     '/prophetic-medicine',
     '/quran-miracles',
-    '/quiz',
     '/radio',
+    '/ramadan-fasting',
     '/travel-etiquette',
     '/sahaba',
     '/donations',
     '/tasbih-counter',
     '/types-of-salah',
-    '/verse-finder',
     '/civilization',
-    '/diary',
-    '/ramadan-fasting',
     '/namaz',
-    '/islamic-dynasties',
     '/holy-places',
-    '/missed-fasts',
-    '/blog'
-  ].map((path) => ({
-    url: `${baseUrl}${path}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: path === '/' ? 1 : 0.8,
-  }));
- 
-  return [
-    ...featureUrls
+    '/subscribe',
   ];
+
+  const staticEntries: MetadataRoute.Sitemap = publicPaths.map((path) => ({
+    url: `${baseUrl}${path}`,
+    lastModified: now,
+    changeFrequency: path === '/' || path === '/blog' ? 'daily' : 'weekly',
+    priority: path === '/' ? 1 : path === '/blog' || path === '/quran' || path === '/prayer-times' ? 0.9 : 0.8,
+  }));
+
+  const blogEntries: MetadataRoute.Sitemap = CURATED_BLOG_POSTS.map((post) => ({
+    url: `${baseUrl}/blog/${post.slug}`,
+    lastModified: new Date(post.publishedAt),
+    changeFrequency: 'monthly',
+    priority: 0.85,
+  }));
+
+  return [...staticEntries, ...blogEntries];
 }

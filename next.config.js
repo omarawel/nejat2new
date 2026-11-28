@@ -1,6 +1,7 @@
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone',
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "placehold.co" },
@@ -27,6 +28,14 @@ const nextConfig = {
       "wav",
       "require-in-the-middle",
     ],
+  },
+  webpack: (config) => {
+    config.ignoreWarnings = config.ignoreWarnings || [];
+    config.ignoreWarnings.push(
+      /require.extensions is not supported by webpack./,
+      /Critical dependency: require function is used in a way in which dependencies cannot be statically extracted/
+    );
+    return config;
   },
 };
 

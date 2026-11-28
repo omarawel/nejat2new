@@ -1,0 +1,350 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered user profile and role flags.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "country": { "type": "string", "maxLength": 100 },
+        "provider": { "type": "string", "maxLength": 50 },
+        "isAdmin": { "type": "boolean" },
+        "isAmbassador": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "UserSubscription": {
+      "title": "UserSubscription",
+      "description": "User subscription status stored under users/{userId}/subscriptions/current.",
+      "type": "object",
+      "properties": {
+        "planId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["active", "canceled", "past_due"] },
+        "current_period_end": { "type": "string", "format": "date-time" },
+        "manualUpdate": { "type": "boolean" },
+        "manualUpdateType": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["planId", "status"]
+    },
+    "UserUsage": {
+      "title": "UserUsage",
+      "description": "AI quota usage counter for a user.",
+      "type": "object",
+      "properties": {
+        "aiRequestCount": { "type": "number" },
+        "lastRequestDate": { "type": "string", "format": "date-time" }
+      },
+      "required": ["aiRequestCount", "lastRequestDate"]
+    },
+    "DashboardConfig": {
+      "title": "DashboardConfig",
+      "description": "Selected dashboard tool keys for user or admin dashboard.",
+      "type": "object",
+      "properties": {
+        "selectedTools": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["selectedTools"]
+    },
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "Personal spiritual diary entry for a user.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "createdAt"]
+    },
+    "Favorite": {
+      "title": "Favorite",
+      "description": "User-saved favorite text or ayah/hadith.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "createdAt"]
+    },
+    "PrivateAmbassadorInfo": {
+      "title": "PrivateAmbassadorInfo",
+      "description": "Approved ambassador referral details private to the user and admins.",
+      "type": "object",
+      "properties": {
+        "isAmbassador": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "applicationId": { "type": "string", "maxLength": 128 },
+        "referralCode": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "UserSetting": {
+      "title": "UserSetting",
+      "description": "User preferences for azan notifications and prayer location.",
+      "type": "object",
+      "properties": {
+        "muezzin": { "type": "string", "maxLength": 100 },
+        "enabledPrayers": { "type": "object" },
+        "notificationsEnabled": { "type": "boolean" },
+        "city": { "type": "string", "maxLength": 120 },
+        "country": { "type": "string", "maxLength": 120 },
+        "method": { "type": "number" }
+      }
+    },
+    "TopicSubscription": {
+      "title": "TopicSubscription",
+      "description": "Web push subscription per reminder topic.",
+      "type": "object",
+      "properties": {
+        "endpoint": { "type": "string", "maxLength": 2000 },
+        "keys": { "type": "object" },
+        "topic": { "type": "string", "maxLength": 100 }
+      }
+    },
+    "Ad": {
+      "title": "Ad",
+      "description": "Advertisement banner managed by admins.",
+      "type": "object",
+      "properties": {
+        "slotIds": { "type": "array" },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "type": { "type": "string", "enum": ["image", "video"] },
+        "imageUrl": { "type": "string", "maxLength": 2000 },
+        "videoUrl": { "type": "string", "maxLength": 2000 },
+        "linkUrl": { "type": "string", "maxLength": 2000 },
+        "actionButtonText": { "type": "string", "maxLength": 100 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slotIds", "title", "linkUrl", "active"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Bilingual or editorial blog article.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 200, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 300 },
+        "content": { "type": "string", "maxLength": 100000 },
+        "author": { "type": "string", "maxLength": 150 },
+        "imageUrl": { "type": "string", "maxLength": 2000 },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "title", "content", "isPublished"]
+    },
+    "DailyContentItem": {
+      "title": "DailyContentItem",
+      "description": "Scheduled daily verse, hadith, quote, or prophet post.",
+      "type": "object",
+      "properties": {
+        "text_de": { "type": "string", "maxLength": 10000 },
+        "text_en": { "type": "string", "maxLength": 10000 },
+        "arabic": { "type": "string", "maxLength": 10000 },
+        "surah_de": { "type": "string", "maxLength": 200 },
+        "surah_en": { "type": "string", "maxLength": 200 },
+        "reference": { "type": "string", "maxLength": 200 },
+        "author_de": { "type": "string", "maxLength": 200 },
+        "author_en": { "type": "string", "maxLength": 200 },
+        "title_de": { "type": "string", "maxLength": 300 },
+        "title_en": { "type": "string", "maxLength": 300 },
+        "content_de": { "type": "string", "maxLength": 50000 },
+        "content_en": { "type": "string", "maxLength": 50000 },
+        "source_de": { "type": "string", "maxLength": 300 },
+        "source_en": { "type": "string", "maxLength": 300 },
+        "publishDate": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["publishDate"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "CMS page content, footer, donations, and weekly khutbah.",
+      "type": "object",
+      "properties": {
+        "de": { "type": "object" },
+        "en": { "type": "object" },
+        "heroMediaUrl": { "type": "string", "maxLength": 2000 },
+        "heroMediaType": { "type": "string", "enum": ["image", "video"] },
+        "title": { "type": "string", "maxLength": 300 },
+        "speaker": { "type": "string", "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 100 },
+        "summary": { "type": "string", "maxLength": 20000 },
+        "points": { "type": "array" },
+        "videoUrl": { "type": "string", "maxLength": 2000 },
+        "socialLinks": { "type": "array" },
+        "links": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "SubscriptionPlan": {
+      "title": "SubscriptionPlan",
+      "description": "Available platform subscription tier.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "price": { "type": "string", "maxLength": 50 },
+        "features": { "type": "array" },
+        "priceIds": { "type": "object" },
+        "stripeLinks": { "type": "object" },
+        "aiRequestLimit": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "price", "active"]
+    },
+    "HatimGroup": {
+      "title": "HatimGroup",
+      "description": "Community Quran Hatim reading group with 30 Juz assignments.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "juzs": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "juzs"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Platform configuration settings and API keys.",
+      "type": "object",
+      "properties": {
+        "faviconUrl": { "type": "string", "maxLength": 2000 },
+        "siteTitle": { "type": "string", "maxLength": 200 },
+        "adsEnabled": { "type": "boolean" },
+        "vapidPublicKey": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "MailMessage": {
+      "title": "MailMessage",
+      "description": "Outbound email job queued via Firestore.",
+      "type": "object",
+      "properties": {
+        "to": { "type": "string", "maxLength": 254 },
+        "message": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["to", "message"]
+    },
+    "ContactSubmission": {
+      "title": "ContactSubmission",
+      "description": "Contact form message submitted by a visitor.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "isRead"]
+    },
+    "AmbassadorApplication": {
+      "title": "AmbassadorApplication",
+      "description": "Application submitted by a user to become a Nejat ambassador.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "firstName": { "type": "string", "maxLength": 100 },
+        "lastName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "why": { "type": "string", "maxLength": 5000 },
+        "socials": { "type": "object" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "status", "email"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile documents isolated per user and admin."
+    },
+    "/users/{userId}/subscriptions/{subId}": {
+      "schema": { "$ref": "#/entities/UserSubscription" },
+      "description": "User subscription records."
+    },
+    "/users/{userId}/usage/{usageId}": {
+      "schema": { "$ref": "#/entities/UserUsage" },
+      "description": "User AI quota usage."
+    },
+    "/users/{userId}/config/{configId}": {
+      "schema": { "$ref": "#/entities/DashboardConfig" },
+      "description": "User dashboard tool preferences."
+    },
+    "/users/{userId}/admin/{configId}": {
+      "schema": { "$ref": "#/entities/DashboardConfig" },
+      "description": "Admin dashboard module preferences."
+    },
+    "/users/{userId}/diaryEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/DiaryEntry" },
+      "description": "User spiritual diary entries."
+    },
+    "/users/{userId}/favorites/{favoriteId}": {
+      "schema": { "$ref": "#/entities/Favorite" },
+      "description": "User saved favorites."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateAmbassadorInfo" },
+      "description": "Private ambassador referral info."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSetting" },
+      "description": "User azan and location settings."
+    },
+    "/users/{userId}/subscriptionsByTopic/{topicId}": {
+      "schema": { "$ref": "#/entities/TopicSubscription" },
+      "description": "User push notification topic subscriptions."
+    },
+    "/ads/{adId}": {
+      "schema": { "$ref": "#/entities/Ad" },
+      "description": "Platform advertisement banners."
+    },
+    "/blogPosts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Blog articles."
+    },
+    "/dailyContent/{type}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/DailyContentItem" },
+      "description": "Scheduled daily verses, hadiths, quotes, and prophet posts."
+    },
+    "/siteContent/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "CMS pages, footer, donation page, and weekly khutbah."
+    },
+    "/subscriptionPlans/{planId}": {
+      "schema": { "$ref": "#/entities/SubscriptionPlan" },
+      "description": "Public subscription tier definitions."
+    },
+    "/hatimGroups/{groupId}": {
+      "schema": { "$ref": "#/entities/HatimGroup" },
+      "description": "Community Hatim groups."
+    },
+    "/config/{docId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Site settings and API configuration."
+    },
+    "/mail/{mailId}": {
+      "schema": { "$ref": "#/entities/MailMessage" },
+      "description": "Admin outbound mail queue."
+    },
+    "/contactSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/ContactSubmission" },
+      "description": "Public contact form submissions."
+    },
+    "/ambassadorApplications/{appId}": {
+      "schema": { "$ref": "#/entities/AmbassadorApplication" },
+      "description": "Ambassador program applications."
+    }
+  }
+}

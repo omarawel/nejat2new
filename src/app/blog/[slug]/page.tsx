@@ -1,46 +1,104 @@
-
 import { getBlogPostBySlug } from '@/lib/blog';
+import { getCuratedPostBySlug } from '@/lib/default-blog-posts';
 import type { Metadata } from 'next';
 import BlogPostClientPage from './blog-post-client';
 
-// This function dynamically generates metadata for each blog post page.
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const post = await getBlogPostBySlug(params.slug);
+  const curated = getCuratedPostBySlug(params.slug);
+  const firestorePost = curated ? null : await getBlogPostBySlug(params.slug);
 
-  if (!post) {
+  if (curated) {
+    const title = curated.title.de;
+    const description = curated.excerpt.de;
     return {
-      title: 'Post Not Found',
-      description: 'The blog post you are looking for could not be found.',
+      title,
+      description,
+      alternates: {
+        canonical: `https://nejatpro.com/blog/${curated.slug}`,
+      },
+      openGraph: {
+        title,
+        description,
+        url: `https://nejatpro.com/blog/${curated.slug}`,
+        type: 'article',
+        publishedTime: curated.publishedAt,
+        authors: [curated.author],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
+      },
     };
   }
 
-  // Truncate content for meta description
-  const description = post.content.length > 155
-    ? post.content.substring(0, 152) + '...'
-    : post.content;
+  if (!firestorePost) {
+    return {
+      title: 'Artikel nicht gefunden | Post Not Found',
+      description: 'Der gesuchte Blog-Artikel konnte nicht gefunden werden.',
+    };
+  }
+
+  const description = firestorePost.content.length > 155
+    ? firestorePost.content.substring(0, 152) + '...'
+    : firestorePost.content;
 
   return {
-    title: post.title,
-    description: description,
+    title: firestorePost.title,
+    description,
+    alternates: {
+      canonical: `https://nejatpro.com/blog/${firestorePost.slug}`,
+    },
     openGraph: {
-      title: post.title,
-      description: description,
-      url: `https://nejatpro.com/blog/${post.slug}`,
+      title: firestorePost.title,
+      description,
+      url: `https://nejatpro.com/blog/${firestorePost.slug}`,
       type: 'article',
-      publishedTime: post.createdAt.toDate().toISOString(),
-      authors: [post.author],
-      images: post.imageUrl ? [{ url: post.imageUrl }] : [],
+      publishedTime: firestorePost.createdAt.toDate().toISOString(),
+      authors: [firestorePost.author],
+      images: firestorePost.imageUrl ? [{ url: firestorePost.imageUrl }] : [],
     },
     twitter: {
       card: 'summary_large_image',
-      title: post.title,
-      description: description,
-      images: post.imageUrl ? [post.imageUrl] : [],
+      title: firestorePost.title,
+      description,
+      images: firestorePost.imageUrl ? [firestorePost.imageUrl] : [],
     },
   };
 }
 
+export default async function BlogPostPage({ params }: { params: { slug: string } }) {
+  const curated = getCuratedPostBySlug(params.slug);
 
-export default function BlogPostPage({ params }: { params: { slug: string } }) {
-    return <BlogPostClientPage slug={params.slug} />;
+  const jsonLd = curated
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: curated.title.de,
+        description: curated.excerpt.de,
+        datePublished: curated.publishedAt,
+        author: {
+          '@type': 'Organization',
+          name: curated.author,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Nejat Pro',
+          url: 'https://nejatpro.com',
+        },
+        mainEntityOfPage: `https://nejatpro.com/blog/${curated.slug}`,
+      }
+    : null;
+
+  return (
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+      <BlogPostClientPage slug={params.slug} curatedPost={curated} />
+    </>
+  );
 }

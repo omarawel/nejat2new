@@ -1,9 +1,8 @@
-
 "use client"
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Grid, Star, UserPlus, Users, MessageSquareQuote, LayoutDashboard, Loader2, BookOpen, Heart, ShieldCheck, Globe } from "lucide-react";
+import { Star, LayoutDashboard, BookOpen, ShieldCheck, Globe, Heart, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/components/language-provider";
 import { useMemo, useState, useEffect } from "react";
@@ -11,13 +10,13 @@ import { allTools } from "@/lib/tools";
 import { AdBanner } from "@/components/ad-banner";
 import { cn, transformDropboxUrl } from "@/lib/utils";
 import { HadithOfTheDayCard } from "@/components/hadith-of-the-day-card";
-import { Badge } from "@/components/ui/badge";
 import { useTheme } from "@/components/theme-provider";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth, db } from "@/lib/firebase";
 import { HomePrayerTimes } from "@/components/home-prayer-times";
 import { doc, onSnapshot } from "firebase/firestore";
 import { PageContent } from "@/lib/content";
+import { CURATED_BLOG_POSTS } from "@/lib/default-blog-posts";
 import Image from "next/image";
 
 const FeatureCard = ({ icon, name, toolKey }: { icon: string, name: string, toolKey: string }) => {
@@ -36,41 +35,51 @@ const FeatureCard = ({ icon, name, toolKey }: { icon: string, name: string, tool
 const content = {
   de: {
     title: "Dein digitaler Begleiter für den islamischen Alltag",
-    description: "Erlebe Spiritualität neu mit Nejat Pro. Wir bieten eine umfassende Plattform für Koran-Studium, authentische Hadithe und innovative KI-Werkzeuge. Dein Begleiter für ein bewusstes Leben im Glauben.",
+    description: "Erlebe Spiritualität neu mit Nejat Pro. Wir bieten eine umfassende zweisprachige Plattform für Koran-Studium, authentische Hadithe, Gebetszeiten, Zakat-Berechnung und vertiefende Wissensartikel.",
     button: "Kostenlos Registrieren",
     dashboardButton: "Zum Dashboard",
+    learnMore: "Mehr erfahren",
     sectionTitle: "Werkzeuge für deinen Iman",
     hadithTitle: "Wissen aus der Sunnah",
     hadithButton: "Alle Hadithe ansehen",
     premiumTitle: "Nejat Pro: Mehr als nur eine App",
-    premiumDescription: "Schalte exklusive Funktionen frei, genieße eine werbefreie Erfahrung und unterstütze ein Projekt, das Technologie und Spiritualität verbindet.",
+    premiumDescription: "Schalte erweiterte Werkzeuge frei, genieße eine werbefreie Erfahrung und unterstütze ein Projekt, das Technologie und Spiritualität verbindet.",
     premiumButton: "Mitglied werden",
     visionTitle: "Unsere Mission",
-    visionText: "Nejat Pro wurde entwickelt, um die Schönheit des Islam durch modernste Technologie zugänglich zu machen. Wir glauben daran, dass Wissen der Schlüssel zur Erlösung (Nejat) ist. Deshalb kombinieren wir traditionelle Quellen mit künstlicher Intelligenz, um Antworten auf die Fragen unserer Zeit zu geben.",
+    visionText: "Nejat Pro wurde entwickelt, um authentisches islamisches Wissen auf Deutsch und Englisch strukturiert, respektvoll und modern zugänglich zu machen. Wir glauben daran, dass Wissen der Schlüssel zur Erlösung (Nejat) ist.",
     values: [
-        { icon: BookOpen, title: "Authentizität", desc: "Unsere Inhalte basieren auf vertrauenswürdigen Quellen von Koran und Sunnah, verifiziert von Experten." },
-        { icon: Globe, title: "Globalität", desc: "Ein Begleiter für die gesamte Ummah, weltweit verfügbar und in mehreren Sprachen." },
-        { icon: ShieldCheck, title: "Innovation", desc: "KI-gestützte Tools setzen neue Maßstäbe für moderne islamische Anwendungen." }
-    ]
+        { icon: BookOpen, title: "Authentizität", desc: "Unsere Inhalte basieren auf vertrauenswürdigen Quellen von Koran und Sunnah und werden redaktionell gepflegt." },
+        { icon: Globe, title: "Zweisprachig & Global", desc: "Ein Begleiter für die Ummah – vollständig auf Deutsch und Englisch für Alltag, Familie und Studium." },
+        { icon: ShieldCheck, title: "Praktische Werkzeuge", desc: "Von Gebetszeiten und Qibla-Kompass bis zum Zakat-Rechner und Lernpfaden an einem Ort." }
+    ],
+    editorialTitle: "Aktuelles aus dem Nejat Wissensmagazin",
+    editorialSubtitle: "Ausgewählte Artikel zu Glaube, Charakter und Alltagspraxis.",
+    editorialAll: "Alle Artikel lesen",
+    readArticle: "Lesen",
   },
   en: {
     title: "Your Digital Companion for Islamic Life",
-    description: "Experience spiritual depth with Nejat Pro. A comprehensive platform for Quran studies, authentic Hadith, and innovative AI tools to support your daily faith practice.",
+    description: "Experience spiritual depth with Nejat Pro. A comprehensive bilingual platform for Quran studies, authentic Hadith, prayer times, Zakat calculation, and in-depth Islamic articles.",
     button: "Sign Up Free",
     dashboardButton: "Go to Dashboard",
+    learnMore: "Learn More",
     sectionTitle: "Tools for Your Iman",
     hadithTitle: "Knowledge from the Sunnah",
     hadithButton: "View all Hadiths",
     premiumTitle: "Nejat Pro: More Than Just an App",
-    premiumDescription: "Unlock exclusive features, enjoy an ad-free experience, and support a project that bridges technology and spirituality.",
+    premiumDescription: "Unlock expanded tools, enjoy an ad-free experience, and support a project that bridges technology and spirituality.",
     premiumButton: "Become a Member",
     visionTitle: "Our Mission",
-    visionText: "Nejat Pro was developed to make the beauty of Islam accessible through state-of-the-art technology. We believe that knowledge is the key to salvation (Nejat). That's why we combine traditional sources with AI to provide answers for today's world.",
+    visionText: "Nejat Pro was built to make authentic Islamic knowledge accessible in both English and German with clarity, care, and modern usability. We believe beneficial knowledge is a path toward salvation (Nejat).",
     values: [
-        { icon: BookOpen, title: "Authenticity", desc: "We base our content on the most trusted sources of Quran and Sunnah, verified by experts." },
-        { icon: Globe, title: "Global Reach", desc: "A companion for the entire Ummah, no matter where you are, with multi-language support." },
-        { icon: ShieldCheck, title: "Innovation", desc: "AI-powered tools like the Dua generator set new standards for modern Islamic apps." }
-    ]
+        { icon: BookOpen, title: "Authenticity", desc: "We ground our content in trusted Quranic and Prophetic sources with thoughtful editorial curation." },
+        { icon: Globe, title: "Bilingual & Accessible", desc: "A practical companion for the Ummah—available across every section in both German and English." },
+        { icon: ShieldCheck, title: "Everyday Utility", desc: "Prayer times, Qibla compass, Zakat calculator, and structured study guides unified in one platform." }
+    ],
+    editorialTitle: "Featured from the Nejat Knowledge Journal",
+    editorialSubtitle: "Curated articles on faith, character, and mindful daily practice.",
+    editorialAll: "Browse All Articles",
+    readArticle: "Read",
   },
 }
 
@@ -96,23 +105,22 @@ export default function Home() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [language]);
 
+  const featuredArticles = useMemo(() => CURATED_BLOG_POSTS.slice(0, 3), []);
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
+    "@type": "WebApplication",
     "name": "Nejat Pro",
+    "url": "https://nejatpro.com",
     "operatingSystem": "Web",
     "applicationCategory": "EducationalApplication",
+    "inLanguage": ["de", "en"],
     "offers": {
       "@type": "Offer",
       "price": "0.00",
       "priceCurrency": "EUR"
     },
-    "description": "Comprehensive digital Islamic platform providing Quran, Hadith, Prayer times and AI tools.",
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "ratingCount": "150"
-    }
+    "description": "Comprehensive bilingual digital Islamic platform providing Quran, Hadith, Prayer times, Qibla compass, and educational articles."
   };
 
   return (
@@ -129,11 +137,7 @@ export default function Home() {
           {c.description}
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
-            {loading ? (
-                <Button size="lg" disabled>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                </Button>
-            ) : user ? (
+            {!loading && user ? (
                  <Button size="lg" asChild className="rounded-full px-8">
                     <Link href="/dashboard">
                        <LayoutDashboard className="mr-2 h-4 w-5"/>
@@ -149,7 +153,7 @@ export default function Home() {
             )}
             <Button size="lg" variant="outline" asChild className="rounded-full px-8">
                 <Link href="/about">
-                    {language === 'de' ? "Mehr erfahren" : "Learn More"}
+                    {c.learnMore}
                 </Link>
             </Button>
         </div>
@@ -161,7 +165,7 @@ export default function Home() {
 
       <AdBanner slotId="homepage-top-banner" className="w-full max-w-4xl mx-auto" />
       
-      <section id="features" className="w-full max-w-6xl mx-auto mt-20">
+      <section id="features" className="w-full max-w-6xl mx-auto mt-16">
         <h2 className="text-3xl sm:text-4xl font-bold">{c.sectionTitle}</h2>
         <div className="mt-12 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8 gap-4">
           {localizedTools.map((tool) => {
@@ -171,6 +175,47 @@ export default function Home() {
             }
             return <div key={tool.key} className="opacity-50 cursor-not-allowed">{card}</div>;
           })}
+        </div>
+      </section>
+
+      <section className="w-full max-w-6xl mx-auto mt-24 text-left">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 className="text-3xl font-bold text-primary">{c.editorialTitle}</h2>
+            <p className="text-muted-foreground mt-2">{c.editorialSubtitle}</p>
+          </div>
+          <Button asChild variant="outline">
+            <Link href="/blog">
+              {c.editorialAll}
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {featuredArticles.map((article) => (
+            <Card key={article.id} className="flex flex-col">
+              <CardHeader>
+                <CardTitle className="text-lg leading-snug">
+                  <Link href={`/blog/${article.slug}`} className="hover:text-primary transition-colors">
+                    {article.title[language] || article.title.de}
+                  </Link>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="flex-grow">
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {article.excerpt[language] || article.excerpt.de}
+                </p>
+              </CardContent>
+              <CardFooter>
+                <Button asChild variant="ghost" size="sm" className="px-0 text-primary">
+                  <Link href={`/blog/${article.slug}`}>
+                    {c.readArticle}
+                    <ArrowRight className="ml-1.5 h-4 w-4" />
+                  </Link>
+                </Button>
+              </CardFooter>
+            </Card>
+          ))}
         </div>
       </section>
 
@@ -230,7 +275,7 @@ export default function Home() {
             <div className="relative inline-block mb-4">
                 <h2 className="text-4xl md:text-5xl font-bold text-primary">{c.premiumTitle}</h2>
             </div>
-              <CardDescription className="text-xl text-muted-foreground max-lg mx-auto">
+              <CardDescription className="text-xl text-muted-foreground max-w-lg mx-auto">
                 {c.premiumDescription}
               </CardDescription>
           </CardHeader>

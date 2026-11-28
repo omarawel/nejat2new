@@ -5,7 +5,11 @@ import { enableFirebaseTelemetry } from '@genkit-ai/firebase';
 /**
  * Aktiviert die Firebase-Telemetrie für Genkit.
  */
-enableFirebaseTelemetry();
+try {
+  enableFirebaseTelemetry();
+} catch (error) {
+  console.warn('Firebase telemetry disabled:', error);
+}
 
 /**
  * Zentrale Genkit-Instanz.
@@ -14,7 +18,7 @@ enableFirebaseTelemetry();
 export const ai = genkit({
   plugins: [
     googleAI({ 
-      apiKey: process.env.GOOGLE_GENAI_API_KEY || "AIzaSyDigZYNMXoGNh0zXrt5hZJE3r8a7gDtJf0" 
+      apiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_GENAI_API_KEY
     })
   ],
   model: 'googleai/gemini-1.5-flash',

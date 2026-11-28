@@ -1,6 +1,5 @@
-
-import { db } from './firebase';
-import { doc, setDoc, onSnapshot, DocumentData, Timestamp } from 'firebase/firestore';
+import { db, handleFirestoreError, OperationType } from './firebase';
+import { doc, setDoc, onSnapshot, Timestamp } from 'firebase/firestore';
 
 export interface DashboardConfig {
   selectedTools: string[];
@@ -8,34 +7,58 @@ export interface DashboardConfig {
 }
 
 // Get real-time updates for a user's dashboard configuration
-export const getUserDashboard = (userId: string, callback: (config: DashboardConfig | null) => void, isAdmin: boolean = false) => {
+export const getUserDashboard = (
+  userId: string,
+  callback: (config: DashboardConfig | null) => void,
+  isAdmin: boolean = false
+) => {
+  if (!userId) {
+    callback({ selectedTools: [] });
+    return () => {};
+  }
   const collectionName = isAdmin ? 'admin' : 'config';
+  const path = `users/${userId}/${collectionName}/dashboard`;
   const docRef = doc(db, 'users', userId, collectionName, 'dashboard');
 
-  const unsubscribe = onSnapshot(docRef, (docSnap) => {
-    if (docSnap.exists()) {
-      callback(docSnap.data() as DashboardConfig);
-    } else {
-      // If no config exists, return a default or empty state
-      callback({ selectedTools: [] });
+  const unsubscribe = onSnapshot(
+    docRef,
+    (docSnap) => {
+      if (docSnap.exists()) {
+        callback(docSnap.data() as DashboardConfig);
+      } else {
+        callback({ selectedTools: [] });
+      }
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.GET, path);
     }
-  }, (error) => {
-      console.error(`Error fetching ${collectionName} dashboard config:`, error);
-      callback(null);
-  });
+  );
 
-  return unsubscribe; // Return the unsubscribe function to clean up the listener
+  return unsubscribe;
 };
 
 // Update or create a user's dashboard configuration
-export const updateUserDashboard = (userId: string, config: DashboardConfig, isAdmin: boolean = false) => {
+export const updateUserDashboard = async (
+  userId: string,
+  config: DashboardConfig,
+  isAdmin: boolean = false
+) => {
   if (!userId) {
     throw new Error('User ID cannot be empty');
   }
   const collectionName = isAdmin ? 'admin' : 'config';
+  const path = `users/${userId}/${collectionName}/dashboard`;
   const docRef = doc(db, 'users', userId, collectionName, 'dashboard');
-  return setDoc(docRef, { 
-    ...config,
-    updatedAt: Timestamp.now() 
-  }, { merge: true });
+  try {
+    return await setDoc(
+      docRef,
+      {
+        ...config,
+        updatedAt: Timestamp.now(),
+      },
+      { merge: true }
+    );
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
 };

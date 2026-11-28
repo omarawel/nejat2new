@@ -15,10 +15,12 @@ import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { Moon } from 'lucide-react';
 import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
+import { FALLBACK_DAILY_HADITHS, getDayOfYearIndex } from '@/lib/default-daily-content';
 
 const content = {
     de: {
         title: "Hadith des Tages",
+        subtitle: "Tägliche Weisheit aus der authentischen Sunnah des Propheten Muhammad (ﷺ).",
         backToFeatures: "Zurück zu den Funktionen",
         newHadith: "Neuer Hadith",
         narrated: "Überliefert von",
@@ -28,10 +30,11 @@ const content = {
         loginToSave: "Anmelden, um Favoriten zu speichern.",
         errorSaving: "Fehler beim Speichern des Favoriten.",
         copyImage: "Bild kopieren",
-        noContent: "Heute ist kein Hadith verfügbar. Bitte schaue morgen wieder vorbei."
+        exploreCollection: "Zur vollständigen Hadith-Sammlung"
     },
     en: {
         title: "Hadith of the Day",
+        subtitle: "Daily wisdom drawn from the authentic Sunnah of Prophet Muhammad (ﷺ).",
         backToFeatures: "Back to Features",
         newHadith: "New Hadith",
         narrated: "Narrated by",
@@ -41,26 +44,36 @@ const content = {
         loginToSave: "Login to save favorites.",
         errorSaving: "Error saving favorite.",
         copyImage: "Copy Image",
-        noContent: "No hadith is available today. Please check back tomorrow."
+        exploreCollection: "Explore Full Hadith Collection"
     }
 }
 
 export default function HadithOfTheDayPage() {
     const { language } = useLanguage();
-    const c = content[language];
+    const c = content[language] || content.de;
     const { toast } = useToast();
     const [user] = useAuthState(auth);
 
-    const [hadith, setHadith] = useState<DailyContentItem | null>(null);
-    const [loading, setLoading] = useState(true);
+    const fallbackHadith = FALLBACK_DAILY_HADITHS[getDayOfYearIndex(FALLBACK_DAILY_HADITHS.length)];
+    const [hadith, setHadith] = useState<DailyContentItem | null>({
+        arabic: fallbackHadith.arabic,
+        text_de: fallbackHadith.text_de,
+        text_en: fallbackHadith.text_en,
+        author_de: fallbackHadith.author_de,
+        author_en: fallbackHadith.author_en,
+        reference: fallbackHadith.reference,
+    } as DailyContentItem);
+    const [loading, setLoading] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
     
     useEffect(() => {
         getTodaysContent('hadith').then(item => {
-            setHadith(item);
+            if (item) {
+                setHadith(item);
+            }
             setLoading(false);
-        });
+        }).catch(() => setLoading(false));
     }, []);
 
     const showLoginToast = () => {
@@ -144,7 +157,8 @@ export default function HadithOfTheDayPage() {
                     <CardContent className="p-2">
                         <div className="border-4 border-amber-300 dark:border-amber-800 rounded-md p-6 min-h-[300px] flex flex-col items-center justify-center">
                            <div className="flex-grow flex flex-col items-center justify-center">
-                                <CardTitle className="text-xl font-bold mb-4">{c.title}</CardTitle>
+                                <CardTitle className="text-xl font-bold mb-2">{c.title}</CardTitle>
+                                <p className="text-xs text-muted-foreground mb-4">{c.subtitle}</p>
                                 {loading ? (
                                     <Loader2 className="h-10 w-10 animate-spin text-primary" />
                                 ) : hadith ? (
@@ -153,7 +167,7 @@ export default function HadithOfTheDayPage() {
                                         <p className="text-base md:text-lg leading-relaxed text-foreground/90">&quot;{language === 'de' ? hadith.text_de : hadith.text_en}&quot;</p>
                                         <p className="text-sm text-muted-foreground">{c.narrated} {language === 'de' ? hadith.author_de : hadith.author_en} [{hadith.reference}]</p>
                                     </div>
-                                ) : <p className="text-muted-foreground">{c.noContent}</p>}
+                                ) : null}
                             </div>
                              <div className="relative pt-4 mt-auto">
                                 <Link href="/" className="inline-block relative">
@@ -173,6 +187,11 @@ export default function HadithOfTheDayPage() {
                     </Button>
                     <Button variant="outline" aria-label="Favorite" onClick={handleSaveFavorite} disabled={isSaving}>
                        {isSaving ? <Loader2 className="h-5 w-5 animate-spin"/> : <Heart className="h-5 w-5" />}
+                    </Button>
+                </div>
+                <div className="mt-6 text-center">
+                    <Button asChild variant="link">
+                        <Link href="/hadith">{c.exploreCollection}</Link>
                     </Button>
                 </div>
             </div>

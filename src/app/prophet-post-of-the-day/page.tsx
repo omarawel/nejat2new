@@ -15,6 +15,7 @@ import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { Moon } from 'lucide-react';
 import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
+import { FALLBACK_PROPHET_POSTS, getDayOfYearIndex } from '@/lib/default-daily-content';
 
 
 const content = {
@@ -47,20 +48,30 @@ const content = {
 
 export default function ProphetPostOfTheDayPage() {
     const { language } = useLanguage();
-    const c = content[language];
+    const c = content[language] || content.de;
     const { toast } = useToast();
     const [user] = useAuthState(auth);
 
-    const [post, setPost] = useState<DailyContentItem | null>(null);
-    const [loading, setLoading] = useState(true);
+    const fallbackPost = FALLBACK_PROPHET_POSTS[getDayOfYearIndex(FALLBACK_PROPHET_POSTS.length)];
+    const [post, setPost] = useState<DailyContentItem | null>({
+        title_de: fallbackPost.title_de,
+        title_en: fallbackPost.title_en,
+        content_de: fallbackPost.content_de,
+        content_en: fallbackPost.content_en,
+        source_de: fallbackPost.source_de,
+        source_en: fallbackPost.source_en,
+    } as DailyContentItem);
+    const [loading, setLoading] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const postcardRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         getTodaysContent('prophet-post').then(item => {
-            setPost(item);
+            if (item) {
+                setPost(item);
+            }
             setLoading(false);
-        });
+        }).catch(() => setLoading(false));
     }, []);
 
     const showLoginToast = () => {

@@ -1,6 +1,13 @@
-
-import { db, auth } from './firebase';
-import { collection, addDoc, onSnapshot, query, where, doc, deleteDoc, Timestamp } from 'firebase/firestore';
+import { db, handleFirestoreError, OperationType } from './firebase';
+import {
+  collection,
+  addDoc,
+  onSnapshot,
+  query,
+  doc,
+  deleteDoc,
+  Timestamp,
+} from 'firebase/firestore';
 
 export interface Favorite {
   id: string;
@@ -9,44 +16,63 @@ export interface Favorite {
 }
 
 // Add a new favorite for a user
-export const addFavorite = (userId: string, text: string) => {
+export const addFavorite = async (userId: string, text: string) => {
   if (!userId || !text.trim()) {
     throw new Error('User ID and text cannot be empty');
   }
+  const path = `users/${userId}/favorites`;
   const favoritesCol = collection(db, 'users', userId, 'favorites');
-  return addDoc(favoritesCol, {
-    text: text,
-    createdAt: Timestamp.now(),
-  });
+  try {
+    return await addDoc(favoritesCol, {
+      text: text,
+      createdAt: Timestamp.now(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
 };
 
 // Get real-time updates for a user's favorites
-export const getFavorites = (userId: string, callback: (favorites: Favorite[]) => void) => {
+export const getFavorites = (
+  userId: string,
+  callback: (favorites: Favorite[]) => void
+) => {
+  if (!userId) {
+    callback([]);
+    return () => {};
+  }
+  const path = `users/${userId}/favorites`;
   const favoritesCol = collection(db, 'users', userId, 'favorites');
   const q = query(favoritesCol);
 
-  const unsubscribe = onSnapshot(q, (querySnapshot) => {
-    const favorites: Favorite[] = [];
-    querySnapshot.forEach((doc) => {
-      favorites.push({ id: doc.id, ...doc.data() } as Favorite);
-    });
-    // Sort by creation date, newest first
-    favorites.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis());
-    callback(favorites);
-  }, (error) => {
-      console.error("Error fetching favorites:", error)
-      callback([])
-  });
+  const unsubscribe = onSnapshot(
+    q,
+    (querySnapshot) => {
+      const favorites: Favorite[] = [];
+      querySnapshot.forEach((d) => {
+        favorites.push({ id: d.id, ...d.data() } as Favorite);
+      });
+      favorites.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis());
+      callback(favorites);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  );
 
-  return unsubscribe; // Return the unsubscribe function to clean up the listener
+  return unsubscribe;
 };
 
-
 // Delete a favorite
-export const deleteFavorite = (userId: string, favoriteId: string) => {
+export const deleteFavorite = async (userId: string, favoriteId: string) => {
   if (!userId || !favoriteId) {
     throw new Error('User ID and Favorite ID cannot be empty');
   }
+  const path = `users/${userId}/favorites/${favoriteId}`;
   const favoriteDoc = doc(db, 'users', userId, 'favorites', favoriteId);
-  return deleteDoc(favoriteDoc);
+  try {
+    return await deleteDoc(favoriteDoc);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
 };

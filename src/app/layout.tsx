@@ -44,18 +44,18 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: 'Nejat Pro',
       images: [
         {
-          url: 'https://nejatpro.com/og-image.png',
-          width: 1200,
-          height: 630,
-          alt: 'Nejat Pro Dashboard Vorschau',
+          url: favicon,
+          width: 512,
+          height: 512,
+          alt: 'Nejat Pro Logo',
         },
       ],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: 'summary',
       title: 'Nejat Pro: Dein Begleiter für den Iman',
-      description: 'Präzise Gebetszeiten, Koran-Studium und innovative KI-Tools auf einer Plattform.',
-      images: ['https://nejatpro.com/og-image.png'],
+      description: 'Präzise Gebetszeiten, Koran-Studium und innovative Werkzeuge auf einer zweisprachigen Plattform.',
+      images: [favicon],
     },
     alternates: {
       canonical: 'https://nejatpro.com',
