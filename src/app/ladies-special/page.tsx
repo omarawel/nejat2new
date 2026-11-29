@@ -8,7 +8,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { useLanguage } from '@/components/language-provider';
-import { Sparkles, Heart, Droplets, BookHeart, Shield, User, Users } from 'lucide-react';
+import { Heart, Droplets, BookHeart, Shield, User, Users } from 'lucide-react';
 
 const content = {
   de: {
@@ -134,8 +134,7 @@ export default function LadiesSpecialPage() {
   return (
     <div className="container mx-auto px-4 py-8">
         <header className="text-center mb-12">
-            <h1 className="text-4xl font-bold tracking-tight text-primary flex items-center justify-center gap-3">
-                <Sparkles className="h-10 w-10" />
+            <h1 className="text-4xl font-bold tracking-tight text-primary">
                 {c.pageTitle}
             </h1>
             <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.pageDescription}</p>

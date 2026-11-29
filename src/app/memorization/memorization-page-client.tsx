@@ -5,7 +5,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Play, Pause, Loader2, Eye, EyeOff, BrainCircuit, Star } from 'lucide-react';
+import { Play, Pause, Loader2, Eye, EyeOff, Star } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { cn } from '@/lib/utils';
@@ -158,8 +158,7 @@ function MemorizationToolComponent() {
         />
       )}
       <header className="text-center mb-12">
-        <h1 className="text-4xl font-bold tracking-tight text-primary flex items-center justify-center gap-3">
-            <BrainCircuit className="h-10 w-10" />
+        <h1 className="text-4xl font-bold tracking-tight text-primary">
             {c.title}
         </h1>
         <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>

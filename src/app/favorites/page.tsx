@@ -8,7 +8,7 @@ import { auth } from '@/lib/firebase';
 import { getFavorites, deleteFavorite, type Favorite } from '@/lib/favorites';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, Trash2, Star, PlusCircle, BrainCircuit } from 'lucide-react';
+import { Loader2, Trash2, PlusCircle } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import {
@@ -141,8 +141,7 @@ export default function FavoritesPage() {
     return (
         <div className="container mx-auto px-4 py-8">
             <header className="text-center mb-12">
-                <h1 className="text-4xl font-bold tracking-tight text-primary flex items-center justify-center gap-3">
-                    <Star className="h-10 w-10" />
+                <h1 className="text-4xl font-bold tracking-tight text-primary">
                     {c.title}
                 </h1>
                 <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
