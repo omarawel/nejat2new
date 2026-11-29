@@ -54,7 +54,7 @@
     "dotenv": "^16.5.0",
     "embla-carousel-react": "^8.6.0",
     "firebase": "^11.3.0",
-    "firebase-admin": "^14.5.1",
+    "firebase-admin": "^13.10.0",
     "genkit": "^1.20.0",
     "html-to-image": "^1.11.11",
     "idb-keyval": "^6.2.1",
