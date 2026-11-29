@@ -41,14 +41,14 @@ const functions = __importStar(require("firebase-functions"));
 const stripe_1 = __importDefault(require("stripe"));
 const firestore_1 = require("firebase-admin/firestore");
 const app_1 = require("firebase-admin/app");
-if (app_1.apps.length === 0) {
+if ((0, app_1.getApps)().length === 0) {
     (0, app_1.initializeApp)();
 }
 const db = (0, firestore_1.getFirestore)();
 const getStripeConfig = async () => {
-    const docRef = (0, firestore_1.doc)(db, 'config', 'apiKeys');
+    const docRef = db.collection('config').doc('apiKeys');
     const docSnap = await docRef.get();
-    if (!docSnap.exists()) {
+    if (!docSnap.exists) {
         throw new Error('Stripe configuration not found in Firestore.');
     }
     const data = docSnap.data();

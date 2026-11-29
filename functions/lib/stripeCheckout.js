@@ -41,7 +41,7 @@ const functions = __importStar(require("firebase-functions"));
 const stripe_1 = __importDefault(require("stripe"));
 const app_1 = require("firebase-admin/app");
 const firestore_1 = require("firebase-admin/firestore");
-if (app_1.apps.length === 0) {
+if ((0, app_1.getApps)().length === 0) {
     (0, app_1.initializeApp)();
 }
 const db = (0, firestore_1.getFirestore)();

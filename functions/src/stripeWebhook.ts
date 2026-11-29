@@ -13,7 +13,7 @@ const db = getFirestore();
 const getStripeConfig = async () => {
     const docRef = db.collection('config').doc('apiKeys');
     const docSnap = await docRef.get();
-    if (!docSnap.exists()) {
+    if (!docSnap.exists) {
         throw new Error('Stripe configuration not found in Firestore.');
     }
     const data = docSnap.data();

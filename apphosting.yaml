@@ -11,3 +11,6 @@ runConfig:
 env:
   - variable: NEXT_PUBLIC_SITE_URL
     value: https://nejatpro.com
+    availability:
+      - BUILD
+      - RUNTIME
