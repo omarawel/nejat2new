@@ -18,6 +18,7 @@ import {
   Send,
   Clock,
   MapPin,
+  Square,
 } from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
 import Link from "next/link";
@@ -47,27 +48,28 @@ import {
 import {
   DEFAULT_LOCATION_SETTINGS,
   DEFAULT_PRAYER_SETTINGS,
+  MUEZZIN_OPTIONS,
   PRAYER_KEYS,
   enableWebPushIfConfigured,
   fetchDailyPrayerTimings,
+  getAzanPlaybackState,
+  getMuezzinById,
   getNextPrayerInfo,
+  playAzanAudio,
   savePrayerLocation,
   savePrayerSettings,
   sendTestPrayerNotification,
+  stopAzanAudio,
+  subscribeAzanPlayback,
   subscribeToPrayerLocation,
   subscribeToPrayerSettings,
+  unlockAzanAudio,
+  type AzanPlaybackState,
   type DailyPrayerTimings,
   type PrayerKey,
   type PrayerLocationSettings,
   type PrayerNotificationSettings,
 } from "@/lib/prayer-notifications";
-
-const muezzins = [
-  { id: "alafasy", name: "Mishary Rashid Alafasy", descriptionDe: "Klar und melodisch", descriptionEn: "Clear and melodic" },
-  { id: "abdulbasit", name: "Abdul Basit Abdus Samad", descriptionDe: "Klassisch und kraftvoll", descriptionEn: "Classic and powerful" },
-  { id: "makkah", name: "Makkah Official", descriptionDe: "Live-Gefühl aus dem Haram", descriptionEn: "Haram-inspired style" },
-  { id: "hussary", name: "Al-Hussary", descriptionDe: "Präzise Tajweed-Aussprache", descriptionEn: "Precise Tajweed articulation" },
-];
 
 const content = {
   de: {
@@ -95,7 +97,11 @@ const content = {
       "Erhalte pünktliche Benachrichtigungen für Fajr, Dhuhr, Asr, Maghrib und Isha basierend auf deinem Standort.",
     enableNotifications: "5-Gebete-Benachrichtigungen aktivieren",
     enableSubtext: "Löst Browser- & Push-Meldungen zu deinen täglichen Gebetszeiten aus",
-    chooseMuezzin: "Muezzin auswählen",
+    chooseMuezzin: "Muezzin für den Azan auswählen",
+    chooseMuezzinDesc: "Wähle deinen bevorzugten Muezzin und höre dir den echten Gebetsruf direkt an.",
+    previewPlay: "Anhören",
+    previewStop: "Stopp",
+    stopAzan: "Azan stoppen",
     choosePrayers: "Gebete für Benachrichtigungen auswählen",
     choosePrayersDesc: "Aktiviere oder deaktiviere Alarme für jedes der fünf Pflichtgebete.",
     locationLabel: "Standort für Gebetszeiten",
@@ -109,9 +115,9 @@ const content = {
     lead5: "5 Minuten vorher",
     lead10: "10 Minuten vorher",
     lead15: "15 Minuten vorher",
-    soundLabel: "Sanften Benachrichtigungston abspielen",
-    testButton: "Test-Benachrichtigung senden",
-    testSent: "Test-Benachrichtigung gesendet!",
+    soundLabel: "Azan des ausgewählten Muezzins abspielen",
+    testButton: "Azan-Push testen",
+    testSent: "Azan-Push gesendet!",
     permGranted: "Browser-Berechtigung erteilt",
     permDefault: "Browser fragt beim Aktivieren nach Berechtigung",
     permDenied: "Benachrichtigungen sind im Browser blockiert. Bitte in den Website-Einstellungen erlauben.",
@@ -185,7 +191,11 @@ const content = {
       "Receive timely alerts for Fajr, Dhuhr, Asr, Maghrib, and Isha based on your selected location.",
     enableNotifications: "Enable 5 Daily Prayer Alerts",
     enableSubtext: "Triggers browser and push notifications at your daily prayer times",
-    chooseMuezzin: "Choose Muezzin",
+    chooseMuezzin: "Choose Muezzin for Adhan",
+    chooseMuezzinDesc: "Pick your preferred Muezzin and preview the authentic call to prayer directly.",
+    previewPlay: "Preview",
+    previewStop: "Stop",
+    stopAzan: "Stop Adhan",
     choosePrayers: "Select Prayers to Notify",
     choosePrayersDesc: "Choose which of the five daily prayers should trigger an alert.",
     locationLabel: "Prayer Times Location",
@@ -199,9 +209,9 @@ const content = {
     lead5: "5 minutes before",
     lead10: "10 minutes before",
     lead15: "15 minutes before",
-    soundLabel: "Play gentle alert chime",
-    testButton: "Send Test Notification",
-    testSent: "Test notification sent!",
+    soundLabel: "Play selected Muezzin's Adhan",
+    testButton: "Test Adhan Push",
+    testSent: "Adhan push sent!",
     permGranted: "Browser notification permission granted",
     permDefault: "Browser will ask for permission when enabled",
     permDenied: "Notifications are blocked in your browser. Please allow them in site settings.",
@@ -280,11 +290,14 @@ export default function AzanPageClient() {
   const [loadingAudio, setLoadingAudio] = useState<string | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [azanPlayback, setAzanPlayback] = useState<AzanPlaybackState>(getAzanPlaybackState);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       setPermissionState("Notification" in window ? Notification.permission : "unsupported");
     }
+    const unsubPlayback = subscribeAzanPlayback(setAzanPlayback);
+    return () => unsubPlayback();
   }, []);
 
   useEffect(() => {
@@ -359,9 +372,23 @@ export default function AzanPageClient() {
   };
 
   const handleMuezzinChange = async (val: string) => {
+    unlockAzanAudio();
     const next = await savePrayerSettings(user?.uid, { muezzin: val });
     setSettings(next);
-    toast({ title: c.muezzinUpdated });
+    const chosen = getMuezzinById(val);
+    toast({ title: c.muezzinUpdated, description: chosen.name });
+  };
+
+  const handlePreviewMuezzin = async (muezzinId: string) => {
+    unlockAzanAudio();
+    if (
+      azanPlayback.muezzinId === muezzinId &&
+      (azanPlayback.isPlaying || azanPlayback.isLoading)
+    ) {
+      stopAzanAudio();
+      return;
+    }
+    await playAzanAudio(muezzinId, { prayer: "Preview" });
   };
 
   const handlePrayerToggle = async (prayer: PrayerKey, checked: boolean) => {
@@ -390,6 +417,7 @@ export default function AzanPageClient() {
   };
 
   const toggleNotifications = async (checked: boolean) => {
+    unlockAzanAudio();
     setIsProcessingNotifs(true);
     try {
       if (checked) {
@@ -504,12 +532,20 @@ export default function AzanPageClient() {
   };
 
   const handleTestNotification = async () => {
-    const res = await sendTestPrayerNotification(langKey, settings.soundEnabled);
+    const res = await sendTestPrayerNotification(
+      langKey,
+      settings.soundEnabled,
+      settings.muezzin
+    );
     if (typeof window !== "undefined" && "Notification" in window) {
       setPermissionState(Notification.permission);
     }
     if (res.ok) {
-      toast({ title: c.testSent });
+      const chosen = getMuezzinById(settings.muezzin);
+      toast({
+        title: c.testSent,
+        description: settings.soundEnabled ? chosen.name : undefined,
+      });
     } else if (res.reason === "denied") {
       toast({ title: c.permDenied, variant: "destructive" });
     } else {
@@ -721,44 +757,98 @@ export default function AzanPageClient() {
                   ? c.permGranted
                   : c.permDefault}
               </p>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleTestNotification}
-                className="whitespace-nowrap shrink-0"
-              >
-                <Send className="mr-2 h-4 w-4" />
-                {c.testButton}
-              </Button>
+              <div className="flex items-center gap-2 shrink-0">
+                {(azanPlayback.isPlaying || azanPlayback.isLoading) && (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    onClick={stopAzanAudio}
+                    className="whitespace-nowrap shrink-0"
+                  >
+                    <Square className="mr-1.5 h-3.5 w-3.5 fill-current" />
+                    {c.stopAzan}
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleTestNotification}
+                  className="whitespace-nowrap shrink-0"
+                >
+                  <Send className="mr-2 h-4 w-4" />
+                  {c.testButton}
+                </Button>
+              </div>
             </div>
 
-            {/* Muezzin Voice Style */}
+            {/* Muezzin Voice Style with Live Audio Preview */}
             <div className="space-y-4 pt-4 border-t border-border">
-              <Label className="text-base font-semibold">{c.chooseMuezzin}</Label>
+              <div>
+                <Label className="text-base font-semibold">{c.chooseMuezzin}</Label>
+                <p className="text-sm text-muted-foreground mt-0.5">{c.chooseMuezzinDesc}</p>
+              </div>
               <RadioGroup
                 value={settings.muezzin}
                 onValueChange={handleMuezzinChange}
                 className="grid grid-cols-1 sm:grid-cols-2 gap-3"
               >
-                {muezzins.map((m) => (
-                  <div key={m.id} className="relative">
-                    <RadioGroupItem value={m.id} id={m.id} className="peer sr-only" />
-                    <Label
-                      htmlFor={m.id}
-                      className="flex flex-col p-4 border border-border rounded-lg cursor-pointer peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 hover:bg-muted/50 transition-colors"
+                {MUEZZIN_OPTIONS.map((m) => {
+                  const isSelected = settings.muezzin === m.id;
+                  const isThisPlaying =
+                    azanPlayback.muezzinId === m.id && azanPlayback.isPlaying;
+                  const isThisLoading =
+                    azanPlayback.muezzinId === m.id && azanPlayback.isLoading;
+
+                  return (
+                    <div
+                      key={m.id}
+                      className={`relative flex items-center justify-between gap-3 p-4 border rounded-lg transition-colors ${
+                        isSelected
+                          ? "border-primary bg-primary/5"
+                          : "border-border bg-card hover:bg-muted/50"
+                      }`}
                     >
-                      <div className="flex justify-between items-center">
-                        <span className="font-semibold">{m.name}</span>
-                        {settings.muezzin === m.id && (
-                          <CheckCircle2 className="h-4 w-4 text-primary" />
+                      <RadioGroupItem value={m.id} id={m.id} className="peer sr-only" />
+                      <Label
+                        htmlFor={m.id}
+                        className="flex flex-col flex-1 min-w-0 cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold truncate">{m.name}</span>
+                          {isSelected && (
+                            <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
+                          )}
+                        </div>
+                        <span className="text-xs text-muted-foreground mt-0.5">
+                          {langKey === "de" ? m.descriptionDe : m.descriptionEn} •{" "}
+                          {langKey === "de" ? m.originDe : m.originEn}
+                        </span>
+                      </Label>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={isThisPlaying ? "destructive" : "secondary"}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          void handlePreviewMuezzin(m.id);
+                        }}
+                        className="shrink-0 whitespace-nowrap"
+                        aria-label={`${isThisPlaying ? c.previewStop : c.previewPlay} ${m.name}`}
+                      >
+                        {isThisLoading ? (
+                          <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                        ) : isThisPlaying ? (
+                          <Square className="mr-1.5 h-3.5 w-3.5 fill-current" />
+                        ) : (
+                          <Play className="mr-1.5 h-3.5 w-3.5" />
                         )}
-                      </div>
-                      <span className="text-xs text-muted-foreground mt-0.5">
-                        {langKey === "de" ? m.descriptionDe : m.descriptionEn}
-                      </span>
-                    </Label>
-                  </div>
-                ))}
+                        {isThisPlaying ? c.previewStop : c.previewPlay}
+                      </Button>
+                    </div>
+                  );
+                })}
               </RadioGroup>
             </div>
           </CardContent>

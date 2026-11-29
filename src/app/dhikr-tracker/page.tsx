@@ -1,12 +1,10 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DhikrTracker } from "@/components/dhikr/dhikr-tracker";
-import { AdBanner } from "@/components/ad-banner";
 import { useLanguage } from "@/components/language-provider";
 
 const content = {
@@ -38,10 +36,6 @@ export default function DhikrTrackerPage() {
       </div>
 
       <DhikrTracker />
-
-      <div className="pt-8">
-        <AdBanner slotId="dhikr-tracker-bottom" />
-      </div>
     </div>
   );
 }

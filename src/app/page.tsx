@@ -169,8 +169,6 @@ export default function Home() {
         <HomePrayerTimes />
       </section>
 
-      <AdBanner slotId="homepage-top-banner" className="w-full max-w-4xl mx-auto" />
-      
       <section id="features" className="w-full max-w-6xl mx-auto mt-16">
         <h2 className="text-3xl sm:text-4xl font-bold">{c.sectionTitle}</h2>
         <div className="mt-12 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8 gap-4">

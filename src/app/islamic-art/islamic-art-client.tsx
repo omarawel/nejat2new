@@ -26,24 +26,78 @@ interface LanguageContent {
     sections: Section[];
 }
 
+const FALLBACK_CONTENT: Record<"de" | "en", LanguageContent> = {
+    de: {
+        title: "Islamische Kunst & Ästhetik",
+        description: "Entdecke die zeitlose Schönheit islamischer Kalligrafie, geometrischer Harmonie und sakraler Architektur aus über vierzehn Jahrhunderten Kulturgeschichte.",
+        sections: [
+            {
+                key: "calligraphy",
+                title: "Arabische Kalligrafie (Chatt)",
+                content: "Die Kalligrafie nimmt in der islamischen Kunst den höchsten Rang ein, da sie das geoffenbarte Wort des Korans in visueller Vollendung bewahrt. Von der eckigen Kufi-Schrift früher Handschriften bis zur fließenden Eleganz von Naskh, Thuluth und Diwani verbindet sie spirituelle Hingabe mit mathematischer Proportion.",
+            },
+            {
+                key: "geometry",
+                title: "Geometrische Muster & Arabesken",
+                content: "Ausgehend von einem einzigen Kreis entstehen kunstvolle Sternpolygone und sich unendlich fortsetzende Muster. Sie symbolisieren die Einheit (Tauhid), Ordnung und Unendlichkeit der Schöpfung und schmücken Moscheen, Manuskripte, Holz- und Keramikarbeiten von Andalusien bis Zentralasien.",
+            },
+            {
+                key: "architecture",
+                title: "Islamische Architektur",
+                content: "Kuppeln, Innenhöfe, Muqarnas-Gewölbe und lichtdurchflutete Gebetshallen prägen die Baukunst der islamischen Welt. Bauwerke wie die Alhambra in Granada, die Blaue Moschee in Istanbul oder die Moschee von Córdoba zeigen meisterhafte Akustik, Lichtführung und Harmonie mit der Natur.",
+            },
+        ],
+    },
+    en: {
+        title: "Islamic Art & Aesthetics",
+        description: "Explore the timeless beauty of Islamic calligraphy, geometric harmony, and sacred architecture spanning more than fourteen centuries of heritage.",
+        sections: [
+            {
+                key: "calligraphy",
+                title: "Arabic Calligraphy (Khatt)",
+                content: "Calligraphy holds the highest place in Islamic visual heritage as the artistic vessel for the revealed text of the Quran. From the monumental Kufic script of early manuscripts to the flowing grace of Naskh, Thuluth, and Diwani, it unites spiritual devotion with disciplined proportion.",
+            },
+            {
+                key: "geometry",
+                title: "Geometric Patterns & Arabesque",
+                content: "Constructed from a single circle and compass divisions, intricate star polygons and infinitely repeating tessellations express unity (Tawhid), balance, and order in creation—adorning mosques, illuminated manuscripts, carved wood, and tilework from Andalusia to Central Asia.",
+            },
+            {
+                key: "architecture",
+                title: "Islamic Architecture",
+                content: "Domes, tranquil courtyards, muqarnas vaults, and light-filled prayer halls define Islamic architectural tradition. Landmarks such as the Alhambra in Granada, the Blue Mosque in Istanbul, and the Great Mosque of Córdoba showcase extraordinary acoustics, natural cooling, and spatial serenity.",
+            },
+        ],
+    },
+};
+
 export default function IslamicArtClientPage() {
     const { language } = useLanguage();
-    const [content, setContent] = useState<LanguageContent | null>(null);
+    const langKey: "de" | "en" = language === "en" ? "en" : "de";
+    const [content, setContent] = useState<LanguageContent>(FALLBACK_CONTENT[langKey]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        getPageContent('islamic-art', language)
+        let active = true;
+        setContent(FALLBACK_CONTENT[langKey]);
+        getPageContent('islamic-art', langKey)
             .then(data => {
-                setContent(data);
+                if (!active) return;
+                if (data && Array.isArray(data.sections) && data.sections.length > 0) {
+                    setContent(data);
+                }
                 setLoading(false);
             })
-            .catch(err => {
-                console.error(err);
+            .catch(() => {
+                if (!active) return;
                 setLoading(false);
             });
-    }, [language]);
+        return () => {
+            active = false;
+        };
+    }, [langKey]);
     
-    if (loading) {
+    if (loading && !content) {
         return (
             <div className="container mx-auto px-4 py-8">
                 <Skeleton className="h-8 w-32 mb-8" />
@@ -67,18 +121,13 @@ export default function IslamicArtClientPage() {
             </div>
         );
     }
-    
-    if (!content) {
-        // Handle error case
-        return <div>Error loading content.</div>
-    }
 
     return (
         <div className="container mx-auto px-4 py-8">
             <Button asChild variant="ghost" className="mb-8">
                 <Link href="/">
                     <ArrowLeft className="mr-2 h-4 w-4" />
-                    {language === 'de' ? 'Zurück zu den Funktionen' : 'Back to Features'}
+                    {langKey === 'de' ? 'Zurück zu den Funktionen' : 'Back to Features'}
                 </Link>
             </Button>
             <header className="text-center mb-12">
@@ -97,18 +146,20 @@ export default function IslamicArtClientPage() {
                                 <h2 className="text-2xl font-semibold">{section.title}</h2>
                             </CardHeader>
                             <CardContent>
-                                <div className="relative w-full h-64 mb-4 rounded-lg overflow-hidden">
-                                     <Image 
-                                        src={imageData.src} 
-                                        alt={section.title} 
-                                        fill
-                                        className="object-cover" 
-                                        data-ai-hint={imageData.hint}
-                                        width={imageData.width}
-                                        height={imageData.height}
-                                     />
-                                </div>
-                                <p className="text-muted-foreground">{section.content}</p>
+                                {imageData?.src && (
+                                    <div className="relative w-full h-64 mb-4 rounded-lg overflow-hidden">
+                                        <Image 
+                                            src={imageData.src} 
+                                            alt={section.title} 
+                                            fill
+                                            sizes="(max-width: 768px) 100vw, 768px"
+                                            className="object-cover" 
+                                            referrerPolicy="no-referrer"
+                                            data-ai-hint={imageData.hint}
+                                        />
+                                    </div>
+                                )}
+                                <p className="text-muted-foreground leading-relaxed">{section.content}</p>
                             </CardContent>
                         </Card>
                     )

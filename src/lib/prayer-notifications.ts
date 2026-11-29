@@ -31,6 +31,92 @@ export const PRAYER_LABELS: Record<"de" | "en", Record<PrayerKey, string>> = {
   },
 };
 
+export interface MuezzinOption {
+  id: string;
+  name: string;
+  originDe: string;
+  originEn: string;
+  descriptionDe: string;
+  descriptionEn: string;
+  audioUrl: string;
+  fajrAudioUrl?: string;
+}
+
+export const MUEZZIN_OPTIONS: MuezzinOption[] = [
+  {
+    id: "alafasy",
+    name: "Mishary Rashid Alafasy",
+    originDe: "Kuwait",
+    originEn: "Kuwait",
+    descriptionDe: "Klar, melodisch und weltweit beliebt",
+    descriptionEn: "Clear, melodic, and widely beloved",
+    audioUrl: "https://cdn.aladhan.com/audio/adhans/a9.mp3",
+  },
+  {
+    id: "alafasy_dubai",
+    name: "Mishary Alafasy (Dubai TV)",
+    originDe: "VAE",
+    originEn: "UAE",
+    descriptionDe: "Ruhig, sanft und tiefgehend",
+    descriptionEn: "Calm, resonant, and deeply moving",
+    audioUrl: "https://cdn.aladhan.com/audio/adhans/a4.mp3",
+  },
+  {
+    id: "ahmad_alnafees",
+    name: "Ahmad Al-Nafees",
+    originDe: "Kuwait",
+    originEn: "Kuwait",
+    descriptionDe: "Gefühlvoll und harmonisch",
+    descriptionEn: "Soulful and harmonious",
+    audioUrl: "https://cdn.aladhan.com/audio/adhans/a1.mp3",
+  },
+  {
+    id: "mustafa_ozcan",
+    name: "Hafiz Mustafa Özcan",
+    originDe: "Türkei",
+    originEn: "Turkey",
+    descriptionDe: "Klassischer türkischer Maqam-Stil",
+    descriptionEn: "Classic Turkish Maqam style",
+    audioUrl: "https://cdn.aladhan.com/audio/adhans/a2.mp3",
+  },
+  {
+    id: "mansour_alzahrani",
+    name: "Mansour Al-Zahrani",
+    originDe: "Saudi-Arabien",
+    originEn: "Saudi Arabia",
+    descriptionDe: "Kraftvoller Haram-Stil (inkl. Fajr-Azan)",
+    descriptionEn: "Powerful Haram style (includes Fajr Adhan)",
+    audioUrl: "https://cdn.aladhan.com/audio/adhans/a11-mansour-al-zahrani.mp3",
+    fajrAudioUrl: "https://cdn.aladhan.com/audio/adhans/fajr/f2-mansour-al-zahrani.mp3",
+  },
+  {
+    id: "alafasy_classic",
+    name: "Mishary Alafasy (Klassisch)",
+    originDe: "Kuwait",
+    originEn: "Kuwait",
+    descriptionDe: "Traditionelle Gebetsruf-Version",
+    descriptionEn: "Traditional call to prayer version",
+    audioUrl: "https://cdn.aladhan.com/audio/adhans/a7.mp3",
+  },
+];
+
+const LEGACY_MUEZZIN_MAP: Record<string, string> = {
+  abdulbasit: "ahmad_alnafees",
+  makkah: "mansour_alzahrani",
+  hussary: "mustafa_ozcan",
+};
+
+export function normalizeMuezzinId(id?: string | null): string {
+  if (!id) return "alafasy";
+  const mapped = LEGACY_MUEZZIN_MAP[id] || id;
+  return MUEZZIN_OPTIONS.some((m) => m.id === mapped) ? mapped : "alafasy";
+}
+
+export function getMuezzinById(id?: string | null): MuezzinOption {
+  const normalized = normalizeMuezzinId(id);
+  return MUEZZIN_OPTIONS.find((m) => m.id === normalized) || MUEZZIN_OPTIONS[0];
+}
+
 export interface PrayerNotificationSettings {
   notificationsEnabled: boolean;
   enabledPrayers: Record<PrayerKey, boolean>;
@@ -76,6 +162,7 @@ const LOCATION_STORAGE_KEY = "nejat_prayer_location_settings";
 const TIMINGS_CACHE_KEY = "nejat_prayer_timings_cache";
 const FIRED_NOTIFS_KEY = "nejat_prayer_fired_alerts";
 export const PRAYER_SETTINGS_EVENT = "nejat-prayer-settings-updated";
+export const AZAN_PLAYBACK_EVENT = "nejat-azan-playback-updated";
 
 function emitSettingsUpdated() {
   if (typeof window !== "undefined") {
@@ -92,6 +179,7 @@ export function getLocalPrayerSettings(): PrayerNotificationSettings {
     return {
       ...DEFAULT_PRAYER_SETTINGS,
       ...parsed,
+      muezzin: normalizeMuezzinId(parsed.muezzin),
       enabledPrayers: {
         ...DEFAULT_PRAYER_SETTINGS.enabledPrayers,
         ...(parsed.enabledPrayers || {}),
@@ -155,10 +243,11 @@ export function subscribeToPrayerSettings(
         const data = snap.data();
         const merged: PrayerNotificationSettings = {
           notificationsEnabled: Boolean(data?.notificationsEnabled),
-          muezzin:
+          muezzin: normalizeMuezzinId(
             typeof data?.muezzin === "string"
               ? data.muezzin
-              : DEFAULT_PRAYER_SETTINGS.muezzin,
+              : DEFAULT_PRAYER_SETTINGS.muezzin
+          ),
           soundEnabled:
             typeof data?.soundEnabled === "boolean"
               ? data.soundEnabled
@@ -244,6 +333,7 @@ export async function savePrayerSettings(
   const next: PrayerNotificationSettings = {
     ...current,
     ...partial,
+    muezzin: normalizeMuezzinId(partial.muezzin ?? current.muezzin),
     enabledPrayers: {
       ...current.enabledPrayers,
       ...(partial.enabledPrayers || {}),
@@ -367,37 +457,186 @@ export async function enableWebPushIfConfigured(
   }
 }
 
-export function playPrayerChime() {
-  if (typeof window === "undefined") return;
+export interface AzanPlaybackState {
+  isPlaying: boolean;
+  isLoading: boolean;
+  muezzinId: string | null;
+  prayer: PrayerKey | "Test" | "Preview" | null;
+  autoplayBlocked: boolean;
+  error: boolean;
+}
+
+let activeAzanAudio: HTMLAudioElement | null = null;
+let azanPlaybackState: AzanPlaybackState = {
+  isPlaying: false,
+  isLoading: false,
+  muezzinId: null,
+  prayer: null,
+  autoplayBlocked: false,
+  error: false,
+};
+
+function setAzanPlaybackState(next: Partial<AzanPlaybackState>) {
+  azanPlaybackState = { ...azanPlaybackState, ...next };
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent(AZAN_PLAYBACK_EVENT, { detail: azanPlaybackState })
+    );
+  }
+}
+
+export function getAzanPlaybackState(): AzanPlaybackState {
+  return azanPlaybackState;
+}
+
+export function subscribeAzanPlayback(
+  callback: (state: AzanPlaybackState) => void
+): () => void {
+  callback(azanPlaybackState);
+  if (typeof window === "undefined") return () => {};
+  const handler = () => callback(azanPlaybackState);
+  window.addEventListener(AZAN_PLAYBACK_EVENT, handler);
+  return () => window.removeEventListener(AZAN_PLAYBACK_EVENT, handler);
+}
+
+let audioUnlocked = false;
+export function unlockAzanAudio() {
+  if (typeof window === "undefined" || audioUnlocked) return;
   try {
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext })
         .webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const notes = [523.25, 659.25, 783.99]; // Warm C5-E5-G5 arpeggio chime
-    notes.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime + idx * 0.16);
-      gain.gain.exponentialRampToValueAtTime(
-        0.12,
-        ctx.currentTime + idx * 0.16 + 0.04
-      );
-      gain.gain.exponentialRampToValueAtTime(
-        0.0001,
-        ctx.currentTime + idx * 0.16 + 0.7
-      );
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + idx * 0.16);
-      osc.stop(ctx.currentTime + idx * 0.16 + 0.75);
-    });
+    if (AudioCtx) {
+      const ctx = new AudioCtx();
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+      const buffer = ctx.createBuffer(1, 1, 22050);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.start(0);
+    }
+    audioUnlocked = true;
   } catch {
-    // ignore audio autoplay restrictions
+    // ignore unlock failures
+  }
+}
+
+export function stopAzanAudio() {
+  if (activeAzanAudio) {
+    try {
+      activeAzanAudio.pause();
+      activeAzanAudio.currentTime = 0;
+      activeAzanAudio.removeAttribute("src");
+      activeAzanAudio.load();
+    } catch {
+      // ignore cleanup errors
+    }
+    activeAzanAudio = null;
+  }
+  setAzanPlaybackState({
+    isPlaying: false,
+    isLoading: false,
+    muezzinId: null,
+    prayer: null,
+    autoplayBlocked: false,
+    error: false,
+  });
+}
+
+export async function playAzanAudio(
+  muezzinId?: string | null,
+  options?: { prayer?: PrayerKey | "Test" | "Preview" }
+): Promise<{ ok: boolean; blocked?: boolean }> {
+  if (typeof window === "undefined") return { ok: false };
+
+  const muezzin = getMuezzinById(muezzinId || getLocalPrayerSettings().muezzin);
+  const prayer = options?.prayer ?? null;
+  const audioSrc =
+    prayer === "Fajr" && muezzin.fajrAudioUrl
+      ? muezzin.fajrAudioUrl
+      : muezzin.audioUrl;
+
+  if (activeAzanAudio) {
+    try {
+      activeAzanAudio.pause();
+      activeAzanAudio.currentTime = 0;
+    } catch {
+      // ignore
+    }
+    activeAzanAudio = null;
+  }
+
+  setAzanPlaybackState({
+    isPlaying: false,
+    isLoading: true,
+    muezzinId: muezzin.id,
+    prayer,
+    autoplayBlocked: false,
+    error: false,
+  });
+
+  const audio = new Audio(audioSrc);
+  audio.preload = "auto";
+  audio.volume = 1;
+  activeAzanAudio = audio;
+
+  audio.addEventListener("playing", () => {
+    if (activeAzanAudio !== audio) return;
+    setAzanPlaybackState({
+      isPlaying: true,
+      isLoading: false,
+      muezzinId: muezzin.id,
+      prayer,
+      autoplayBlocked: false,
+      error: false,
+    });
+  });
+
+  audio.addEventListener("ended", () => {
+    if (activeAzanAudio !== audio) return;
+    activeAzanAudio = null;
+    setAzanPlaybackState({
+      isPlaying: false,
+      isLoading: false,
+      muezzinId: null,
+      prayer: null,
+      autoplayBlocked: false,
+      error: false,
+    });
+  });
+
+  audio.addEventListener("error", () => {
+    if (activeAzanAudio !== audio) return;
+    activeAzanAudio = null;
+    setAzanPlaybackState({
+      isPlaying: false,
+      isLoading: false,
+      muezzinId: muezzin.id,
+      prayer,
+      autoplayBlocked: false,
+      error: true,
+    });
+  });
+
+  try {
+    await audio.play();
+    return { ok: true };
+  } catch (err) {
+    const isBlocked =
+      err instanceof DOMException &&
+      (err.name === "NotAllowedError" || err.name === "AbortError");
+    setAzanPlaybackState({
+      isPlaying: false,
+      isLoading: false,
+      muezzinId: muezzin.id,
+      prayer,
+      autoplayBlocked: isBlocked,
+      error: !isBlocked,
+    });
+    return { ok: false, blocked: isBlocked };
   }
 }
 
@@ -405,14 +644,18 @@ export async function showPrayerNotification({
   title,
   body,
   tag,
-  url = "/prayer-times",
-  playSound = false,
+  url,
+  playSound = true,
+  muezzin,
+  prayer,
 }: {
   title: string;
   body: string;
   tag: string;
   url?: string;
   playSound?: boolean;
+  muezzin?: string;
+  prayer?: PrayerKey | "Test";
 }): Promise<boolean> {
   if (typeof window === "undefined" || !("Notification" in window)) {
     return false;
@@ -421,20 +664,43 @@ export async function showPrayerNotification({
     return false;
   }
 
+  const chosenMuezzin = getMuezzinById(
+    muezzin || getLocalPrayerSettings().muezzin
+  );
+  const targetUrl =
+    url ||
+    `/azan?playAzan=1&muezzin=${encodeURIComponent(chosenMuezzin.id)}${
+      prayer ? `&prayer=${encodeURIComponent(prayer)}` : ""
+    }`;
+
+  // Play the real Azan recording of the selected Muezzin (replaces gentle chime)
   if (playSound) {
-    playPrayerChime();
+    void playAzanAudio(chosenMuezzin.id, { prayer });
   }
 
   try {
     const registration = await registerPrayerServiceWorker();
     if (registration && typeof registration.showNotification === "function") {
-      await registration.showNotification(title, {
+      const notifOptions: NotificationOptions & {
+        renotify?: boolean;
+        vibrate?: number[];
+      } = {
         body,
         icon: "/logo.svg",
         badge: "/logo.svg",
         tag,
-        data: { url },
-      });
+        requireInteraction: true,
+        renotify: true,
+        silent: false,
+        vibrate: [300, 150, 300, 150, 400],
+        data: {
+          url: targetUrl,
+          muezzin: chosenMuezzin.id,
+          prayer: prayer || "",
+          playAzan: playSound,
+        },
+      };
+      await registration.showNotification(title, notifOptions);
       return true;
     }
   } catch {
@@ -442,11 +708,19 @@ export async function showPrayerNotification({
   }
 
   try {
-    new Notification(title, {
+    const notif = new Notification(title, {
       body,
       icon: "/logo.svg",
       tag,
+      requireInteraction: true,
+      silent: false,
     });
+    notif.onclick = () => {
+      window.focus();
+      if (playSound) {
+        void playAzanAudio(chosenMuezzin.id, { prayer });
+      }
+    };
     return true;
   } catch {
     return false;
@@ -455,11 +729,14 @@ export async function showPrayerNotification({
 
 export async function sendTestPrayerNotification(
   language: "de" | "en",
-  soundEnabled: boolean
+  soundEnabled: boolean,
+  muezzinId?: string
 ): Promise<{ ok: boolean; reason?: "unsupported" | "denied" | "error" }> {
   if (typeof window === "undefined" || !("Notification" in window)) {
     return { ok: false, reason: "unsupported" };
   }
+
+  unlockAzanAudio();
 
   let permission = Notification.permission;
   if (permission === "default") {
@@ -469,21 +746,30 @@ export async function sendTestPrayerNotification(
     return { ok: false, reason: "denied" };
   }
 
+  const chosenMuezzin = getMuezzinById(
+    muezzinId || getLocalPrayerSettings().muezzin
+  );
+
   const title =
     language === "de"
-      ? "Nejat Pro • Test-Gebetsbenachrichtigung"
-      : "Nejat Pro • Test Prayer Alert";
+      ? "Nejat Pro • Azan-Push-Test"
+      : "Nejat Pro • Adhan Push Test";
   const body =
     language === "de"
-      ? "Push-Benachrichtigungen für die 5 täglichen Gebete sind aktiv."
-      : "Push notifications for the 5 daily prayers are active and ready.";
+      ? soundEnabled
+        ? `Azan von ${chosenMuezzin.name} wird abgespielt.`
+        : `Gebetszeit-Push aktiv (Muezzin: ${chosenMuezzin.name}).`
+      : soundEnabled
+      ? `Playing Adhan by ${chosenMuezzin.name}.`
+      : `Prayer push alerts active (Muezzin: ${chosenMuezzin.name}).`;
 
   const sent = await showPrayerNotification({
     title,
     body,
     tag: `nejat-test-${Date.now()}`,
-    url: "/azan",
     playSound: soundEnabled,
+    muezzin: chosenMuezzin.id,
+    prayer: "Test",
   });
 
   return sent ? { ok: true } : { ok: false, reason: "error" };

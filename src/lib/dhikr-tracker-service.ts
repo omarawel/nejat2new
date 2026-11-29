@@ -417,13 +417,15 @@ export function playCompletionChime() {
 export function triggerTactileHaptic(type: "click" | "complete" | "reset" = "click") {
   if (typeof window === "undefined" || !getDhikrHapticEnabled()) return;
   try {
-    if (!("vibrate" in navigator)) return;
+    if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") {
+      return;
+    }
     if (type === "complete") {
       navigator.vibrate([40, 60, 80]);
     } else if (type === "reset") {
-      navigator.vibrate([60, 40]);
+      navigator.vibrate([50, 30]);
     } else {
-      navigator.vibrate([35]);
+      navigator.vibrate(25);
     }
   } catch {
     // Ignore haptic restrictions

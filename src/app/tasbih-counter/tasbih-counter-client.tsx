@@ -8,7 +8,6 @@ import { CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { AdBanner } from "@/components/ad-banner";
 import { useLanguage } from "@/components/language-provider";
 import { cn } from "@/lib/utils";
 import { DhikrTracker } from "@/components/dhikr/dhikr-tracker";
@@ -160,10 +159,6 @@ export default function TasbihCounterClientPage() {
             </Button>
           </TabsContent>
         </Tabs>
-
-        <div className="w-full mt-12">
-          <AdBanner slotId="tasbih-counter-bottom" />
-        </div>
       </div>
     </div>
   );

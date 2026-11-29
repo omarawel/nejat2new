@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth } from "@/lib/firebase";
 import { useLanguage } from "@/components/language-provider";
@@ -46,6 +46,8 @@ import {
   Sparkle,
   BookmarkPlus,
   HelpCircle,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -90,6 +92,9 @@ const content = {
     soundDisabled: "Ton stumm",
     hapticEnabled: "Vibration an",
     hapticDisabled: "Vibration aus",
+    fullscreenEnter: "Vollbild",
+    fullscreenExit: "Vollbild beenden",
+    fullscreenHint: "Ablenkungsfreier Fokusmodus",
     spacebarHint: "Tipp: Drücke die Leertaste zum schnellen Zählen",
     targetReached: "Alhamdulillah! Tagesziel erreicht!",
     resetConfirmTitle: "Zähler zurücksetzen?",
@@ -142,6 +147,9 @@ const content = {
     soundDisabled: "Sound muted",
     hapticEnabled: "Haptics on",
     hapticDisabled: "Haptics off",
+    fullscreenEnter: "Fullscreen",
+    fullscreenExit: "Exit Fullscreen",
+    fullscreenHint: "Distraction-free focus mode",
     spacebarHint: "Tip: Press Spacebar to count quickly",
     targetReached: "Alhamdulillah! Target reached!",
     resetConfirmTitle: "Reset counter?",
@@ -205,9 +213,12 @@ export function DhikrTracker() {
   const [activeItemId, setActiveItemId] = useState<string>("post_prayer_subhanallah");
   const [showVirtueDetails, setShowVirtueDetails] = useState(false);
 
-  // Audio and Haptic state
+  // Audio, Haptic & Fullscreen state
   const [soundOn, setSoundOn] = useState(true);
   const [hapticOn, setHapticOn] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isFallbackFullscreen, setIsFallbackFullscreen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // Daily records and counts
   const [record, setRecord] = useState<DailyDhikrRecord>(() =>
@@ -345,22 +356,36 @@ export function DhikrTracker() {
     [dateKey, record.items, allDefinitions, user?.uid]
   );
 
-  // Increment handle
+  // Increment handle with mobile haptic feedback (navigator.vibrate)
   const handleIncrement = useCallback(
     (delta: number = 1) => {
       if (!activeItem) return;
 
       const oldCount = activeItem.count;
       const newCount = oldCount + delta;
+      const reachedGoalNow = oldCount < activeItem.target && newCount >= activeItem.target;
 
-      // Haptic and audio feedback
+      // Audio and mobile haptic feedback via navigator.vibrate
       playTactileClick();
-      triggerTactileHaptic("click");
-
-      // Check if goal reached exactly with this increment
-      if (oldCount < activeItem.target && newCount >= activeItem.target) {
+      if (reachedGoalNow) {
         playCompletionChime();
-        triggerTactileHaptic("complete");
+        if (hapticOn && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          try {
+            navigator.vibrate([40, 60, 80]);
+          } catch {
+            // Ignore haptic restrictions
+          }
+        } else {
+          triggerTactileHaptic("complete");
+        }
+      } else if (hapticOn && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        try {
+          navigator.vibrate(25);
+        } catch {
+          // Ignore haptic restrictions
+        }
+      } else {
+        triggerTactileHaptic("click");
       }
 
       persistCounts(activeItem.id, newCount);
@@ -374,7 +399,7 @@ export function DhikrTracker() {
         }));
       }
     },
-    [activeItem, persistCounts]
+    [activeItem, hapticOn, persistCounts]
   );
 
   // Reset current active item
@@ -477,8 +502,104 @@ export function DhikrTracker() {
     const next = !hapticOn;
     setHapticOn(next);
     setDhikrHapticEnabled(next);
-    if (next) triggerTactileHaptic("click");
+    if (next && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      try {
+        navigator.vibrate(25);
+      } catch {
+        // Ignore haptic restrictions
+      }
+    }
   };
+
+  // Sync browser Fullscreen API state
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      const doc = document as Document & {
+        webkitFullscreenElement?: Element | null;
+      };
+      const fsEl = document.fullscreenElement || doc.webkitFullscreenElement;
+      const active = Boolean(fsEl && fsEl === containerRef.current);
+      setIsFullscreen(active);
+      if (!active) {
+        setIsFallbackFullscreen(false);
+      }
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener("webkitfullscreenchange", handleFullscreenChange);
+    };
+  }, []);
+
+  // Allow Escape key to leave CSS fallback fullscreen mode
+  useEffect(() => {
+    if (!isFallbackFullscreen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsFallbackFullscreen(false);
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [isFallbackFullscreen]);
+
+  // Toggle Fullscreen API on #dhikr-tracker-container (with safe viewport fallback)
+  const handleToggleFullscreen = useCallback(async () => {
+    const el = containerRef.current as
+      | (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+      | null;
+    if (!el) return;
+
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+
+    const nativeFullscreenEl = document.fullscreenElement || doc.webkitFullscreenElement;
+
+    if (nativeFullscreenEl) {
+      try {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (doc.webkitExitFullscreen) {
+          await doc.webkitExitFullscreen();
+        }
+      } catch {
+        // Fallback below
+      }
+      setIsFullscreen(false);
+      setIsFallbackFullscreen(false);
+      return;
+    }
+
+    if (isFallbackFullscreen) {
+      setIsFallbackFullscreen(false);
+      setIsFullscreen(false);
+      return;
+    }
+
+    try {
+      if (el.requestFullscreen) {
+        await el.requestFullscreen();
+        setIsFullscreen(true);
+        return;
+      }
+      if (el.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+        setIsFullscreen(true);
+        return;
+      }
+    } catch {
+      // Fullscreen API unavailable or blocked (e.g. iOS Safari / restricted iframe)
+    }
+
+    // Distraction-free full-viewport fallback
+    setIsFallbackFullscreen(true);
+    setIsFullscreen(true);
+  }, [isFallbackFullscreen]);
 
   // Compute circular SVG progress ring metrics
   const activePercentage = Math.min(
@@ -504,22 +625,42 @@ export function DhikrTracker() {
     );
   }
 
+  const isExpanded = isFullscreen || isFallbackFullscreen;
+
   return (
-    <div className="space-y-8">
+    <div
+      id="dhikr-tracker-container"
+      ref={containerRef}
+      className={cn(
+        "space-y-8 transition-colors",
+        isExpanded &&
+          "bg-background text-foreground overflow-y-auto p-4 sm:p-8 flex flex-col justify-start min-h-screen w-full",
+        isFallbackFullscreen && "fixed inset-0 z-50 h-screen w-screen"
+      )}
+    >
       {/* 1. Header & Daily Streaks Banner */}
-      <Card className="border-border shadow-sm overflow-hidden bg-gradient-to-br from-card via-card to-primary/5">
-        <CardContent className="p-6">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+      <Card
+        className={cn(
+          "border-border shadow-sm overflow-hidden bg-gradient-to-br from-card via-card to-primary/5",
+          isExpanded && "max-w-5xl w-full mx-auto"
+        )}
+      >
+        <CardContent className={cn(isExpanded ? "p-4" : "p-6")}>
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 lg:gap-6">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-2xl">📿</span>
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                <h2 className={cn("font-bold tracking-tight text-foreground", isExpanded ? "text-lg sm:text-xl" : "text-2xl sm:text-3xl")}>
                   {c.title}
                 </h2>
               </div>
-              <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
-                {c.subtitle}
-              </p>
+              {isExpanded ? (
+                <p className="text-xs text-muted-foreground">{c.fullscreenHint}</p>
+              ) : (
+                <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
+                  {c.subtitle}
+                </p>
+              )}
             </div>
 
             {/* Controls & Badges */}
@@ -555,6 +696,26 @@ export function DhikrTracker() {
                 )}
                 <span className="text-xs hidden sm:inline">
                   {hapticOn ? c.hapticEnabled : c.hapticDisabled}
+                </span>
+              </Button>
+
+              <Button
+                type="button"
+                variant={isExpanded ? "secondary" : "outline"}
+                size="sm"
+                onClick={handleToggleFullscreen}
+                className="gap-1.5 h-9"
+                title={isExpanded ? c.fullscreenExit : c.fullscreenEnter}
+                aria-label={isExpanded ? c.fullscreenExit : c.fullscreenEnter}
+                aria-pressed={isExpanded}
+              >
+                {isExpanded ? (
+                  <Minimize2 className="h-4 w-4 text-primary" />
+                ) : (
+                  <Maximize2 className="h-4 w-4 text-primary" />
+                )}
+                <span className="text-xs">
+                  {isExpanded ? c.fullscreenExit : c.fullscreenEnter}
                 </span>
               </Button>
 
@@ -657,8 +818,9 @@ export function DhikrTracker() {
             </div>
           </div>
 
-          {/* Daily Streaks & Stats KPI Strip */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-6 mt-6 border-t border-border">
+          {/* Daily Streaks & Stats KPI Strip (hidden in distraction-free fullscreen) */}
+          {!isExpanded && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-6 mt-6 border-t border-border">
             {/* Streak KPI */}
             <div className="flex items-center gap-3 p-3 rounded-xl bg-background/80 border border-border shadow-xs">
               <div className="w-10 h-10 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
@@ -718,10 +880,12 @@ export function DhikrTracker() {
               <Progress value={stats.completionPct} className="h-2" />
             </div>
           </div>
+          )}
         </CardContent>
       </Card>
 
-      {/* 2. Category Selector Navigation */}
+      {/* 2. Category Selector Navigation (hidden in distraction-free fullscreen) */}
+      {!isExpanded && (
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
         {(
           [
@@ -765,27 +929,55 @@ export function DhikrTracker() {
           );
         })}
       </div>
+      )}
 
       {/* 3. Main Stage: Interactive Tactile Counter & Item Detail */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div
+        className={cn(
+          "grid grid-cols-1 lg:grid-cols-12 gap-6 items-start",
+          isExpanded && "max-w-5xl w-full mx-auto flex-1 items-center"
+        )}
+      >
         {/* Left Column: Interactive Tactile Counter Stage (7 Cols) */}
-        <Card className="lg:col-span-7 border-border shadow-md overflow-hidden relative">
+        <Card
+          className={cn(
+            "border-border shadow-md overflow-hidden relative",
+            isExpanded ? "lg:col-span-12 max-w-2xl w-full mx-auto" : "lg:col-span-7"
+          )}
+        >
           {/* Subtle Top Glow when goal reached */}
           {isGoalReached && (
             <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-500 via-primary to-emerald-500 animate-pulse" />
           )}
 
           <CardHeader className="text-center pb-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <Badge variant="outline" className="text-xs uppercase tracking-wider">
                 {c.categories[activeItem.category]}
               </Badge>
-              {isGoalReached && (
-                <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 gap-1">
-                  <Check className="h-3 w-3 stroke-[3]" />
-                  {c.targetReached}
-                </Badge>
-              )}
+              <div className="flex items-center gap-2">
+                {isGoalReached && (
+                  <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 gap-1">
+                    <Check className="h-3 w-3 stroke-[3]" />
+                    {c.targetReached}
+                  </Badge>
+                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleToggleFullscreen}
+                  className="h-8 w-8 text-muted-foreground hover:text-primary"
+                  title={isExpanded ? c.fullscreenExit : c.fullscreenEnter}
+                  aria-label={isExpanded ? c.fullscreenExit : c.fullscreenEnter}
+                >
+                  {isExpanded ? (
+                    <Minimize2 className="h-4 w-4" />
+                  ) : (
+                    <Maximize2 className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
             </div>
 
             <CardTitle className="text-2xl sm:text-3xl font-bold mt-2">
@@ -848,10 +1040,11 @@ export function DhikrTracker() {
 
               {/* Big Tap-to-Count Central Button */}
               <button
+                id="dhikr-tracker-counter"
                 type="button"
                 onClick={() => handleIncrement(1)}
                 className={cn(
-                  "absolute inset-5 rounded-full flex flex-col items-center justify-center transition-all duration-150 cursor-pointer outline-none focus:ring-4 focus:ring-primary/20",
+                  "absolute inset-5 rounded-full flex flex-col items-center justify-center transition-all duration-150 cursor-pointer outline-none focus:ring-4 focus:ring-primary/20 touch-manipulation",
                   "bg-gradient-to-b from-card to-muted/80 shadow-md border border-border/60",
                   "active:scale-95 active:shadow-inner hover:bg-muted"
                 )}
@@ -944,8 +1137,9 @@ export function DhikrTracker() {
           </CardContent>
         </Card>
 
-        {/* Right Column: Category Adhkar Grid & Quick Selector (5 Cols) */}
-        <div className="lg:col-span-5 space-y-4">
+        {/* Right Column: Category Adhkar Grid & Quick Selector (5 Cols, hidden in distraction-free fullscreen) */}
+        {!isExpanded && (
+          <div className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between px-1">
             <h3 className="font-bold text-lg text-foreground flex items-center gap-2">
               <span>{c.categories[selectedCategory]}</span>
@@ -1035,6 +1229,7 @@ export function DhikrTracker() {
             })}
           </div>
         </div>
+        )}
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import { Inter } from 'next/font/google';
 import { CookieBanner } from '@/components/cookie-banner';
 import { getSiteSettings } from '@/lib/site-settings';
 import { PrayerNotificationManager } from '@/components/prayer-notification-manager';
+import { AdSenseLoader } from '@/components/adsense-loader';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
@@ -76,12 +77,7 @@ export default function RootLayout({
   return (
     <html lang="de" suppressHydrationWarning>
       <head>
-          {/* Google AdSense Verification - Fixed: Using native script tag to avoid data-nscript issues */}
-          <script
-            async
-            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5395834416812530"
-            crossOrigin="anonymous"
-          ></script>
+          {/* Google AdSense ownership verification meta tag (ads script loads conditionally only on publisher-content pages via AdSenseLoader) */}
           <meta name="google-adsense-account" content="ca-pub-5395834416812530" />
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -99,6 +95,7 @@ export default function RootLayout({
               </main>
               <Footer />
             </div>
+            <AdSenseLoader />
             <PrayerNotificationManager />
             <Toaster />
             <CookieBanner />
