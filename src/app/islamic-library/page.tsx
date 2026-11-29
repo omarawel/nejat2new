@@ -3,14 +3,12 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ExternalLink, Book, Video, Loader2 } from 'lucide-react';
+import { ExternalLink, Book, Video, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
-import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { getFeaturedArticles, getFeaturedVideos, type IslamHouseItem } from '@/lib/islamhouse';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useRouter } from 'next/navigation';
 
 const content = {
     de: {
@@ -60,7 +58,6 @@ const ItemCard = ({ item, c }: { item: IslamHouseItem, c: typeof content.de }) =
 export default function IslamicLibraryPage() {
     const { language } = useLanguage();
     const c = content[language];
-    const router = useRouter();
     
     const [articles, setArticles] = useState<IslamHouseItem[]>([]);
     const [videos, setVideos] = useState<IslamHouseItem[]>([]);
@@ -107,10 +104,6 @@ export default function IslamicLibraryPage() {
 
     return (
         <div className="container mx-auto px-4 py-8">
-            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Button>
             <header className="text-center mb-12">
                 <h1 className="text-4xl font-bold tracking-tight text-primary">
                     {c.pageTitle}

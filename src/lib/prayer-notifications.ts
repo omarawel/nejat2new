@@ -1,6 +1,6 @@
 "use client";
 
-import { auth, db, functions, handleFirestoreError, OperationType } from "@/lib/firebase";
+import { auth, db, functions } from "@/lib/firebase";
 import { doc, getDoc, onSnapshot, setDoc, Timestamp } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 
@@ -62,15 +62,6 @@ export const MUEZZIN_OPTIONS: MuezzinOption[] = [
     audioUrl: "https://cdn.aladhan.com/audio/adhans/a4.mp3",
   },
   {
-    id: "ahmad_alnafees",
-    name: "Ahmad Al-Nafees",
-    originDe: "Kuwait",
-    originEn: "Kuwait",
-    descriptionDe: "Gefühlvoll und harmonisch",
-    descriptionEn: "Soulful and harmonious",
-    audioUrl: "https://cdn.aladhan.com/audio/adhans/a1.mp3",
-  },
-  {
     id: "mustafa_ozcan",
     name: "Hafiz Mustafa Özcan",
     originDe: "Türkei",
@@ -101,7 +92,8 @@ export const MUEZZIN_OPTIONS: MuezzinOption[] = [
 ];
 
 const LEGACY_MUEZZIN_MAP: Record<string, string> = {
-  abdulbasit: "ahmad_alnafees",
+  ahmad_alnafees: "alafasy",
+  abdulbasit: "alafasy",
   makkah: "mansour_alzahrani",
   hussary: "mustafa_ozcan",
 };
@@ -357,7 +349,7 @@ export async function savePrayerSettings(
         { merge: true }
       );
     } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, path);
+      console.warn(`Unable to persist prayer settings to cloud (${path}):`, error);
     }
   }
 
@@ -387,7 +379,7 @@ export async function savePrayerLocation(
         { merge: true }
       );
     } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, path);
+      console.warn(`Unable to persist prayer location to cloud (${path}):`, error);
     }
   }
 

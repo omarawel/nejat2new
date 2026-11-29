@@ -3,19 +3,16 @@
 
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Sun, Moon, BookOpen, Heart, Calendar, BookText, ClipboardList, ArrowLeft } from 'lucide-react';
+import { Sun, Moon, BookOpen, Heart, Calendar, BookText, ClipboardList } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import Link from 'next/link';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, functions, db } from '@/lib/firebase';
 import { httpsCallable } from 'firebase/functions';
 import { doc, getDoc, onSnapshot, collection } from 'firebase/firestore';
-import { useRouter } from 'next/navigation';
 
 const content = {
     de: {
@@ -98,7 +95,6 @@ export default function RemindersPage() {
     const { language } = useLanguage();
     const c = content[language] || content.de;
     const { toast } = useToast();
-    const router = useRouter();
     const [user] = useAuthState(auth);
     const [subscriptions, setSubscriptions] = useState<SubscriptionState>({});
     const [vapidKey, setVapidKey] = useState<string | null>(null);
@@ -196,10 +192,6 @@ export default function RemindersPage() {
     
     return (
         <div className="container mx-auto px-4 py-8">
-            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Button>
             <header className="text-center mb-12">
                 <h1 className="text-4xl font-bold tracking-tight text-primary">
                     {c.title}

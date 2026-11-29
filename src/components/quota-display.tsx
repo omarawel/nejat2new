@@ -43,13 +43,22 @@ export function QuotaDisplay({ className, showUpgradeButton = false }: QuotaDisp
     const c = content[language];
 
     useEffect(() => {
+        let active = true;
         const fetchQuota = async () => {
             setLoading(true);
-            const userQuota = await getUserQuota(user?.uid || null);
-            setQuota(userQuota);
-            setLoading(false);
+            try {
+                const userQuota = await getUserQuota(user?.uid || null);
+                if (active) setQuota(userQuota);
+            } catch (error) {
+                console.warn("Error fetching quota:", error);
+            } finally {
+                if (active) setLoading(false);
+            }
         };
-        fetchQuota();
+        void fetchQuota();
+        return () => {
+            active = false;
+        };
     }, [user]);
 
     if (loading) {

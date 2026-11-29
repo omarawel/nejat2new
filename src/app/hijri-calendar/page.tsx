@@ -5,7 +5,7 @@ import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { ArrowLeft, Calendar as CalendarIcon, Moon } from 'lucide-react';
+import { Calendar as CalendarIcon, Moon } from 'lucide-react';
 import Link from 'next/link';
 
 const hijriMonths = [
@@ -97,12 +97,6 @@ export default function HijriCalendarPage() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-5xl">
-      <Button asChild variant="ghost" className="mb-8">
-        <Link href="/">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          {c.back}
-        </Link>
-      </Button>
 
       <header className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>

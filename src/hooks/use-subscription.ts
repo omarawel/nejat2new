@@ -28,8 +28,9 @@ export function useSubscription() {
         return () => unsubscribe();
     }, [user, loadingAuth]);
 
-    const isPro = subscription?.status === 'active' && (subscription.planId === 'pro' || subscription.planId === 'patron');
-    const isSupporter = subscription?.status === 'active' && subscription.planId === 'supporter';
+    const isActive = subscription?.status === 'active' || subscription?.status === 'trialing';
+    const isPro = isActive && (subscription?.planId === 'pro' || subscription?.planId === 'patron');
+    const isSupporter = isActive && subscription?.planId === 'supporter';
 
-    return { subscription, isPro, isSupporter, loading: loadingAuth || loading };
+    return { subscription, isActive, isPro, isSupporter, loading: loadingAuth || loading };
 }

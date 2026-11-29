@@ -12,11 +12,9 @@ const db = getFirestore();
 const MUEZZIN_NAMES: Record<string, string> = {
   alafasy: 'Mishary Rashid Alafasy',
   alafasy_dubai: 'Mishary Alafasy (Dubai TV)',
-  ahmad_alnafees: 'Ahmad Al-Nafees',
   mustafa_ozcan: 'Hafiz Mustafa Özcan',
   mansour_alzahrani: 'Mansour Al-Zahrani',
   alafasy_classic: 'Mishary Alafasy',
-  abdulbasit: 'Ahmad Al-Nafees',
   makkah: 'Mansour Al-Zahrani',
   hussary: 'Hafiz Mustafa Özcan',
 };
@@ -98,10 +96,11 @@ export const checkPrayerTimes = functions
         Maghrib: true,
         Isha: true,
       };
-      const muezzinId =
+      const rawMuezzinId =
         typeof azanSettings.muezzin === 'string' && azanSettings.muezzin
           ? azanSettings.muezzin
           : 'alafasy';
+      const muezzinId = MUEZZIN_NAMES[rawMuezzinId] ? rawMuezzinId : 'alafasy';
       const muezzinName = MUEZZIN_NAMES[muezzinId] || 'Mishary Rashid Alafasy';
       const soundEnabled = azanSettings.soundEnabled !== false;
       const offsetMinutes =

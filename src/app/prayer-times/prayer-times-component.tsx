@@ -2,7 +2,7 @@
 "use client"
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Sunrise, Sun, Sunset, Moon, Sparkles, ArrowLeft, LocateFixed, Loader2, Search, Bell } from "lucide-react";
+import { Sunrise, Sun, Sunset, Moon, Sparkles, LocateFixed, Loader2, Search, Bell } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useLanguage } from "@/components/language-provider";
 import Link from "next/link";
@@ -205,12 +205,6 @@ export function PrayerTimesComponent() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-md">
-        <Button asChild variant="ghost" className="mb-8">
-            <Link href="/">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Link>
-        </Button>
       <header className="text-center mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-muted-foreground mt-2">{c.description}</p>

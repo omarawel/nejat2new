@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, BookOpen, Mic, Newspaper, Users, HeartHandshake, MessageSquare } from 'lucide-react';
+import { BookOpen, Mic, Newspaper, Users, HeartHandshake, MessageSquare } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 
@@ -114,12 +114,6 @@ export default function CommunityClientPage() {
   return (
     <div className="flex-grow flex flex-col p-4 sm:p-6 lg:p-8">
       <div className="w-full max-w-6xl mx-auto">
-        <Button asChild variant="ghost" className="mb-6">
-          <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {c.backToFeatures}
-          </Link>
-        </Button>
 
         <header className="text-center px-4 py-8 mb-8">
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-primary">

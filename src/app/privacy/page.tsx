@@ -1,10 +1,7 @@
 "use client"
 
 import { useLanguage } from "@/components/language-provider";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 interface PrivacyPoint {
   label: string;
@@ -158,15 +155,10 @@ const content: Record<"de" | "en", { title: string; back: string; lastUpdated: s
 
 export default function PrivacyPage() {
   const { language } = useLanguage();
-  const router = useRouter();
   const c = content[language] || content.de;
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Button onClick={() => router.back()} variant="ghost" className="mb-8">
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        {c.back}
-      </Button>
 
       <header className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>

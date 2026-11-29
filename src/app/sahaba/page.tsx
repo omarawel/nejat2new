@@ -8,11 +8,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { useLanguage } from '@/components/language-provider';
-import { Users, ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
 import { AdBanner } from '@/components/ad-banner';
-import { useRouter } from 'next/navigation';
 
 const content = {
   de: {
@@ -195,14 +191,9 @@ const content = {
 export default function SahabaPage() {
   const { language } = useLanguage();
   const c = content[language] || content.de;
-  const router = useRouter();
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <Button variant="ghost" className="mb-8" onClick={() => router.back()}>
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        {c.backToFeatures}
-      </Button>
       <header className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight text-primary">
             {c.title}

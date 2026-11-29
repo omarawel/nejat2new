@@ -2,15 +2,12 @@
 "use client";
 
 import { useLanguage } from "@/components/language-provider";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Users, Target, Heart, ShieldCheck, Sparkles, Globe } from "lucide-react";
-import { useRouter } from 'next/navigation';
+import { Users, Target, Heart, ShieldCheck, Sparkles, Globe } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 
 export default function AboutClientPage() {
     const { language } = useLanguage();
-    const router = useRouter();
     
     const c = {
         de: {
@@ -66,10 +63,6 @@ export default function AboutClientPage() {
 
     return (
         <div className="container mx-auto px-4 py-12 max-w-5xl">
-            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.back}
-            </Button>
 
             <header className="text-center mb-20">
                 <h1 className="text-5xl font-bold tracking-tight text-primary mb-4">{c.title}</h1>

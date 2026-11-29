@@ -3,7 +3,7 @@
 import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, BookOpen } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import Link from 'next/link';
 
 const juzList = [
@@ -65,12 +65,6 @@ export default function ThirtyJuzPage() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-        <Button asChild variant="ghost">
-          <Link href="/quran">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {c.back}
-          </Link>
-        </Button>
         <div className="flex gap-3">
           <Button asChild variant="outline" size="sm">
             <Link href="/hatim">{c.hatimLink}</Link>

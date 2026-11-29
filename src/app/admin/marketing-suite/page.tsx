@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, Sparkles, Megaphone, ArrowLeft, Image as ImageIcon, Copy, Check, Instagram, Facebook, Linkedin, Twitter, MessageSquare } from 'lucide-react';
+import { Loader2, Sparkles, Megaphone, Image as ImageIcon, Copy, Check, Instagram, Facebook, Linkedin, Twitter, MessageSquare } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { generateMarketingContent, type MarketingOutput } from '@/ai/flows/marketing-suite-flow';
 import { generateMarketingImage } from '@/ai/flows/marketing-image-flow';
@@ -104,9 +104,6 @@ export default function MarketingSuitePage() {
         <div className="min-h-screen bg-black text-white p-4 md:p-8">
             <header className="max-w-7xl mx-auto mb-12 flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                    <Button onClick={() => router.push('/admin/dashboard')} variant="ghost" size="icon" className="text-white hover:bg-white/10">
-                        <ArrowLeft />
-                    </Button>
                     <div className="flex items-center gap-3">
                         <div className="bg-yellow-500 p-2 rounded-md">
                             <Megaphone className="text-black h-6 w-6" />

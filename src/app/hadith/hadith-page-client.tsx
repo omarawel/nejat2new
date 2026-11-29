@@ -16,9 +16,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
-import { Terminal, Search, Star, Loader2, Info, ArrowLeft } from "lucide-react"
+import { Terminal, Search, Star, Loader2, Info } from "lucide-react"
 import { useEffect, useState, useMemo, FormEvent, useCallback } from "react"
-import Link from "next/link"
 import { useLanguage } from "@/components/language-provider"
 import { useAuthState } from "react-firebase-hooks/auth"
 import { auth } from "@/lib/firebase"
@@ -169,12 +168,6 @@ export default function HadithPageClient() {
 
     return (
         <div className="container mx-auto px-4 py-8">
-             <Link href="/" passHref>
-                <Button variant="ghost" className="mb-8">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.backToFeatures}
-                </Button>
-             </Link>
             <header className="text-center mb-12">
                 <h1 className="text-4xl font-bold tracking-tight text-primary">
                     {c.title}

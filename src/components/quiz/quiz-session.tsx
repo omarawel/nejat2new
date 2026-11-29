@@ -71,10 +71,6 @@ export function QuizSession({ quizTitle, questions, onFinish, backButtonText }: 
     
     return (
         <div className="container mx-auto px-4 py-8 max-w-2xl">
-             <Button variant="ghost" onClick={onFinish} className="mb-4">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {backButtonText}
-            </Button>
             <Card>
                 <CardHeader>
                     <Progress value={((currentQuestionIndex + 1) / questions.length) * 100} className="mb-4" />

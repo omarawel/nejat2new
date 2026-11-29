@@ -9,11 +9,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { useLanguage } from '@/components/language-provider';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
 import { AdBanner } from '@/components/ad-banner';
-import { useRouter } from 'next/navigation';
 
 const prophetsData = {
   de: {
@@ -234,15 +230,10 @@ const prophetsData = {
 
 export default function ProphetsPage() {
   const { language } = useLanguage();
-  const router = useRouter();
   const content = prophetsData[language as keyof typeof prophetsData] || prophetsData.de;
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <Button variant="ghost" className="mb-8" onClick={() => router.back()}>
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        {content.backToFeatures}
-      </Button>
       <header className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{content.title}</h1>
         <p className="text-muted-foreground mt-2 text-lg">{content.description}</p>

@@ -25,14 +25,22 @@ export function CookieBanner() {
     const [showBanner, setShowBanner] = useState(false);
 
     useEffect(() => {
-        const consent = localStorage.getItem("cookie_consent");
-        if (!consent) {
-            setShowBanner(true);
+        try {
+            const consent = localStorage.getItem("cookie_consent");
+            if (!consent) {
+                setShowBanner(true);
+            }
+        } catch {
+            // Ignore storage restrictions in embedded iframes
         }
     }, []);
 
     const handleAccept = () => {
-        localStorage.setItem("cookie_consent", "true");
+        try {
+            localStorage.setItem("cookie_consent", "true");
+        } catch {
+            // Ignore storage restrictions in embedded iframes
+        }
         setShowBanner(false);
     };
 

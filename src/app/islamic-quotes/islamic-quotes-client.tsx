@@ -4,7 +4,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { RefreshCw, MessageSquareQuote, ArrowLeft, Loader2, Share2, Heart, Copy } from 'lucide-react';
+import { RefreshCw, MessageSquareQuote, Loader2, Share2, Heart, Copy } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -14,7 +14,6 @@ import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { Badge } from '@/components/ui/badge';
 import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
-import { useRouter } from 'next/navigation';
 
 const content = {
     de: {
@@ -48,7 +47,6 @@ export default function IslamicQuotesClientPage() {
     const c = content[language];
     const { toast } = useToast();
     const [user, loadingAuth] = useAuthState(auth);
-    const router = useRouter();
 
     const [quote, setQuote] = useState<DailyContentItem | null>(null);
     const [loading, setLoading] = useState(true);
@@ -130,10 +128,6 @@ export default function IslamicQuotesClientPage() {
     return (
        <div className="container mx-auto px-4 py-8 flex flex-col items-center justify-center flex-grow">
             <div className="w-full max-w-2xl">
-                <Button onClick={() => router.back()} variant="ghost" className="mb-4">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.backToFeatures}
-                </Button>
                 <Card 
                     ref={postcardRef}
                     className="w-full text-center shadow-2xl bg-card border-amber-200/50 dark:border-amber-800/50 bg-paper-texture"

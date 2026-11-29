@@ -139,7 +139,19 @@ export function AdSenseLoader() {
         // Continue to publisher content check even if Firestore check fails transiently
       }
 
-      // 3. Verify substantial rendered publisher text before loading AdSense
+      // 3. Skip external AdSense script injection on local/preview hostnames (e.g. localhost, *.run.app)
+      const hostname = window.location.hostname.toLowerCase();
+      const isPreviewHost =
+        hostname === "localhost" ||
+        hostname === "127.0.0.1" ||
+        hostname.endsWith(".run.app") ||
+        hostname.endsWith(".local");
+      if (isPreviewHost) {
+        cleanupInjectedAds();
+        return;
+      }
+
+      // 4. Verify substantial rendered publisher text before loading AdSense
       timerId = setTimeout(() => {
         if (cancelled) return;
         const mainEl = document.querySelector("main");
@@ -159,6 +171,9 @@ export function AdSenseLoader() {
           script.async = true;
           script.crossOrigin = "anonymous";
           script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`;
+          script.onerror = () => {
+            script.remove();
+          };
           document.head.appendChild(script);
         }
       }, 600);

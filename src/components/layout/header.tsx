@@ -78,8 +78,12 @@ export function AppHeader() {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       if (currentUser) {
-        const adminStatus = await isAdmin(currentUser.uid);
-        setUserIsAdmin(adminStatus);
+        try {
+          const adminStatus = await isAdmin(currentUser.uid);
+          setUserIsAdmin(adminStatus);
+        } catch {
+          setUserIsAdmin(false);
+        }
       } else {
         setUserIsAdmin(false);
       }

@@ -3,16 +3,14 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { User, Calendar, BookOpen, ArrowLeft, Share2, Loader2 } from 'lucide-react';
+import { User, Calendar, BookOpen, Share2, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
-import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { toBlob } from 'html-to-image';
 import { useRef, useState, useEffect } from 'react';
 import { getWeeklyKhutbah, type Khutbah } from '@/lib/khutbah';
 import { FALLBACK_KHUTBAH } from '@/lib/default-daily-content';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useRouter } from 'next/navigation';
 import { transformYouTubeUrl } from '@/lib/utils';
 
 
@@ -47,7 +45,6 @@ export default function KhutbahOfTheWeekPage() {
   const c = content[language] || content.de;
   const { toast } = useToast();
   const postcardRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
 
   const [khutbah, setKhutbah] = useState<Khutbah | null>(null);
   const [loading, setLoading] = useState(false);
@@ -98,10 +95,6 @@ export default function KhutbahOfTheWeekPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-        <Button onClick={() => router.back()} variant="ghost" className="mb-8">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {c.backToFeatures}
-        </Button>
         <header className="text-center mb-12">
             <h1 className="text-4xl font-bold tracking-tight text-primary">
                 {c.pageTitle}

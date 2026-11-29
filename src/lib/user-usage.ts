@@ -4,6 +4,7 @@ import { doc, getDoc, setDoc, Timestamp, increment, onSnapshot } from 'firebase/
 import { getActiveSubscriptionPlansOnce, type SubscriptionPlan } from './subscriptions';
 import { isAdmin } from './admin';
 import { allTools } from './tools';
+import { DYNAMIC_STRIPE_PLANS, isValidPlanId } from './stripe-plans';
 
 
 export interface UserUsage {
@@ -13,7 +14,11 @@ export interface UserUsage {
 
 export interface UserSubscription {
     planId: string;
-    status: 'active' | 'canceled' | 'past_due';
+    status: 'active' | 'trialing' | 'canceled' | 'past_due' | 'incomplete' | 'unpaid';
+    interval?: 'month' | 'year';
+    stripeCustomerId?: string | null;
+    stripeSubscriptionId?: string;
+    cancelAtPeriodEnd?: boolean;
     current_period_end: Timestamp;
 }
 
@@ -25,6 +30,21 @@ export interface UserQuota {
 export type FeatureKey = (typeof allTools)[number]['key'] | 'text_to_speech' | 'quranic_emotion';
 
 const FREE_TIER_LIMIT = 3;
+
+const isSubscriptionActive = (sub: UserSubscription | null): boolean => {
+    return !!sub && (sub.status === 'active' || sub.status === 'trialing');
+};
+
+const getPlanAiLimit = (planId: string, allPlans: SubscriptionPlan[]): number => {
+    const firestorePlan = allPlans.find(p => p.id === planId);
+    if (firestorePlan && typeof firestorePlan.aiRequestLimit === 'number') {
+        return firestorePlan.aiRequestLimit;
+    }
+    if (isValidPlanId(planId)) {
+        return DYNAMIC_STRIPE_PLANS[planId].aiRequestLimit;
+    }
+    return FREE_TIER_LIMIT;
+};
 
 let cachedPlans: SubscriptionPlan[] = [];
 const getPlans = async (): Promise<SubscriptionPlan[]> => {
@@ -86,10 +106,14 @@ export const subscribeToUserSubscription = (userId: string, callback: (sub: User
 
 // Get a user's current AI usage stats
 export const getUserUsage = async (userId: string): Promise<UserUsage> => {
-    const usageDocRef = doc(db, 'users', userId, 'usage', 'ai');
-    const docSnap = await getDoc(usageDocRef);
-    if (docSnap.exists()) {
-        return docSnap.data() as UserUsage;
+    try {
+        const usageDocRef = doc(db, 'users', userId, 'usage', 'ai');
+        const docSnap = await getDoc(usageDocRef);
+        if (docSnap.exists()) {
+            return docSnap.data() as UserUsage;
+        }
+    } catch (error) {
+        console.warn("Error fetching user usage:", error);
     }
     // Default usage if none exists
     return {
@@ -124,11 +148,8 @@ export const checkAndDecrementQuota = async (userId: string | null): Promise<{ s
     
     let limit = FREE_TIER_LIMIT; 
 
-    if (subscription && subscription.status === 'active') {
-        const currentPlan = allPlans.find(p => p.id === subscription.planId);
-        if (currentPlan) {
-            limit = currentPlan.aiRequestLimit;
-        }
+    if (isSubscriptionActive(subscription) && subscription) {
+        limit = getPlanAiLimit(subscription.planId, allPlans);
     }
 
     const lastRequestDate =
@@ -174,11 +195,8 @@ export const getUserQuota = async (userId: string | null): Promise<UserQuota> =>
 
     let limit = FREE_TIER_LIMIT;
     
-    if (subscription && subscription.status === 'active') {
-        const currentPlan = allPlans.find(p => p.id === subscription.planId);
-        if (currentPlan) {
-            limit = currentPlan.aiRequestLimit;
-        }
+    if (isSubscriptionActive(subscription) && subscription) {
+        limit = getPlanAiLimit(subscription.planId, allPlans);
     }
     
     const lastRequestDate =
@@ -200,7 +218,7 @@ export const canAccessFeature = async (userId: string | null, featureKey: Featur
         if (!userId) return false;
         if (await isAdmin(userId)) return true;
         const subscription = await getUserSubscription(userId);
-        return !!subscription && subscription.status === 'active';
+        return isSubscriptionActive(subscription);
     }
 
     const feature = allTools.find(tool => tool.key === featureKey);
@@ -214,7 +232,7 @@ export const canAccessFeature = async (userId: string | null, featureKey: Featur
     if (await isAdmin(userId)) return true;
 
     const subscription = await getUserSubscription(userId);
-    if (!subscription || subscription.status !== 'active') return false;
+    if (!isSubscriptionActive(subscription) || !subscription) return false;
 
     return subscription.planId === 'pro' || subscription.planId === 'patron';
 };

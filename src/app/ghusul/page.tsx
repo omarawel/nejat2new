@@ -3,9 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import { ArrowLeft, Droplets, Star, Heart } from 'lucide-react';
+import { Droplets, Star, Heart } from 'lucide-react';
 
 const content = {
     de: {
@@ -112,12 +110,6 @@ export default function GhusulPage() {
 
     return (
         <div className="container mx-auto px-4 py-8">
-            <Button asChild variant="ghost" className="mb-8">
-                <Link href="/">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.backToFeatures}
-                </Link>
-            </Button>
             <header className="text-center mb-12">
                 <h1 className="text-4xl font-bold tracking-tight text-primary flex items-center justify-center gap-3">
                     <Droplets className="h-10 w-10" />

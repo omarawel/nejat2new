@@ -10,7 +10,7 @@ import {
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowLeft, Sparkles, ExternalLink } from "lucide-react";
+import { Sparkles, ExternalLink } from "lucide-react";
 import { DhikrTracker } from "@/components/dhikr/dhikr-tracker";
 
 const content = {
@@ -251,12 +251,6 @@ export default function DhikrPage() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl space-y-10">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <Button asChild variant="ghost" size="sm" className="gap-2">
-          <Link href="/">
-            <ArrowLeft className="h-4 w-4" />
-            {c.backToFeatures}
-          </Link>
-        </Button>
         <div className="flex items-center gap-2">
           <Button asChild variant="outline" size="sm" className="gap-1.5">
             <Link href="/tasbih-counter">

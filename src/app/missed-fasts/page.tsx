@@ -3,11 +3,9 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CalendarDays, ArrowLeft, PlusCircle, MinusCircle, CheckCircle } from 'lucide-react';
+import { CalendarDays, PlusCircle, MinusCircle, CheckCircle } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
-import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 
 const content = {
     de: {
@@ -37,7 +35,6 @@ const content = {
 export default function MissedFastsPage() {
   const { language } = useLanguage();
   const c = content[language] || content.de;
-  const router = useRouter();
   const [missedFasts, setMissedFasts] = useState(0);
   const [hasLoaded, setHasLoaded] = useState(false);
 
@@ -72,10 +69,6 @@ export default function MissedFastsPage() {
   return (
     <div className="container mx-auto px-4 py-8 flex-grow flex flex-col items-center justify-center">
         <div className="w-full max-w-md">
-            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Button>
             <Card className="text-center">
                 <CardHeader>
                     

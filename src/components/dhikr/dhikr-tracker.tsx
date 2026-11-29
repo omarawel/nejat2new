@@ -351,7 +351,11 @@ export function DhikrTracker() {
 
       const updatedRecord = recalculateRecord(targetDate, nextItems);
       setRecord(updatedRecord);
-      await saveDailyDhikrProgress(user?.uid, updatedRecord);
+      try {
+        await saveDailyDhikrProgress(user?.uid, updatedRecord);
+      } catch (error) {
+        console.warn("Unable to save dhikr progress:", error);
+      }
     },
     [dateKey, record.items, allDefinitions, user?.uid]
   );
@@ -416,7 +420,11 @@ export function DhikrTracker() {
     const cleared = record.items.map((item) => ({ ...item, count: 0 }));
     const updated = recalculateRecord(targetDate, cleared);
     setRecord(updated);
-    await saveDailyDhikrProgress(user?.uid, updated);
+    try {
+      await saveDailyDhikrProgress(user?.uid, updated);
+    } catch (error) {
+      console.warn("Unable to reset dhikr progress:", error);
+    }
   }, [dateKey, record.items, user?.uid]);
 
   // Keyboard navigation (Spacebar to count)
@@ -719,6 +727,8 @@ export function DhikrTracker() {
                 </span>
               </Button>
 
+              {!isExpanded && (
+              <>
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
                   <Button size="sm" className="gap-1.5 h-9 bg-primary text-primary-foreground shadow-sm">
@@ -815,6 +825,8 @@ export function DhikrTracker() {
                 <RotateCcw className="h-4 w-4" />
                 <span className="text-xs hidden md:inline">{c.resetTodayAll}</span>
               </Button>
+              </>
+              )}
             </div>
           </div>
 
@@ -909,7 +921,20 @@ export function DhikrTracker() {
               key={categoryKey}
               variant={isSelected ? "default" : "outline"}
               size="sm"
-              onClick={() => setSelectedCategory(categoryKey)}
+              onClick={() => {
+                setSelectedCategory(categoryKey);
+                if (categoryKey !== "all") {
+                  const categoryItems = itemsWithCounts.filter(
+                    (item) => item.category === categoryKey
+                  );
+                  if (
+                    categoryItems.length > 0 &&
+                    !categoryItems.some((item) => item.id === activeItemId)
+                  ) {
+                    setActiveItemId(categoryItems[0].id);
+                  }
+                }
+              }}
               className={cn(
                 "rounded-full gap-2 px-4 h-9 whitespace-nowrap transition-all",
                 isSelected
@@ -931,14 +956,108 @@ export function DhikrTracker() {
       </div>
       )}
 
-      {/* 3. Main Stage: Interactive Tactile Counter & Item Detail */}
+      {/* 3. Main Stage: Category Adhkar List (directly below category selector) & Interactive Tactile Counter */}
       <div
         className={cn(
           "grid grid-cols-1 lg:grid-cols-12 gap-6 items-start",
           isExpanded && "max-w-5xl w-full mx-auto flex-1 items-center"
         )}
       >
-        {/* Left Column: Interactive Tactile Counter Stage (7 Cols) */}
+        {/* Category Adhkar List — directly underneath the category bar (5 Cols on desktop, top on mobile; hidden in fullscreen) */}
+        {!isExpanded && (
+          <div className="lg:col-span-5 space-y-3">
+            <div className="flex items-center justify-between px-1">
+              <h3 className="font-bold text-lg text-foreground flex items-center gap-2">
+                <span>{c.categories[selectedCategory]}</span>
+                <span className="text-xs font-normal text-muted-foreground">
+                  ({filteredItems.length})
+                </span>
+              </h3>
+            </div>
+
+            <div className="space-y-2.5 max-h-[320px] lg:max-h-[640px] overflow-y-auto pr-1">
+              {filteredItems.map((item) => {
+                const itemTitle = langKey === "de" ? item.titleDe : item.titleEn;
+                const isSelected = item.id === activeItemId;
+                const isDone = item.count >= item.target;
+                const itemPct = Math.min(
+                  100,
+                  Math.round((item.count / (item.target || 1)) * 100)
+                );
+
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() => setActiveItemId(item.id)}
+                    className={cn(
+                      "p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3",
+                      isSelected
+                        ? "bg-primary/10 border-primary shadow-xs ring-1 ring-primary/30"
+                        : "bg-card border-border hover:border-primary/40 hover:bg-muted/40",
+                      isDone && !isSelected && "border-emerald-500/40 bg-emerald-500/5"
+                    )}
+                  >
+                    {/* Left: Info */}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-semibold text-sm truncate text-foreground">
+                          {itemTitle}
+                        </span>
+                        {isDone && (
+                          <Check className="h-4 w-4 text-emerald-500 shrink-0 stroke-[3]" />
+                        )}
+                      </div>
+                      {item.transliteration && (
+                        <p className="text-xs text-muted-foreground truncate mt-0.5">
+                          {item.transliteration}
+                        </p>
+                      )}
+                      {/* Mini Progress */}
+                      <div className="flex items-center gap-2 mt-2">
+                        <Progress value={itemPct} className="h-1.5 flex-1" />
+                        <span className="text-[11px] font-mono text-muted-foreground shrink-0">
+                          {item.count}/{item.target}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Right: Quick Action & Options */}
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        size="sm"
+                        variant={isSelected ? "default" : "secondary"}
+                        className="h-8 px-2.5 text-xs font-semibold"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveItemId(item.id);
+                          if (item.id === activeItemId) {
+                            handleIncrement(1);
+                          }
+                        }}
+                      >
+                        {item.id === activeItemId ? "+1" : c.countStepPlus1}
+                      </Button>
+
+                      {item.isCustom && (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={(e) => handleDeleteCustom(item.id, e)}
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          title={c.deleteItem}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Interactive Tactile Counter Stage (7 Cols on desktop, full width in fullscreen) */}
         <Card
           className={cn(
             "border-border shadow-md overflow-hidden relative",
@@ -1136,100 +1255,6 @@ export function DhikrTracker() {
             )}
           </CardContent>
         </Card>
-
-        {/* Right Column: Category Adhkar Grid & Quick Selector (5 Cols, hidden in distraction-free fullscreen) */}
-        {!isExpanded && (
-          <div className="lg:col-span-5 space-y-4">
-          <div className="flex items-center justify-between px-1">
-            <h3 className="font-bold text-lg text-foreground flex items-center gap-2">
-              <span>{c.categories[selectedCategory]}</span>
-              <span className="text-xs font-normal text-muted-foreground">
-                ({filteredItems.length})
-              </span>
-            </h3>
-          </div>
-
-          <div className="space-y-2.5 max-h-[640px] overflow-y-auto pr-1">
-            {filteredItems.map((item) => {
-              const itemTitle = langKey === "de" ? item.titleDe : item.titleEn;
-              const isSelected = item.id === activeItemId;
-              const isDone = item.count >= item.target;
-              const itemPct = Math.min(
-                100,
-                Math.round((item.count / (item.target || 1)) * 100)
-              );
-
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => setActiveItemId(item.id)}
-                  className={cn(
-                    "p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3",
-                    isSelected
-                      ? "bg-primary/10 border-primary shadow-xs ring-1 ring-primary/30"
-                      : "bg-card border-border hover:border-primary/40 hover:bg-muted/40",
-                    isDone && !isSelected && "border-emerald-500/40 bg-emerald-500/5"
-                  )}
-                >
-                  {/* Left: Info */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-sm truncate text-foreground">
-                        {itemTitle}
-                      </span>
-                      {isDone && (
-                        <Check className="h-4 w-4 text-emerald-500 shrink-0 stroke-[3]" />
-                      )}
-                    </div>
-                    {item.transliteration && (
-                      <p className="text-xs text-muted-foreground truncate mt-0.5">
-                        {item.transliteration}
-                      </p>
-                    )}
-                    {/* Mini Progress */}
-                    <div className="flex items-center gap-2 mt-2">
-                      <Progress value={itemPct} className="h-1.5 flex-1" />
-                      <span className="text-[11px] font-mono text-muted-foreground shrink-0">
-                        {item.count}/{item.target}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Right: Quick Action & Options */}
-                  <div className="flex items-center gap-1 shrink-0">
-                    <Button
-                      size="sm"
-                      variant={isSelected ? "default" : "secondary"}
-                      className="h-8 px-2.5 text-xs font-semibold"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveItemId(item.id);
-                        if (item.id === activeItemId) {
-                          handleIncrement(1);
-                        }
-                      }}
-                    >
-                      {item.id === activeItemId ? "+1" : c.countStepPlus1}
-                    </Button>
-
-                    {item.isCustom && (
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={(e) => handleDeleteCustom(item.id, e)}
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                        title={c.deleteItem}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        )}
       </div>
     </div>
   );

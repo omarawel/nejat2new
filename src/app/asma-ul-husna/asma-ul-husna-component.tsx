@@ -1,15 +1,13 @@
 
 "use client"
 
-import { useState, useRef, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Play, Pause, Loader, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { Pause, Loader2, Eye, EyeOff, Volume2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { cn } from '@/lib/utils';
-import { textToSpeech } from "@/ai/flows/text-to-speech";
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { playArabicVoice, stopArabicVoice } from '@/lib/arabic-voice';
 
 const names = [
   { arabic: 'الرحمن', transliteration: 'Ar-Rahman', german: 'Der Allerbarmer', english: 'The All-Merciful' },
@@ -115,94 +113,98 @@ const names = [
 const content = {
     de: {
         title: "Asma-Ul Husna",
-        description: "Die 99 schönsten Namen Allahs.",
+        description: "Die 99 schönsten Namen Allahs – mit arabischer Sprachausgabe für alle.",
         backToFeatures: "Zurück zu den Funktionen",
         meaningKey: "german",
-        play: "Abspielen",
-        memorize: "Lernen"
+        play: "Aussprache anhören",
+        stop: "Stoppen",
+        memorize: "Bedeutung ein-/ausblenden"
     },
     en: {
         title: "Asma-Ul Husna",
-        description: "The 99 most beautiful names of Allah.",
+        description: "The 99 most beautiful names of Allah — with Arabic voice pronunciation for everyone.",
         backToFeatures: "Back to Features",
         meaningKey: "english",
-        play: "Play",
-        memorize: "Memorize"
+        play: "Listen to pronunciation",
+        stop: "Stop",
+        memorize: "Toggle meaning visibility"
     }
 }
 
-
 export function AsmaUlHusnaComponent() {
   const { language } = useLanguage();
-  const router = useRouter();
-  const c = content[language] || content.de;
+  const c = content[language === 'en' ? 'en' : 'de'];
 
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
   const [loadingAudio, setLoadingAudio] = useState<string | null>(null);
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      stopArabicVoice();
+    };
+  }, []);
 
   const toggleVisibility = (id: string) => {
     setHidden(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const handlePlayAudio = async (textToPlay: string, id: string) => {
+  const handlePlayAudio = async (arabicText: string, transliteration: string, id: string) => {
     if (playingAudio === id) {
-        audioRef.current?.pause();
-        setPlayingAudio(null);
-        return;
+      stopArabicVoice();
+      setPlayingAudio(null);
+      setLoadingAudio(null);
+      return;
     }
+
     setLoadingAudio(id);
-    setAudioUrl(null);
     setPlayingAudio(null);
 
-    try {
-      const result = await textToSpeech(textToPlay);
-      setAudioUrl(result.audio);
-      setPlayingAudio(id);
-    } catch (err) {
-      console.error("Failed to get audio", err);
-    } finally {
-      setLoadingAudio(null);
-    }
+    await playArabicVoice(arabicText, {
+      fallbackText: transliteration,
+      lang: 'ar',
+      rate: 0.9,
+      onStart: () => {
+        setLoadingAudio(null);
+        setPlayingAudio(id);
+      },
+      onEnd: () => {
+        setLoadingAudio(null);
+        setPlayingAudio((current) => (current === id ? null : current));
+      },
+      onError: () => {
+        setLoadingAudio(null);
+        setPlayingAudio((current) => (current === id ? null : current));
+      },
+    });
   };
-
-  useEffect(() => {
-    if (audioUrl && audioRef.current) {
-        audioRef.current.play().catch(e => console.error("Audio play failed", e));
-    }
-  }, [audioUrl]);
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <Button variant="ghost" className="mb-8" onClick={() => router.back()}>
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        {c.backToFeatures}
-      </Button>
-      {audioUrl && (
-        <audio
-          ref={audioRef}
-          src={audioUrl}
-          onEnded={() => setPlayingAudio(null)}
-        />
-      )}
       <header className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-muted-foreground mt-2 text-lg">{c.description}</p>
       </header>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {names.map((name, index) => {
-            const id = name.transliteration;
+            const id = `${index}-${name.transliteration}`;
             const isHidden = hidden[id];
             const isPlaying = playingAudio === id;
             const isLoading = loadingAudio === id;
             const meaning = name[c.meaningKey as keyof typeof name];
 
             return (
-              <Card key={index} className="flex flex-col justify-between p-4 text-center">
+              <Card
+                key={id}
+                className={cn(
+                  "flex flex-col justify-between p-4 text-center transition-colors",
+                  isPlaying && "border-primary bg-primary/5"
+                )}
+              >
                 <div>
-                  <CardTitle className="text-3xl font-quranic text-primary">{name.arabic}</CardTitle>
+                  <CardTitle className="text-3xl font-quranic text-primary" dir="rtl">
+                    {name.arabic}
+                  </CardTitle>
                   <div className={cn("transition-opacity", isHidden ? 'opacity-0' : 'opacity-100')}>
                     <CardDescription className="mt-2 text-lg font-semibold">{name.transliteration}</CardDescription>
                     <CardContent className="p-0 mt-1">
@@ -210,12 +212,33 @@ export function AsmaUlHusnaComponent() {
                     </CardContent>
                   </div>
                 </div>
-                <div className="flex justify-center items-center mt-4 pt-4 border-t">
-                    <Button variant="ghost" size="icon" onClick={() => handlePlayAudio(name.transliteration, id)} disabled={isLoading}>
-                      {isLoading ? <Loader className="h-5 w-5 animate-spin" /> : (isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />)}
+                <div className="flex justify-center items-center gap-1 mt-4 pt-4 border-t">
+                    <Button
+                      type="button"
+                      variant={isPlaying ? "secondary" : "ghost"}
+                      size="icon"
+                      onClick={() => handlePlayAudio(name.arabic, name.transliteration, id)}
+                      disabled={isLoading}
+                      aria-label={isPlaying ? c.stop : `${c.play}: ${name.transliteration}`}
+                      title={isPlaying ? c.stop : c.play}
+                    >
+                      {isLoading ? (
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                      ) : isPlaying ? (
+                        <Pause className="h-5 w-5 text-primary" />
+                      ) : (
+                        <Volume2 className="h-5 w-5" />
+                      )}
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={() => toggleVisibility(id)}>
-                      {isHidden ? <EyeOff /> : <Eye />}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => toggleVisibility(id)}
+                      aria-label={c.memorize}
+                      title={c.memorize}
+                    >
+                      {isHidden ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                     </Button>
                 </div>
               </Card>

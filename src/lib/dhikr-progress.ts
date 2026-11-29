@@ -1,6 +1,6 @@
 "use client";
 
-import { auth, db, handleFirestoreError, OperationType } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { doc, onSnapshot, setDoc, Timestamp } from "firebase/firestore";
 
 export interface DailyDhikrItem {
@@ -236,7 +236,7 @@ export function subscribeToDailyDhikrProgress(
     },
     (error) => {
       if (!auth.currentUser || auth.currentUser.uid !== userId) return;
-      handleFirestoreError(error, OperationType.GET, path);
+      console.warn(`Unable to sync dhikr progress (${path}):`, error);
     }
   );
 }
@@ -265,7 +265,7 @@ export async function saveDailyDhikrProgress(
         updatedAt: Timestamp.now(),
       });
     } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, path);
+      console.warn(`Unable to persist dhikr progress to cloud (${path}):`, error);
     }
   }
 

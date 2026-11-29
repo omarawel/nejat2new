@@ -7,7 +7,7 @@ import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { ArrowLeft, Calendar, User, Loader2, Clock } from 'lucide-react';
+import { Calendar, User, Loader2, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 import { de as deLocale, enUS } from 'date-fns/locale';
 import Image from 'next/image';
@@ -75,12 +75,6 @@ export default function BlogPostClientPage({
     return (
       <div className="container mx-auto px-4 py-10">
         <article className="max-w-3xl mx-auto">
-          <Button asChild variant="ghost" className="mb-8 -ml-4">
-            <Link href="/blog">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              {c.backToBlog}
-            </Link>
-          </Button>
 
           <header className="mb-8">
             <h1 className="mb-4 text-3xl md:text-4xl font-bold tracking-tight text-primary">{post.title}</h1>
@@ -124,12 +118,6 @@ export default function BlogPostClientPage({
   return (
     <div className="container mx-auto px-4 py-10">
       <article className="max-w-3xl mx-auto">
-        <Button asChild variant="ghost" className="mb-8 -ml-4">
-          <Link href="/blog">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {c.backToBlog}
-          </Link>
-        </Button>
 
         <header className="mb-10 pb-6 border-b">
           <div className="flex items-center gap-3 mb-4">

@@ -1,18 +1,30 @@
-
 "use client"
 
+import { Suspense, useState, useEffect, useRef } from 'react';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db } from '@/lib/firebase';
-import { Loader2, UserCircle, KeyRound, Save, Mail, Palette, Star, LifeBuoy, Handshake, Share2, Download } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
+import {
+    Loader2,
+    UserCircle,
+    KeyRound,
+    Save,
+    Palette,
+    Star,
+    LifeBuoy,
+    Handshake,
+    Share2,
+    Download,
+    CreditCard,
+    CheckCircle2,
+} from 'lucide-react';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLanguage } from '@/components/language-provider';
-import { useState, useEffect, useRef } from 'react';
 import { updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "firebase/auth";
 import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
@@ -20,6 +32,8 @@ import { doc, getDoc, DocumentData } from 'firebase/firestore';
 import { toBlob } from 'html-to-image';
 import { Logo } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useSubscription } from '@/hooks/use-subscription';
 
 const content = {
     de: {
@@ -57,7 +71,22 @@ const content = {
         },
         manageSubscription: "Abonnement verwalten",
         subscriptionDescription: "Zeige deinen aktuellen Plan an, ändere dein Abonnement oder kündige es.",
-        manageSubButton: "Abonnement verwalten",
+        manageSubButton: "Pläne ansehen & upgraden",
+        openStripePortal: "Zahlungen & Abo verwalten (Stripe)",
+        openingPortal: "Stripe Portal wird geöffnet...",
+        portalError: "Stripe Billing-Portal konnte nicht geöffnet werden.",
+        currentPlanLabel: "Aktueller Plan:",
+        freePlan: "Kostenlos",
+        statusActive: "Aktiv",
+        statusCanceled: "Gekündigt",
+        statusPastDue: "Zahlung ausstehend",
+        renewsOn: "Verlängert sich am",
+        endsOn: "Läuft ab am",
+        monthly: "Monatlich",
+        yearly: "Jährlich",
+        checkoutSuccessTitle: "Abonnement aktiviert!",
+        checkoutSuccessDesc: "Vielen Dank für deine Unterstützung. Dein Abonnement wurde erfolgreich über Stripe bestätigt.",
+        verifyingCheckout: "Stripe-Zahlung wird bestätigt...",
         contactSupport: "Support kontaktieren",
         contactSupportDescription: "Brauchst du Hilfe? Wende dich an unser Support-Team.",
         contactButton: "Zur Kontaktseite",
@@ -98,7 +127,7 @@ const content = {
         themeDescription: "Choose your preferred color scheme for the app.",
         saveTheme: "Save Theme",
         themeSaved: "Theme Saved",
-         themes: {
+        themes: {
             light: "Light",
             dark: "Dark",
             rose: "Rose",
@@ -107,7 +136,22 @@ const content = {
         },
         manageSubscription: "Manage Subscription",
         subscriptionDescription: "View your current plan, change your subscription, or cancel it.",
-        manageSubButton: "Manage Subscription",
+        manageSubButton: "View Plans & Upgrade",
+        openStripePortal: "Manage Billing & Cancel (Stripe)",
+        openingPortal: "Opening Stripe Portal...",
+        portalError: "Could not open Stripe Billing Portal.",
+        currentPlanLabel: "Current Plan:",
+        freePlan: "Free",
+        statusActive: "Active",
+        statusCanceled: "Canceled",
+        statusPastDue: "Past Due",
+        renewsOn: "Renews on",
+        endsOn: "Ends on",
+        monthly: "Monthly",
+        yearly: "Yearly",
+        checkoutSuccessTitle: "Subscription Activated!",
+        checkoutSuccessDesc: "Thank you for your support. Your subscription has been verified via Stripe.",
+        verifyingCheckout: "Confirming Stripe payment...",
         contactSupport: "Contact Support",
         contactSupportDescription: "Need help? Contact our support team.",
         contactButton: "Go to Contact Page",
@@ -122,31 +166,38 @@ const content = {
         shareError: "Sharing failed.",
         downloadError: "Download failed."
     }
-}
+};
 
-
-export default function ProfilePage() {
+function ProfilePageContent() {
     const { language } = useLanguage();
     const c = content[language];
     const { toast } = useToast();
     const router = useRouter();
+    const searchParams = useSearchParams();
     const { theme, setTheme } = useTheme();
     const badgeRef = useRef<HTMLDivElement>(null);
 
     const [user, loadingAuth] = useAuthState(auth);
+    const { subscription, isActive } = useSubscription();
     const [name, setName] = useState('');
     const [isUpdatingName, setIsUpdatingName] = useState(false);
     const [isAmbassador, setIsAmbassador] = useState(false);
     const [referralCode, setReferralCode] = useState<string | null>(null);
-    const [linkCopied, setLinkCopied] = useState(false);
     const [userData, setUserData] = useState<DocumentData | null>(null);
 
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmNewPassword, setConfirmNewPassword] = useState('');
     const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
-    
+
     const [selectedTheme, setSelectedTheme] = useState(theme);
+    const [isVerifyingCheckout, setIsVerifyingCheckout] = useState(false);
+    const [checkoutConfirmed, setCheckoutConfirmed] = useState(false);
+    const [isOpeningPortal, setIsOpeningPortal] = useState(false);
+    const verifiedSessionRef = useRef<string | null>(null);
+
+    const successParam = searchParams.get('success');
+    const sessionIdParam = searchParams.get('session_id');
 
     useEffect(() => {
         if (user) {
@@ -167,11 +218,56 @@ export default function ProfilePage() {
             };
             checkUserData();
         }
-         if (!loadingAuth && !user) {
+        if (!loadingAuth && !user) {
             router.push('/login');
         }
     }, [user, loadingAuth, router]);
-    
+
+    useEffect(() => {
+        if (!user || successParam !== 'true') return;
+        if (!sessionIdParam) {
+            setCheckoutConfirmed(true);
+            return;
+        }
+        if (verifiedSessionRef.current === sessionIdParam) return;
+        verifiedSessionRef.current = sessionIdParam;
+
+        let cancelled = false;
+        const verifyCheckout = async () => {
+            setIsVerifyingCheckout(true);
+            try {
+                const idToken = await user.getIdToken();
+                const res = await fetch('/api/stripe/verify-session', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${idToken}`,
+                    },
+                    body: JSON.stringify({ sessionId: sessionIdParam }),
+                });
+                const data = await res.json();
+                if (!cancelled && res.ok && data?.verified) {
+                    setCheckoutConfirmed(true);
+                    toast({
+                        title: c.checkoutSuccessTitle,
+                        description: c.checkoutSuccessDesc,
+                    });
+                }
+            } catch (err) {
+                console.warn('Checkout session verification error:', err);
+            } finally {
+                if (!cancelled) {
+                    setIsVerifyingCheckout(false);
+                }
+            }
+        };
+
+        verifyCheckout();
+        return () => {
+            cancelled = true;
+        };
+    }, [user, successParam, sessionIdParam, toast, c.checkoutSuccessTitle, c.checkoutSuccessDesc]);
+
     useEffect(() => {
         setSelectedTheme(theme);
     }, [theme]);
@@ -191,7 +287,7 @@ export default function ProfilePage() {
             setIsUpdatingName(false);
         }
     };
-    
+
     const handlePasswordUpdate = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!user || !currentPassword || !newPassword) return;
@@ -212,27 +308,51 @@ export default function ProfilePage() {
                 setConfirmNewPassword('');
             }
         } catch (error) {
-             toast({ variant: 'destructive', title: "Error", description: c.passwordUpdateError });
-             console.error(error);
+            toast({ variant: 'destructive', title: "Error", description: c.passwordUpdateError });
+            console.error(error);
         } finally {
             setIsUpdatingPassword(false);
         }
-    }
+    };
 
     const handleThemeSave = () => {
         setTheme(selectedTheme);
         toast({ title: c.themeSaved });
-    }
+    };
+
+    const handleOpenBillingPortal = async () => {
+        if (!user) return;
+        setIsOpeningPortal(true);
+        try {
+            const idToken = await user.getIdToken();
+            const res = await fetch('/api/stripe/portal', {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${idToken}`,
+                },
+            });
+            const data = await res.json();
+            if (!res.ok || !data?.url) {
+                throw new Error(data?.error || c.portalError);
+            }
+            window.location.href = data.url;
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: error instanceof Error ? error.message : c.portalError,
+            });
+            setIsOpeningPortal(false);
+        }
+    };
 
     const handleCopyLink = () => {
         if (!referralCode) return;
         const link = `${window.location.origin}/signup?ref=${referralCode}`;
         navigator.clipboard.writeText(link);
-        setLinkCopied(true);
-        toast({description: c.copied});
-        setTimeout(() => setLinkCopied(false), 2000);
-    }
-    
+        toast({ description: c.copied });
+    };
+
     const handleShareBadge = async () => {
         if (!badgeRef.current) return;
         try {
@@ -240,7 +360,7 @@ export default function ProfilePage() {
             if (!blob) return;
 
             const file = new File([blob], `nejat-ambassador-badge.png`, { type: 'image/png' });
-             if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 await navigator.share({
                     files: [file],
                     title: 'Nejat Ambassador',
@@ -250,11 +370,11 @@ export default function ProfilePage() {
                 toast({ variant: 'destructive', description: c.shareError });
             }
         } catch (e) {
-             console.error(e);
-             toast({ variant: 'destructive', description: c.shareError });
+            console.error(e);
+            toast({ variant: 'destructive', description: c.shareError });
         }
     };
-    
+
     const handleDownloadBadge = async () => {
         if (!badgeRef.current) return;
         try {
@@ -264,7 +384,7 @@ export default function ProfilePage() {
             link.download = 'nejat-ambassador-badge.png';
             link.href = URL.createObjectURL(dataUrl);
             link.click();
-        } catch(e) {
+        } catch (e) {
             console.error(e);
             toast({ variant: 'destructive', description: c.downloadError });
         }
@@ -272,14 +392,28 @@ export default function ProfilePage() {
 
     const subscriptionLink = userData?.country === 'ET' ? '/et-pricing' : '/subscribe';
 
+    const formatPeriodEnd = () => {
+        if (!subscription?.current_period_end || typeof subscription.current_period_end.toDate !== 'function') {
+            return null;
+        }
+        return subscription.current_period_end
+            .toDate()
+            .toLocaleDateString(language === 'de' ? 'de-DE' : 'en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+            });
+    };
 
     if (loadingAuth || !user) {
         return (
             <div className="flex-grow flex items-center justify-center p-4">
                 <Loader2 className="h-10 w-10 animate-spin text-primary" />
             </div>
-        )
+        );
     }
+
+    const periodEndStr = formatPeriodEnd();
 
     return (
         <div className="container mx-auto px-4 py-8 max-w-2xl">
@@ -289,44 +423,116 @@ export default function ProfilePage() {
             </header>
 
             <div className="space-y-8">
-                 {isAmbassador && (
+                {isVerifyingCheckout && (
+                    <Alert>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <AlertTitle>{c.verifyingCheckout}</AlertTitle>
+                    </Alert>
+                )}
+
+                {checkoutConfirmed && (
+                    <Alert className="border-green-500/50 bg-green-500/10">
+                        <CheckCircle2 className="h-4 w-4 text-green-600" />
+                        <AlertTitle>{c.checkoutSuccessTitle}</AlertTitle>
+                        <AlertDescription>{c.checkoutSuccessDesc}</AlertDescription>
+                    </Alert>
+                )}
+
+                {isAmbassador && (
                     <Card id="ambassador">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2"><Handshake /> {c.ambassadorDashboard}</CardTitle>
                             <CardDescription>{c.ambassadorDescription}</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                           <div>
-                               <Label>{c.referralLink}</Label>
-                               <div className="flex gap-2">
-                                   <Input readOnly value={`${window.location.origin}/signup?ref=${referralCode}`} />
-                                   <Button onClick={handleCopyLink}>{c.copyLink}</Button>
-                               </div>
-                           </div>
-                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-                               <div>
-                                   <Label>{c.badge}</Label>
+                            <div>
+                                <Label>{c.referralLink}</Label>
+                                <div className="flex gap-2">
+                                    <Input readOnly value={`${window.location.origin}/signup?ref=${referralCode}`} />
+                                    <Button onClick={handleCopyLink}>{c.copyLink}</Button>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                                <div>
+                                    <Label>{c.badge}</Label>
                                     <div ref={badgeRef} className="p-4 bg-background rounded-lg border flex flex-col items-center justify-center gap-2">
                                         <Logo className="h-16 w-16 text-primary" />
                                         <h3 className="font-bold text-lg">{user.displayName}</h3>
                                         <Badge>Nejat Ambassador</Badge>
                                     </div>
-                               </div>
-                               <div className="flex flex-col gap-2">
-                                   <Button onClick={handleDownloadBadge} variant="outline"><Download className="mr-2 h-4 w-4"/> {c.downloadBadge}</Button>
-                                   <Button onClick={handleShareBadge} variant="outline"><Share2 className="mr-2 h-4 w-4"/> {c.shareBadge}</Button>
-                               </div>
-                           </div>
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                    <Button onClick={handleDownloadBadge} variant="outline"><Download className="mr-2 h-4 w-4" /> {c.downloadBadge}</Button>
+                                    <Button onClick={handleShareBadge} variant="outline"><Share2 className="mr-2 h-4 w-4" /> {c.shareBadge}</Button>
+                                </div>
+                            </div>
                         </CardContent>
                     </Card>
                 )}
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Star /> {c.manageSubscription}</CardTitle>
+                        <CardDescription>{c.subscriptionDescription}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="flex flex-wrap items-center gap-2 text-sm">
+                            <span className="text-muted-foreground">{c.currentPlanLabel}</span>
+                            <Badge variant={isActive ? 'default' : 'secondary'} className="capitalize">
+                                {subscription?.planId ? subscription.planId : c.freePlan}
+                            </Badge>
+                            {subscription && (
+                                <Badge
+                                    variant={isActive ? 'outline' : 'destructive'}
+                                    className={cn(isActive && 'border-green-500 text-green-600')}
+                                >
+                                    {isActive
+                                        ? c.statusActive
+                                        : subscription.status === 'past_due'
+                                            ? c.statusPastDue
+                                            : c.statusCanceled}
+                                </Badge>
+                            )}
+                            {subscription?.interval && isActive && (
+                                <Badge variant="secondary">
+                                    {subscription.interval === 'year' ? c.yearly : c.monthly}
+                                </Badge>
+                            )}
+                        </div>
+                        {periodEndStr && isActive && (
+                            <p className="text-sm text-muted-foreground">
+                                {subscription?.cancelAtPeriodEnd ? c.endsOn : c.renewsOn}: {periodEndStr}
+                            </p>
+                        )}
+                        <div className="flex flex-wrap gap-3">
+                            <Button asChild>
+                                <Link href={subscriptionLink}>{c.manageSubButton}</Link>
+                            </Button>
+                            {subscription && userData?.country !== 'ET' && (
+                                <Button
+                                    variant="outline"
+                                    onClick={handleOpenBillingPortal}
+                                    disabled={isOpeningPortal}
+                                >
+                                    {isOpeningPortal ? (
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    ) : (
+                                        <CreditCard className="mr-2 h-4 w-4" />
+                                    )}
+                                    {isOpeningPortal ? c.openingPortal : c.openStripePortal}
+                                </Button>
+                            )}
+                        </div>
+                    </CardContent>
+                </Card>
+
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><UserCircle /> {c.updateProfile}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={handleNameUpdate} className="space-y-4">
-                             <div className="space-y-2">
+                            <div className="space-y-2">
                                 <Label htmlFor="email">{c.email}</Label>
                                 <Input id="email" type="text" value={user.email ?? ''} disabled />
                             </div>
@@ -343,7 +549,7 @@ export default function ProfilePage() {
                     </CardContent>
                 </Card>
 
-                 <Card>
+                <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><KeyRound /> {c.changePassword}</CardTitle>
                     </CardHeader>
@@ -357,19 +563,19 @@ export default function ProfilePage() {
                                 <Label htmlFor="newPassword">{c.newPassword}</Label>
                                 <Input id="newPassword" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="••••••••" />
                             </div>
-                             <div className="space-y-2">
+                            <div className="space-y-2">
                                 <Label htmlFor="confirmNewPassword">{c.confirmNewPassword}</Label>
                                 <Input id="confirmNewPassword" type="password" value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} placeholder="••••••••" />
                             </div>
                             <Button type="submit" disabled={isUpdatingPassword || !currentPassword || !newPassword}>
-                               {isUpdatingPassword && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                               <Save className="mr-2 h-4 w-4" />
-                               {c.update}
+                                {isUpdatingPassword && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                <Save className="mr-2 h-4 w-4" />
+                                {c.update}
                             </Button>
                         </form>
                     </CardContent>
                 </Card>
-                
+
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><Palette /> {c.themeSettings}</CardTitle>
@@ -388,21 +594,9 @@ export default function ProfilePage() {
                                 </Button>
                             ))}
                         </div>
-                         <Button onClick={handleThemeSave} disabled={selectedTheme === theme}>
+                        <Button onClick={handleThemeSave} disabled={selectedTheme === theme}>
                             <Save className="mr-2 h-4 w-4" />
                             {c.saveTheme}
-                        </Button>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Star /> {c.manageSubscription}</CardTitle>
-                        <CardDescription>{c.subscriptionDescription}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Button asChild>
-                            <Link href={subscriptionLink}>{c.manageSubButton}</Link>
                         </Button>
                     </CardContent>
                 </Card>
@@ -418,8 +612,21 @@ export default function ProfilePage() {
                         </Button>
                     </CardContent>
                 </Card>
-
             </div>
         </div>
+    );
+}
+
+export default function ProfilePage() {
+    return (
+        <Suspense
+            fallback={
+                <div className="flex-grow flex items-center justify-center p-4">
+                    <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                </div>
+            }
+        >
+            <ProfilePageContent />
+        </Suspense>
     );
 }

@@ -11,8 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Send, ArrowLeft, Mail, AlertCircle, CheckCircle2, ShieldAlert, ShieldCheck, Terminal } from 'lucide-react';
-import Link from 'next/link';
+import { Loader2, Send, Mail, AlertCircle, CheckCircle2, ShieldAlert, ShieldCheck, Terminal } from 'lucide-react';
 import { collection, addDoc, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -89,12 +88,6 @@ export default function EmailTestPage() {
         <div className="container mx-auto px-4 py-8 max-w-2xl">
             <header className="mb-8 flex flex-col gap-4">
                 <div className="flex justify-between items-center">
-                    <Button asChild variant="ghost">
-                        <Link href="/admin/dashboard">
-                            <ArrowLeft className="mr-2 h-4 w-4" />
-                            Admin Dashboard
-                        </Link>
-                    </Button>
                     <div className="flex gap-2">
                         {userIsAdmin ? (
                             <Badge className="bg-green-500 hover:bg-green-600"><ShieldCheck className="w-3 h-3 mr-1"/> Admin</Badge>

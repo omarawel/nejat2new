@@ -6,9 +6,8 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowLeft, Save, Plus, Trash2, Image as ImageIcon } from 'lucide-react';
+import { Loader2, Save, Plus, Trash2, Image as ImageIcon } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
-import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -107,9 +106,6 @@ function EditorContent() {
         <div className="container mx-auto px-4 py-8 max-w-4xl">
             <header className="flex justify-between items-center mb-8">
                 <div>
-                    <Button asChild variant="ghost" className="mb-2">
-                        <Link href="/admin/content"><ArrowLeft className="mr-2 h-4 w-4" /> Zurück</Link>
-                    </Button>
                     <h1 className="text-3xl font-bold">Editor: {slug}</h1>
                 </div>
                 <Button onClick={handleSave} disabled={isSaving}>

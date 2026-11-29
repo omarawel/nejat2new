@@ -3,9 +3,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, User, Target, ClipboardList, Wand2, Loader2, Sparkles } from 'lucide-react';
+import { User, Target, ClipboardList, Wand2, Loader2, Sparkles } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
-import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useState, useEffect } from 'react';
@@ -15,7 +14,6 @@ import { checkAndDecrementQuota, canAccessFeature, getUserQuota, UserQuota } fro
 import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
 import { FeatureGate } from '@/components/feature-gate';
 import { useUserAccess } from '@/hooks/use-user-access';
-import { useRouter } from 'next/navigation';
 
 
 const content = {
@@ -136,14 +134,9 @@ export default function LearningPathPage() {
     const { loading, hasAccess, user } = useUserAccess('learning_path_generator');
     const { language } = useLanguage();
     const c = content[language] || content.de;
-    const router = useRouter();
 
     return (
         <div className="container mx-auto px-4 py-8">
-            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Button>
             <header className="text-center mb-12">
                  <h1 className="text-4xl font-bold tracking-tight text-primary">
                     {c.pageTitle}

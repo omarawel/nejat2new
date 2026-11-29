@@ -8,18 +8,16 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Download, Wand2, ArrowLeft, Loader2, Sparkles, AlertTriangle } from 'lucide-react';
+import { Download, Wand2, Loader2, Sparkles, AlertTriangle } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { toPng } from 'html-to-image';
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
 import { generateGreetingCard } from '@/ai/flows/generate-greeting-card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { checkAndDecrementQuota, getUserQuota, UserQuota } from '@/lib/user-usage';
 import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
-import { useRouter } from 'next/navigation';
 
 
 const greetings = {
@@ -121,7 +119,6 @@ export default function GreetingCardPage() {
     const { language } = useLanguage();
     const c = content[language] || content.de;
     const cardRef = useRef<HTMLDivElement>(null);
-    const router = useRouter();
 
     const [occasion, setOccasion] = useState<OccasionKey>('jumuah');
     const [customMessage, setCustomMessage] = useState('');
@@ -202,10 +199,6 @@ export default function GreetingCardPage() {
 
     return (
         <div className="container mx-auto px-4 py-8">
-            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Button>
             <header className="text-center mb-12">
                  <h1 className="text-4xl font-bold tracking-tight text-primary">
                     {c.title}

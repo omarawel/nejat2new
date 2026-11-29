@@ -1,33 +1,32 @@
 
 "use client";
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Play, Pause, Loader2, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { Pause, Loader2, Eye, EyeOff, Volume2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
-import { textToSpeech } from "@/ai/flows/text-to-speech";
+import { playArabicVoice, stopArabicVoice } from '@/lib/arabic-voice';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 const content = {
     de: {
         title: "Arabische Zahlen",
-        description: "Lerne die arabischen Zahlen von 1-20 oder wandle eine beliebige Zahl um.",
+        description: "Lerne die arabischen Zahlen von 1–20 oder wandle jede Zahl mit direkter arabischer Sprachausgabe um.",
         backToFeatures: "Zurück zu den Funktionen",
-        learnTitle: "Lerne die Zahlen 1-20",
+        learnTitle: "Lerne die Zahlen 1–20",
         memorize: "Lernen",
         numeral: "Ziffer",
+        arabicWord: "Arabisch",
         name: "Name",
         number: "Zahl",
         converterTitle: "Zahlenkonverter",
-        converterDescription: "Gib eine beliebige Zahl ein, um ihre arabische Schreibweise und Aussprache zu lernen.",
+        converterDescription: "Gib eine beliebige Zahl ein, um ihre arabische Schreibweise und Aussprache zu hören.",
         numberLabel: "Zahl eingeben",
         numberPlaceholder: "z.B. 1995",
         convertButton: "Umwandeln",
@@ -36,19 +35,21 @@ const content = {
         conversionError: "Die Zahl konnte nicht umgewandelt werden. Bitte versuche es mit einer gültigen Zahl.",
         inputRequired: "Bitte gib eine Zahl ein.",
         tooLarge: "Die Zahl ist zu groß. Bitte gib eine Zahl kleiner als 1.000.000 ein.",
-        play: "Abspielen"
+        play: "Abspielen",
+        stop: "Stoppen"
     },
     en: {
         title: "Arabic Numbers",
-        description: "Learn the Arabic numbers from 1-20 or convert any number.",
+        description: "Learn the Arabic numbers from 1–20 or convert any number with built-in Arabic voice pronunciation.",
         backToFeatures: "Back to Features",
-        learnTitle: "Learn the Numbers 1-20",
+        learnTitle: "Learn the Numbers 1–20",
         memorize: "Memorize",
         numeral: "Numeral",
+        arabicWord: "Arabic",
         name: "Name",
         number: "Number",
         converterTitle: "Number Converter",
-        converterDescription: "Enter any number to learn its Arabic writing and pronunciation.",
+        converterDescription: "Enter any number to learn its Arabic writing and hear its pronunciation.",
         numberLabel: "Enter Number",
         numberPlaceholder: "e.g. 1995",
         convertButton: "Convert",
@@ -56,8 +57,9 @@ const content = {
         transliteration: "Transliteration",
         conversionError: "Could not convert the number. Please try a valid number.",
         inputRequired: "Please enter a number.",
-        tooLarge: "Number is too large. Please enter a number less than 1,000.000.",
-        play: "Play"
+        tooLarge: "Number is too large. Please enter a number less than 1,000,000.",
+        play: "Play",
+        stop: "Stop"
     }
 }
 
@@ -67,26 +69,94 @@ function toEasternArabic(num: number): string {
     return num.toString().split('').map(digit => easternArabicNumerals[parseInt(digit)]).join('');
 }
 
-const staticNumbers = Array.from({ length: 20 }, (_, i) => {
-    const num = i + 1;
-    const transliterations = {
-        de: numberToWords(num, 'de'),
-        en: numberToWords(num, 'en')
-    }
-    return {
-        number: num,
-        numeral: toEasternArabic(num),
-        name_de: transliterations.de,
-        name_en: transliterations.en,
-    };
-});
+function numberToArabicWords(num: number): string {
+    if (num === 0) return 'صِفْر';
+    if (num < 0 || num >= 1000000 || !Number.isFinite(num)) return '';
 
+    const units: Record<number, string> = {
+        1: 'وَاحِد',
+        2: 'اِثْنَان',
+        3: 'ثَلَاثَة',
+        4: 'أَرْبَعَة',
+        5: 'خَمْسَة',
+        6: 'سِتَّة',
+        7: 'سَبْعَة',
+        8: 'ثَمَانِيَة',
+        9: 'تِسْعَة',
+    };
+    const tens: Record<number, string> = {
+        10: 'عَشَرَة',
+        20: 'عِشْرُون',
+        30: 'ثَلَاثُون',
+        40: 'أَرْبَعُون',
+        50: 'خَمْسُون',
+        60: 'سِتُّون',
+        70: 'سَبْعُون',
+        80: 'ثَمَانُون',
+        90: 'تِسْعُون',
+    };
+    const teens: Record<number, string> = {
+        11: 'أَحَدَ عَشَر',
+        12: 'اِثْنَا عَشَر',
+        13: 'ثَلَاثَةَ عَشَر',
+        14: 'أَرْبَعَةَ عَشَر',
+        15: 'خَمْسَةَ عَشَر',
+        16: 'سِتَّةَ عَشَر',
+        17: 'سَبْعَةَ عَشَر',
+        18: 'ثَمَانِيَةَ عَشَر',
+        19: 'تِسْعَةَ عَشَر',
+    };
+    const hundredsMap: Record<number, string> = {
+        1: 'مِائَة',
+        2: 'مِائَتَان',
+        3: 'ثَلَاثُمِائَة',
+        4: 'أَرْبَعُمِائَة',
+        5: 'خَمْسُمِائَة',
+        6: 'سِتُّمِائَة',
+        7: 'سَبْعُمِائَة',
+        8: 'ثَمَانُمِائَة',
+        9: 'تِسْعُمِائَة',
+    };
+
+    const parts: string[] = [];
+    let rem = Math.floor(num);
+
+    if (rem >= 1000) {
+        const thousands = Math.floor(rem / 1000);
+        if (thousands === 1) parts.push('أَلْف');
+        else if (thousands === 2) parts.push('أَلْفَان');
+        else if (thousands >= 3 && thousands <= 10) parts.push(`${units[thousands] || tens[thousands]} آلَاف`);
+        else parts.push(`${numberToArabicWords(thousands)} أَلْف`);
+        rem %= 1000;
+    }
+
+    if (rem >= 100) {
+        const hundreds = Math.floor(rem / 100);
+        parts.push(hundredsMap[hundreds]);
+        rem %= 100;
+    }
+
+    if (rem > 0) {
+        if (rem < 10) {
+            parts.push(units[rem]);
+        } else if (rem >= 11 && rem <= 19) {
+            parts.push(teens[rem]);
+        } else if (rem % 10 === 0) {
+            parts.push(tens[rem]);
+        } else {
+            const unit = rem % 10;
+            const ten = Math.floor(rem / 10) * 10;
+            parts.push(`${units[unit]} وَ${tens[ten]}`);
+        }
+    }
+
+    return parts.join(' وَ');
+}
 
 function numberToWords(num: number, lang: 'de' | 'en'): string {
     if (num === 0) return lang === 'de' ? 'Sifr' : 'Sifr';
     if (num >= 1000000) return '';
     
-    // Using a simplified transliteration for this example. A full library would be needed for perfect grammar.
     const units: Record<number, string> = {
         1: "Wahid", 2: "Ithnan", 3: "Thalatha", 4: "Arba'a", 5: "Khamsa", 6: "Sittah", 7: "Sab'a", 8: "Thamaniyah", 9: "Tis'a"
     };
@@ -137,24 +207,40 @@ function numberToWords(num: number, lang: 'de' | 'en'): string {
     return words.join(' ');
 }
 
+const staticNumbers = Array.from({ length: 20 }, (_, i) => {
+    const num = i + 1;
+    const transliterations = {
+        de: numberToWords(num, 'de'),
+        en: numberToWords(num, 'en')
+    }
+    return {
+        number: num,
+        numeral: toEasternArabic(num),
+        arabicWord: numberToArabicWords(num),
+        name_de: transliterations.de,
+        name_en: transliterations.en,
+    };
+});
 
 const FormSchema = z.object({
   number: z.coerce.number().min(0, "Number must be positive.").max(999999, "Number must be less than 1,000,000."),
 })
 
-
 export function ArabicNumbersComponent() {
   const { language } = useLanguage();
-  const router = useRouter();
-  const c = content[language] || content.de;
+  const c = content[language === 'en' ? 'en' : 'de'];
 
-  const [result, setResult] = useState<{ numeral: string, transliteration: string, original: number } | null>(null);
+  const [result, setResult] = useState<{ numeral: string, arabicWord: string, transliteration: string, original: number } | null>(null);
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
   const [loadingAudio, setLoadingAudio] = useState<string | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [conversionError, setConversionError] = useState<string | null>(null);
   const [hiddenRows, setHiddenRows] = useState<Record<string, boolean>>({});
 
+  useEffect(() => {
+    return () => {
+      stopArabicVoice();
+    };
+  }, []);
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -164,58 +250,50 @@ export function ArabicNumbersComponent() {
   })
 
   function onSubmit(data: z.infer<typeof FormSchema>) {
-    const num = data.number;
+    const num = Math.floor(data.number);
     setConversionError(null);
     setResult(null);
 
-    const transliteration = numberToWords(num, language);
-    if (!transliteration) {
+    const transliteration = numberToWords(num, language === 'en' ? 'en' : 'de');
+    const arabicWord = numberToArabicWords(num);
+    if (!transliteration || !arabicWord) {
         setConversionError(c.tooLarge);
         return;
     }
 
     const numeral = toEasternArabic(num);
-    setResult({ numeral, transliteration, original: num });
+    setResult({ numeral, arabicWord, transliteration, original: num });
   }
 
-  const handlePlayAudio = async (textToPlay: string, id: string) => {
+  const handlePlayAudio = async (arabicSpeech: string, fallbackText: string, id: string) => {
     if (playingAudio === id) {
-        if(audioRef.current) {
-          audioRef.current.pause();
-        }
-        setPlayingAudio(null);
-        return;
-    }
-    
-    if (audioRef.current && playingAudio) {
-      audioRef.current.pause();
+      stopArabicVoice();
+      setPlayingAudio(null);
+      setLoadingAudio(null);
+      return;
     }
 
     setLoadingAudio(id);
     setPlayingAudio(null);
 
-    try {
-      const { audio } = await textToSpeech(textToPlay);
-       if(audioRef.current) {
-        audioRef.current.src = audio;
-        audioRef.current.play().catch(e => console.error("Audio play failed", e));
+    await playArabicVoice(arabicSpeech, {
+      fallbackText,
+      lang: 'ar',
+      rate: 0.9,
+      onStart: () => {
+        setLoadingAudio(null);
         setPlayingAudio(id);
-      }
-    } catch (err) {
-      console.error("Failed to get audio", err);
-    } finally {
-      setLoadingAudio(null);
-    }
+      },
+      onEnd: () => {
+        setLoadingAudio(null);
+        setPlayingAudio((current) => (current === id ? null : current));
+      },
+      onError: () => {
+        setLoadingAudio(null);
+        setPlayingAudio((current) => (current === id ? null : current));
+      },
+    });
   };
-
-  useEffect(() => {
-    const audioEl = audioRef.current;
-    const onEnded = () => setPlayingAudio(null);
-    audioEl?.addEventListener('ended', onEnded);
-    return () => {
-      audioEl?.removeEventListener('ended', onEnded);
-    }
-  }, [])
 
   const toggleRowVisibility = (id: string) => {
     setHiddenRows(prev => ({ ...prev, [id]: !prev[id] }));
@@ -223,11 +301,6 @@ export function ArabicNumbersComponent() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-       <audio ref={audioRef} />
-      <Button variant="ghost" className="mb-8" onClick={() => router.back()}>
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        {c.backToFeatures}
-      </Button>
       <header className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-muted-foreground mt-2 text-lg">{c.description}</p>
@@ -248,17 +321,44 @@ export function ArabicNumbersComponent() {
                         const name = language === 'de' ? item.name_de : item.name_en;
 
                         return (
-                            <Card key={id} className="p-4 flex flex-col items-center justify-between">
+                            <Card
+                              key={id}
+                              className={cn(
+                                "p-4 flex flex-col items-center justify-between transition-colors",
+                                isPlaying && "border-primary bg-primary/5"
+                              )}
+                            >
                                 <p className="text-3xl font-quranic font-bold text-primary">{item.numeral}</p>
                                 <div className={cn("text-center mt-2", isHidden && 'opacity-0')}>
                                     <p className="font-semibold">{item.number}</p>
-                                    <p className="text-sm text-muted-foreground">{name}</p>
+                                    <p className="text-base font-quranic text-foreground/90" dir="rtl">{item.arabicWord}</p>
+                                    <p className="text-xs text-muted-foreground">{name}</p>
                                 </div>
                                 <div className="flex items-center mt-3">
-                                    <Button variant="ghost" size="icon" onClick={() => handlePlayAudio(name, id)} disabled={isLoading}>
-                                        {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : (isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />)}
+                                    <Button
+                                      type="button"
+                                      variant={isPlaying ? "secondary" : "ghost"}
+                                      size="icon"
+                                      onClick={() => handlePlayAudio(item.arabicWord, name, id)}
+                                      disabled={isLoading}
+                                      aria-label={isPlaying ? c.stop : `${c.play}: ${name}`}
+                                      title={isPlaying ? c.stop : c.play}
+                                    >
+                                        {isLoading ? (
+                                          <Loader2 className="h-4 w-4 animate-spin" />
+                                        ) : isPlaying ? (
+                                          <Pause className="h-4 w-4 text-primary" />
+                                        ) : (
+                                          <Volume2 className="h-4 w-4" />
+                                        )}
                                     </Button>
-                                    <Button variant="ghost" size="icon" onClick={() => toggleRowVisibility(id)}>
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => toggleRowVisibility(id)}
+                                      aria-label={c.memorize}
+                                    >
                                         {isHidden ? <EyeOff className="h-4 w-4"/> : <Eye className="h-4 w-4"/>}
                                     </Button>
                                 </div>
@@ -268,7 +368,6 @@ export function ArabicNumbersComponent() {
                 </div>
             </CardContent>
         </Card>
-
 
         <div>
             <Card>
@@ -290,6 +389,7 @@ export function ArabicNumbersComponent() {
                                         type="number" 
                                         placeholder={c.numberPlaceholder} 
                                         {...field}
+                                        value={field.value ?? ''}
                                         onChange={e => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
                                     />
                                 </FormControl>
@@ -309,12 +409,21 @@ export function ArabicNumbersComponent() {
                         <CardTitle className="flex justify-between items-center">
                             {c.resultTitle}
                             <Button 
-                                variant="ghost" 
+                                type="button"
+                                variant={playingAudio === `result-${result.original}` ? "secondary" : "ghost"} 
                                 size="icon" 
-                                onClick={() => handlePlayAudio(result.transliteration, `result-${result.original}`)} 
+                                onClick={() => handlePlayAudio(result.arabicWord, result.transliteration, `result-${result.original}`)} 
                                 disabled={loadingAudio === `result-${result.original}`}
+                                aria-label={playingAudio === `result-${result.original}` ? c.stop : c.play}
+                                title={playingAudio === `result-${result.original}` ? c.stop : c.play}
                             >
-                                {loadingAudio === `result-${result.original}` ? <Loader2 className="h-5 w-5 animate-spin" /> : (playingAudio === `result-${result.original}` ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />)}
+                                {loadingAudio === `result-${result.original}` ? (
+                                  <Loader2 className="h-5 w-5 animate-spin" />
+                                ) : playingAudio === `result-${result.original}` ? (
+                                  <Pause className="h-5 w-5 text-primary" />
+                                ) : (
+                                  <Volume2 className="h-5 w-5" />
+                                )}
                             </Button>
                         </CardTitle>
                     </CardHeader>
@@ -322,6 +431,10 @@ export function ArabicNumbersComponent() {
                         <div>
                             <h3 className="text-sm font-medium text-muted-foreground">{c.numeral}</h3>
                             <p className="text-4xl font-bold text-primary text-right font-quranic">{result.numeral}</p>
+                        </div>
+                        <div>
+                            <h3 className="text-sm font-medium text-muted-foreground">{c.arabicWord}</h3>
+                            <p className="text-2xl font-quranic text-right text-foreground" dir="rtl">{result.arabicWord}</p>
                         </div>
                         <div>
                             <h3 className="text-sm font-medium text-muted-foreground">{c.transliteration}</h3>

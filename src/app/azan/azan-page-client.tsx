@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  ArrowLeft,
+  
   Play,
   Pause,
   Loader2,
@@ -572,12 +572,6 @@ export default function AzanPageClient() {
   return (
     <div className="container mx-auto px-4 py-8">
       <audio ref={audioRef} />
-      <Button asChild variant="ghost" className="mb-8">
-        <Link href="/">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          {c.backToFeatures}
-        </Link>
-      </Button>
       <header className="text-center mb-10">
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">
           {c.pageTitle}

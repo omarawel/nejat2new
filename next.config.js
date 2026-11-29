@@ -27,6 +27,8 @@ const nextConfig = {
       "dotprompt",
       "wav",
       "require-in-the-middle",
+      "firebase-admin",
+      "stripe",
     ],
   },
   webpack: (config) => {

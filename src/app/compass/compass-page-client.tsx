@@ -2,9 +2,8 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, AlertTriangle, Loader2 } from 'lucide-react';
+import { AlertTriangle, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
-import Link from 'next/link';
 import CompassInteractive from '@/components/compass/CompassInteractive';
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { cn } from '@/lib/utils';
@@ -174,14 +173,6 @@ export default function CompassPageClient() {
     return (
         <div className="flex-grow flex flex-col items-center justify-center bg-background text-foreground p-4">
             <div className="w-full max-w-sm text-center">
-                <div className="absolute top-4 left-4 flex items-center gap-2">
-                    <Button asChild variant="ghost" className="text-foreground hover:bg-accent hover:text-accent-foreground">
-                        <Link href="/#features">
-                            <ArrowLeft className="mr-2 h-4 w-4" />
-                            {c.backToFeatures}
-                        </Link>
-                    </Button>
-                </div>
                 
                 <header className="my-8">
                     <h1 className="text-3xl font-bold">{c.pageTitle}</h1>

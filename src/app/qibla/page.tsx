@@ -2,7 +2,7 @@
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Compass, Clock } from 'lucide-react';
+import { Compass, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { useLanguage } from '@/components/language-provider';
 
@@ -49,12 +49,6 @@ export default function QiblaPage() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Button asChild variant="ghost" className="mb-8">
-        <Link href="/">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          {c.back}
-        </Link>
-      </Button>
 
       <header className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>

@@ -5,7 +5,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Play, Pause, Loader2, Eye, EyeOff, BrainCircuit, Star, ArrowLeft } from 'lucide-react';
+import { Play, Pause, Loader2, Eye, EyeOff, BrainCircuit, Star } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { cn } from '@/lib/utils';
@@ -242,12 +242,6 @@ export default function MemorizationPageClient() {
 
     return (
         <div className="container mx-auto px-4 py-8">
-            <Button asChild variant="ghost" className="mb-8">
-                <Link href="/">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.backToFeatures}
-                </Link>
-            </Button>
              <React.Suspense fallback={<div className="flex-grow flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
                 <FeatureGate loading={loading} hasAccess={hasAccess} isLoggedIn={!!user}>
                     <MemorizationToolComponent />

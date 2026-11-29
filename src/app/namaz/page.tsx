@@ -4,10 +4,6 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 const content = {
@@ -564,7 +560,6 @@ const content = {
 export default function NamazPage() {
   const { language } = useLanguage();
   const c = content[language] || content.de;
-  const router = useRouter();
 
   const duringPrayerSteps = c.steps.slice(0, 12);
   const afterPrayerStep = c.steps[12];
@@ -597,12 +592,6 @@ export default function NamazPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-       <Button asChild variant="ghost" className="mb-8">
-            <Link href="/">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Link>
-        </Button>
       <header className="text-center mb-8">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>

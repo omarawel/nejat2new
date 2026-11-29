@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Wand2, Loader2, Sparkles, AlertTriangle } from 'lucide-react';
+import { Wand2, Loader2, Sparkles, AlertTriangle } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,7 +13,6 @@ import { auth } from '@/lib/firebase';
 import { checkAndDecrementQuota, canAccessFeature, getUserQuota, UserQuota } from '@/lib/user-usage';
 import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useRouter } from 'next/navigation';
 
 
 const content = {
@@ -30,7 +29,8 @@ const content = {
         proFeature: "Diese Funktion ist für Pro-Abonnenten verfügbar.",
         upgradeButton: "Jetzt upgraden",
         loginRequired: "Anmeldung erforderlich",
-        loginToUse: "Bitte melde dich an, um diese Funktion zu nutzen."
+        loginToUse: "Bitte melde dich an, um diese Funktion zu nutzen.",
+        loginButton: "Anmelden"
     },
     en: {
         pageTitle: "AI Verse Finder",
@@ -45,7 +45,8 @@ const content = {
         proFeature: "This feature is available for Pro subscribers.",
         upgradeButton: "Upgrade Now",
         loginRequired: "Login Required",
-        loginToUse: "Please log in to use this feature."
+        loginToUse: "Please log in to use this feature.",
+        loginButton: "Sign In"
     }
 }
 
@@ -53,7 +54,6 @@ const content = {
 export default function VerseFinderPage() {
   const { language } = useLanguage();
   const c = content[language] || content.de;
-  const router = useRouter();
 
   const [user, authLoading] = useAuthState(auth);
   const [hasAccess, setHasAccess] = useState(false);
@@ -114,7 +114,7 @@ export default function VerseFinderPage() {
                     <CardHeader><CardTitle>{c.loginRequired}</CardTitle></CardHeader>
                     <CardContent>
                         <p className="text-muted-foreground mb-4">{c.loginToUse}</p>
-                        <Button asChild><Link href="/login">{c.backToFeatures}</Link></Button>
+                        <Button asChild><Link href="/login">{c.loginButton}</Link></Button>
                     </CardContent>
                 </Card>
             )
@@ -204,10 +204,6 @@ export default function VerseFinderPage() {
   return (
     <div className="container mx-auto px-4 py-8 flex-grow">
         <div className="w-full max-w-2xl mx-auto">
-            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Button>
             {renderContent()}
         </div>
     </div>

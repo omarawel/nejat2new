@@ -3,9 +3,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { HelpCircle, ArrowLeft, BookOpen, User, Users, Wand2, Loader2, AlertTriangle, Sparkles, Landmark, History } from 'lucide-react';
+import { HelpCircle, BookOpen, User, Users, Wand2, Loader2, AlertTriangle, Sparkles, Landmark, History } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
-import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -20,7 +19,6 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { checkAndDecrementQuota, getUserQuota, UserQuota } from '@/lib/user-usage';
 import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
-import { useRouter } from 'next/navigation';
 import { shuffleArray } from '@/lib/utils';
 
 
@@ -87,7 +85,6 @@ export default function QuizPage() {
   const { language } = useLanguage();
   const c = content[language] || content.de;
   const topics = quizTopics[language] || quizTopics.de;
-  const router = useRouter();
 
   const [user, authLoading] = useAuthState(auth);
   const [quota, setQuota] = useState<UserQuota | null>(null);
@@ -173,10 +170,6 @@ export default function QuizPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-        <Button onClick={() => router.back()} variant="ghost" className="mb-8">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {c.backToFeatures}
-        </Button>
         <header className="text-center mb-12">
             <h1 className="text-4xl font-bold tracking-tight text-primary">
                 {c.pageTitle}

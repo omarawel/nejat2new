@@ -6,7 +6,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowLeft, PlusCircle, Trash2, Edit } from 'lucide-react';
+import { Loader2, PlusCircle, Trash2, Edit } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
@@ -158,9 +158,6 @@ export default function BlogManagementPage() {
             <div className="container mx-auto px-4 py-8">
                 <header className="flex flex-col sm:flex-row justify-between sm:items-center mb-12 gap-4">
                     <div>
-                        <Button asChild variant="ghost" className="mb-4">
-                            <Link href="/admin/dashboard"><ArrowLeft className="mr-2 h-4 w-4" />{c.backToDashboard}</Link>
-                        </Button>
                         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
                         <p className="text-muted-foreground mt-2 text-lg max-w-2xl">{c.description}</p>
                     </div>

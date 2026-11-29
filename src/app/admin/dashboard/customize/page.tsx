@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { getUserDashboard, updateUserDashboard, type DashboardConfig } from '@/lib/dashboard';
 import { Button } from '@/components/ui/button';
-import { Loader2, Save, Settings, ArrowLeft } from 'lucide-react';
+import { Loader2, Save, Settings } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { allAdminTools } from '@/lib/admin-tools';
@@ -150,12 +150,6 @@ export default function CustomizeAdminDashboardPage() {
     return (
         <div className="container mx-auto px-4 py-8">
              <header className="mb-12">
-                <Button asChild variant="ghost" className="mb-4">
-                    <Link href="/admin/dashboard">
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        {c.backToDashboard}
-                    </Link>
-                </Button>
                 <div className="text-center">
                     <h1 className="text-4xl font-bold tracking-tight text-primary">
                         {c.title}

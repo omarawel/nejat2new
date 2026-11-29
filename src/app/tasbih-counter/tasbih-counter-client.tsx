@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -42,7 +41,6 @@ export default function TasbihCounterClientPage() {
   const [count, setCount] = useState(0);
   const [target, setTarget] = useState(33);
   const [animate, setAnimate] = useState(false);
-  const router = useRouter();
 
   const handleCount = () => {
     const newCount = count + 1;
@@ -62,15 +60,6 @@ export default function TasbihCounterClientPage() {
   return (
     <div className="container mx-auto px-4 py-8 flex-grow flex flex-col items-center">
       <div className="w-full max-w-5xl">
-        <Button
-          variant="ghost"
-          className="mb-6 self-start gap-2"
-          onClick={() => router.back()}
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {c.backToFeatures}
-        </Button>
-
         <Tabs defaultValue="tracker" className="w-full space-y-8">
           <div className="flex justify-center">
             <TabsList className="grid grid-cols-2 w-full max-w-md h-11 p-1 bg-muted/60 border border-border rounded-xl">

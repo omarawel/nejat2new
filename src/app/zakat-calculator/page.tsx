@@ -3,14 +3,12 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Calculator, ArrowLeft, Info, RefreshCw } from 'lucide-react';
+import { Calculator, Info, RefreshCw } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
-import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useRouter } from 'next/navigation';
 
 const ZAKAT_RATE = 0.025;
 
@@ -64,7 +62,6 @@ const content = {
 export default function ZakatCalculatorPage() {
   const { language } = useLanguage();
   const c = content[language] || content.de;
-  const router = useRouter();
 
   const [nisab, setNisab] = useState(5000); // Example value
   const [cash, setCash] = useState('');
@@ -102,10 +99,6 @@ export default function ZakatCalculatorPage() {
   return (
     <div className="container mx-auto px-4 py-8">
         <div className="w-full max-w-2xl mx-auto">
-            <Button variant="ghost" className="mb-8" onClick={() => router.back()}>
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Button>
             <header className="text-center mb-12">
                  <h1 className="text-4xl font-bold tracking-tight text-primary flex items-center justify-center gap-3">
                     

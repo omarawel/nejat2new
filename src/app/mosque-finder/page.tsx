@@ -3,13 +3,11 @@
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Search, LocateFixed, Loader2 } from 'lucide-react';
+import { Search, LocateFixed, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
-import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
 
 
 const content = {
@@ -40,7 +38,6 @@ export default function MosqueFinderPage() {
   const { language } = useLanguage();
   const c = content[language] || content.de;
   const { toast } = useToast();
-  const router = useRouter();
   const [locationQuery, setLocationQuery] = useState('');
   const [isLocating, setIsLocating] = useState(false);
 
@@ -83,10 +80,6 @@ export default function MosqueFinderPage() {
   return (
     <div className="container mx-auto px-4 py-8 flex-grow flex flex-col">
         <div className="w-full max-w-2xl mx-auto">
-            <Button variant="ghost" className="mb-8" onClick={() => router.back()}>
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Button>
             <Card>
                 <CardHeader className="text-center">
                     <CardTitle className="text-3xl">{c.pageTitle}</CardTitle>

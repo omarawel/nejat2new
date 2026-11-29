@@ -3,10 +3,7 @@
 
 import { InsightsForm } from "./insights-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 const content = {
     de: {
@@ -32,12 +29,6 @@ export default function InsightsPage() {
   return (
     <div className="flex-grow flex flex-col p-4 sm:p-6 lg:p-8 w-full">
       <div className="w-full max-w-2xl mx-auto">
-        <Button asChild variant="ghost" className="mb-8">
-            <Link href="/">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Link>
-        </Button>
         <header className="text-center">
           <h1 className="text-3xl font-bold tracking-tight text-primary">
             {c.title}

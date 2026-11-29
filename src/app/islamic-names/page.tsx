@@ -3,9 +3,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
-import { ArrowLeft, Wand2, Loader2, AlertTriangle } from 'lucide-react';
+import { Wand2, Loader2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { useForm } from 'react-hook-form';
@@ -20,7 +19,6 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { checkAndDecrementQuota, getUserQuota, UserQuota } from '@/lib/user-usage';
 import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
-import { useRouter } from 'next/navigation';
 
 
 const names = {
@@ -109,7 +107,6 @@ export default function IslamicNamesPage() {
     const { language } = useLanguage();
     const c = content[language] || content.de;
     const [searchTerm, setSearchTerm] = useState('');
-    const router = useRouter();
 
     const [user, authLoading] = useAuthState(auth);
     const [quota, setQuota] = useState<UserQuota | null>(null);
@@ -167,10 +164,6 @@ export default function IslamicNamesPage() {
 
     return (
         <div className="container mx-auto px-4 py-8">
-            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Button>
             <header className="text-center mb-12">
                 <h1 className="text-4xl font-bold tracking-tight text-primary">
                     {c.title}

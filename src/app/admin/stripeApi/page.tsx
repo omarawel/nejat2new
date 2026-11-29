@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useEffect, useState } from 'react';
@@ -6,53 +5,84 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowLeft, Edit, CreditCard } from 'lucide-react';
+import { Loader2, CreditCard, CheckCircle2, AlertTriangle, Copy, Sparkles } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getSubscriptionPlans, type SubscriptionPlan } from '@/lib/subscriptions';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { StripeApiForm } from '@/components/admin/stripe-api-form';
+import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import {
+    DYNAMIC_STRIPE_PLANS,
+    VALID_PLAN_IDS,
+    formatEuroCents,
+    parsePriceStringToCents,
+} from '@/lib/stripe-plans';
+import { getSubscriptionPlans, type SubscriptionPlan } from '@/lib/subscriptions';
+
+interface StripeConfigStatus {
+    dynamicCheckoutReady: boolean;
+    webhookReady: boolean;
+    publishableKeyReady: boolean;
+}
 
 const content = {
     de: {
-        title: "Stripe API Verwaltung",
-        description: "Bearbeite Stripe Preis-IDs und Zahlungslinks für deine Abonnementpläne.",
-        backToDashboard: "Zurück zum Admin Dashboard",
+        title: "Dynamische Stripe-Zahlungen",
+        description: "Abonnements werden automatisch über Stripe Checkout (price_data) erstellt – es werden keine statischen Preis-IDs oder Payment Links mehr benötigt.",
         accessDenied: "Zugriff verweigert",
         noAccess: "Du hast keine Berechtigung, auf diese Seite zuzugreifen.",
         goHome: "Zur Startseite",
-        loading: "Pläne werden geladen...",
-        editPlan: "Plan bearbeiten",
-        formDescription: "Aktualisiere die Stripe-Details für diesen Plan.",
-        name: "Planname",
-        priceIdMonthly: "Preis-ID (Monatlich)",
-        priceIdYearly: "Preis-ID (Jährlich)",
-        stripeLinkMonthly: "Zahlungslink (Monatlich)",
-        stripeLinkYearly: "Zahlungslink (Jährlich)",
-        actions: "Aktionen",
-        noPlans: "Keine Pläne zur Konfiguration gefunden.",
+        envCardTitle: "Umgebungsvariablen-Status (.env)",
+        envCardDesc: "Schlüssel werden sicher serverseitig aus den Umgebungsvariablen geladen.",
+        secretKeyLabel: "Geheimer Schlüssel (STRIPE_SECRET_KEY)",
+        webhookSecretLabel: "Webhook-Geheimnis (STRIPE_WEBHOOK_SECRET)",
+        publishableKeyLabel: "Öffentlicher Schlüssel (NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)",
+        configured: "Konfiguriert",
+        missing: "Fehlt in .env",
+        webhookCardTitle: "Webhook-Endpunkt",
+        webhookCardDesc: "Trage diese URL in deinem Stripe Dashboard unter Entwickler → Webhooks ein.",
+        copyUrl: "URL kopieren",
+        copied: "Webhook-URL kopiert!",
+        eventsLabel: "Erforderliche Events:",
+        plansTitle: "Dynamische Abo-Pläne",
+        plansDesc: "Preise werden automatisch aus der Plankonfiguration generiert. Du kannst Anzeige-Preise jederzeit unter Abonnements anpassen.",
+        managePlans: "Pläne bearbeiten",
+        planName: "Plan",
+        monthlyPrice: "Monatlich (dynamisch)",
+        yearlyPrice: "Jährlich (dynamisch)",
+        aiLimit: "KI-Anfragen/Monat",
+        mode: "Checkout-Modus",
+        dynamicBadge: "Dynamisch (price_data)",
     },
     en: {
-        title: "Stripe API Management",
-        description: "Edit Stripe Price IDs and Payment Links for your subscription plans.",
-        backToDashboard: "Back to Admin Dashboard",
+        title: "Dynamic Stripe Payments",
+        description: "Subscriptions are created automatically via Stripe Checkout (price_data) — static Price IDs and Payment Links are no longer needed.",
         accessDenied: "Access Denied",
         noAccess: "You do not have permission to access this page.",
         goHome: "Go to Homepage",
-        loading: "Loading plans...",
-        editPlan: "Edit Plan",
-        formDescription: "Update the Stripe details for this plan.",
-        name: "Plan Name",
-        priceIdMonthly: "Price ID (Monthly)",
-        priceIdYearly: "Price ID (Yearly)",
-        stripeLinkMonthly: "Payment Link (Monthly)",
-        stripeLinkYearly: "Payment Link (Yearly)",
-        actions: "Actions",
-        noPlans: "No plans found to configure.",
+        envCardTitle: "Environment Variables Status (.env)",
+        envCardDesc: "Keys are loaded securely on the server from environment variables.",
+        secretKeyLabel: "Secret Key (STRIPE_SECRET_KEY)",
+        webhookSecretLabel: "Webhook Secret (STRIPE_WEBHOOK_SECRET)",
+        publishableKeyLabel: "Publishable Key (NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)",
+        configured: "Configured",
+        missing: "Missing in .env",
+        webhookCardTitle: "Webhook Endpoint",
+        webhookCardDesc: "Configure this URL in your Stripe Dashboard under Developers → Webhooks.",
+        copyUrl: "Copy URL",
+        copied: "Webhook URL copied!",
+        eventsLabel: "Required events:",
+        plansTitle: "Dynamic Subscription Plans",
+        plansDesc: "Prices are generated automatically from your plan configuration. You can edit plan display prices anytime under Subscriptions.",
+        managePlans: "Edit Plans",
+        planName: "Plan",
+        monthlyPrice: "Monthly (dynamic)",
+        yearlyPrice: "Yearly (dynamic)",
+        aiLimit: "AI Requests/Month",
+        mode: "Checkout Mode",
+        dynamicBadge: "Dynamic (price_data)",
     }
 };
 
@@ -66,9 +96,15 @@ export default function StripeApiPage() {
     const [userIsAdmin, setUserIsAdmin] = useState(false);
     const [loading, setLoading] = useState(true);
     const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
-    const [isFormOpen, setIsFormOpen] = useState(false);
-    const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
-    
+    const [stripeStatus, setStripeStatus] = useState<StripeConfigStatus | null>(null);
+    const [webhookUrl, setWebhookUrl] = useState('/api/stripe/webhook');
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            setWebhookUrl(`${window.location.origin}/api/stripe/webhook`);
+        }
+    }, []);
+
     useEffect(() => {
         if (loadingAuth) return;
         if (!user) {
@@ -82,8 +118,13 @@ export default function StripeApiPage() {
             const isAdm = await isAdmin(user.uid);
             setUserIsAdmin(isAdm);
             if (isAdm) {
-                 unsubscribe = getSubscriptionPlans((plans) => {
-                    setPlans(plans);
+                fetch('/api/stripe/config')
+                    .then((res) => res.json())
+                    .then((data) => setStripeStatus(data))
+                    .catch(() => setStripeStatus(null));
+
+                unsubscribe = getSubscriptionPlans((fetchedPlans) => {
+                    setPlans(fetchedPlans);
                     setLoading(false);
                 });
             } else {
@@ -94,13 +135,13 @@ export default function StripeApiPage() {
         checkAdminAndFetchData();
 
         return () => {
-             unsubscribe();
-        }
+            unsubscribe();
+        };
     }, [user, loadingAuth, router]);
 
-    const handleOpenForm = (plan: SubscriptionPlan) => {
-        setSelectedPlan(plan);
-        setIsFormOpen(true);
+    const handleCopyWebhook = () => {
+        navigator.clipboard.writeText(webhookUrl);
+        toast({ title: c.copied });
     };
 
     if (loadingAuth || loading) {
@@ -112,7 +153,7 @@ export default function StripeApiPage() {
     }
 
     if (!userIsAdmin) {
-         return (
+        return (
             <div className="flex-grow flex flex-col items-center justify-center p-4 text-center">
                 <Card className="max-w-md">
                     <CardHeader>
@@ -120,84 +161,150 @@ export default function StripeApiPage() {
                         <CardDescription>{c.noAccess}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                       <Button asChild>
-                           <Link href="/">{c.goHome}</Link>
-                       </Button>
+                        <Button asChild>
+                            <Link href="/">{c.goHome}</Link>
+                        </Button>
                     </CardContent>
                 </Card>
             </div>
-        )
+        );
     }
 
+    const renderStatusBadge = (ready?: boolean) =>
+        ready ? (
+            <Badge className="bg-green-600 hover:bg-green-600 text-white gap-1">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {c.configured}
+            </Badge>
+        ) : (
+            <Badge variant="destructive" className="gap-1">
+                <AlertTriangle className="h-3.5 w-3.5" />
+                {c.missing}
+            </Badge>
+        );
+
     return (
-        <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-            <div className="container mx-auto px-4 py-8">
-                <header className="flex flex-col sm:flex-row justify-between sm:items-center mb-12 gap-4">
-                    <div>
-                        <Button asChild variant="ghost" className="mb-4">
-                            <Link href="/admin/dashboard">
-                                <ArrowLeft className="mr-2 h-4 w-4" />
-                                {c.backToDashboard}
-                            </Link>
-                        </Button>
-                        <h1 className="text-4xl font-bold tracking-tight text-primary flex items-center gap-2"><CreditCard/> {c.title}</h1>
-                        <p className="text-muted-foreground mt-2 text-lg max-w-2xl">{c.description}</p>
-                    </div>
-                </header>
+        <div className="container mx-auto px-4 py-8 space-y-8">
+            <header className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                <div>
+                    <h1 className="text-4xl font-bold tracking-tight text-primary flex items-center gap-2">
+                        <CreditCard /> {c.title}
+                    </h1>
+                    <p className="text-muted-foreground mt-2 text-lg max-w-3xl">{c.description}</p>
+                </div>
+                <Button asChild variant="outline">
+                    <Link href="/admin/subscriptions">{c.managePlans}</Link>
+                </Button>
+            </header>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{c.envCardTitle}</CardTitle>
+                        <CardDescription>{c.envCardDesc}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="flex items-center justify-between gap-2 border-b pb-3">
+                            <span className="text-sm font-medium">{c.secretKeyLabel}</span>
+                            {renderStatusBadge(stripeStatus?.dynamicCheckoutReady)}
+                        </div>
+                        <div className="flex items-center justify-between gap-2 border-b pb-3">
+                            <span className="text-sm font-medium">{c.webhookSecretLabel}</span>
+                            {renderStatusBadge(stripeStatus?.webhookReady)}
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-medium">{c.publishableKeyLabel}</span>
+                            {renderStatusBadge(stripeStatus?.publishableKeyReady)}
+                        </div>
+                    </CardContent>
+                </Card>
 
                 <Card>
-                    <CardContent className="p-0">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead className="w-[15%]">{c.name}</TableHead>
-                                    <TableHead>{c.priceIdMonthly}</TableHead>
-                                    <TableHead>{c.priceIdYearly}</TableHead>
-                                    <TableHead>{c.stripeLinkMonthly}</TableHead>
-                                    <TableHead>{c.stripeLinkYearly}</TableHead>
-                                    <TableHead className="text-right w-[10%]">{c.actions}</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {plans.length > 0 ? (
-                                    plans.map(plan => (
-                                        <TableRow key={plan.id}>
-                                            <TableCell>
-                                                <p className="font-semibold">{plan.name}</p>
-                                            </TableCell>
-                                            <TableCell><code className="text-xs">{plan.priceIds?.monthly || '-'}</code></TableCell>
-                                            <TableCell><code className="text-xs">{plan.priceIds?.yearly || '-'}</code></TableCell>
-                                            <TableCell><code className="text-xs truncate block max-w-xs">{plan.stripeLinks?.monthly || '-'}</code></TableCell>
-                                            <TableCell><code className="text-xs truncate block max-w-xs">{plan.stripeLinks?.yearly || '-'}</code></TableCell>
-                                            <TableCell className="text-right">
-                                                <Button variant="ghost" size="icon" onClick={() => handleOpenForm(plan)}><Edit className="h-4 w-4" /></Button>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
-                                ) : (
-                                    <TableRow>
-                                        <TableCell colSpan={6} className="h-24 text-center">
-                                            {c.noPlans}
-                                        </TableCell>
-                                    </TableRow>
-                                )}
-                            </TableBody>
-                        </Table>
+                    <CardHeader>
+                        <CardTitle>{c.webhookCardTitle}</CardTitle>
+                        <CardDescription>{c.webhookCardDesc}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="flex items-center gap-2">
+                            <code className="flex-1 rounded bg-muted px-3 py-2 text-xs break-all">
+                                {webhookUrl}
+                            </code>
+                            <Button type="button" variant="outline" size="sm" onClick={handleCopyWebhook}>
+                                <Copy className="h-4 w-4 mr-1" />
+                                {c.copyUrl}
+                            </Button>
+                        </div>
+                        <div className="space-y-1.5">
+                            <p className="text-xs font-semibold text-muted-foreground">{c.eventsLabel}</p>
+                            <div className="flex flex-wrap gap-1.5">
+                                {[
+                                    'checkout.session.completed',
+                                    'customer.subscription.created',
+                                    'customer.subscription.updated',
+                                    'customer.subscription.deleted',
+                                    'invoice.paid',
+                                    'invoice.payment_failed',
+                                ].map((evt) => (
+                                    <Badge key={evt} variant="secondary" className="font-mono text-xs">
+                                        {evt}
+                                    </Badge>
+                                ))}
+                            </div>
+                        </div>
                     </CardContent>
                 </Card>
             </div>
-            {selectedPlan && (
-                 <DialogContent className="sm:max-w-lg">
-                    <DialogHeader>
-                        <DialogTitle>{c.editPlan}: {selectedPlan.name}</DialogTitle>
-                        <DialogDescription>{c.formDescription}</DialogDescription>
-                    </DialogHeader>
-                    <StripeApiForm
-                        plan={selectedPlan}
-                        onFinished={() => setIsFormOpen(false)} 
-                    />
-                </DialogContent>
-            )}
-        </Dialog>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>{c.plansTitle}</CardTitle>
+                    <CardDescription>{c.plansDesc}</CardDescription>
+                </CardHeader>
+                <CardContent className="p-0 overflow-x-auto">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>{c.planName}</TableHead>
+                                <TableHead>{c.monthlyPrice}</TableHead>
+                                <TableHead>{c.yearlyPrice}</TableHead>
+                                <TableHead>{c.aiLimit}</TableHead>
+                                <TableHead className="text-right">{c.mode}</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {VALID_PLAN_IDS.map((planId) => {
+                                const canonical = DYNAMIC_STRIPE_PLANS[planId];
+                                const fsPlan = plans.find((p) => p.id === planId);
+                                const parsedMonthly = parsePriceStringToCents(fsPlan?.price);
+                                const monthlyCents = parsedMonthly ?? canonical.monthlyAmountCents;
+                                const yearlyCents = parsedMonthly
+                                    ? parsedMonthly * 10
+                                    : canonical.yearlyAmountCents;
+
+                                return (
+                                    <TableRow key={planId}>
+                                        <TableCell className="font-semibold">
+                                            {fsPlan?.name || canonical.names[language]}
+                                            <span className="ml-2 text-xs text-muted-foreground font-mono">
+                                                ({planId})
+                                            </span>
+                                        </TableCell>
+                                        <TableCell>{formatEuroCents(monthlyCents, language)}</TableCell>
+                                        <TableCell>{formatEuroCents(yearlyCents, language)}</TableCell>
+                                        <TableCell>{fsPlan?.aiRequestLimit ?? canonical.aiRequestLimit}</TableCell>
+                                        <TableCell className="text-right">
+                                            <Badge variant="outline" className="gap-1">
+                                                <Sparkles className="h-3 w-3 text-primary" />
+                                                {c.dynamicBadge}
+                                            </Badge>
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            })}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+        </div>
     );
 }

@@ -3,9 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
-import { Leaf, Droplets, Utensils, Shield, ArrowLeft, Sun, Sprout } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
+import { Leaf, Droplets, Utensils, Shield, Sun, Sprout } from 'lucide-react';
 import { AdBanner } from '@/components/ad-banner';
 
 const content = {
@@ -221,12 +219,6 @@ export default function PropheticMedicinePage() {
 
     return (
         <div className="container mx-auto px-4 py-8">
-            <Button asChild variant="ghost" className="mb-8">
-                <Link href="/">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {c.backToFeatures}
-                </Link>
-            </Button>
             <header className="text-center mb-12">
                  <h1 className="text-4xl font-bold tracking-tight text-primary flex items-center justify-center gap-3">
                     <Leaf className="h-10 w-10" />

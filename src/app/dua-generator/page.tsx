@@ -12,17 +12,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Wand2, Copy, Check, ArrowLeft } from "lucide-react";
+import { Loader2, Wand2, Copy, Check } from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
 import { generateDua } from "@/ai/flows/generate-dua";
 import type { GenerateDuaInput } from "@/ai/flows/generate-dua-types";
-import Link from 'next/link';
 
 import { getUserQuota, UserQuota, checkAndDecrementQuota } from '@/lib/user-usage';
 import { UpgradeInlineAlert } from '@/components/upgrade-inline-alert';
 import { useUserAccess } from "@/hooks/use-user-access";
 import { FeatureGate } from "@/components/feature-gate";
-import { useRouter } from "next/navigation";
 
 
 const content = {
@@ -271,14 +269,9 @@ function DuaGeneratorComponent() {
 export default function DuaGeneratorPage() {
     const { loading, hasAccess, user } = useUserAccess('dua_generator');
     const { language } = useLanguage();
-    const router = useRouter();
     const c = content[language] || content.de;
     return (
          <div className="container mx-auto px-4 py-8">
-            <Button onClick={() => router.back()} variant="ghost" className="mb-8">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {c.backToFeatures}
-            </Button>
             <FeatureGate loading={loading} hasAccess={hasAccess} isLoggedIn={!!user}>
                 <DuaGeneratorComponent />
             </FeatureGate>
