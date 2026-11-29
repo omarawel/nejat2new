@@ -35,13 +35,14 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.onSubscriptionActivatedEmail = exports.onContactSubmissionEmail = exports.onUserSignupEmail = void 0;
 const firestore_1 = require("firebase-functions/v2/firestore");
-const admin = __importStar(require("firebase-admin"));
+const app_1 = require("firebase-admin/app");
+const firestore_2 = require("firebase-admin/firestore");
 const logger = __importStar(require("firebase-functions/logger"));
 // Initialisierung
-if (admin.apps.length === 0) {
-    admin.initializeApp();
+if ((0, app_1.getApps)().length === 0) {
+    (0, app_1.initializeApp)();
 }
-const db = admin.firestore();
+const db = (0, firestore_2.getFirestore)();
 const MAIL_COLLECTION = 'mail';
 const ADMIN_EMAIL = 'info@nejatpro.com';
 /**
@@ -83,7 +84,7 @@ exports.onUserSignupEmail = (0, firestore_1.onDocumentWritten)({
           </div>
         `,
             },
-            createdAt: admin.firestore.Timestamp.now(),
+            createdAt: firestore_2.Timestamp.now(),
         });
         // 2. Benachrichtigung an den Admin
         await db.collection(MAIL_COLLECTION).add({
@@ -116,7 +117,7 @@ exports.onUserSignupEmail = (0, firestore_1.onDocumentWritten)({
           </div>
         `,
             },
-            createdAt: admin.firestore.Timestamp.now(),
+            createdAt: firestore_2.Timestamp.now(),
         });
         logger.info(`Signup Trigger: E-Mails für ${email} und Admin erfolgreich in die Queue geschrieben.`);
     }
@@ -150,7 +151,7 @@ exports.onContactSubmissionEmail = (0, firestore_1.onDocumentCreated)({
                 subject: 'Nachricht erhalten / Message received - Nejat Pro',
                 html: `<p>Hallo ${userName},</p><p>vielen Dank für deine Nachricht. Wir haben dein Anliegen erhalten und melden uns bald.</p>`,
             },
-            createdAt: admin.firestore.Timestamp.now(),
+            createdAt: firestore_2.Timestamp.now(),
         });
         // 2. Info an den Admin
         await db.collection(MAIL_COLLECTION).add({
@@ -159,7 +160,7 @@ exports.onContactSubmissionEmail = (0, firestore_1.onDocumentCreated)({
                 subject: `NEUE KONTAKTANFRAGE: ${subject}`,
                 html: `<h3>Nachricht von ${userName} (${userEmail})</h3><p>${message}</p>`,
             },
-            createdAt: admin.firestore.Timestamp.now(),
+            createdAt: firestore_2.Timestamp.now(),
         });
         logger.info("Contact Trigger: E-Mails erfolgreich in die Queue geschrieben.");
     }
@@ -206,7 +207,7 @@ exports.onSubscriptionActivatedEmail = (0, firestore_1.onDocumentWritten)({
           </div>
         `,
             },
-            createdAt: admin.firestore.Timestamp.now(),
+            createdAt: firestore_2.Timestamp.now(),
         });
         logger.info(`Subscription Trigger: Bestätigung für ${email} gesendet.`);
     }

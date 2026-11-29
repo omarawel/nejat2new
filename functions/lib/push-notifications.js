@@ -35,16 +35,11 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.unsubscribe = exports.saveSubscription = void 0;
 const functions = __importStar(require("firebase-functions"));
-const admin = __importStar(require("firebase-admin"));
 const webpush = __importStar(require("web-push"));
+const app_1 = require("firebase-admin/app");
 const firestore_1 = require("firebase-admin/firestore");
-try {
-    if (admin.apps.length === 0) {
-        admin.initializeApp();
-    }
-}
-catch (e) {
-    console.info("Firebase already initialized.");
+if ((0, app_1.getApps)().length === 0) {
+    (0, app_1.initializeApp)();
 }
 const db = (0, firestore_1.getFirestore)();
 const getVapidKeys = async () => {

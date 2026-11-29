@@ -1,11 +1,11 @@
 
 import * as functions from 'firebase-functions';
-import * as admin from 'firebase-admin';
 import * as webpush from 'web-push';
+import { initializeApp, getApps } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
-if (admin.apps.length === 0) {
-  admin.initializeApp();
+if (getApps().length === 0) {
+  initializeApp();
 }
 
 const db = getFirestore();

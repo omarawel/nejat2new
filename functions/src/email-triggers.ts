@@ -1,14 +1,15 @@
 
 import { onDocumentCreated, onDocumentWritten } from "firebase-functions/v2/firestore";
-import * as admin from 'firebase-admin';
+import { initializeApp, getApps } from 'firebase-admin/app';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import * as logger from "firebase-functions/logger";
 
 // Initialisierung
-if (admin.apps.length === 0) {
-  admin.initializeApp();
+if (getApps().length === 0) {
+  initializeApp();
 }
 
-const db = admin.firestore();
+const db = getFirestore();
 const MAIL_COLLECTION = 'mail';
 const ADMIN_EMAIL = 'info@nejatpro.com';
 
@@ -55,7 +56,7 @@ export const onUserSignupEmail = onDocumentWritten({
           </div>
         `,
       },
-      createdAt: admin.firestore.Timestamp.now(),
+      createdAt: Timestamp.now(),
     });
 
     // 2. Benachrichtigung an den Admin
@@ -89,7 +90,7 @@ export const onUserSignupEmail = onDocumentWritten({
           </div>
         `,
       },
-      createdAt: admin.firestore.Timestamp.now(),
+      createdAt: Timestamp.now(),
     });
 
     logger.info(`Signup Trigger: E-Mails für ${email} und Admin erfolgreich in die Queue geschrieben.`);
@@ -126,7 +127,7 @@ export const onContactSubmissionEmail = onDocumentCreated({
         subject: 'Nachricht erhalten / Message received - Nejat Pro',
         html: `<p>Hallo ${userName},</p><p>vielen Dank für deine Nachricht. Wir haben dein Anliegen erhalten und melden uns bald.</p>`,
       },
-      createdAt: admin.firestore.Timestamp.now(),
+      createdAt: Timestamp.now(),
     });
 
     // 2. Info an den Admin
@@ -136,7 +137,7 @@ export const onContactSubmissionEmail = onDocumentCreated({
         subject: `NEUE KONTAKTANFRAGE: ${subject}`,
         html: `<h3>Nachricht von ${userName} (${userEmail})</h3><p>${message}</p>`,
       },
-      createdAt: admin.firestore.Timestamp.now(),
+      createdAt: Timestamp.now(),
     });
     logger.info("Contact Trigger: E-Mails erfolgreich in die Queue geschrieben.");
   } catch (error) {
@@ -185,7 +186,7 @@ export const onSubscriptionActivatedEmail = onDocumentWritten({
           </div>
         `,
       },
-      createdAt: admin.firestore.Timestamp.now(),
+      createdAt: Timestamp.now(),
     });
     logger.info(`Subscription Trigger: Bestätigung für ${email} gesendet.`);
   } catch (error) {
