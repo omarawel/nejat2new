@@ -19,32 +19,66 @@ const MUEZZIN_NAMES: Record<string, string> = {
   hussary: 'Hafiz Mustafa Özcan',
 };
 
+const DEFAULT_LOCATION = {
+  latitude: 51.2277,
+  longitude: 6.7735,
+  timezone: 'Europe/Berlin',
+  method: 4,
+};
+
 const getVapidKeys = async () => {
+  const envPublic =
+    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim() ||
+    process.env.VAPID_PUBLIC_KEY?.trim();
+  const envPrivate = process.env.VAPID_PRIVATE_KEY?.trim();
+  if (envPublic && envPrivate) {
+    return { publicKey: envPublic, privateKey: envPrivate };
+  }
+
   const docRef = db.collection('config').doc('apiKeys');
   const doc = await docRef.get();
   if (!doc.exists || !doc.data()?.vapidPublicKey || !doc.data()?.vapidPrivateKey) {
-    throw new Error('VAPID keys not found in Firestore config/apiKeys');
+    throw new Error('VAPID keys not found in env or Firestore config/apiKeys');
   }
   return {
-    publicKey: doc.data()!.vapidPublicKey,
-    privateKey: doc.data()!.vapidPrivateKey,
+    publicKey: String(doc.data()!.vapidPublicKey).trim(),
+    privateKey: String(doc.data()!.vapidPrivateKey).trim(),
   };
 };
 
-const getLocalMinutesForTimezone = (date: Date, timezone?: string): number => {
+const getLocalTimeInfo = (date: Date, timezone?: string) => {
+  const tz = timezone || 'Europe/Berlin';
   try {
     const formatter = new Intl.DateTimeFormat('en-GB', {
-      timeZone: timezone || 'Europe/Berlin',
+      timeZone: tz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
     });
     const parts = formatter.formatToParts(date);
-    const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? '0');
-    const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
-    return hour * 60 + minute;
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
+    const hour = Number(get('hour')) % 24;
+    const minute = Number(get('minute'));
+    const day = get('day');
+    const month = get('month');
+    const year = get('year');
+    return {
+      minutes: hour * 60 + minute,
+      aladhanDate: `${day}-${month}-${year}`,
+      dateKey: `${year}-${month}-${day}`,
+    };
   } catch {
-    return date.getUTCHours() * 60 + date.getUTCMinutes();
+    const y = date.getUTCFullYear();
+    const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const d = String(date.getUTCDate()).padStart(2, '0');
+    return {
+      minutes: date.getUTCHours() * 60 + date.getUTCMinutes(),
+      aladhanDate: `${d}-${m}-${y}`,
+      dateKey: `${y}-${m}-${d}`,
+    };
   }
 };
 
@@ -107,6 +141,10 @@ export const checkPrayerTimes = functions
         typeof azanSettings.notifyMinutesBefore === 'number'
           ? Math.max(0, Math.min(60, azanSettings.notifyMinutesBefore))
           : 0;
+      const lastSentKey =
+        typeof azanSettings.lastSentPrayerKey === 'string'
+          ? azanSettings.lastSentPrayerKey
+          : '';
 
       const locationDoc = await db
         .collection('users')
@@ -114,16 +152,28 @@ export const checkPrayerTimes = functions
         .collection('settings')
         .doc('location')
         .get();
-      if (!locationDoc.exists) return;
 
-      const locationData = locationDoc.data()!;
-      const { latitude, longitude, timezone, method } = locationData;
-      const nowMinutes = getLocalMinutesForTimezone(now, timezone);
+      const locationData = locationDoc.exists ? locationDoc.data()! : DEFAULT_LOCATION;
+      const latitude =
+        typeof locationData.latitude === 'number'
+          ? locationData.latitude
+          : DEFAULT_LOCATION.latitude;
+      const longitude =
+        typeof locationData.longitude === 'number'
+          ? locationData.longitude
+          : DEFAULT_LOCATION.longitude;
+      const timezone =
+        typeof locationData.timezone === 'string' && locationData.timezone
+          ? locationData.timezone
+          : DEFAULT_LOCATION.timezone;
+      const calcMethod =
+        typeof locationData.method === 'number' ? locationData.method : DEFAULT_LOCATION.method;
+
+      const localInfo = getLocalTimeInfo(now, timezone);
 
       try {
-        const calcMethod = typeof method === 'number' ? method : 4;
         const response = await fetch(
-          `https://api.aladhan.com/v1/timings?latitude=${latitude}&longitude=${longitude}&method=${calcMethod}`
+          `https://api.aladhan.com/v1/timings/${localInfo.aladhanDate}?latitude=${latitude}&longitude=${longitude}&method=${calcMethod}`
         );
         const data = await response.json();
 
@@ -137,9 +187,12 @@ export const checkPrayerTimes = functions
             const prayerMinutes = parsePrayerMinutes(prayerTimeStr);
             if (prayerMinutes < 0) continue;
 
-            const triggerMinutes = prayerMinutes - offsetMinutes;
-            // Match inside the 5-minute scheduled cron window [triggerMinutes, triggerMinutes + 4]
-            if (nowMinutes >= triggerMinutes && nowMinutes <= triggerMinutes + 4) {
+            const triggerMinutes = (prayerMinutes - offsetMinutes + 1440) % 1440;
+            const diff = (localInfo.minutes - triggerMinutes + 1440) % 1440;
+            const sentKey = `${localInfo.dateKey}:${prayer}:${offsetMinutes}`;
+
+            // Match inside the 5-minute scheduled cron window [0, 4] and deduplicate
+            if (diff >= 0 && diff <= 4 && lastSentKey !== sentKey) {
               const subsSnap = await db
                 .collection('users')
                 .doc(userId)
@@ -156,9 +209,9 @@ export const checkPrayerTimes = functions
                 const payload = JSON.stringify({
                   title: `${prayer} Gebetszeit (${prayerTimeStr})`,
                   body: `Hayya 'alas-Salah! Azan: ${muezzinName}`,
-                  icon: '/logo.svg',
-                  badge: '/logo.svg',
-                  tag: `nejat-prayer-${prayer}`,
+                  icon: '/icon-192.png',
+                  badge: '/icon-192.png',
+                  tag: `nejat-prayer-${localInfo.dateKey}-${prayer}`,
                   muezzin: muezzinId,
                   prayer,
                   soundEnabled,
@@ -172,9 +225,16 @@ export const checkPrayerTimes = functions
                 });
 
                 await webpush
-                  .sendNotification(subscription as unknown as webpush.PushSubscription, payload)
+                  .sendNotification(
+                    subscription as unknown as webpush.PushSubscription,
+                    payload,
+                    { TTL: 300, urgency: 'high' }
+                  )
+                  .then(() =>
+                    azanSettingsDoc.ref.set({ lastSentPrayerKey: sentKey }, { merge: true })
+                  )
                   .catch((err) => {
-                    if (err.statusCode === 410) {
+                    if (err.statusCode === 410 || err.statusCode === 404) {
                       console.log(`Subscription for user ${userId} expired.`);
                       return subsSnap.ref.delete();
                     }

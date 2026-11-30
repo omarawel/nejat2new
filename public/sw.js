@@ -1,4 +1,4 @@
-// Nejat Pro Service Worker for Prayer Time & Azan Push Notifications
+// Nejat Pro Service Worker for Prayer Time & Azan Push Notifications (v2)
 
 self.addEventListener('install', function () {
   self.skipWaiting();
@@ -8,12 +8,26 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(self.clients.claim());
 });
 
+async function showResilientNotification(title, fullOptions) {
+  try {
+    await self.registration.showNotification(title, fullOptions);
+  } catch {
+    // Fallback for browsers (e.g. Safari/iOS PWA) that reject actions/vibrate/renotify
+    await self.registration.showNotification(title, {
+      body: fullOptions.body,
+      icon: fullOptions.icon,
+      tag: fullOptions.tag,
+      data: fullOptions.data,
+    });
+  }
+}
+
 self.addEventListener('push', function (event) {
   let payload = {
-    title: 'Nejat Pro',
-    body: 'Time for prayer.',
-    icon: '/logo.svg',
-    badge: '/logo.svg',
+    title: 'Nejat Pro • Gebetszeit',
+    body: 'Es ist Zeit für das Gebet.',
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
     url: '/azan',
     tag: 'nejat-prayer-alert',
     muezzin: 'alafasy',
@@ -43,6 +57,8 @@ self.addEventListener('push', function (event) {
         muezzin,
         prayer,
         soundEnabled,
+        icon: data.icon && !String(data.icon).endsWith('.svg') ? data.icon : '/icon-192.png',
+        badge: data.badge && !String(data.badge).endsWith('.svg') ? data.badge : '/icon-192.png',
         url: data.url || nested.url || defaultAzanUrl,
       };
     } catch {
@@ -55,8 +71,8 @@ self.addEventListener('push', function (event) {
 
   const options = {
     body: payload.body,
-    icon: payload.icon || '/logo.svg',
-    badge: payload.badge || '/logo.svg',
+    icon: payload.icon || '/icon-192.png',
+    badge: payload.badge || '/icon-192.png',
     tag: payload.tag || 'nejat-prayer-alert',
     renotify: true,
     requireInteraction: true,
@@ -76,7 +92,7 @@ self.addEventListener('push', function (event) {
 
   event.waitUntil(
     Promise.all([
-      self.registration.showNotification(payload.title, options),
+      showResilientNotification(payload.title, options),
       clients
         .matchAll({ type: 'window', includeUncontrolled: true })
         .then(function (clientList) {
@@ -92,7 +108,8 @@ self.addEventListener('push', function (event) {
               });
             }
           }
-        }),
+        })
+        .catch(function () {}),
     ])
   );
 });

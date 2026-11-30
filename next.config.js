@@ -29,6 +29,7 @@ const nextConfig = {
       "require-in-the-middle",
       "firebase-admin",
       "stripe",
+      "web-push",
     ],
   },
   webpack: (config) => {

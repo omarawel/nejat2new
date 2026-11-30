@@ -55,6 +55,7 @@ import {
   getAzanPlaybackState,
   getMuezzinById,
   getNextPrayerInfo,
+  isIosNonStandalone,
   playAzanAudio,
   savePrayerLocation,
   savePrayerSettings,
@@ -122,6 +123,8 @@ const content = {
     permDefault: "Browser fragt beim Aktivieren nach Berechtigung",
     permDenied: "Benachrichtigungen sind im Browser blockiert. Bitte in den Website-Einstellungen erlauben.",
     unsupported: "Dein Browser unterstützt keine Desktop-/Push-Benachrichtigungen.",
+    iosPwaHint: "Auf iPhone/iPad: Tippe auf „Teilen“ → „Zum Home-Bildschirm“, um Push-Benachrichtigungen zu aktivieren.",
+    testError: "Push-Benachrichtigung konnte nicht zugestellt werden. Bitte prüfe deine Browser- oder System-Benachrichtigungseinstellungen.",
     locationSaved: "Standort für Gebetszeiten aktualisiert",
     locationNotFound: "Stadt konnte nicht gefunden werden. Bitte versuche z. B. 'Köln, Germany'.",
     words: [
@@ -216,6 +219,8 @@ const content = {
     permDefault: "Browser will ask for permission when enabled",
     permDenied: "Notifications are blocked in your browser. Please allow them in site settings.",
     unsupported: "Your browser does not support notifications.",
+    iosPwaHint: "On iPhone/iPad: Tap Share → Add to Home Screen to enable push notifications.",
+    testError: "Could not deliver push notification. Please check your browser or OS notification settings.",
     locationSaved: "Prayer location updated",
     locationNotFound: "City could not be found. Try format like 'London, UK'.",
     words: [
@@ -284,7 +289,10 @@ export default function AzanPageClient() {
   const [cityQuery, setCityQuery] = useState("");
   const [isUpdatingLocation, setIsUpdatingLocation] = useState(false);
   const [isProcessingNotifs, setIsProcessingNotifs] = useState(false);
-  const [permissionState, setPermissionState] = useState<NotificationPermission | "unsupported">("default");
+  const [permissionState, setPermissionState] = useState<
+    NotificationPermission | "unsupported" | "ios_pwa"
+  >("default");
+  const [nowTick, setNowTick] = useState<number>(() => Date.now());
 
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
   const [loadingAudio, setLoadingAudio] = useState<string | null>(null);
@@ -294,10 +302,18 @@ export default function AzanPageClient() {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      setPermissionState("Notification" in window ? Notification.permission : "unsupported");
+      if (isIosNonStandalone()) {
+        setPermissionState("ios_pwa");
+      } else {
+        setPermissionState("Notification" in window ? Notification.permission : "unsupported");
+      }
     }
     const unsubPlayback = subscribeAzanPlayback(setAzanPlayback);
-    return () => unsubPlayback();
+    const tickTimer = setInterval(() => setNowTick(Date.now()), 30000);
+    return () => {
+      unsubPlayback();
+      clearInterval(tickTimer);
+    };
   }, []);
 
   useEffect(() => {
@@ -323,7 +339,7 @@ export default function AzanPageClient() {
     };
   }, [location]);
 
-  const nextPrayer = useMemo(() => getNextPrayerInfo(timings), [timings]);
+  const nextPrayer = useMemo(() => getNextPrayerInfo(timings, new Date(nowTick)), [timings, nowTick]);
 
   const handlePlayAudio = async (textToPlay: string, id: string) => {
     if (!user) {
@@ -421,23 +437,32 @@ export default function AzanPageClient() {
     setIsProcessingNotifs(true);
     try {
       if (checked) {
+        if (isIosNonStandalone()) {
+          setPermissionState("ios_pwa");
+          toast({ title: c.iosPwaHint, variant: "destructive" });
+          return;
+        }
         if (typeof window === "undefined" || !("Notification" in window)) {
           toast({ title: c.unsupported, variant: "destructive" });
           setPermissionState("unsupported");
           return;
         }
-        const permission = await Notification.requestPermission();
+        let permission = Notification.permission;
+        if (permission === "default") {
+          permission = await Notification.requestPermission();
+        }
         setPermissionState(permission);
         if (permission !== "granted") {
           toast({ title: c.permDenied, variant: "destructive" });
           return;
         }
 
-        // Register SW + attempt optional VAPID push registration if configured
-        await enableWebPushIfConfigured(user?.uid);
-        const next = await savePrayerSettings(user?.uid, {
-          notificationsEnabled: true,
-        });
+        // Persist both settings AND location so server-side scheduled push always has coordinates
+        const [next] = await Promise.all([
+          savePrayerSettings(user?.uid, { notificationsEnabled: true }),
+          savePrayerLocation(user?.uid, location),
+          enableWebPushIfConfigured(user?.uid),
+        ]);
         setSettings(next);
         toast({ title: c.notificationsUpdated });
       } else {
@@ -532,13 +557,20 @@ export default function AzanPageClient() {
   };
 
   const handleTestNotification = async () => {
+    if (user?.uid && permissionState === "granted") {
+      await enableWebPushIfConfigured(user.uid);
+    }
     const res = await sendTestPrayerNotification(
       langKey,
       settings.soundEnabled,
       settings.muezzin
     );
-    if (typeof window !== "undefined" && "Notification" in window) {
-      setPermissionState(Notification.permission);
+    if (typeof window !== "undefined") {
+      if (isIosNonStandalone()) {
+        setPermissionState("ios_pwa");
+      } else if ("Notification" in window) {
+        setPermissionState(Notification.permission);
+      }
     }
     if (res.ok) {
       const chosen = getMuezzinById(settings.muezzin);
@@ -546,10 +578,14 @@ export default function AzanPageClient() {
         title: c.testSent,
         description: settings.soundEnabled ? chosen.name : undefined,
       });
+    } else if (res.reason === "ios_needs_pwa") {
+      toast({ title: c.iosPwaHint, variant: "destructive" });
     } else if (res.reason === "denied") {
       toast({ title: c.permDenied, variant: "destructive" });
-    } else {
+    } else if (res.reason === "unsupported") {
       toast({ title: c.unsupported, variant: "destructive" });
+    } else {
+      toast({ title: c.testError, variant: "destructive" });
     }
   };
 
@@ -633,6 +669,9 @@ export default function AzanPageClient() {
 
             {permissionState === "denied" && (
               <p className="text-sm text-destructive font-medium">{c.permDenied}</p>
+            )}
+            {permissionState === "ios_pwa" && (
+              <p className="text-sm text-amber-600 dark:text-amber-400 font-medium">{c.iosPwaHint}</p>
             )}
 
             {/* Location Picker */}

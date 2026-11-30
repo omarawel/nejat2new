@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Volume2, Square, Play, Loader2 } from "lucide-react";
 import {
+  enableWebPushIfConfigured,
   fetchDailyPrayerTimings,
   getAzanPlaybackState,
   getDuePrayerAlert,
@@ -15,6 +16,7 @@ import {
   getLocalLocationSettings,
   getLocalPrayerSettings,
   getMuezzinById,
+  getNextPrayerTriggerMs,
   markFiredPrayerAlert,
   playAzanAudio,
   PRAYER_SETTINGS_EVENT,
@@ -39,6 +41,8 @@ export function PrayerNotificationManager() {
   const settingsRef = useRef<PrayerNotificationSettings>(getLocalPrayerSettings());
   const locationRef = useRef<PrayerLocationSettings>(getLocalLocationSettings());
   const [playback, setPlayback] = useState<AzanPlaybackState>(getAzanPlaybackState);
+  const [scheduleVersion, setScheduleVersion] = useState(0);
+  const syncedPushForUidRef = useRef<string | null>(null);
 
   useEffect(() => {
     registerPrayerServiceWorker();
@@ -111,14 +115,28 @@ export function PrayerNotificationManager() {
   useEffect(() => {
     const unsubSettings = subscribeToPrayerSettings(user?.uid, (next) => {
       settingsRef.current = next;
+      setScheduleVersion((v) => v + 1);
+      if (
+        user?.uid &&
+        next.notificationsEnabled &&
+        typeof window !== "undefined" &&
+        "Notification" in window &&
+        Notification.permission === "granted" &&
+        syncedPushForUidRef.current !== user.uid
+      ) {
+        syncedPushForUidRef.current = user.uid;
+        void enableWebPushIfConfigured(user.uid);
+      }
     });
     const unsubLocation = subscribeToPrayerLocation(user?.uid, (next) => {
       locationRef.current = next;
+      setScheduleVersion((v) => v + 1);
     });
 
     const handleLocalSync = () => {
       settingsRef.current = getLocalPrayerSettings();
       locationRef.current = getLocalLocationSettings();
+      setScheduleVersion((v) => v + 1);
     };
     window.addEventListener(PRAYER_SETTINGS_EVENT, handleLocalSync);
 
@@ -131,6 +149,21 @@ export function PrayerNotificationManager() {
 
   useEffect(() => {
     let cancelled = false;
+    let exactTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const scheduleExactNext = (timings: Awaited<ReturnType<typeof fetchDailyPrayerTimings>>) => {
+      if (exactTimer) {
+        clearTimeout(exactTimer);
+        exactTimer = null;
+      }
+      if (!timings || cancelled) return;
+      const delay = getNextPrayerTriggerMs(timings, settingsRef.current, new Date());
+      if (delay !== null && delay > 0 && delay <= 24 * 60 * 60 * 1000) {
+        exactTimer = setTimeout(() => {
+          void checkAndNotify();
+        }, Math.min(delay + 1000, 2147483000));
+      }
+    };
 
     const checkAndNotify = async () => {
       const settings = settingsRef.current;
@@ -138,6 +171,8 @@ export function PrayerNotificationManager() {
 
       const timings = await fetchDailyPrayerTimings(locationRef.current);
       if (cancelled || !timings) return;
+
+      scheduleExactNext(timings);
 
       const now = new Date();
       const due = getDuePrayerAlert(timings, settings, now);
@@ -179,14 +214,29 @@ export function PrayerNotificationManager() {
       });
     };
 
-    checkAndNotify();
-    const interval = setInterval(checkAndNotify, 20000);
+    void checkAndNotify();
+    const interval = setInterval(() => {
+      void checkAndNotify();
+    }, 15000);
+
+    const handleWakeCheck = () => {
+      if (document.visibilityState === "visible") {
+        void checkAndNotify();
+      }
+    };
+    document.addEventListener("visibilitychange", handleWakeCheck);
+    window.addEventListener("focus", handleWakeCheck);
+    window.addEventListener("online", handleWakeCheck);
 
     return () => {
       cancelled = true;
       clearInterval(interval);
+      if (exactTimer) clearTimeout(exactTimer);
+      document.removeEventListener("visibilitychange", handleWakeCheck);
+      window.removeEventListener("focus", handleWakeCheck);
+      window.removeEventListener("online", handleWakeCheck);
     };
-  }, [language, toast]);
+  }, [language, toast, scheduleVersion]);
 
   const showFloatingBar =
     playback.isPlaying || playback.isLoading || playback.autoplayBlocked;

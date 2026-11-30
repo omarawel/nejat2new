@@ -1,0 +1,144 @@
+import webpush from 'web-push';
+import { getAdminFirestore } from './firebase-admin';
+
+export interface ValidPushSubscription {
+  endpoint: string;
+  expirationTime?: number | null;
+  keys: {
+    p256dh: string;
+    auth: string;
+  };
+}
+
+export interface VapidConfig {
+  publicKey: string | null;
+  privateKey: string | null;
+  subject: string;
+}
+
+const VALID_TOPICS = new Set(['azan', 'daily_hadith', 'daily_verse', 'jummah', 'ramadan']);
+
+export function sanitizeTopic(topic: unknown): string {
+  if (typeof topic !== 'string') return 'azan';
+  const cleaned = topic.trim().toLowerCase();
+  return VALID_TOPICS.has(cleaned) ? cleaned : 'azan';
+}
+
+const TRUSTED_PUSH_HOST_SUFFIXES = [
+  'fcm.googleapis.com',
+  'android.googleapis.com',
+  '.push.apple.com',
+  '.push.services.mozilla.com',
+  '.notify.windows.com',
+  '.push.samsungosp.com',
+  '.webpush.opera.com',
+  '.push.brave.com',
+  '.push.yandex.net',
+  '.push.huawei.com',
+];
+
+function isTrustedPushHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  return TRUSTED_PUSH_HOST_SUFFIXES.some((suffix) =>
+    suffix.startsWith('.') ? host.endsWith(suffix) && host.length > suffix.length : host === suffix
+  );
+}
+
+export function validatePushSubscription(raw: unknown): ValidPushSubscription | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  const endpoint = typeof obj.endpoint === 'string' ? obj.endpoint.trim() : '';
+  if (!endpoint || endpoint.length > 2000) return null;
+
+  try {
+    const parsed = new URL(endpoint);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port) {
+      return null;
+    }
+    if (!isTrustedPushHost(parsed.hostname)) {
+      return null;
+    }
+  } catch {
+    return null;
+  }
+
+  const keys = obj.keys as Record<string, unknown> | undefined;
+  const p256dh = typeof keys?.p256dh === 'string' ? keys.p256dh.trim() : '';
+  const auth = typeof keys?.auth === 'string' ? keys.auth.trim() : '';
+  if (!p256dh || !auth || p256dh.length > 500 || auth.length > 500) {
+    return null;
+  }
+
+  return {
+    endpoint,
+    expirationTime: typeof obj.expirationTime === 'number' ? obj.expirationTime : null,
+    keys: {
+      p256dh,
+      auth,
+    },
+  };
+}
+
+export async function getVapidConfig(): Promise<VapidConfig> {
+  let publicKey =
+    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim() ||
+    process.env.VAPID_PUBLIC_KEY?.trim() ||
+    null;
+  let privateKey = process.env.VAPID_PRIVATE_KEY?.trim() || null;
+  const subject = process.env.VAPID_SUBJECT?.trim() || 'mailto:contact@nejatpro.com';
+
+  if (!publicKey || !privateKey) {
+    try {
+      const db = getAdminFirestore();
+      const apiKeysSnap = await db.collection('config').doc('apiKeys').get();
+      if (apiKeysSnap.exists) {
+        const data = apiKeysSnap.data();
+        if (!publicKey && typeof data?.vapidPublicKey === 'string' && data.vapidPublicKey.trim()) {
+          publicKey = data.vapidPublicKey.trim();
+        }
+        if (!privateKey && typeof data?.vapidPrivateKey === 'string' && data.vapidPrivateKey.trim()) {
+          privateKey = data.vapidPrivateKey.trim();
+        }
+      }
+      if (!publicKey) {
+        const siteSnap = await db.collection('config').doc('siteSettings').get();
+        if (siteSnap.exists) {
+          const data = siteSnap.data();
+          if (typeof data?.vapidPublicKey === 'string' && data.vapidPublicKey.trim()) {
+            publicKey = data.vapidPublicKey.trim();
+          }
+        }
+      }
+    } catch {
+      // Admin Firestore may be unavailable in starter preview; env fallback already handled above
+    }
+  }
+
+  return { publicKey, privateKey, subject };
+}
+
+export async function sendWebPushNotification(
+  subscription: ValidPushSubscription,
+  payload: Record<string, unknown>
+): Promise<{ ok: boolean; statusCode?: number; error?: string }> {
+  const vapid = await getVapidConfig();
+  if (!vapid.publicKey || !vapid.privateKey) {
+    return { ok: false, error: 'VAPID keys are not configured on the server.' };
+  }
+
+  try {
+    webpush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
+    await webpush.sendNotification(subscription, JSON.stringify(payload), {
+      TTL: 300,
+      urgency: 'high',
+    });
+    return { ok: true };
+  } catch (err: unknown) {
+    const statusCode =
+      typeof err === 'object' && err !== null && 'statusCode' in err
+        ? Number((err as { statusCode?: number }).statusCode)
+        : undefined;
+    const message = err instanceof Error ? err.message : 'Failed to send Web Push notification.';
+    return { ok: false, statusCode, error: message };
+  }
+}

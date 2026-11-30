@@ -397,55 +397,183 @@ const urlBase64ToUint8Array = (base64String: string) => {
   return outputArray;
 };
 
+export function isIosNonStandalone(): boolean {
+  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  const isIos =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!isIos) return false;
+  const isStandalone =
+    window.matchMedia?.("(display-mode: standalone)")?.matches ||
+    Boolean((navigator as unknown as { standalone?: boolean }).standalone);
+  return !isStandalone;
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise<T>((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    promise
+      .then((val) => {
+        clearTimeout(timer);
+        resolve(val);
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        resolve(fallback);
+      });
+  });
+}
+
 export async function registerPrayerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
     return null;
   }
   try {
-    const registration = await navigator.serviceWorker.register("/sw.js");
-    await navigator.serviceWorker.ready;
-    return registration;
+    const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+    if (registration.active) {
+      return registration;
+    }
+    const readyReg = await withTimeout<ServiceWorkerRegistration | null>(
+      navigator.serviceWorker.ready,
+      2500,
+      registration
+    );
+    return readyReg || registration;
   } catch {
     return null;
   }
 }
 
-export async function enableWebPushIfConfigured(
-  userId: string | null | undefined
-): Promise<{ webPushRegistered: boolean }> {
-  if (!userId || typeof window === "undefined") {
-    return { webPushRegistered: false };
-  }
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-    return { webPushRegistered: false };
+export interface WebPushRegisterResult {
+  webPushRegistered: boolean;
+  subscription: PushSubscriptionJSON | null;
+  reason: "ok" | "no_vapid" | "unsupported" | "not_logged_in" | "ios_needs_pwa" | "error";
+}
+
+async function resolveVapidPublicKey(): Promise<string | null> {
+  if (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim()) {
+    return process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY.trim();
   }
   try {
-    let vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-    if (!vapidKey) {
-      const configSnap = await getDoc(doc(db, "config", "siteSettings"));
-      vapidKey = configSnap.exists()
-        ? (configSnap.data()?.vapidPublicKey as string | undefined)
-        : undefined;
+    const res = await fetch("/api/push/vapid-key", { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (typeof data?.publicKey === "string" && data.publicKey.trim()) {
+        return data.publicKey.trim();
+      }
     }
-    if (!vapidKey) {
-      return { webPushRegistered: false };
+  } catch {
+    // fallback to Firestore public siteSettings below
+  }
+  try {
+    const configSnap = await getDoc(doc(db, "config", "siteSettings"));
+    const key = configSnap.exists()
+      ? (configSnap.data()?.vapidPublicKey as string | undefined)
+      : undefined;
+    if (key && key.trim()) {
+      return key.trim();
     }
+  } catch {
+    // ignore read error
+  }
+  return null;
+}
+
+function uint8ArraysEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+export async function enableWebPushIfConfigured(
+  userId: string | null | undefined
+): Promise<WebPushRegisterResult> {
+  if (typeof window === "undefined") {
+    return { webPushRegistered: false, subscription: null, reason: "unsupported" };
+  }
+  if (isIosNonStandalone()) {
+    return { webPushRegistered: false, subscription: null, reason: "ios_needs_pwa" };
+  }
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+    return { webPushRegistered: false, subscription: null, reason: "unsupported" };
+  }
+
+  try {
+    const vapidKey = await resolveVapidPublicKey();
+    if (!vapidKey) {
+      return { webPushRegistered: false, subscription: null, reason: "no_vapid" };
+    }
+
     const swRegistration = await registerPrayerServiceWorker();
-    if (!swRegistration) {
-      return { webPushRegistered: false };
+    if (!swRegistration || !swRegistration.pushManager) {
+      return { webPushRegistered: false, subscription: null, reason: "unsupported" };
     }
+
+    const expectedKeyBytes = urlBase64ToUint8Array(vapidKey);
     let subscription = await swRegistration.pushManager.getSubscription();
+
+    // If an existing subscription was created with a different VAPID key, rotate it cleanly
+    if (subscription?.options?.applicationServerKey) {
+      const existingBytes = new Uint8Array(subscription.options.applicationServerKey);
+      if (!uint8ArraysEqual(existingBytes, expectedKeyBytes)) {
+        await subscription.unsubscribe().catch(() => {});
+        subscription = null;
+      }
+    }
+
     if (!subscription) {
       subscription = await swRegistration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidKey),
+        applicationServerKey: expectedKeyBytes,
       });
     }
-    const saveSub = httpsCallable(functions, "saveSubscription");
-    await saveSub({ subscription: subscription.toJSON(), topic: "azan" });
-    return { webPushRegistered: true };
-  } catch {
-    return { webPushRegistered: false };
+
+    const subJson = subscription.toJSON();
+    if (!userId) {
+      return { webPushRegistered: false, subscription: subJson, reason: "not_logged_in" };
+    }
+
+    let persisted = false;
+    try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (idToken) {
+        const res = await fetch("/api/push/subscribe", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${idToken}`,
+          },
+          body: JSON.stringify({ subscription: subJson, topic: "azan" }),
+        });
+        if (res.ok) {
+          persisted = true;
+        }
+      }
+    } catch {
+      // fallback to Cloud Function below
+    }
+
+    if (!persisted) {
+      try {
+        const saveSub = httpsCallable(functions, "saveSubscription");
+        await saveSub({ subscription: subJson, topic: "azan" });
+        persisted = true;
+      } catch {
+        // Cloud Function may not be deployed in preview
+      }
+    }
+
+    return {
+      webPushRegistered: persisted,
+      subscription: subJson,
+      reason: persisted ? "ok" : "error",
+    };
+  } catch (err) {
+    console.warn("Web Push registration failed:", err);
+    return { webPushRegistered: false, subscription: null, reason: "error" };
   }
 }
 
@@ -673,39 +801,50 @@ export async function showPrayerNotification({
   try {
     const registration = await registerPrayerServiceWorker();
     if (registration && typeof registration.showNotification === "function") {
-      const notifOptions: NotificationOptions & {
+      const notifData = {
+        url: targetUrl,
+        muezzin: chosenMuezzin.id,
+        prayer: prayer || "",
+        playAzan: playSound,
+      };
+      const fullOptions: NotificationOptions & {
         renotify?: boolean;
         vibrate?: number[];
       } = {
         body,
-        icon: "/logo.svg",
-        badge: "/logo.svg",
+        icon: "/icon-192.png",
+        badge: "/icon-192.png",
         tag,
         requireInteraction: true,
         renotify: true,
         silent: false,
         vibrate: [300, 150, 300, 150, 400],
-        data: {
-          url: targetUrl,
-          muezzin: chosenMuezzin.id,
-          prayer: prayer || "",
-          playAzan: playSound,
-        },
+        data: notifData,
       };
-      await registration.showNotification(title, notifOptions);
-      return true;
+
+      try {
+        await registration.showNotification(title, fullOptions);
+        return true;
+      } catch {
+        // Retry with minimal universally-supported options (Safari / iOS PWA / older browsers)
+        await registration.showNotification(title, {
+          body,
+          icon: "/icon-192.png",
+          tag,
+          data: notifData,
+        });
+        return true;
+      }
     }
   } catch {
-    // Fallback to Notification constructor below
+    // Fallback to Window Notification constructor below (desktop browsers)
   }
 
   try {
     const notif = new Notification(title, {
       body,
-      icon: "/logo.svg",
+      icon: "/icon-192.png",
       tag,
-      requireInteraction: true,
-      silent: false,
     });
     notif.onclick = () => {
       window.focus();
@@ -723,8 +862,18 @@ export async function sendTestPrayerNotification(
   language: "de" | "en",
   soundEnabled: boolean,
   muezzinId?: string
-): Promise<{ ok: boolean; reason?: "unsupported" | "denied" | "error" }> {
-  if (typeof window === "undefined" || !("Notification" in window)) {
+): Promise<{
+  ok: boolean;
+  via?: "webpush" | "local";
+  reason?: "unsupported" | "ios_needs_pwa" | "denied" | "error";
+}> {
+  if (typeof window === "undefined") {
+    return { ok: false, reason: "unsupported" };
+  }
+  if (isIosNonStandalone()) {
+    return { ok: false, reason: "ios_needs_pwa" };
+  }
+  if (!("Notification" in window)) {
     return { ok: false, reason: "unsupported" };
   }
 
@@ -732,7 +881,11 @@ export async function sendTestPrayerNotification(
 
   let permission = Notification.permission;
   if (permission === "default") {
-    permission = await Notification.requestPermission();
+    try {
+      permission = await Notification.requestPermission();
+    } catch {
+      return { ok: false, reason: "denied" };
+    }
   }
   if (permission !== "granted") {
     return { ok: false, reason: "denied" };
@@ -755,6 +908,40 @@ export async function sendTestPrayerNotification(
       ? `Playing Adhan by ${chosenMuezzin.name}.`
       : `Prayer push alerts active (Muezzin: ${chosenMuezzin.name}).`;
 
+  // Attempt true end-to-end Web Push test via Service Worker when PushManager & VAPID are active
+  try {
+    const swReg = await registerPrayerServiceWorker();
+    const existingSub = swReg?.pushManager
+      ? await swReg.pushManager.getSubscription()
+      : null;
+
+    if (existingSub) {
+      const idToken = await auth.currentUser?.getIdToken().catch(() => null);
+      const res = await fetch("/api/push/test", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+        },
+        body: JSON.stringify({
+          subscription: existingSub.toJSON(),
+          title,
+          body,
+          muezzin: chosenMuezzin.id,
+          soundEnabled,
+        }),
+      });
+      if (res.ok) {
+        if (soundEnabled) {
+          void playAzanAudio(chosenMuezzin.id, { prayer: "Test" });
+        }
+        return { ok: true, via: "webpush" };
+      }
+    }
+  } catch {
+    // Fall back to direct Service Worker / Browser notification below
+  }
+
   const sent = await showPrayerNotification({
     title,
     body,
@@ -764,7 +951,7 @@ export async function sendTestPrayerNotification(
     prayer: "Test",
   });
 
-  return sent ? { ok: true } : { ok: false, reason: "error" };
+  return sent ? { ok: true, via: "local" } : { ok: false, reason: "error" };
 }
 
 export function getLocalDateKey(date: Date = new Date()): string {
@@ -930,16 +1117,43 @@ export function getDuePrayerAlert(
     const prayerMinutes = timeStringToMinutes(timings[prayer]);
     if (prayerMinutes < 0) continue;
 
-    const triggerMinutes = prayerMinutes - offset;
-    // Fire within a 1-minute window [triggerMinutes, triggerMinutes + 1]
-    if (
-      nowMinutes >= triggerMinutes &&
-      nowMinutes <= triggerMinutes + 1 &&
-      !hasFiredPrayerAlert(dateKey, prayer, offset)
-    ) {
+    const triggerMinutes = (prayerMinutes - offset + 1440) % 1440;
+    const diff = (nowMinutes - triggerMinutes + 1440) % 1440;
+    // Allow a 5-minute catch-up window so background-tab timer throttling never drops a prayer
+    if (diff >= 0 && diff <= 5 && !hasFiredPrayerAlert(dateKey, prayer, offset)) {
       return { prayer, time: timings[prayer] };
     }
   }
 
   return null;
+}
+
+export function getNextPrayerTriggerMs(
+  timings: DailyPrayerTimings,
+  settings: PrayerNotificationSettings,
+  now: Date = new Date()
+): number | null {
+  if (!settings.notificationsEnabled) return null;
+  const offset = Math.max(0, Math.min(60, settings.notifyMinutesBefore || 0));
+  const nowMs = now.getTime();
+  let minDelay: number | null = null;
+
+  for (const prayer of PRAYER_KEYS) {
+    if (!settings.enabledPrayers[prayer]) continue;
+    const prayerMinutes = timeStringToMinutes(timings[prayer]);
+    if (prayerMinutes < 0) continue;
+
+    const triggerMinutes = (prayerMinutes - offset + 1440) % 1440;
+    const triggerDate = new Date(now);
+    triggerDate.setHours(Math.floor(triggerMinutes / 60), triggerMinutes % 60, 0, 0);
+    if (triggerDate.getTime() <= nowMs) {
+      triggerDate.setDate(triggerDate.getDate() + 1);
+    }
+    const delay = triggerDate.getTime() - nowMs;
+    if (minDelay === null || delay < minDelay) {
+      minDelay = delay;
+    }
+  }
+
+  return minDelay;
 }
