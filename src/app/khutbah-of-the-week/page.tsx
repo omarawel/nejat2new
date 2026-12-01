@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { User, Calendar, BookOpen, Share2, Loader2 } from 'lucide-react';
+import { User, Calendar, Share2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { useToast } from '@/hooks/use-toast';
 import { toBlob } from 'html-to-image';
@@ -142,8 +142,7 @@ export default function KhutbahOfTheWeekPage() {
                     <p className="mb-6 whitespace-pre-wrap leading-relaxed">{displayKhutbah.summary}</p>
                     
                     <div className="bg-accent/50 p-4 rounded-md">
-                         <h3 className="font-semibold text-lg flex items-center gap-2 mb-2">
-                            <BookOpen className="h-5 w-5" />
+                         <h3 className="font-semibold text-lg mb-2">
                             {c.keyPoints}
                         </h3>
                         <ul className="list-disc list-inside space-y-2">

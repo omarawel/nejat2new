@@ -175,14 +175,10 @@ export default function HolyPlacesPage() {
       <div className="max-w-3xl mx-auto">
         <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
             {c.sites.map((site, index) => {
-                const Icon = site.icon;
                 return (
                     <AccordionItem key={index} value={`item-${index}`}>
                         <AccordionTrigger className="text-2xl text-left hover:no-underline">
-                           <div className="flex items-center gap-3">
-                               <Icon className="h-7 w-7 text-primary" />
-                               <span>{site.name}</span>
-                           </div>
+                           <span>{site.name}</span>
                         </AccordionTrigger>
                         <AccordionContent className="text-base px-4 space-y-4">
                             {site.points.map((point, pIndex) => (

@@ -230,10 +230,7 @@ export default function PropheticMedicinePage() {
                 {c.sections.map((section, index) => (
                     <Card key={index} className="flex flex-col">
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-3">
-                                <section.icon className="h-7 w-7 text-primary" />
-                                {section.title}
-                            </CardTitle>
+                            <CardTitle>{section.title}</CardTitle>
                         </CardHeader>
                         <CardContent className="flex-grow">
                             <p className="text-muted-foreground">{section.content}</p>

@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useLanguage } from "./language-provider";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { MapPin, Clock, Sunrise, Sun, Sunset, Moon, Sparkles } from "lucide-react";
+import { MapPin, Sunrise, Sun, Sunset, Moon, Sparkles } from "lucide-react";
 import { Button } from "./ui/button";
 import Link from "next/link";
 
@@ -114,8 +114,7 @@ export function HomePrayerTimes() {
     <Card className="w-full bg-gradient-to-br from-primary/5 to-background border-primary/20 shadow-lg overflow-hidden">
       <CardHeader className="px-4 sm:px-6 pb-4">
         <div className="flex justify-between items-center gap-2">
-          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl font-bold">
-            <Clock className="h-5 w-5 text-primary flex-shrink-0" />
+          <CardTitle className="text-lg sm:text-xl font-bold">
             {c.title}
           </CardTitle>
           <div className="flex items-center gap-1 text-xs text-muted-foreground bg-muted px-2.5 py-1 rounded-full whitespace-nowrap">

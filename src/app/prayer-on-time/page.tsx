@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
-import { Clock, CheckCircle, Shield, Heart, Sparkles, Lightbulb, TrendingDown, Users, Home, BookOpen } from 'lucide-react';
+import { Clock, CheckCircle, Shield, Heart, Sparkles, Lightbulb, Users, Home, BookOpen } from 'lucide-react';
 
 const content = {
     de: {
@@ -119,10 +119,7 @@ export default function PrayerOnTimePage() {
                 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-3">
-                            <Lightbulb className="h-7 w-7 text-amber-500" />
-                           {c.tips.title}
-                        </CardTitle>
+                        <CardTitle>{c.tips.title}</CardTitle>
                     </CardHeader>
                     <CardContent>
                          <ul className="space-y-4">
@@ -138,10 +135,7 @@ export default function PrayerOnTimePage() {
 
                 <Card className="border-destructive/50 bg-destructive/10">
                     <CardHeader>
-                         <CardTitle className="flex items-center gap-3 text-destructive">
-                            <TrendingDown className="h-7 w-7" />
-                           {c.consequences.title}
-                        </CardTitle>
+                         <CardTitle className="text-destructive">{c.consequences.title}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <p className="text-destructive/90">{c.consequences.content}</p>

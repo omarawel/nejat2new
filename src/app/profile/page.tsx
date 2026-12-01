@@ -5,13 +5,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db } from '@/lib/firebase';
 import {
     Loader2,
-    UserCircle,
-    KeyRound,
     Save,
-    Palette,
-    Star,
-    LifeBuoy,
-    Handshake,
     Share2,
     Download,
     CreditCard,
@@ -441,7 +435,7 @@ function ProfilePageContent() {
                 {isAmbassador && (
                     <Card id="ambassador">
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><Handshake /> {c.ambassadorDashboard}</CardTitle>
+                            <CardTitle>{c.ambassadorDashboard}</CardTitle>
                             <CardDescription>{c.ambassadorDescription}</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
@@ -472,7 +466,7 @@ function ProfilePageContent() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Star /> {c.manageSubscription}</CardTitle>
+                        <CardTitle>{c.manageSubscription}</CardTitle>
                         <CardDescription>{c.subscriptionDescription}</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -528,7 +522,7 @@ function ProfilePageContent() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><UserCircle /> {c.updateProfile}</CardTitle>
+                        <CardTitle>{c.updateProfile}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={handleNameUpdate} className="space-y-4">
@@ -551,7 +545,7 @@ function ProfilePageContent() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><KeyRound /> {c.changePassword}</CardTitle>
+                        <CardTitle>{c.changePassword}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={handlePasswordUpdate} className="space-y-4">
@@ -578,7 +572,7 @@ function ProfilePageContent() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Palette /> {c.themeSettings}</CardTitle>
+                        <CardTitle>{c.themeSettings}</CardTitle>
                         <CardDescription>{c.themeDescription}</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -603,7 +597,7 @@ function ProfilePageContent() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><LifeBuoy /> {c.contactSupport}</CardTitle>
+                        <CardTitle>{c.contactSupport}</CardTitle>
                         <CardDescription>{c.contactSupportDescription}</CardDescription>
                     </CardHeader>
                     <CardContent>

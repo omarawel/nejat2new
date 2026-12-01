@@ -5,7 +5,7 @@ import { useEffect, useState, useRef } from "react";
 import { getTodaysContent, DailyContentItem } from "@/lib/daily-content";
 import { Card, CardContent } from "./ui/card";
 import { useLanguage } from "./language-provider";
-import { Loader2, MoonStar, BookOpen, Quote, Share2, Copy, Heart, ChevronLeft, ChevronRight } from "lucide-react";
+import { Loader2, BookOpen, Quote, Share2, Copy, Heart, ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { ramadan30Days } from "@/lib/ramadan-data";
 import { Button } from "./ui/button";
@@ -315,10 +315,7 @@ export function DailyRamadanInfo() {
   return (
     <div className="w-full">
       <div className="flex flex-col items-center mb-8">
-        <div className="flex items-center gap-2 text-primary mb-2">
-          <MoonStar className="h-6 w-6" />
-          <h2 className="text-3xl font-bold tracking-tight">{c.title}</h2>
-        </div>
+        <h2 className="text-3xl font-bold tracking-tight text-primary mb-2">{c.title}</h2>
         <p className="text-muted-foreground">{c.description}</p>
       </div>
 

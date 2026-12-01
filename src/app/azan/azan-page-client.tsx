@@ -1,43 +1,15 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  
-  Play,
-  Pause,
-  Loader2,
-  BrainCircuit,
-  Bell,
-  BellOff,
-  Volume2,
-  CheckCircle2,
-  LocateFixed,
-  Search,
-  Send,
-  Clock,
-  MapPin,
-  Square,
-} from "lucide-react";
-import { useLanguage } from "@/components/language-provider";
-import Link from "next/link";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { textToSpeech } from "@/ai/flows/text-to-speech";
-import { useAuthState } from "react-firebase-hooks/auth";
-import { auth } from "@/lib/firebase";
-import { canAccessFeature } from "@/lib/user-usage";
-import { useToast } from "@/hooks/use-toast";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import Link from "next/link";
+import { Loader2, Pause, Play, Square } from "lucide-react";
+import { useAuthState } from "react-firebase-hooks/auth";
+
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
   SelectContent,
@@ -45,6 +17,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { useLanguage } from "@/components/language-provider";
+import { useToast } from "@/hooks/use-toast";
+import { textToSpeech } from "@/ai/flows/text-to-speech";
+import { auth } from "@/lib/firebase";
+import { canAccessFeature } from "@/lib/user-usage";
 import {
   DEFAULT_LOCATION_SETTINGS,
   DEFAULT_PRAYER_SETTINGS,
@@ -72,87 +50,82 @@ import {
   type PrayerNotificationSettings,
 } from "@/lib/prayer-notifications";
 
+type LearnTab = "words" | "iqamah" | "dua" | "info";
+
 const content = {
   de: {
-    pageTitle: "Der Gebetsruf (Azan & Benachrichtigungen)",
-    pageDescription:
-      "Aktiviere präzise Push-Benachrichtigungen für alle 5 täglichen Gebete und lerne die Worte des Azan.",
-    backToFeatures: "Zurück zu den Funktionen",
+    pageTitle: "Der Gebetsruf",
+    pageSubtitle: "Azan & Push-Benachrichtigungen für alle 5 Gebete",
     memorize: "Lernen",
-    play: "Abspielen",
     historyTitle: "Geschichte & Bedeutung",
     historyContent:
-      "Der Azan wurde im ersten Jahr nach der Hidschra (Auswanderung nach Medina) durch einen wahren Traum des Gefährten Abdullah ibn Zayd (ra) eingeführt. Der erste Muezzin des Islam war Bilal ibn Rabah (ra), der vom Propheten (ﷺ) für seine klangvolle und schöne Stimme ausgewählt wurde. Der Azan ist eine öffentliche Verkündung, die die Muslime fünfmal täglich zum gemeinschaftlichen Gebet ruft.",
-    etiquetteTitle: "Was sagt man während des Azan?",
+      "Der Azan wurde im ersten Jahr nach der Hidschra (Auswanderung nach Medina) durch einen wahren Traum des Gefährten Abdullah ibn Zayd (ra) eingeführt. Der erste Muezzin des Islam war Bilal ibn Rabah (ra), der vom Propheten (ﷺ) für seine klangvolle Stimme ausgewählt wurde.",
+    etiquetteTitle: "Antwort während des Azan",
     etiquetteContent:
-      "Es ist Sunnah, dem Muezzin aufmerksam zuzuhören und seine Worte zu wiederholen. Eine Ausnahme gibt es:",
+      "Es ist Sunnah, dem Muezzin aufmerksam zuzuhören und seine Worte zu wiederholen. Ausnahme:",
     etiquettePhrase: {
-      when: "Wenn der Muezzin 'Hayya 'ala s-Salah' oder 'Hayya 'ala l-Falah' sagt, antwortet man:",
+      when: "Bei 'Hayya 'ala s-Salah' oder 'Hayya 'ala l-Falah' antwortet man:",
       arabic: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ",
       transliteration: "La hawla wa la quwwata illa billah",
       meaning: "Es gibt keine Macht noch Kraft außer bei Allah.",
     },
-    wordsTitle: "Die Worte des Azan",
-    muezzinSelectionTitle: "Gebetszeit-Push-Benachrichtigungen",
-    muezzinSelectionDesc:
-      "Erhalte pünktliche Benachrichtigungen für Fajr, Dhuhr, Asr, Maghrib und Isha basierend auf deinem Standort.",
-    enableNotifications: "5-Gebete-Benachrichtigungen aktivieren",
-    enableSubtext: "Löst Browser- & Push-Meldungen zu deinen täglichen Gebetszeiten aus",
-    chooseMuezzin: "Muezzin für den Azan auswählen",
-    chooseMuezzinDesc: "Wähle deinen bevorzugten Muezzin und höre dir den echten Gebetsruf direkt an.",
+    tabWords: "Azan-Worte",
+    tabIqamah: "Iqamah",
+    tabDua: "Bittgebet",
+    tabInfo: "Wissen",
+    enableNotifications: "Push-Alarme",
+    activeLabel: "Aktiv",
+    inactiveLabel: "Aus",
+    chooseMuezzin: "Muezzin",
+    selectedMark: "Gewählt",
     previewPlay: "Anhören",
     previewStop: "Stopp",
     stopAzan: "Azan stoppen",
-    choosePrayers: "Gebete für Benachrichtigungen auswählen",
-    choosePrayersDesc: "Aktiviere oder deaktiviere Alarme für jedes der fünf Pflichtgebete.",
-    locationLabel: "Standort für Gebetszeiten",
-    detectGps: "GPS erkennen",
-    cityPlaceholder: "Stadt eingeben (z. B. Berlin, Germany)",
-    searchCity: "Übernehmen",
+    choosePrayers: "Gebete & Zeiten",
+    locationLabel: "Standort",
+    detectGps: "GPS",
+    cityPlaceholder: "Stadt (z. B. Berlin, DE)",
+    searchCity: "OK",
     nextPrayer: "Nächstes Gebet",
     inTime: "in",
-    leadTimeLabel: "Erinnerungszeitpunkt",
-    leadExact: "Pünktlich zur Gebetszeit",
-    lead5: "5 Minuten vorher",
-    lead10: "10 Minuten vorher",
-    lead15: "15 Minuten vorher",
-    soundLabel: "Azan des ausgewählten Muezzins abspielen",
-    testButton: "Azan-Push testen",
+    leadTimeLabel: "Erinnerung",
+    leadExact: "Pünktlich",
+    lead5: "5 Min. vorher",
+    lead10: "10 Min. vorher",
+    lead15: "15 Min. vorher",
+    soundLabel: "Azan-Ton",
+    testButton: "Push testen",
     testSent: "Azan-Push gesendet!",
-    permGranted: "Browser-Berechtigung erteilt",
-    permDefault: "Browser fragt beim Aktivieren nach Berechtigung",
-    permDenied: "Benachrichtigungen sind im Browser blockiert. Bitte in den Website-Einstellungen erlauben.",
-    unsupported: "Dein Browser unterstützt keine Desktop-/Push-Benachrichtigungen.",
-    iosPwaHint: "Auf iPhone/iPad: Tippe auf „Teilen“ → „Zum Home-Bildschirm“, um Push-Benachrichtigungen zu aktivieren.",
-    testError: "Push-Benachrichtigung konnte nicht zugestellt werden. Bitte prüfe deine Browser- oder System-Benachrichtigungseinstellungen.",
-    locationSaved: "Standort für Gebetszeiten aktualisiert",
-    locationNotFound: "Stadt konnte nicht gefunden werden. Bitte versuche z. B. 'Köln, Germany'.",
+    permGranted: "Berechtigung aktiv",
+    permDefault: "Berechtigung beim Aktivieren",
+    permDenied: "Im Browser blockiert – bitte in den Website-Einstellungen erlauben.",
+    unsupported: "Browser unterstützt keine Push-Benachrichtigungen.",
+    iosPwaHint: "iPhone/iPad: Tippe auf „Teilen“ → „Zum Home-Bildschirm“ für Push-Alarme.",
+    testError: "Push konnte nicht zugestellt werden. Bitte System-/Browser-Einstellungen prüfen.",
+    locationSaved: "Standort aktualisiert",
+    locationNotFound: "Stadt nicht gefunden (z. B. 'Köln, Germany').",
     words: [
       { id: "azan-1", arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar (4x)", meaning: "Allah ist der Größte" },
       { id: "azan-2", arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah (2x)", meaning: "Ich bezeuge, dass es keine Gottheit außer Allah gibt" },
       { id: "azan-3", arabic: "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ ٱللَّٰهِ", transliteration: "Ashhadu anna Muhammadan Rasulullah (2x)", meaning: "Ich bezeuge, dass Muhammad der Gesandte Allahs ist" },
       { id: "azan-4", arabic: "حَيَّ عَلَى ٱلصَّلَاةِ", transliteration: "Hayya 'ala s-Salah (2x)", meaning: "Eilt zum Gebet" },
       { id: "azan-5", arabic: "حَيَّ عَلَى ٱلْفَلَاحِ", transliteration: "Hayya 'ala l-Falah (2x)", meaning: "Eilt zum Erfolg" },
-      { id: "azan-6", arabic: "ٱلصَّلَاةُ خَيْرٌ مِنَ ٱلنَّوْمِ", transliteration: "As-salatu khayrun minan-nawm (2x, nur Fajr)", meaning: "Das Gebet ist besser als der Schlaf" },
+      { id: "azan-6", arabic: "ٱلصَّلَاةُ خَيْرٌ مِنَ ٱلنَّوْمِ", transliteration: "As-salatu khayrun minan-nawm (2x, Fajr)", meaning: "Das Gebet ist besser als der Schlaf" },
       { id: "azan-7", arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar (2x)", meaning: "Allah ist der Größte" },
       { id: "azan-8", arabic: "لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah (1x)", meaning: "Es gibt keine Gottheit außer Allah" },
     ],
-    iqamahTitle: "Die Worte der Iqamah",
-    iqamahContent:
-      "Die Iqamah ist der zweite Ruf zum Gebet, der unmittelbar vor dem Beginn des Gemeinschaftsgebets (Salah) gesprochen wird.",
+    iqamahContent: "Der zweite Gebetsruf unmittelbar vor Beginn des Gemeinschaftsgebets.",
     iqamahWords: [
       { id: "iqamah-1", arabic: "ٱللَّٰهُ أَكْبَرُ، ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar, Allahu Akbar", meaning: "Allah ist der Größte, Allah ist der Größte" },
       { id: "iqamah-2", arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah", meaning: "Ich bezeuge, dass es keine Gottheit außer Allah gibt" },
       { id: "iqamah-3", arabic: "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ ٱللَّٰهِ", transliteration: "Ashhadu anna Muhammadan Rasulullah", meaning: "Ich bezeuge, dass Muhammad der Gesandte Allahs ist" },
       { id: "iqamah-4", arabic: "حَيَّ عَلَى ٱلصَّلَاةِ", transliteration: "Hayya 'ala s-Salah", meaning: "Eilt zum Gebet" },
       { id: "iqamah-5", arabic: "حَيَّ عَلَى ٱلْفَلَاحِ", transliteration: "Hayya 'ala l-Falah", meaning: "Eilt zum Erfolg" },
-      { id: "iqamah-6", arabic: "قَدْ قَامَتِ ٱلصَّلَاةُ، قَدْ قَامَتِ ٱلصَّلَاةُ", transliteration: "Qad qamatis-Salah, Qad qamatis-Salah", meaning: "Das Gebet hat begonnen, das Gebet hat begonnen" },
+      { id: "iqamah-6", arabic: "قَدْ قَامَتِ ٱلصَّلَاةُ، قَدْ قَامَتِ ٱلصَّلَاةُ", transliteration: "Qad qamatis-Salah (2x)", meaning: "Das Gebet hat begonnen" },
       { id: "iqamah-7", arabic: "ٱللَّٰهُ أَكْبَرُ، ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar, Allahu Akbar", meaning: "Allah ist der Größte, Allah ist der Größte" },
       { id: "iqamah-8", arabic: "لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah", meaning: "Es gibt keine Gottheit außer Allah" },
     ],
-    duaTitle: "Bittgebet nach dem Azan",
-    duaContent:
-      "Nachdem der Gebetsruf beendet ist, ist es Sunnah, Segenswünsche auf den Propheten (ﷺ) zu sprechen und das folgende Dua zu rezitieren:",
+    duaContent: "Nach dem Gebetsruf Segenswünsche auf den Propheten (ﷺ) sprechen und dieses Dua rezitieren:",
     dua: {
       id: "dua-azan",
       arabic:
@@ -165,90 +138,83 @@ const content = {
     proFeature: "Pro-Funktion",
     upgradeButton: "Jetzt upgraden",
     loginRequired: "Anmeldung erforderlich",
-    notificationsUpdated: "Benachrichtigungseinstellungen gespeichert",
-    muezzinUpdated: "Muezzin-Auswahl gespeichert",
-    guestSyncNote: "Lokal gespeichert. Melde dich an, um Einstellungen geräteübergreifend zu synchronisieren.",
+    notificationsUpdated: "Einstellungen gespeichert",
+    muezzinUpdated: "Muezzin gespeichert",
+    guestSyncNote: "Lokal gespeichert · Anmelden für Geräte-Sync",
   },
   en: {
-    pageTitle: "The Call to Prayer (Adhan & Alerts)",
-    pageDescription:
-      "Enable reliable push alerts for the five daily prayers and learn the words and meaning of the Adhan.",
-    backToFeatures: "Back to Features",
+    pageTitle: "The Call to Prayer",
+    pageSubtitle: "Adhan & push notifications for the 5 daily prayers",
     memorize: "Memorize",
-    play: "Play",
     historyTitle: "History & Significance",
     historyContent:
-      "The Adhan was instituted in the first year after the Hijra (migration to Medina) through a true dream of the companion Abdullah ibn Zayd (ra). The first Muezzin of Islam was Bilal ibn Rabah (ra), chosen by the Prophet (ﷺ) for his resonant and beautiful voice.",
-    etiquetteTitle: "What to Say During the Adhan",
+      "The Adhan was instituted in the first year after the Hijra through a true dream of Abdullah ibn Zayd (ra). Bilal ibn Rabah (ra) was chosen by the Prophet (ﷺ) as the first Muezzin of Islam for his resonant voice.",
+    etiquetteTitle: "Response During Adhan",
     etiquetteContent:
-      "It is Sunnah to listen attentively to the Muezzin and repeat his words. There is one exception:",
+      "It is Sunnah to listen attentively and repeat the Muezzin's words. Exception:",
     etiquettePhrase: {
-      when: "When the Muezzin says 'Hayya 'ala s-Salah' or 'Hayya 'ala l-Falah', one should respond:",
+      when: "When hearing 'Hayya 'ala s-Salah' or 'Hayya 'ala l-Falah', respond:",
       arabic: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ",
       transliteration: "La hawla wa la quwwata illa billah",
       meaning: "There is no power and no strength except with Allah.",
     },
-    wordsTitle: "The Words of the Adhan",
-    muezzinSelectionTitle: "5 Daily Prayer Push Notifications",
-    muezzinSelectionDesc:
-      "Receive timely alerts for Fajr, Dhuhr, Asr, Maghrib, and Isha based on your selected location.",
-    enableNotifications: "Enable 5 Daily Prayer Alerts",
-    enableSubtext: "Triggers browser and push notifications at your daily prayer times",
-    chooseMuezzin: "Choose Muezzin for Adhan",
-    chooseMuezzinDesc: "Pick your preferred Muezzin and preview the authentic call to prayer directly.",
-    previewPlay: "Preview",
+    tabWords: "Adhan",
+    tabIqamah: "Iqamah",
+    tabDua: "Dua",
+    tabInfo: "Guide",
+    enableNotifications: "Push Alerts",
+    activeLabel: "On",
+    inactiveLabel: "Off",
+    chooseMuezzin: "Muezzin",
+    selectedMark: "Active",
+    previewPlay: "Play",
     previewStop: "Stop",
     stopAzan: "Stop Adhan",
-    choosePrayers: "Select Prayers to Notify",
-    choosePrayersDesc: "Choose which of the five daily prayers should trigger an alert.",
-    locationLabel: "Prayer Times Location",
-    detectGps: "Use GPS",
-    cityPlaceholder: "Enter city (e.g. London, UK)",
+    choosePrayers: "Prayers & Times",
+    locationLabel: "Location",
+    detectGps: "GPS",
+    cityPlaceholder: "City (e.g. London, UK)",
     searchCity: "Apply",
     nextPrayer: "Next Prayer",
     inTime: "in",
-    leadTimeLabel: "Alert Timing",
-    leadExact: "At exact prayer time",
-    lead5: "5 minutes before",
-    lead10: "10 minutes before",
-    lead15: "15 minutes before",
-    soundLabel: "Play selected Muezzin's Adhan",
-    testButton: "Test Adhan Push",
+    leadTimeLabel: "Timing",
+    leadExact: "On time",
+    lead5: "5m before",
+    lead10: "10m before",
+    lead15: "15m before",
+    soundLabel: "Adhan sound",
+    testButton: "Test Push",
     testSent: "Adhan push sent!",
-    permGranted: "Browser notification permission granted",
-    permDefault: "Browser will ask for permission when enabled",
-    permDenied: "Notifications are blocked in your browser. Please allow them in site settings.",
-    unsupported: "Your browser does not support notifications.",
-    iosPwaHint: "On iPhone/iPad: Tap Share → Add to Home Screen to enable push notifications.",
-    testError: "Could not deliver push notification. Please check your browser or OS notification settings.",
-    locationSaved: "Prayer location updated",
-    locationNotFound: "City could not be found. Try format like 'London, UK'.",
+    permGranted: "Permission granted",
+    permDefault: "Permission asked on enable",
+    permDenied: "Blocked in browser – please allow notifications in site settings.",
+    unsupported: "Your browser does not support push notifications.",
+    iosPwaHint: "iPhone/iPad: Tap Share → Add to Home Screen to enable push alerts.",
+    testError: "Could not deliver push alert. Please check browser or OS settings.",
+    locationSaved: "Location updated",
+    locationNotFound: "City not found (try 'London, UK').",
     words: [
       { id: "azan-1", arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar (4x)", meaning: "Allah is the Greatest" },
       { id: "azan-2", arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah (2x)", meaning: "I bear witness that there is no deity but Allah" },
       { id: "azan-3", arabic: "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ ٱللَّٰهِ", transliteration: "Ashhadu anna Muhammadan Rasulullah (2x)", meaning: "I bear witness that Muhammad is the Messenger of Allah" },
       { id: "azan-4", arabic: "حَيَّ عَلَى ٱلصَّلَاةِ", transliteration: "Hayya 'ala s-Salah (2x)", meaning: "Hasten to the prayer" },
       { id: "azan-5", arabic: "حَيَّ عَلَى ٱلْفَلَاحِ", transliteration: "Hayya 'ala l-Falah (2x)", meaning: "Hasten to success" },
-      { id: "azan-6", arabic: "ٱلصَّلَاةُ خَيْرٌ مِنَ ٱلنَّوْمِ", transliteration: "As-salatu khayrun minan-nawm (2x, Fajr only)", meaning: "Prayer is better than sleep" },
+      { id: "azan-6", arabic: "ٱلصَّلَاةُ خَيْرٌ مِنَ ٱلنَّوْمِ", transliteration: "As-salatu khayrun minan-nawm (2x, Fajr)", meaning: "Prayer is better than sleep" },
       { id: "azan-7", arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar (2x)", meaning: "Allah is the Greatest" },
       { id: "azan-8", arabic: "لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah (1x)", meaning: "There is no deity but Allah" },
     ],
-    iqamahTitle: "The Words of the Iqamah",
-    iqamahContent:
-      "The Iqamah is the second call to prayer, recited immediately before the congregational prayer (Salah) begins.",
+    iqamahContent: "The second call recited immediately before congregational prayer begins.",
     iqamahWords: [
       { id: "iqamah-1", arabic: "ٱللَّٰهُ أَكْبَرُ، ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar, Allahu Akbar", meaning: "Allah is the Greatest, Allah is the Greatest" },
       { id: "iqamah-2", arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah", meaning: "I bear witness that there is no deity but Allah" },
       { id: "iqamah-3", arabic: "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ ٱللَّٰهِ", transliteration: "Ashhadu anna Muhammadan Rasulullah", meaning: "I bear witness that Muhammad is the Messenger of Allah" },
       { id: "iqamah-4", arabic: "حَيَّ عَلَى ٱلصَّلَاةِ", transliteration: "Hayya 'ala s-Salah", meaning: "Hasten to the prayer" },
       { id: "iqamah-5", arabic: "حَيَّ عَلَى ٱلْفَلَاحِ", transliteration: "Hayya 'ala l-Falah", meaning: "Hasten to success" },
-      { id: "iqamah-6", arabic: "قَدْ قَامَتِ ٱلصَّلَاةُ، قَدْ قَامَتِ ٱلصَّلَاةُ", transliteration: "Qad qamatis-Salah, Qad qamatis-Salah", meaning: "The prayer has begun, the prayer has begun" },
+      { id: "iqamah-6", arabic: "قَدْ قَامَتِ ٱلصَّلَاةُ، قَدْ قَامَتِ ٱلصَّلَاةُ", transliteration: "Qad qamatis-Salah (2x)", meaning: "The prayer has begun" },
       { id: "iqamah-7", arabic: "ٱللَّٰهُ أَكْبَرُ، ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar, Allahu Akbar", meaning: "Allah is the Greatest, Allah is the Greatest" },
       { id: "iqamah-8", arabic: "لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah", meaning: "There is no deity but Allah" },
     ],
-    duaTitle: "Supplication after the Adhan",
-    duaContent:
-      "After the call to prayer is finished, it is Sunnah to send blessings upon the Prophet (ﷺ) and recite the following Dua:",
+    duaContent: "After the Adhan finishes, send blessings on the Prophet (ﷺ) and recite this Dua:",
     dua: {
       id: "dua-azan",
       arabic:
@@ -261,9 +227,9 @@ const content = {
     proFeature: "Pro Feature",
     upgradeButton: "Upgrade Now",
     loginRequired: "Login Required",
-    notificationsUpdated: "Notification settings saved",
-    muezzinUpdated: "Muezzin selection saved",
-    guestSyncNote: "Saved locally on this device. Sign in to sync across devices.",
+    notificationsUpdated: "Settings saved",
+    muezzinUpdated: "Muezzin saved",
+    guestSyncNote: "Saved locally · Sign in to sync across devices",
   },
 };
 
@@ -293,6 +259,7 @@ export default function AzanPageClient() {
     NotificationPermission | "unsupported" | "ios_pwa"
   >("default");
   const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const [learnTab, setLearnTab] = useState<LearnTab>("words");
 
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
   const [loadingAudio, setLoadingAudio] = useState<string | null>(null);
@@ -457,7 +424,6 @@ export default function AzanPageClient() {
           return;
         }
 
-        // Persist both settings AND location so server-side scheduled push always has coordinates
         const [next] = await Promise.all([
           savePrayerSettings(user?.uid, { notificationsEnabled: true }),
           savePrayerLocation(user?.uid, location),
@@ -487,7 +453,7 @@ export default function AzanPageClient() {
           const lon = pos.coords.longitude;
           let city = location.city;
           let country = location.country;
-          let timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || location.timezone;
+          const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || location.timezone;
 
           try {
             const locRes = await fetch(
@@ -545,7 +511,10 @@ export default function AzanPageClient() {
         });
         setLocation(updated);
         setCityQuery("");
-        toast({ title: c.locationSaved, description: `${updated.city}${updated.country ? `, ${updated.country}` : ""}` });
+        toast({
+          title: c.locationSaved,
+          description: `${updated.city}${updated.country ? `, ${updated.country}` : ""}`,
+        });
       } else {
         toast({ title: c.locationNotFound, variant: "destructive" });
       }
@@ -592,7 +561,9 @@ export default function AzanPageClient() {
   useEffect(() => {
     if (audioUrl && audioRef.current) {
       audioRef.current.src = audioUrl;
-      audioRef.current.play().catch((e) => console.error("Audio play failed", e));
+      audioRef.current.play().catch(() => {
+        setPlayingAudio(null);
+      });
     }
   }, [audioUrl]);
 
@@ -605,159 +576,202 @@ export default function AzanPageClient() {
     }
   }, []);
 
+  const renderPhraseCards = (
+    items: Array<{ id: string; arabic: string; transliteration: string; meaning: string }>
+  ) => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2.5">
+      {items.map((word) => {
+        const isPlaying = playingAudio === word.id;
+        const isLoading = loadingAudio === word.id;
+        return (
+          <div
+            key={word.id}
+            className="flex flex-col justify-between gap-2.5 rounded-xl border border-border bg-card p-3.5"
+          >
+            <div className="space-y-1">
+              <p className="text-2xl font-quranic text-right leading-relaxed text-foreground">
+                {word.arabic}
+              </p>
+              <p className="text-xs italic text-muted-foreground">{word.transliteration}</p>
+              <p className="text-sm text-foreground/90">{word.meaning}</p>
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/70">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-[40px] px-3"
+                onClick={() => handlePlayAudio(word.arabic, word.id)}
+                disabled={isLoading || authLoading}
+                aria-label={word.transliteration}
+              >
+                {isLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : isPlaying ? (
+                  <Pause className="h-4 w-4" />
+                ) : (
+                  <Play className="h-4 w-4" />
+                )}
+              </Button>
+              <Button variant="ghost" size="sm" className="min-h-[40px] px-3" asChild>
+                <Link
+                  href={{
+                    pathname: "/memorization",
+                    query: { text: `${word.arabic}\n\n${word.meaning}` },
+                  }}
+                >
+                  {c.memorize}
+                </Link>
+              </Button>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="mx-auto w-full max-w-6xl px-3 py-4 sm:px-6 sm:py-8">
       <audio ref={audioRef} />
-      <header className="text-center mb-10">
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">
+
+      {/* Compact Mobile-First Header */}
+      <header className="mb-4 sm:mb-6">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground text-balance">
           {c.pageTitle}
         </h1>
-        <p className="text-muted-foreground mt-2 text-base sm:text-lg max-w-3xl mx-auto">
-          {c.pageDescription}
-        </p>
+        <p className="text-sm text-muted-foreground mt-0.5">{c.pageSubtitle}</p>
       </header>
 
-      <div className="max-w-4xl mx-auto space-y-8">
-        <Card className="border-border shadow-sm">
-          <CardHeader>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div>
-                <CardTitle className="flex items-center gap-2 text-xl">
-                  <Bell className="text-primary h-5 w-5" />
-                  {c.muezzinSelectionTitle}
-                </CardTitle>
-                <CardDescription className="mt-1">{c.muezzinSelectionDesc}</CardDescription>
+      {/* Top 2-Column Summary Strip (Side-by-side even on mobile) */}
+      <section className="grid grid-cols-2 gap-2.5 sm:gap-4 mb-4 sm:mb-6">
+        <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 flex flex-col justify-between min-h-[96px]">
+          <span className="text-xs font-medium text-muted-foreground">{c.nextPrayer}</span>
+          {nextPrayer ? (
+            <div className="mt-1">
+              <div className="flex items-baseline justify-between gap-1 flex-wrap">
+                <span className="text-lg sm:text-2xl font-bold text-foreground">
+                  {nextPrayer.prayer}
+                </span>
+                <span className="text-base sm:text-xl font-semibold tabular-nums text-primary">
+                  {nextPrayer.time}
+                </span>
               </div>
-              {nextPrayer && (
-                <div className="flex items-center gap-2 text-sm font-medium text-foreground bg-muted/60 border border-border rounded-lg px-3 py-2 shrink-0 tabular-nums">
-                  <Clock className="h-4 w-4 text-primary" />
-                  <span>
-                    {c.nextPrayer}: <strong>{nextPrayer.prayer}</strong> ({nextPrayer.time}) •{" "}
-                    {c.inTime} {formatCountdown(nextPrayer.minutesRemaining)}
-                  </span>
-                </div>
-              )}
+              <p className="text-xs text-muted-foreground tabular-nums mt-0.5 truncate">
+                {c.inTime} {formatCountdown(nextPrayer.minutesRemaining)} · {location.city}
+              </p>
             </div>
-          </CardHeader>
+          ) : (
+            <p className="text-sm font-medium text-muted-foreground tabular-nums mt-2">--:--</p>
+          )}
+        </div>
 
-          <CardContent className="space-y-6">
-            {/* Master Enable Switch */}
-            <div className="flex items-center justify-between gap-4 p-4 border border-border rounded-lg bg-muted/30">
-              <div className="flex items-center gap-3">
-                {settings.notificationsEnabled ? (
-                  <Bell className="text-primary h-5 w-5 shrink-0" />
-                ) : (
-                  <BellOff className="text-muted-foreground h-5 w-5 shrink-0" />
-                )}
-                <div>
-                  <Label htmlFor="azan-notifs" className="font-semibold text-base cursor-pointer">
-                    {c.enableNotifications}
-                  </Label>
-                  <p className="text-xs text-muted-foreground">{c.enableSubtext}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                {isProcessingNotifs && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
-                <Switch
-                  id="azan-notifs"
-                  checked={settings.notificationsEnabled}
-                  onCheckedChange={toggleNotifications}
-                  disabled={isProcessingNotifs}
-                />
-              </div>
+        <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 flex flex-col justify-between min-h-[96px]">
+          <div className="flex items-center justify-between gap-2">
+            <Label
+              htmlFor="azan-notifs"
+              className="text-xs sm:text-sm font-medium text-muted-foreground cursor-pointer"
+            >
+              {c.enableNotifications}
+            </Label>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {isProcessingNotifs && <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />}
+              <Switch
+                id="azan-notifs"
+                checked={settings.notificationsEnabled}
+                onCheckedChange={toggleNotifications}
+                disabled={isProcessingNotifs}
+              />
             </div>
+          </div>
 
-            {permissionState === "denied" && (
-              <p className="text-sm text-destructive font-medium">{c.permDenied}</p>
-            )}
-            {permissionState === "ios_pwa" && (
-              <p className="text-sm text-amber-600 dark:text-amber-400 font-medium">{c.iosPwaHint}</p>
-            )}
+          <div className="flex items-center justify-between gap-2 mt-2">
+            <span className="text-base sm:text-xl font-bold text-foreground">
+              {settings.notificationsEnabled ? c.activeLabel : c.inactiveLabel}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleTestNotification}
+              className="min-h-[36px] px-2.5 text-xs whitespace-nowrap shrink-0"
+            >
+              {c.testButton}
+            </Button>
+          </div>
+        </div>
+      </section>
 
-            {/* Location Picker */}
-            <div className="space-y-3 p-4 border border-border rounded-lg bg-card">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <Label className="text-sm font-semibold flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-primary" />
-                  {c.locationLabel}:{" "}
-                  <span className="font-normal text-muted-foreground">
-                    {location.city}
-                    {location.country ? `, ${location.country}` : ""}
-                  </span>
-                </Label>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleDetectGps}
-                  disabled={isUpdatingLocation}
-                  className="whitespace-nowrap shrink-0"
-                >
-                  {isUpdatingLocation ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <LocateFixed className="mr-2 h-4 w-4" />
-                  )}
-                  {c.detectGps}
-                </Button>
-              </div>
-              <form onSubmit={handleCitySearch} className="flex gap-2">
-                <Input
-                  value={cityQuery}
-                  onChange={(e) => setCityQuery(e.target.value)}
-                  placeholder={c.cityPlaceholder}
-                />
-                <Button
-                  type="submit"
-                  variant="secondary"
-                  disabled={isUpdatingLocation || !cityQuery.trim()}
-                  className="whitespace-nowrap shrink-0"
-                >
-                  <Search className="mr-2 h-4 w-4" />
-                  {c.searchCity}
-                </Button>
-              </form>
+      {permissionState === "denied" && (
+        <p className="mb-4 rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-destructive">
+          {c.permDenied}
+        </p>
+      )}
+      {permissionState === "ios_pwa" && (
+        <p className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-amber-700 dark:text-amber-300">
+          {c.iosPwaHint}
+        </p>
+      )}
+
+      {/* Main Split Grid: Side-by-Side on Desktop, Compact Multi-Column Groups on Mobile */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+        {/* Left Column: Prayer Times, Location, Preferences, Muezzin */}
+        <div className="lg:col-span-6 space-y-4">
+          {/* 5 Prayers Grid (2-col horizontal tiles on mobile, 5-col on sm+) */}
+          <section className="rounded-2xl border border-border bg-card p-3.5 sm:p-5 space-y-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="text-sm sm:text-base font-semibold text-foreground">
+                {c.choosePrayers}
+              </h2>
+              <span className="text-xs text-muted-foreground truncate">
+                {!user
+                  ? c.guestSyncNote
+                  : permissionState === "granted"
+                  ? c.permGranted
+                  : c.permDefault}
+              </span>
             </div>
 
-            {/* 5 Daily Prayers Checkboxes with Live Times */}
-            <div className="space-y-3">
-              <div>
-                <Label className="text-base font-semibold">{c.choosePrayers}</Label>
-                <p className="text-sm text-muted-foreground">{c.choosePrayersDesc}</p>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                {PRAYER_KEYS.map((prayer) => {
-                  const isChecked = settings.enabledPrayers[prayer];
-                  return (
-                    <label
-                      key={prayer}
-                      htmlFor={`prayer-${prayer}`}
-                      className="flex flex-col items-center justify-between gap-2 p-3 border border-border rounded-lg bg-card hover:bg-muted/40 transition-colors cursor-pointer min-h-[92px]"
-                    >
-                      <span className="text-sm font-semibold">{prayer}</span>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {PRAYER_KEYS.map((prayer, idx) => {
+                const isChecked = settings.enabledPrayers[prayer];
+                const isLast = idx === PRAYER_KEYS.length - 1;
+                return (
+                  <label
+                    key={prayer}
+                    htmlFor={`prayer-${prayer}`}
+                    className={`flex items-center justify-between sm:flex-col sm:items-center sm:justify-center gap-1.5 rounded-xl border px-3 py-2.5 min-h-[48px] cursor-pointer transition-colors ${
+                      isChecked
+                        ? "border-primary/60 bg-primary/5"
+                        : "border-border bg-background hover:bg-muted/40"
+                    } ${isLast ? "col-span-2 sm:col-span-1" : ""}`}
+                  >
+                    <div className="flex items-baseline gap-2 sm:flex-col sm:items-center sm:gap-0.5">
+                      <span className="text-sm font-semibold text-foreground">{prayer}</span>
                       <span className="text-xs font-mono tabular-nums text-muted-foreground">
                         {timings ? timings[prayer] : "--:--"}
                       </span>
-                      <Checkbox
-                        id={`prayer-${prayer}`}
-                        checked={isChecked}
-                        onCheckedChange={(checked) => handlePrayerToggle(prayer, !!checked)}
-                      />
-                    </label>
-                  );
-                })}
-              </div>
+                    </div>
+                    <Checkbox
+                      id={`prayer-${prayer}`}
+                      checked={isChecked}
+                      onCheckedChange={(checked) => handlePrayerToggle(prayer, !!checked)}
+                    />
+                  </label>
+                );
+              })}
             </div>
 
-            {/* Timing Offset, Sound & Test Button */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-border">
-              <div className="space-y-2">
-                <Label htmlFor="lead-time">{c.leadTimeLabel}</Label>
+            {/* Timing & Sound Side-by-Side even on Mobile */}
+            <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-border/70">
+              <div className="space-y-1">
+                <Label htmlFor="lead-time" className="text-xs text-muted-foreground">
+                  {c.leadTimeLabel}
+                </Label>
                 <Select
                   value={String(settings.notifyMinutesBefore)}
                   onValueChange={handleLeadTimeChange}
                 >
-                  <SelectTrigger id="lead-time">
+                  <SelectTrigger id="lead-time" className="min-h-[44px]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -769,297 +783,259 @@ export default function AzanPageClient() {
                 </Select>
               </div>
 
-              <div className="flex items-center justify-between p-3 border border-border rounded-lg bg-card">
-                <Label htmlFor="sound-toggle" className="text-sm font-medium flex items-center gap-2 cursor-pointer">
-                  <Volume2 className="h-4 w-4 text-primary" />
-                  {c.soundLabel}
-                </Label>
-                <Switch
-                  id="sound-toggle"
-                  checked={settings.soundEnabled}
-                  onCheckedChange={handleSoundToggle}
-                />
+              <div className="space-y-1">
+                <span className="block text-xs text-muted-foreground">{c.soundLabel}</span>
+                <label
+                  htmlFor="sound-toggle"
+                  className="flex items-center justify-between gap-2 rounded-md border border-input bg-background px-3 min-h-[44px] cursor-pointer"
+                >
+                  <span className="text-sm font-medium text-foreground">
+                    {settings.soundEnabled ? c.activeLabel : c.inactiveLabel}
+                  </span>
+                  <Switch
+                    id="sound-toggle"
+                    checked={settings.soundEnabled}
+                    onCheckedChange={handleSoundToggle}
+                  />
+                </label>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-              <p className="text-xs text-muted-foreground">
-                {!user
-                  ? c.guestSyncNote
-                  : permissionState === "granted"
-                  ? c.permGranted
-                  : c.permDefault}
-              </p>
-              <div className="flex items-center gap-2 shrink-0">
-                {(azanPlayback.isPlaying || azanPlayback.isLoading) && (
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"
-                    onClick={stopAzanAudio}
-                    className="whitespace-nowrap shrink-0"
-                  >
-                    <Square className="mr-1.5 h-3.5 w-3.5 fill-current" />
-                    {c.stopAzan}
-                  </Button>
-                )}
+            {/* Location Picker in Horizontal Rows */}
+            <div className="pt-2 border-t border-border/70 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground truncate">
+                  {c.locationLabel}:{" "}
+                  <strong className="font-semibold text-foreground">
+                    {location.city}
+                    {location.country ? `, ${location.country}` : ""}
+                  </strong>
+                </span>
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={handleTestNotification}
-                  className="whitespace-nowrap shrink-0"
+                  size="sm"
+                  onClick={handleDetectGps}
+                  disabled={isUpdatingLocation}
+                  className="min-h-[36px] px-3 whitespace-nowrap shrink-0"
                 >
-                  <Send className="mr-2 h-4 w-4" />
-                  {c.testButton}
+                  {isUpdatingLocation ? (
+                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                  ) : null}
+                  {c.detectGps}
                 </Button>
               </div>
+              <form onSubmit={handleCitySearch} className="flex items-center gap-2">
+                <Input
+                  value={cityQuery}
+                  onChange={(e) => setCityQuery(e.target.value)}
+                  placeholder={c.cityPlaceholder}
+                  className="min-h-[44px]"
+                />
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  disabled={isUpdatingLocation || !cityQuery.trim()}
+                  className="min-h-[44px] px-4 whitespace-nowrap shrink-0"
+                >
+                  {c.searchCity}
+                </Button>
+              </form>
+            </div>
+          </section>
+
+          {/* Muezzin Selection (2-col on sm+, compact horizontal rows on mobile) */}
+          <section className="rounded-2xl border border-border bg-card p-3.5 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm sm:text-base font-semibold text-foreground">
+                {c.chooseMuezzin}
+              </h2>
+              {(azanPlayback.isPlaying || azanPlayback.isLoading) && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={stopAzanAudio}
+                  className="min-h-[36px] px-3 whitespace-nowrap shrink-0"
+                >
+                  <Square className="mr-1.5 h-3 w-3 fill-current" />
+                  {c.stopAzan}
+                </Button>
+              )}
             </div>
 
-            {/* Muezzin Voice Style with Live Audio Preview */}
-            <div className="space-y-4 pt-4 border-t border-border">
-              <div>
-                <Label className="text-base font-semibold">{c.chooseMuezzin}</Label>
-                <p className="text-sm text-muted-foreground mt-0.5">{c.chooseMuezzinDesc}</p>
-              </div>
-              <RadioGroup
-                value={settings.muezzin}
-                onValueChange={handleMuezzinChange}
-                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-              >
-                {MUEZZIN_OPTIONS.map((m) => {
-                  const isSelected = settings.muezzin === m.id;
-                  const isThisPlaying =
-                    azanPlayback.muezzinId === m.id && azanPlayback.isPlaying;
-                  const isThisLoading =
-                    azanPlayback.muezzinId === m.id && azanPlayback.isLoading;
+            <RadioGroup
+              value={settings.muezzin}
+              onValueChange={handleMuezzinChange}
+              className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+            >
+              {MUEZZIN_OPTIONS.map((m) => {
+                const isSelected = settings.muezzin === m.id;
+                const isThisPlaying =
+                  azanPlayback.muezzinId === m.id && azanPlayback.isPlaying;
+                const isThisLoading =
+                  azanPlayback.muezzinId === m.id && azanPlayback.isLoading;
 
-                  return (
-                    <div
-                      key={m.id}
-                      className={`relative flex items-center justify-between gap-3 p-4 border rounded-lg transition-colors ${
-                        isSelected
-                          ? "border-primary bg-primary/5"
-                          : "border-border bg-card hover:bg-muted/50"
-                      }`}
+                return (
+                  <div
+                    key={m.id}
+                    className={`flex items-center justify-between gap-2 rounded-xl border p-3 transition-colors ${
+                      isSelected
+                        ? "border-primary bg-primary/5"
+                        : "border-border bg-background hover:bg-muted/40"
+                    }`}
+                  >
+                    <RadioGroupItem value={m.id} id={m.id} className="peer sr-only" />
+                    <Label
+                      htmlFor={m.id}
+                      className="flex flex-col flex-1 min-w-0 cursor-pointer"
                     >
-                      <RadioGroupItem value={m.id} id={m.id} className="peer sr-only" />
-                      <Label
-                        htmlFor={m.id}
-                        className="flex flex-col flex-1 min-w-0 cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold truncate">{m.name}</span>
-                          {isSelected && (
-                            <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
-                          )}
-                        </div>
-                        <span className="text-xs text-muted-foreground mt-0.5">
-                          {langKey === "de" ? m.descriptionDe : m.descriptionEn} •{" "}
-                          {langKey === "de" ? m.originDe : m.originEn}
-                        </span>
-                      </Label>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant={isThisPlaying ? "destructive" : "secondary"}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          void handlePreviewMuezzin(m.id);
-                        }}
-                        className="shrink-0 whitespace-nowrap"
-                        aria-label={`${isThisPlaying ? c.previewStop : c.previewPlay} ${m.name}`}
-                      >
-                        {isThisLoading ? (
-                          <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                        ) : isThisPlaying ? (
-                          <Square className="mr-1.5 h-3.5 w-3.5 fill-current" />
-                        ) : (
-                          <Play className="mr-1.5 h-3.5 w-3.5" />
-                        )}
-                        {isThisPlaying ? c.previewStop : c.previewPlay}
-                      </Button>
-                    </div>
-                  );
-                })}
-              </RadioGroup>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
-          <AccordionItem value="item-0">
-            <AccordionTrigger className="text-2xl hover:no-underline text-left">
-              {c.historyTitle}
-            </AccordionTrigger>
-            <AccordionContent className="text-lg text-muted-foreground">
-              {c.historyContent}
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="item-1">
-            <AccordionTrigger className="text-2xl text-left hover:no-underline">
-              {c.etiquetteTitle}
-            </AccordionTrigger>
-            <AccordionContent className="space-y-4">
-              <p className="text-lg text-muted-foreground">{c.etiquetteContent}</p>
-              <Card className="bg-primary/5">
-                <CardContent className="p-4 space-y-2">
-                  <p className="text-sm text-muted-foreground">{c.etiquettePhrase.when}</p>
-                  <p className="text-2xl font-quranic text-right">{c.etiquettePhrase.arabic}</p>
-                  <p className="text-muted-foreground italic text-right">
-                    {c.etiquettePhrase.transliteration}
-                  </p>
-                  <p className="text-foreground/80 text-right mt-1">
-                    &quot;{c.etiquettePhrase.meaning}&quot;
-                  </p>
-                </CardContent>
-              </Card>
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="item-2">
-            <AccordionTrigger className="text-2xl hover:no-underline text-left">
-              {c.wordsTitle}
-            </AccordionTrigger>
-            <AccordionContent>
-              <div className="space-y-4">
-                {c.words.map((word) => {
-                  const isPlaying = playingAudio === word.id;
-                  const isLoading = loadingAudio === word.id;
-                  return (
-                    <Card key={word.id} className="p-4 border-b">
-                      <p className="text-3xl font-quranic text-right">{word.arabic}</p>
-                      <p className="text-muted-foreground italic text-right mt-1">
-                        {word.transliteration}
-                      </p>
-                      <p className="text-foreground/80 text-right mt-2">&quot;{word.meaning}&quot;</p>
-                      <div className="flex justify-end items-center mt-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handlePlayAudio(word.arabic, word.id)}
-                          disabled={isLoading || authLoading}
-                        >
-                          {isLoading ? (
-                            <Loader2 className="h-5 w-5 animate-spin" />
-                          ) : isPlaying ? (
-                            <Pause className="h-5 w-5" />
-                          ) : (
-                            <Play className="h-5 w-5" />
-                          )}
-                        </Button>
-                        <Button variant="ghost" size="sm" asChild>
-                          <Link
-                            href={{
-                              pathname: "/memorization",
-                              query: { text: `${word.arabic}\n\n${word.meaning}` },
-                            }}
-                          >
-                            <BrainCircuit className="mr-2 h-4 w-4" />
-                            {c.memorize}
-                          </Link>
-                        </Button>
-                      </div>
-                    </Card>
-                  );
-                })}
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="item-3">
-            <AccordionTrigger className="text-2xl hover:no-underline text-left">
-              {c.iqamahTitle}
-            </AccordionTrigger>
-            <AccordionContent className="space-y-4">
-              <p className="text-lg text-muted-foreground">{c.iqamahContent}</p>
-              <div className="space-y-4">
-                {c.iqamahWords.map((word) => {
-                  const isPlaying = playingAudio === word.id;
-                  const isLoading = loadingAudio === word.id;
-                  return (
-                    <Card key={word.id} className="p-4 border-b">
-                      <p className="text-3xl font-quranic text-right">{word.arabic}</p>
-                      <p className="text-muted-foreground italic text-right mt-1">
-                        {word.transliteration}
-                      </p>
-                      <p className="text-foreground/80 text-right mt-2">&quot;{word.meaning}&quot;</p>
-                      <div className="flex justify-end items-center mt-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handlePlayAudio(word.arabic, word.id)}
-                          disabled={isLoading || authLoading}
-                        >
-                          {isLoading ? (
-                            <Loader2 className="h-5 w-5 animate-spin" />
-                          ) : isPlaying ? (
-                            <Pause className="h-5 w-5" />
-                          ) : (
-                            <Play className="h-5 w-5" />
-                          )}
-                        </Button>
-                        <Button variant="ghost" size="sm" asChild>
-                          <Link
-                            href={{
-                              pathname: "/memorization",
-                              query: { text: `${word.arabic}\n\n${word.meaning}` },
-                            }}
-                          >
-                            <BrainCircuit className="mr-2 h-4 w-4" />
-                            {c.memorize}
-                          </Link>
-                        </Button>
-                      </div>
-                    </Card>
-                  );
-                })}
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="item-4">
-            <AccordionTrigger className="text-2xl hover:no-underline text-left">
-              {c.duaTitle}
-            </AccordionTrigger>
-            <AccordionContent className="space-y-4">
-              <p className="text-lg text-muted-foreground">{c.duaContent}</p>
-              <Card className="bg-primary/5">
-                <CardContent className="p-6 space-y-3">
-                  <p className="text-3xl font-quranic text-right">{c.dua.arabic}</p>
-                  <p className="text-muted-foreground italic text-right">
-                    {c.dua.transliteration}
-                  </p>
-                  <p className="text-foreground/80 text-right mt-2">&quot;{c.dua.meaning}&quot;</p>
-                  <div className="flex justify-end items-center mt-2">
+                      <span className="text-sm font-semibold text-foreground truncate">
+                        {m.name}
+                      </span>
+                      <span className="text-xs text-muted-foreground truncate mt-0.5">
+                        {langKey === "de" ? m.originDe : m.originEn}
+                        {isSelected ? ` · ${c.selectedMark}` : ""}
+                      </span>
+                    </Label>
                     <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handlePlayAudio(c.dua.arabic, c.dua.id)}
-                      disabled={loadingAudio === c.dua.id || authLoading}
+                      type="button"
+                      size="sm"
+                      variant={isThisPlaying ? "destructive" : "secondary"}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        void handlePreviewMuezzin(m.id);
+                      }}
+                      className="min-h-[40px] px-3 shrink-0 whitespace-nowrap"
+                      aria-label={`${isThisPlaying ? c.previewStop : c.previewPlay} ${m.name}`}
                     >
-                      {loadingAudio === c.dua.id ? (
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                      ) : playingAudio === c.dua.id ? (
-                        <Pause className="h-5 w-5" />
+                      {isThisLoading ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : isThisPlaying ? (
+                        <Square className="h-3.5 w-3.5 fill-current" />
                       ) : (
-                        <Play className="h-5 w-5" />
+                        <Play className="h-3.5 w-3.5" />
                       )}
                     </Button>
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link
-                        href={{
-                          pathname: "/memorization",
-                          query: { text: `${c.dua.arabic}\n\n${c.dua.meaning}` },
-                        }}
-                      >
-                        <BrainCircuit className="mr-2 h-4 w-4" />
-                        {c.memorize}
-                      </Link>
-                    </Button>
                   </div>
-                </CardContent>
-              </Card>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
+                );
+              })}
+            </RadioGroup>
+          </section>
+        </div>
+
+        {/* Right Column: Segmented Tabs for Azan Words, Iqamah, Dua & Guide (avoids vertical stacking) */}
+        <section className="lg:col-span-6 rounded-2xl border border-border bg-card p-3.5 sm:p-5 space-y-4">
+          <div
+            role="tablist"
+            aria-label="Azan content"
+            className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-muted"
+          >
+            {(
+              [
+                { id: "words", label: c.tabWords },
+                { id: "iqamah", label: c.tabIqamah },
+                { id: "dua", label: c.tabDua },
+                { id: "info", label: c.tabInfo },
+              ] as const
+            ).map((tab) => {
+              const active = learnTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setLearnTab(tab.id)}
+                  className={`min-h-[40px] rounded-lg px-2 py-1.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap truncate ${
+                    active
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {learnTab === "words" && renderPhraseCards(c.words)}
+
+          {learnTab === "iqamah" && (
+            <div className="space-y-3">
+              <p className="text-xs sm:text-sm text-muted-foreground">{c.iqamahContent}</p>
+              {renderPhraseCards(c.iqamahWords)}
+            </div>
+          )}
+
+          {learnTab === "dua" && (
+            <div className="space-y-3">
+              <p className="text-xs sm:text-sm text-muted-foreground">{c.duaContent}</p>
+              <div className="rounded-xl border border-border bg-background p-4 space-y-3">
+                <p className="text-2xl sm:text-3xl font-quranic text-right leading-relaxed text-foreground">
+                  {c.dua.arabic}
+                </p>
+                <p className="text-xs sm:text-sm italic text-muted-foreground">
+                  {c.dua.transliteration}
+                </p>
+                <p className="text-sm text-foreground/90">{c.dua.meaning}</p>
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/70">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="min-h-[40px] px-3"
+                    onClick={() => handlePlayAudio(c.dua.arabic, c.dua.id)}
+                    disabled={loadingAudio === c.dua.id || authLoading}
+                    aria-label={c.tabDua}
+                  >
+                    {loadingAudio === c.dua.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : playingAudio === c.dua.id ? (
+                      <Pause className="h-4 w-4" />
+                    ) : (
+                      <Play className="h-4 w-4" />
+                    )}
+                  </Button>
+                  <Button variant="ghost" size="sm" className="min-h-[40px] px-3" asChild>
+                    <Link
+                      href={{
+                        pathname: "/memorization",
+                        query: { text: `${c.dua.arabic}\n\n${c.dua.meaning}` },
+                      }}
+                    >
+                      {c.memorize}
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {learnTab === "info" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+              <div className="rounded-xl border border-border bg-background p-4 space-y-1.5">
+                <h3 className="text-sm font-semibold text-foreground">{c.historyTitle}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{c.historyContent}</p>
+              </div>
+              <div className="rounded-xl border border-border bg-background p-4 space-y-2.5">
+                <h3 className="text-sm font-semibold text-foreground">{c.etiquetteTitle}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{c.etiquetteContent}</p>
+                <div className="pt-2 border-t border-border/70 space-y-1">
+                  <p className="text-xs text-muted-foreground">{c.etiquettePhrase.when}</p>
+                  <p className="text-2xl font-quranic text-right text-foreground">
+                    {c.etiquettePhrase.arabic}
+                  </p>
+                  <p className="text-xs italic text-muted-foreground">
+                    {c.etiquettePhrase.transliteration}
+                  </p>
+                  <p className="text-sm text-foreground/90">{c.etiquettePhrase.meaning}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Download, Wand2, Loader2, Sparkles, AlertTriangle } from 'lucide-react';
+import { Download, Wand2, Loader2, AlertTriangle } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { toPng } from 'html-to-image';
 import { cn } from '@/lib/utils';
@@ -263,7 +263,7 @@ export default function GreetingCardPage() {
                         </div>
                         
                         <div className="pt-4 border-t">
-                            <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Sparkles className="text-primary"/> {c.aiSectionTitle}</h3>
+                            <h3 className="text-lg font-semibold mb-2">{c.aiSectionTitle}</h3>
                             <div className="space-y-4">
                                 <div>
                                     <Label htmlFor="ai-prompt">{c.aiPromptLabel}</Label>

@@ -147,8 +147,7 @@ export default function AkhlaqClientPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
                 {c.topics.map((topic, index) => (
                     <Card key={index} className="flex flex-col">
-                        <CardHeader className="flex flex-row items-center gap-4">
-                            <topic.icon className="h-10 w-10 text-primary" />
+                        <CardHeader>
                             <CardTitle>{topic.title}</CardTitle>
                         </CardHeader>
                         <CardContent className="flex-grow">

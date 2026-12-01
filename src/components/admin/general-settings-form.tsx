@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, Upload, Image as ImageIcon, Megaphone } from 'lucide-react';
+import { Loader2, Upload, Image as ImageIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import Image from 'next/image';
@@ -17,6 +17,8 @@ import Image from 'next/image';
 export function GeneralSettingsForm() {
     const [file, setFile] = useState<File | null>(null);
     const [uploading, setUploading] = useState(false);
+    const [savingSlot, setSavingSlot] = useState(false);
+    const [adsenseSlotId, setAdsenseSlotId] = useState('');
     const [currentSettings, setCurrentSettings] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const { toast } = useToast();
@@ -25,7 +27,9 @@ export function GeneralSettingsForm() {
         const docRef = doc(db, 'config', 'siteSettings');
         const unsub = onSnapshot(docRef, (snap) => {
             if (snap.exists()) {
-                setCurrentSettings(snap.data());
+                const data = snap.data();
+                setCurrentSettings(data);
+                setAdsenseSlotId(typeof data.adsenseSlotId === 'string' ? data.adsenseSlotId : '');
             }
             setLoading(false);
         }, (error) => {
@@ -66,32 +70,76 @@ export function GeneralSettingsForm() {
         }
     };
 
+    const handleSaveAdsenseSlot = async () => {
+        const trimmed = adsenseSlotId.trim();
+        if (trimmed && !/^\d{6,20}$/.test(trimmed)) {
+            toast({ variant: "destructive", title: "Ungültige Slot-ID", description: "Bitte gib eine gültige numerische Google AdSense Slot-ID ein (z. B. 1234567890)." });
+            return;
+        }
+        setSavingSlot(true);
+        try {
+            const docRef = doc(db, 'config', 'siteSettings');
+            await setDoc(docRef, { adsenseSlotId: trimmed }, { merge: true });
+            toast({
+                title: "AdSense Slot gespeichert",
+                description: trimmed
+                    ? "Google AdSense Display-Anzeigen sind jetzt in allen 66 Funktionen aktiv."
+                    : "Manueller Slot entfernt – Google Auto Ads bleibt für alle 66 Funktionen aktiv.",
+            });
+        } catch (error) {
+            console.error(error);
+            toast({ variant: "destructive", title: "Fehler", description: "Slot-ID konnte nicht gespeichert werden." });
+        } finally {
+            setSavingSlot(false);
+        }
+    };
+
     if (loading) return <div className="flex justify-center p-8"><Loader2 className="animate-spin" /></div>;
 
     return (
         <div className="space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Megaphone className="text-primary"/> Werbeeinstellungen</CardTitle>
-                    <CardDescription>Hier kannst du steuern, ob Werbebanner auf der gesamten Plattform angezeigt werden sollen.</CardDescription>
+                    <CardTitle>Werbeeinstellungen</CardTitle>
+                    <CardDescription>Hier kannst du steuern, ob Google AdSense & Werbebanner in allen 66 Funktionen angezeigt werden sollen.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
                     <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
                         <div className="space-y-0.5">
-                            <Label className="text-base">Werbebanner global aktivieren</Label>
-                            <p className="text-sm text-muted-foreground">Deaktiviere dies, um alle internen Anzeigen sofort zu verbergen (z.B. bei AdSense-Prüfungen).</p>
+                            <Label className="text-base">Werbung global aktivieren</Label>
+                            <p className="text-sm text-muted-foreground">Steuert Google AdSense (in allen 66 Funktionen) sowie interne Banner. Pro-/Patron-Nutzer bleiben werbefrei.</p>
                         </div>
                         <Switch 
                             checked={currentSettings?.adsEnabled !== false} 
                             onCheckedChange={toggleAds}
                         />
                     </div>
+                    <div className="p-4 border rounded-lg space-y-2">
+                        <Label htmlFor="adsense-slot-id" className="text-sm font-medium">
+                            Google AdSense Anzeigenblock-ID (data-ad-slot, optional)
+                        </Label>
+                        <p className="text-xs text-muted-foreground">
+                            Google Auto Ads (ca-pub-5395834416812530) ist automatisch in allen 66 Funktionen aktiv. Trage hier optional eine Display-Slot-ID ein, um zusätzlich am Ende jeder Funktion einen festen responsiven Google-Ad-Block anzuzeigen.
+                        </p>
+                        <div className="flex gap-2">
+                            <Input
+                                id="adsense-slot-id"
+                                value={adsenseSlotId}
+                                onChange={(e) => setAdsenseSlotId(e.target.value)}
+                                placeholder="z. B. 1234567890"
+                            />
+                            <Button type="button" onClick={handleSaveAdsenseSlot} disabled={savingSlot} className="shrink-0">
+                                {savingSlot ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                                Speichern
+                            </Button>
+                        </div>
+                    </div>
                 </CardContent>
             </Card>
 
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><ImageIcon className="text-primary"/> Website Icon (Favicon)</CardTitle>
+                    <CardTitle>Website Icon (Favicon)</CardTitle>
                     <CardDescription>Lade ein Icon hoch, das im Browser-Tab angezeigt wird (PNG empfohlen).</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">

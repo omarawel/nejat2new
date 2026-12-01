@@ -124,8 +124,8 @@ export function PrayerTimesComponent() {
     const fetchByCoordinates = useCallback((latitude: number, longitude: number) => {
         setLoading(true);
         setError(null);
-        const date = new Date();
-        const url = `https://api.aladhan.com/v1/timings/${date.getTime()/1000}?latitude=${latitude}&longitude=${longitude}&method=4`;
+        const timestamp = Math.floor(Date.now() / 1000);
+        const url = `https://api.aladhan.com/v1/timings/${timestamp}?latitude=${latitude}&longitude=${longitude}&method=4`;
         
         fetch(url)
             .then(response => response.json())
@@ -136,7 +136,7 @@ export function PrayerTimesComponent() {
                     fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=${language}`)
                         .then(res => res.json())
                         .then(locationData => {
-                            const cityName = locationData.city || '';
+                            const cityName = locationData.city || locationData.locality || '';
                             const countryName = locationData.countryName || '';
                             setLocation({ city: cityName, country: countryName });
                             saveUserLocation(latitude, longitude, tz, cityName, countryName);
@@ -182,22 +182,24 @@ export function PrayerTimesComponent() {
     const getLocation = useCallback(() => {
         setLoading(true);
         setError(null);
-        if (navigator.geolocation) {
+        const fallbackToDefault = () => {
+            setLocation({ city: 'Düsseldorf', country: 'Germany' });
+            fetchByCoordinates(51.2277, 6.7735);
+        };
+        if (typeof navigator !== 'undefined' && navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     fetchByCoordinates(position.coords.latitude, position.coords.longitude);
                 },
-                (err) => {
-                    console.error(err);
-                    setError(c.locationError);
-                    setLoading(false);
-                }
+                () => {
+                    fallbackToDefault();
+                },
+                { timeout: 5000 }
             );
         } else {
-            setError(c.locationDescription);
-            setLoading(false);
+            fallbackToDefault();
         }
-    }, [fetchByCoordinates, c.locationError, c.locationDescription]);
+    }, [fetchByCoordinates]);
 
     useEffect(() => {
         getLocation();

@@ -126,13 +126,16 @@ const content = {
       daily_praises: "Tägliche Lobpreisung",
       custom: "Eigene Adhkar",
     },
-    virtueTitle: "Vorzüge & Überlieferung",
-    viewVirtue: "Hadith & Nutzen anzeigen",
-    hideVirtue: "Details verbergen",
+    virtueTitle: "Nutzen",
+    viewVirtue: "Anzeigen",
+    hideVirtue: "Ausblenden",
     countStepPlus1: "+1",
     countStepPlus5: "+5",
     countStepPlus10: "+10",
     allDoneToday: "Alle Ziele in dieser Kategorie erreicht! Möge Allah es annehmen.",
+    fajrMaghribNoticeTitle: "2 Ausnahmen nach Fajr & Maghrib",
+    fajrMaghribNoticeText:
+      "1) Die drei Schutzsuren (Al-Ikhlas, Al-Falaq, An-Nas) werden nach Fajr & Maghrib je 3x statt 1x rezitiert. 2) Der Tahlil mit „Yuhyi wa Yumit“ wird speziell 10x nach Fajr & Maghrib gesprochen (plus 1x das Bittgebet um nützliches Wissen nach Fajr).",
   },
   en: {
     title: "Daily Adhkar & Dhikr Tracker",
@@ -181,13 +184,16 @@ const content = {
       daily_praises: "Daily Praises",
       custom: "Custom Adhkar",
     },
-    virtueTitle: "Virtues & Hadith Reference",
-    viewVirtue: "Show Hadith & benefit",
-    hideVirtue: "Hide details",
+    virtueTitle: "Virtue",
+    viewVirtue: "Show",
+    hideVirtue: "Hide",
     countStepPlus1: "+1",
     countStepPlus5: "+5",
     countStepPlus10: "+10",
     allDoneToday: "All targets in this category achieved! May Allah accept.",
+    fajrMaghribNoticeTitle: "2 Exceptions After Fajr & Maghrib",
+    fajrMaghribNoticeText:
+      "1) The three protective Surahs (Al-Ikhlas, Al-Falaq, An-Nas) are recited 3x instead of 1x after Fajr & Maghrib. 2) The Tahlil with 'Yuhyi wa Yumit' is recited 10x specifically after Fajr & Maghrib (plus 1x the supplication for beneficial knowledge after Fajr).",
   },
 };
 
@@ -209,8 +215,8 @@ export function DhikrTracker() {
   // Hydration-safe initial state
   const [mounted, setMounted] = useState(false);
   const [dateKey, setDateKey] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<DhikrCategory>("all");
-  const [activeItemId, setActiveItemId] = useState<string>("post_prayer_subhanallah");
+  const [selectedCategory, setSelectedCategory] = useState<DhikrCategory>("post_prayer");
+  const [activeItemId, setActiveItemId] = useState<string>("post_prayer_istighfar");
   const [showVirtueDetails, setShowVirtueDetails] = useState(false);
 
   // Audio, Haptic & Fullscreen state
@@ -624,6 +630,7 @@ export function DhikrTracker() {
   const activeTitle = langKey === "de" ? activeItem.titleDe : activeItem.titleEn;
   const activeMeaning = langKey === "de" ? activeItem.meaningDe : activeItem.meaningEn;
   const activeBenefit = langKey === "de" ? activeItem.benefitDe : activeItem.benefitEn;
+  const activePrayerNote = langKey === "de" ? activeItem.prayerNoteDe : activeItem.prayerNoteEn;
 
   if (!mounted) {
     return (
@@ -656,12 +663,9 @@ export function DhikrTracker() {
         <CardContent className={cn(isExpanded ? "p-4" : "p-6")}>
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 lg:gap-6">
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">📿</span>
-                <h2 className={cn("font-bold tracking-tight text-foreground", isExpanded ? "text-lg sm:text-xl" : "text-2xl sm:text-3xl")}>
-                  {c.title}
-                </h2>
-              </div>
+              <h2 className={cn("font-bold tracking-tight text-foreground", isExpanded ? "text-lg sm:text-xl" : "text-2xl sm:text-3xl")}>
+                {c.title}
+              </h2>
               {isExpanded ? (
                 <p className="text-xs text-muted-foreground">{c.fullscreenHint}</p>
               ) : (
@@ -975,9 +979,21 @@ export function DhikrTracker() {
               </h3>
             </div>
 
-            <div className="space-y-2.5 max-h-[320px] lg:max-h-[640px] overflow-y-auto pr-1">
+            {selectedCategory === "post_prayer" && (
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs space-y-1">
+                <p className="font-semibold text-amber-800 dark:text-amber-300">
+                  {c.fajrMaghribNoticeTitle}
+                </p>
+                <p className="text-foreground/85 leading-relaxed">
+                  {c.fajrMaghribNoticeText}
+                </p>
+              </div>
+            )}
+
+            <div className="space-y-2.5 max-h-[360px] lg:max-h-[640px] overflow-y-auto pr-1">
               {filteredItems.map((item) => {
                 const itemTitle = langKey === "de" ? item.titleDe : item.titleEn;
+                const itemPrayerNote = langKey === "de" ? item.prayerNoteDe : item.prayerNoteEn;
                 const isSelected = item.id === activeItemId;
                 const isDone = item.count >= item.target;
                 const itemPct = Math.min(
@@ -993,6 +1009,8 @@ export function DhikrTracker() {
                       "p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3",
                       isSelected
                         ? "bg-primary/10 border-primary shadow-xs ring-1 ring-primary/30"
+                        : item.isFajrMaghribException
+                        ? "bg-amber-500/5 border-amber-500/30 hover:border-amber-500/60"
                         : "bg-card border-border hover:border-primary/40 hover:bg-muted/40",
                       isDone && !isSelected && "border-emerald-500/40 bg-emerald-500/5"
                     )}
@@ -1007,6 +1025,18 @@ export function DhikrTracker() {
                           <Check className="h-4 w-4 text-emerald-500 shrink-0 stroke-[3]" />
                         )}
                       </div>
+                      {itemPrayerNote && (
+                        <p
+                          className={cn(
+                            "text-[11px] font-medium mt-0.5 truncate",
+                            item.isFajrMaghribException
+                              ? "text-amber-700 dark:text-amber-400"
+                              : "text-primary/80"
+                          )}
+                        >
+                          {itemPrayerNote}
+                        </p>
+                      )}
                       {item.transliteration && (
                         <p className="text-xs text-muted-foreground truncate mt-0.5">
                           {item.transliteration}
@@ -1102,7 +1132,21 @@ export function DhikrTracker() {
             <CardTitle className="text-2xl sm:text-3xl font-bold mt-2">
               {activeTitle}
             </CardTitle>
-            <CardDescription className="text-sm font-medium">
+            {activePrayerNote && (
+              <div className="flex justify-center mt-1.5">
+                <Badge
+                  variant={activeItem.isFajrMaghribException ? "default" : "secondary"}
+                  className={cn(
+                    "text-xs font-medium",
+                    activeItem.isFajrMaghribException &&
+                      "bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/20"
+                  )}
+                >
+                  {activePrayerNote}
+                </Badge>
+              </div>
+            )}
+            <CardDescription className="text-sm font-medium mt-1">
               {activeItem.transliteration}
             </CardDescription>
           </CardHeader>
@@ -1111,7 +1155,10 @@ export function DhikrTracker() {
             {/* Arabic Script Display */}
             {activeItem.arabic && (
               <div className="w-full text-center py-3 px-4 rounded-xl bg-muted/30 border border-border/50">
-                <p className="font-quranic text-2xl sm:text-3xl leading-relaxed text-primary select-none">
+                <p
+                  dir="rtl"
+                  className="font-quranic text-2xl sm:text-3xl leading-relaxed text-primary select-none whitespace-pre-line"
+                >
                   {activeItem.arabic}
                 </p>
               </div>

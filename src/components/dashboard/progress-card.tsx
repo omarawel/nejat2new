@@ -16,7 +16,7 @@ interface ProgressCardProps {
     favorites?: Favorite[];
     hatimGroups?: HatimGroup[];
     href: string;
-    icon: React.ElementType;
+    icon?: React.ElementType;
 }
 
 const content = {
@@ -40,7 +40,7 @@ const content = {
     }
 }
 
-export function ProgressCard({ title, progress, favorites, hatimGroups, href, icon: Icon }: ProgressCardProps) {
+export function ProgressCard({ title, progress, favorites, hatimGroups, href }: ProgressCardProps) {
     const { language } = useLanguage();
     const c = content[language];
 
@@ -95,8 +95,8 @@ export function ProgressCard({ title, progress, favorites, hatimGroups, href, ic
     return (
         <Card className="h-full flex flex-col">
             <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-lg">
-                    <Icon className="h-5 w-5"/> {title}
+                <CardTitle className="text-lg">
+                    {title}
                 </CardTitle>
             </CardHeader>
             <CardContent className="flex-grow">

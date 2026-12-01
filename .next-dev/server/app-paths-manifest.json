@@ -1,0 +1,8 @@
+{
+  "/page": "app/page.js",
+  "/dhikr/page": "app/dhikr/page.js",
+  "/dhikr-tracker/page": "app/dhikr-tracker/page.js",
+  "/prayer-times/page": "app/prayer-times/page.js",
+  "/compass/page": "app/compass/page.js",
+  "/azan/page": "app/azan/page.js"
+}

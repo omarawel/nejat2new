@@ -1,0 +1,14 @@
+{
+  "node": {
+    "bfbbeb1300cd5b78befcb0913878a1f16a5fba61": {
+      "workers": {
+        "app/azan/page": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fapp%2Fapplet%2Fsrc%2Fai%2Fflows%2Ftext-to-speech.ts%22%2C%5B%22textToSpeech%22%5D%5D%5D&__client_imported__=true!"
+      },
+      "layer": {
+        "app/azan/page": "action-browser"
+      }
+    }
+  },
+  "edge": {},
+  "encryptionKey": "KjI3rnPXPk8dO/0k2Nbl5HZuAupuC3SjW3Ui9WIfsbk="
+}

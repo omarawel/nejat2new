@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
-import { LifeBuoy, HelpCircle, BookOpen, Users, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -97,10 +97,7 @@ export default function SupportPage() {
       <div className="space-y-8">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <LifeBuoy className="h-5 w-5 text-primary" />
-              {c.helpAndSupport}
-            </CardTitle>
+            <CardTitle>{c.helpAndSupport}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-muted-foreground">{c.helpAndSupportText}</p>
@@ -121,10 +118,7 @@ export default function SupportPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <HelpCircle className="h-5 w-5 text-primary" />
-              {c.faqTitle}
-            </CardTitle>
+            <CardTitle>{c.faqTitle}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             {c.faqItems.map((item, i) => (
@@ -139,10 +133,7 @@ export default function SupportPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <BookOpen className="h-5 w-5 text-primary" />
-                {c.guidesTitle}
-              </CardTitle>
+              <CardTitle>{c.guidesTitle}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground">{c.guidesText}</p>
@@ -154,10 +145,7 @@ export default function SupportPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-primary" />
-                {c.communityTitle}
-              </CardTitle>
+              <CardTitle>{c.communityTitle}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground">{c.communityText}</p>

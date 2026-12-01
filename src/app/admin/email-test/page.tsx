@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Send, Mail, AlertCircle, CheckCircle2, ShieldAlert, ShieldCheck, Terminal } from 'lucide-react';
+import { Loader2, Send, AlertCircle, CheckCircle2, ShieldAlert, ShieldCheck, Terminal } from 'lucide-react';
 import { collection, addDoc, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -96,14 +96,9 @@ export default function EmailTestPage() {
                         )}
                     </div>
                 </div>
-                <div className="flex items-center gap-3">
-                    <div className="bg-primary/10 p-2 rounded-md">
-                        <Mail className="text-primary h-6 w-6" />
-                    </div>
-                    <div>
-                        <h1 className="text-3xl font-bold">E-Mail Test-Tool</h1>
-                        <p className="text-muted-foreground text-sm">Prüfe den Versand über die Firestore &apos;mail&apos; Collection.</p>
-                    </div>
+                <div>
+                    <h1 className="text-3xl font-bold">E-Mail Test-Tool</h1>
+                    <p className="text-muted-foreground text-sm">Prüfe den Versand über die Firestore &apos;mail&apos; Collection.</p>
                 </div>
             </header>
 

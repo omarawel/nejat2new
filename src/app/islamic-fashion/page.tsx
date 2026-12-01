@@ -119,10 +119,7 @@ export default function IslamicFashionPage() {
                 {c.sections.map((section, index) => (
                     <Card key={index}>
                         <CardHeader>
-                            <CardTitle className="flex items-start gap-3">
-                                <section.icon className="h-7 w-7 text-primary mt-1" />
-                                <span>{section.title}</span>
-                            </CardTitle>
+                            <CardTitle>{section.title}</CardTitle>
                         </CardHeader>
                         <CardContent>
                             {section.content && <p className="text-muted-foreground">{section.content}</p>}

@@ -130,10 +130,7 @@ export default function RamadanFastingPage() {
                     {c.sections.map((section, index) => (
                         <AccordionItem key={index} value={`item-${index}`}>
                             <AccordionTrigger className="text-xl text-left hover:no-underline">
-                                <div className="flex items-center gap-3">
-                                    <section.icon className="h-6 w-6 text-primary" />
-                                    <span>{section.title}</span>
-                                </div>
+                                {section.title}
                             </AccordionTrigger>
                             <AccordionContent className="text-base text-foreground/80 px-4 space-y-4">
                                 <p>{section.content}</p>

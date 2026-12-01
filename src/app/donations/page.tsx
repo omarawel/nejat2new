@@ -77,8 +77,7 @@ export default function DonationsPage() {
             <div className="max-w-xl mx-auto space-y-8">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-2xl flex items-center justify-center gap-2">
-                            <Heart className="text-destructive"/>
+                        <CardTitle className="text-2xl text-center">
                             {c.donationTitle}
                         </CardTitle>
                         <CardDescription className="text-center">

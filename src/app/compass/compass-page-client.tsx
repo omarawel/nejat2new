@@ -141,17 +141,23 @@ export default function CompassPageClient() {
         
         window.addEventListener('deviceorientation', handleOrientation);
 
+        if (typeof navigator === 'undefined' || !navigator.geolocation) {
+            setError(c.permissionErrorDesc);
+            setStatus(c.permissionError);
+            return;
+        }
+
         navigator.geolocation.getCurrentPosition(
             (position) => {
                 setStatus(c.calculating);
                 calculateQibla(position.coords.latitude, position.coords.longitude);
                 setStatus(c.alignDevice);
             },
-            (geolocationError) => {
-                console.error("Geolocation error:", geolocationError);
+            () => {
                 setError(c.permissionErrorDesc);
                 setStatus(c.permissionError);
-            }
+            },
+            { timeout: 8000 }
         );
 
     }, [calculateQibla, c]);

@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { HelpCircle, BookOpen, User, Users, Wand2, Loader2, AlertTriangle, Sparkles, Landmark, History } from 'lucide-react';
+import { BookOpen, User, Users, Loader2, AlertTriangle, Landmark, History } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -210,10 +210,7 @@ export default function QuizPage() {
             <Card className="border-primary/50 shadow-lg">
                  <CardHeader>
                     <CardTitle className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                            <Wand2 />
-                            {c.aiTitle}
-                        </div>
+                        <span>{c.aiTitle}</span>
                         <span className="text-sm font-semibold bg-primary text-primary-foreground px-2 py-1 rounded-full">{c.proFeature}</span>
                     </CardTitle>
                     <CardDescription>{c.aiDescription}</CardDescription>

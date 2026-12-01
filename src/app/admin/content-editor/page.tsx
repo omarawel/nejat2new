@@ -6,7 +6,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Loader2, Save, Plus, Trash2, Image as ImageIcon } from 'lucide-react';
+import { Loader2, Save, Plus, Trash2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { isAdmin } from '@/lib/admin';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -117,7 +117,7 @@ function EditorContent() {
             {slug === 'homepage' && (
                 <Card className="mb-8 border-primary/50">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><ImageIcon className="text-primary"/> Globales Hero-Medium (Startseite)</CardTitle>
+                        <CardTitle>Globales Hero-Medium (Startseite)</CardTitle>
                         <CardDescription>Dieses Medium (Bild, GIF oder Video) wird im Abschnitt &quot;Unsere Mission&quot; angezeigt.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">

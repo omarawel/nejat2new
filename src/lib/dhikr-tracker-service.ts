@@ -30,6 +30,9 @@ export interface DhikrDefinition {
   benefitDe: string;
   benefitEn: string;
   target: number;
+  prayerNoteDe?: string;
+  prayerNoteEn?: string;
+  isFajrMaghribException?: boolean;
   isCustom?: boolean;
 }
 
@@ -49,7 +52,107 @@ export interface DhikrStreakStats {
 }
 
 export const PRESCRIBED_ADHKAR: DhikrDefinition[] = [
-  // --- POST-PRAYER (Nach dem Gebet) ---
+  // --- POST-PRAYER (Nach dem Gebet — vollständige Sunnah-Reihenfolge inkl. Ausnahmen nach Fajr & Maghrib) ---
+  {
+    id: "post_prayer_istighfar",
+    category: "post_prayer",
+    titleDe: "Astaghfirullah (3x)",
+    titleEn: "Astaghfirullah (3x)",
+    arabic: "أَسْتَغْفِرُ ٱللَّٰهَ",
+    transliteration: "Astaghfirullah",
+    meaningDe: "Ich bitte Allah um Vergebung.",
+    meaningEn: "I seek forgiveness from Allah.",
+    benefitDe:
+      "Unmittelbar nach dem Friedensgruß (Taslim) des Pflichtgebets sprach der Prophet ﷺ dreimal 'Astaghfirullah'. (Sahih Muslim 591)",
+    benefitEn:
+      "Immediately after concluding the obligatory prayer with Taslim, the Prophet ﷺ said 'Astaghfirullah' three times. (Sahih Muslim 591)",
+    target: 3,
+    prayerNoteDe: "Nach jedem Gebet · 3x",
+    prayerNoteEn: "After every prayer · 3x",
+  },
+  {
+    id: "post_prayer_antas_salam",
+    category: "post_prayer",
+    titleDe: "Allahumma Antas-Salam (1x)",
+    titleEn: "Allahumma Antas-Salam (1x)",
+    arabic:
+      "ٱللَّٰهُمَّ أَنْتَ ٱلسَّلَامُ وَمِنْكَ ٱلسَّلَامُ، تَبَارَكْتَ يَا ذَا ٱلْجَلَالِ وَٱلْإِكْرَامِ",
+    transliteration:
+      "Allahumma Antas-Salam wa minkas-salam, tabarakta ya Dhal-Jalali wal-Ikram",
+    meaningDe:
+      "O Allah, Du bist der Frieden und von Dir kommt der Frieden. Gesegnet bist Du, o Besitzer der Majestät und Ehre.",
+    meaningEn:
+      "O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of Majesty and Honor.",
+    benefitDe:
+      "Wird direkt im Anschluss an das dreimalige Istighfar nach jedem Pflichtgebet gesprochen. (Sahih Muslim 591)",
+    benefitEn:
+      "Recited immediately following the threefold Istighfar after every obligatory prayer. (Sahih Muslim 591)",
+    target: 1,
+    prayerNoteDe: "Nach jedem Gebet · 1x",
+    prayerNoteEn: "After every prayer · 1x",
+  },
+  {
+    id: "post_prayer_la_mania",
+    category: "post_prayer",
+    titleDe: "Tahlil & Allahumma la mani'a (1x)",
+    titleEn: "Tahlil & Allahumma la mani'a (1x)",
+    arabic:
+      "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، ٱللَّٰهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا ٱلْجَدِّ مِنْكَ ٱلْجَدُّ",
+    transliteration:
+      "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa Huwa 'ala kulli shay'in Qadir. Allahumma la mani'a lima a'tayta, wa la mu'tiya lima mana'ta, wa la yanfa'u dhal-jaddi minkal-jadd",
+    meaningDe:
+      "Es gibt keine Gottheit außer Allah allein ohne Partner. Sein ist die Herrschaft und Sein das Lob, und Er hat Macht über alle Dinge. O Allah, niemand kann zurückhalten, was Du gibst, und niemand kann geben, was Du zurückhältst, und dem Reichen nützt sein Reichtum nichts vor Dir.",
+    meaningEn:
+      "There is no deity except Allah alone without partner. His is the dominion and His the praise, and He is able to do all things. O Allah, none can withhold what You give, and none can give what You withhold, and the wealth of the wealthy does not avail them against You.",
+    benefitDe:
+      "Authentische Überlieferung über das Gedenken des Propheten ﷺ nach jedem Pflichtgebet. (Sahih al-Bukhari 844, Sahih Muslim 593)",
+    benefitEn:
+      "Authentic Sunnah remembrance recited by the Prophet ﷺ after every obligatory prayer. (Sahih al-Bukhari 844, Sahih Muslim 593)",
+    target: 1,
+    prayerNoteDe: "Nach jedem Gebet · 1x",
+    prayerNoteEn: "After every prayer · 1x",
+  },
+  {
+    id: "post_prayer_tahlil_hawqala",
+    category: "post_prayer",
+    titleDe: "Tahlil, Hawqala & Lobpreis (1x)",
+    titleEn: "Tahlil, Hawqala & Praise (1x)",
+    arabic:
+      "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ، لَا إِلَٰهَ إِلَّا ٱللَّٰهُ، وَلَا نَعْبُدُ إِلَّا إِيَّاهُ، لَهُ ٱلنِّعْمَةُ وَلَهُ ٱلْفَضْلُ وَلَهُ ٱلثَّنَاءُ ٱلْحَسَنُ، لَا إِلَٰهَ إِلَّا ٱللَّٰهُ مُخْلِصِينَ لَهُ ٱلدِّينَ وَلَوْ كَرِهَ ٱلْكَافِرُونَ",
+    transliteration:
+      "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa Huwa 'ala kulli shay'in Qadir. La hawla wa la quwwata illa billah, la ilaha illallah, wa la na'budu illa iyyah, lahun-ni'matu wa lahul-fadlu wa lahuth-thana'ul-hasan, la ilaha illallahu mukhlisina lahud-dina wa law karihal-kafirun",
+    meaningDe:
+      "Es gibt keine Gottheit außer Allah allein ohne Partner. Sein ist die Herrschaft und Sein das Lob, und Er ist über alles mächtig. Es gibt keine Macht noch Kraft außer durch Allah. Es gibt keine Gottheit außer Allah, und wir dienen niemandem außer Ihm. Sein ist die Gnade, Sein ist die Huld und Ihm gebührt das schönste Lob. Es gibt keine Gottheit außer Allah – aufrichtig Ihm in der Religion ergeben, auch wenn es den Ungläubigen zuwider ist.",
+    meaningEn:
+      "There is no deity except Allah alone without partner. His is the dominion and His the praise, and He is able to do all things. There is no might nor power except with Allah. There is no deity except Allah, and we worship none but Him. To Him belongs grace, favor, and beautiful praise. There is no deity except Allah, sincere in devotion to Him even if the disbelievers dislike it.",
+    benefitDe:
+      "Abdullah ibn az-Zubayr berichtete, dass der Gesandte Allahs ﷺ diese Worte nach jedem Gebet zu sprechen pflegte. (Sahih Muslim 594)",
+    benefitEn:
+      "Abdullah ibn az-Zubayr reported that the Messenger of Allah ﷺ used to recite these words after every prayer. (Sahih Muslim 594)",
+    target: 1,
+    prayerNoteDe: "Nach jedem Gebet · 1x",
+    prayerNoteEn: "After every prayer · 1x",
+  },
+  {
+    id: "post_prayer_ainni",
+    category: "post_prayer",
+    titleDe: "Allahumma a'inni 'ala dhikrika (1x)",
+    titleEn: "Allahumma a'inni 'ala dhikrika (1x)",
+    arabic: "ٱللَّٰهُمَّ أَعِنِّي عَلَىٰ ذِكْرِكَ، وَشُكْرِكَ، وَحُسْنِ عِبَادَتِكَ",
+    transliteration:
+      "Allahumma a'inni 'ala dhikrika, wa shukrika, wa husni 'ibadatika",
+    meaningDe:
+      "O Allah, hilf mir dabei, Deiner zu gedenken, Dir dankbar zu sein und Dir auf die beste Weise zu dienen.",
+    meaningEn:
+      "O Allah, help me to remember You, to give thanks to You, and to worship You in the best of manners.",
+    benefitDe:
+      "Der Prophet ﷺ legte Mu'adh ibn Jabal ans Herz, dieses Bittgebet nach keinem Gebet auszulassen. (Sunan Abi Dawud 1522, an-Nasa'i 1303, Sahih)",
+    benefitEn:
+      "The Prophet ﷺ specifically advised Mu'adh ibn Jabal never to omit this supplication after any prayer. (Sunan Abi Dawud 1522, an-Nasa'i 1303, Sahih)",
+    target: 1,
+    prayerNoteDe: "Nach jedem Gebet · 1x",
+    prayerNoteEn: "After every prayer · 1x",
+  },
   {
     id: "post_prayer_subhanallah",
     category: "post_prayer",
@@ -60,10 +163,12 @@ export const PRESCRIBED_ADHKAR: DhikrDefinition[] = [
     meaningDe: "Gepriesen sei Allah.",
     meaningEn: "Glory be to Allah.",
     benefitDe:
-      "Nach jedem Pflichtgebet 33-mal gesprochen, tilgt es Sünden und mehrt den Lohn gewaltig. (Sahih Muslim)",
+      "Nach jedem Pflichtgebet 33-mal gesprochen, tilgt es Sünden und mehrt den Lohn gewaltig. (Sahih Muslim 597)",
     benefitEn:
-      "Recited 33 times after obligatory prayers, it erases sins and multiplies reward. (Sahih Muslim)",
+      "Recited 33 times after obligatory prayers, it erases sins and multiplies reward. (Sahih Muslim 597)",
     target: 33,
+    prayerNoteDe: "Nach jedem Gebet · 33x",
+    prayerNoteEn: "After every prayer · 33x",
   },
   {
     id: "post_prayer_alhamdulillah",
@@ -75,44 +180,137 @@ export const PRESCRIBED_ADHKAR: DhikrDefinition[] = [
     meaningDe: "Alles Lob und aller Dank gebührt Allah.",
     meaningEn: "All praise and gratitude is due to Allah.",
     benefitDe:
-      "Füllt die Waagschale der guten Taten am Tage des Gerichts. (Sahih Muslim)",
+      "Füllt die Waagschale der guten Taten am Tage des Gerichts. (Sahih Muslim 597)",
     benefitEn:
-      "Fills the scale of good deeds heavily on the Day of Judgment. (Sahih Muslim)",
+      "Fills the scale of good deeds heavily on the Day of Judgment. (Sahih Muslim 597)",
     target: 33,
+    prayerNoteDe: "Nach jedem Gebet · 33x",
+    prayerNoteEn: "After every prayer · 33x",
   },
   {
     id: "post_prayer_allahuakbar",
     category: "post_prayer",
-    titleDe: "Allahu Akbar (34x)",
-    titleEn: "Allahu Akbar (34x)",
+    titleDe: "Allahu Akbar (33x)",
+    titleEn: "Allahu Akbar (33x)",
     arabic: "ٱللَّٰهُ أَكْبَرُ",
     transliteration: "Allahu Akbar",
     meaningDe: "Allah ist der Allergrößte.",
     meaningEn: "Allah is the Greatest.",
     benefitDe:
-      "Schließt die Lobpreisung nach dem Gebet ab und vollendet das hundertfache Gedenken. (Sahih Muslim)",
+      "Zusammen mit 33x SubhanAllah und 33x Alhamdulillah ergibt dies 99 Lobpreisungen, die mit dem Tahlil auf 100 vollendet werden (alternativ 34x Allahu Akbar ohne Tahlil). (Sahih Muslim 596, 597)",
     benefitEn:
-      "Completes the post-prayer tasbih and crowns the hundredfold remembrance. (Sahih Muslim)",
-    target: 34,
+      "With 33x SubhanAllah and 33x Alhamdulillah this reaches 99 praises, completed to 100 with Tahlil (or 34x Allahu Akbar without Tahlil). (Sahih Muslim 596, 597)",
+    target: 33,
+    prayerNoteDe: "Nach jedem Gebet · 33x",
+    prayerNoteEn: "After every prayer · 33x",
   },
   {
     id: "post_prayer_tahlil",
     category: "post_prayer",
-    titleDe: "Tahlil nach dem Gebet",
-    titleEn: "Tahlil Post-Prayer",
+    titleDe: "Tahlil zur Vollendung der 100 (1x)",
+    titleEn: "Tahlil Completing the 100 (1x)",
     arabic:
       "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
     transliteration:
-      "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa Huwa 'ala kulli shay'in Qadeer",
+      "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa Huwa 'ala kulli shay'in Qadir",
     meaningDe:
       "Es gibt keine Gottheit außer Allah allein ohne Partner. Sein ist die Herrschaft und Sein das Lob, und Er ist über alle Dinge mächtig.",
     meaningEn:
       "There is no deity except Allah alone without partner. His is the dominion and His the praise, and He has power over all things.",
     benefitDe:
-      "Wer diesen Tahlil nach dem 99-fachen Tasbih spricht, dem werden alle Verfehlungen vergeben, selbst wenn sie wie der Meerschaum wären. (Sahih Muslim)",
+      "Wer diesen Tahlil nach dem 99-fachen Tasbih spricht, dem werden alle Verfehlungen vergeben, selbst wenn sie wie der Meerschaum wären. (Sahih Muslim 597)",
     benefitEn:
-      "Whoever recites this following the 99 praises has all their minor sins forgiven, even if like sea foam. (Sahih Muslim)",
+      "Whoever recites this following the 99 praises has all their minor sins forgiven, even if like sea foam. (Sahih Muslim 597)",
     target: 1,
+    prayerNoteDe: "Nach jedem Gebet · 1x",
+    prayerNoteEn: "After every prayer · 1x",
+  },
+  {
+    id: "post_prayer_ayat_al_kursi",
+    category: "post_prayer",
+    titleDe: "Ayat al-Kursi – Thronvers (1x)",
+    titleEn: "Ayat al-Kursi – Throne Verse (1x)",
+    arabic:
+      "ٱللَّٰهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
+    transliteration:
+      "Allahu la ilaha illa Huwal-Hayyul-Qayyum, la ta'khudhuhu sinatun wa la nawm, lahu ma fis-samawati wa ma fil-ard, man dhal-ladhi yashfa'u 'indahu illa bi-idhnih, ya'lamu ma bayna aydihim wa ma khalfahum, wa la yuhituna bi-shay'in min 'ilmihi illa bima sha', wasi'a kursiyyuhus-samawati wal-ard, wa la ya'uduhu hifdhuhuma, wa Huwal-'Aliyyul-'Adhim",
+    meaningDe:
+      "Allah – es gibt keinen Gott außer Ihm, dem Lebendigen, dem Beständigen. Ihn überkommt weder Schlummer noch Schlaf. Ihm gehört, was in den Himmeln und was auf der Erde ist. Wer ist es, der bei Ihm Fürsprache einlegen könnte außer mit Seiner Erlaubnis? Er weiß, was vor ihnen und was hinter ihnen liegt, und sie umfassen nichts von Seinem Wissen, außer was Er will. Sein Thronschemel umfasst die Himmel und die Erde, und ihre Behütung beschwert Ihn nicht. Und Er ist der Erhabene, der Allgewaltige. (Sure 2:255)",
+    meaningEn:
+      "Allah — there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great. (Surah 2:255)",
+    benefitDe:
+      "Der Prophet ﷺ sagte: 'Wer Ayat al-Kursi nach jedem Pflichtgebet rezitiert, den hindert nichts am Eintritt ins Paradies außer dem Tod.' (an-Nasa'i in al-Kubra 9928, Sahih)",
+    benefitEn:
+      "The Prophet ﷺ said: 'Whoever recites Ayat al-Kursi after every obligatory prayer, nothing prevents them from entering Paradise except death.' (an-Nasa'i al-Kubra 9928, Sahih)",
+    target: 1,
+    prayerNoteDe: "Nach jedem Gebet · 1x",
+    prayerNoteEn: "After every prayer · 1x",
+  },
+  {
+    id: "post_prayer_muawwidhat",
+    category: "post_prayer",
+    titleDe: "Al-Ikhlas, Al-Falaq & An-Nas (1x · 3x nach Fajr & Maghrib)",
+    titleEn: "Al-Ikhlas, Al-Falaq & An-Nas (1x · 3x after Fajr & Maghrib)",
+    arabic:
+      "قُلْ هُوَ ٱللَّٰهُ أَحَدٌ ۝ ٱللَّٰهُ ٱلصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌ\n\nقُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ\n\nقُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ ۝ ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+    transliteration:
+      "Sure Al-Ikhlas (112) · Sure Al-Falaq (113) · Sure An-Nas (114)",
+    meaningDe:
+      "Die drei Schutzsuren (Al-Mu'awwidhat): Nach Dhuhr, Asr und Isha jeweils 1-mal rezitieren. Ausnahme: Nach dem Fajr- und Maghrib-Gebet jeweils 3-mal rezitieren.",
+    meaningEn:
+      "The three protective Surahs (Al-Mu'awwidhat): Recite once each after Dhuhr, Asr, and Isha. Exception: Recite 3 times each after Fajr and Maghrib.",
+    benefitDe:
+      "Ausnahme 1 nach Fajr & Maghrib: Uqbah ibn 'Amir berichtete, dass der Gesandte Allahs ﷺ ihm auftrug, die Schutzsuren nach jedem Gebet zu rezitieren – nach Fajr und Maghrib jeweils dreimal, nach den übrigen Gebeten je einmal. (Abu Dawud 1523, at-Tirmidhi 2903, an-Nasa'i 1336)",
+    benefitEn:
+      "Exception 1 after Fajr & Maghrib: Uqbah ibn 'Amir reported that the Messenger of Allah ﷺ instructed him to recite the protective Surahs after every prayer — three times each after Fajr and Maghrib, and once after the other prayers. (Abu Dawud 1523, at-Tirmidhi 2903, an-Nasa'i 1336)",
+    target: 3,
+    isFajrMaghribException: true,
+    prayerNoteDe: "Ausnahme 1 · 1x normal · 3x nach Fajr & Maghrib",
+    prayerNoteEn: "Exception 1 · 1x standard · 3x after Fajr & Maghrib",
+  },
+  {
+    id: "post_prayer_fajr_maghrib_tahlil",
+    category: "post_prayer",
+    titleDe: "Tahlil „Yuhyi wa Yumit“ (10x · Fajr & Maghrib)",
+    titleEn: "Tahlil 'Yuhyi wa Yumit' (10x · Fajr & Maghrib)",
+    arabic:
+      "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+    transliteration:
+      "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu, yuhyi wa yumitu, wa Huwa 'ala kulli shay'in Qadir",
+    meaningDe:
+      "Es gibt keine Gottheit außer Allah allein ohne Partner. Sein ist die Herrschaft und Sein das Lob. Er macht lebendig und lässt sterben, und Er hat Macht über alle Dinge.",
+    meaningEn:
+      "There is no deity except Allah alone without partner. His is the dominion and His the praise. He gives life and causes death, and He has power over all things.",
+    benefitDe:
+      "Ausnahme 2 nach Fajr & Maghrib: Wer dies 10-mal direkt nach dem Fajr- und Maghrib-Gebet spricht (bevor er seine Sitzposition verändert), dem werden 10 gute Taten aufgeschrieben, 10 Sünden getilgt, er wird um 10 Stufen erhöht und ist vor allem Unheil und dem Schaytan geschützt. (at-Tirmidhi 3474, Ahmad)",
+    benefitEn:
+      "Exception 2 after Fajr & Maghrib: Whoever recites this 10 times right after Fajr and Maghrib (before moving from their seated position) has 10 good deeds written, 10 sins erased, is raised 10 ranks, and is protected from harm and Shaytan. (at-Tirmidhi 3474, Ahmad)",
+    target: 10,
+    isFajrMaghribException: true,
+    prayerNoteDe: "Ausnahme 2 · 10x nur nach Fajr & Maghrib",
+    prayerNoteEn: "Exception 2 · 10x after Fajr & Maghrib only",
+  },
+  {
+    id: "post_prayer_fajr_dua",
+    category: "post_prayer",
+    titleDe: "Bittgebet nach dem Fajr-Gebet (1x · nur Fajr)",
+    titleEn: "Supplication After Fajr Prayer (1x · Fajr only)",
+    arabic:
+      "ٱللَّٰهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
+    transliteration:
+      "Allahumma inni as'aluka 'ilman nafi'an, wa rizqan tayyiban, wa 'amalan mutaqabbalan",
+    meaningDe:
+      "O Allah, ich bitte Dich um nützliches Wissen, gute (erlaubte) Versorgung und angenommene Taten.",
+    meaningEn:
+      "O Allah, I ask You for beneficial knowledge, pure (halal) provision, and deeds that are accepted.",
+    benefitDe:
+      "Zusätzlich nach dem Fajr-Gebet: Umm Salamah berichtete, dass der Gesandte Allahs ﷺ dieses Bittgebet jeden Tag nach dem Salam des Fajr-Gebets sprach. (Sunan Ibn Majah 925, Ahmad, Sahih)",
+    benefitEn:
+      "Additional after Fajr: Umm Salamah reported that the Messenger of Allah ﷺ recited this supplication daily right after the Salam of the Fajr prayer. (Sunan Ibn Majah 925, Ahmad, Sahih)",
+    target: 1,
+    isFajrMaghribException: true,
+    prayerNoteDe: "Zusätzlich nach Fajr · 1x",
+    prayerNoteEn: "Additional after Fajr · 1x",
   },
 
   // --- MORNING ADHKAR (Morgen-Adhkar) ---
@@ -348,16 +546,35 @@ export function setDhikrHapticEnabled(val: boolean) {
   }
 }
 
+// Shared AudioContext so rapid Dhikr taps never hit browser AudioContext limits
+let sharedDhikrAudioCtx: AudioContext | null = null;
+
+function getSharedDhikrAudioContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  try {
+    if (!sharedDhikrAudioCtx || sharedDhikrAudioCtx.state === "closed") {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!AudioCtx) return null;
+      sharedDhikrAudioCtx = new AudioCtx();
+    }
+    if (sharedDhikrAudioCtx.state === "suspended") {
+      sharedDhikrAudioCtx.resume().catch(() => {});
+    }
+    return sharedDhikrAudioCtx;
+  } catch {
+    return null;
+  }
+}
+
 // Synthesize pleasant tactile audio chimes without external assets
 export function playTactileClick() {
   if (typeof window === "undefined" || !getDhikrAudioEnabled()) return;
   try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    const ctx = getSharedDhikrAudioContext();
+    if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
@@ -382,12 +599,8 @@ export function playTactileClick() {
 export function playCompletionChime() {
   if (typeof window === "undefined" || !getDhikrAudioEnabled()) return;
   try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    const ctx = getSharedDhikrAudioContext();
+    if (!ctx) return;
 
     // Two warm celebratory bell tones: F5 and C6
     const freqs = [698.46, 1046.5];

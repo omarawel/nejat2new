@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
-import { Moon, CheckCircle, AlertTriangle, Shield } from 'lucide-react';
+import { CheckCircle, AlertTriangle, Shield } from 'lucide-react';
 
 const content = {
     de: {
@@ -97,12 +97,9 @@ export default function DreamsInIslamClientPage() {
                     </CardHeader>
                     <CardContent className="space-y-6">
                         {c.types.items.map((item, index) => (
-                             <div key={index} className="flex items-start gap-4 p-4 rounded-md bg-accent/20">
-                                <item.icon className="h-8 w-8 text-primary mt-1 flex-shrink-0" />
-                                <div>
-                                    <h3 className="font-semibold text-lg">{item.title}</h3>
-                                    <p className="text-muted-foreground">{item.content}</p>
-                                </div>
+                             <div key={index} className="p-4 rounded-md bg-accent/20">
+                                <h3 className="font-semibold text-lg">{item.title}</h3>
+                                <p className="text-muted-foreground">{item.content}</p>
                             </div>
                         ))}
                     </CardContent>

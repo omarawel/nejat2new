@@ -61,8 +61,7 @@ export default function RadioPage() {
   useEffect(() => {
     if (isPlaying && currentStation && audioRef.current) {
         audioRef.current.src = currentStation.streamUrl;
-        audioRef.current.play().catch(error => {
-            console.error("Audio play error:", error);
+        audioRef.current.play().catch(() => {
             setIsPlaying(false);
         });
     }

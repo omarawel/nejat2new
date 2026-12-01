@@ -86,8 +86,15 @@ const ShareDialog = ({ c }: { c: typeof staticContent['de'] }) => {
     }, []);
 
     const copyToClipboard = () => {
-        navigator.clipboard.writeText(currentUrl);
-        toast({ description: c.copied });
+        if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(currentUrl)
+                .then(() => {
+                    toast({ description: c.copied });
+                })
+                .catch(() => {
+                    // Clipboard API may be blocked in embedded iframes
+                });
+        }
     };
 
     const handleDownload = () => {

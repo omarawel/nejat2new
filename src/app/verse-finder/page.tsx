@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Wand2, Loader2, Sparkles, AlertTriangle } from 'lucide-react';
+import { Wand2, Loader2, AlertTriangle } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
@@ -124,7 +124,7 @@ export default function VerseFinderPage() {
             return (
                 <Card className="max-w-md text-center mx-auto mt-12">
                     <CardHeader>
-                        <CardTitle className="flex items-center justify-center gap-2"><Sparkles className="text-primary"/>{c.proFeature}</CardTitle>
+                        <CardTitle>{c.proFeature}</CardTitle>
                     </CardHeader>
                     <CardContent>
                          <p className="text-muted-foreground mb-4">{c.proFeature}</p>

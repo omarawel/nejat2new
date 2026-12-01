@@ -3,7 +3,6 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
-import { Star, Heart } from 'lucide-react';
 
 const content = {
     de: {
@@ -154,7 +153,7 @@ export default function GhusulPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Star className="text-yellow-500"/> {c.sunnahMethodTitle}</CardTitle>
+                        <CardTitle>{c.sunnahMethodTitle}</CardTitle>
                         <CardDescription>{c.sunnahMethodDescription}</CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -166,7 +165,7 @@ export default function GhusulPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Heart className="text-pink-500"/> {c.duaTitle}</CardTitle>
+                        <CardTitle>{c.duaTitle}</CardTitle>
                          <CardDescription>{c.duaDescription}</CardDescription>
                     </CardHeader>
                     <CardContent>

@@ -39,8 +39,8 @@ export function ThemeProvider({
         if (storedTheme) {
             setTheme(storedTheme)
         }
-    } catch (e) {
-         console.error('Failed to get theme from localStorage', e);
+    } catch {
+         // Ignore storage read failures in restricted browser contexts
     }
   }, [storageKey]);
 

@@ -67,7 +67,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
             userIsAdFree = true;
           }
         } catch (error) {
-          console.error("Error checking user ad-free status:", error);
+          console.warn("Unable to check user ad-free status:", error instanceof Error ? error.message : String(error));
         }
       }
 
@@ -81,7 +81,7 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
         const fetchedAd = await getAdBySlot(slotId);
         setAd(fetchedAd);
       } catch (error) {
-        console.error(`Error fetching ad for slot ${slotId}:`, error);
+        console.warn(`Unable to fetch ad for slot ${slotId}:`, error instanceof Error ? error.message : String(error));
       } finally {
         setIsLoading(false);
       }

@@ -119,10 +119,7 @@ export default function TravelEtiquettePage() {
                 {c.sections.map((section, index) => (
                     <Card key={index}>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-3">
-                                <section.icon className="h-7 w-7 text-primary" />
-                                {section.title}
-                            </CardTitle>
+                            <CardTitle>{section.title}</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <ul className="list-disc list-inside space-y-3">

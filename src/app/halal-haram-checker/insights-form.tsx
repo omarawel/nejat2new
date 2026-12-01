@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { ShieldCheck, Sparkles, Terminal, Loader2, MinusCircle, CheckCircle, AlertTriangle } from "lucide-react"
+import { Terminal, Loader2 } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import { cn } from "@/lib/utils"
 import { useAuthState } from 'react-firebase-hooks/auth';
@@ -51,19 +51,17 @@ const RulingDisplay = ({ ruling }: { ruling: HalalHaramRuling }) => {
     const c = content[language] || content.de;
     
     const rulingMap = {
-        'Halal': { text: c.halal, icon: CheckCircle, color: 'text-green-500' },
-        'Haram': { text: c.haram, icon: MinusCircle, color: 'text-red-500' },
-        'Disputed': { text: c.disputed, icon: AlertTriangle, color: 'text-yellow-500' },
+        'Halal': { text: c.halal, color: 'text-green-500' },
+        'Haram': { text: c.haram, color: 'text-red-500' },
+        'Disputed': { text: c.disputed, color: 'text-yellow-500' },
     };
     
     const displayInfo = rulingMap[ruling.status] || rulingMap['Disputed'];
-    const Icon = displayInfo.icon;
 
     return (
          <Card className="mt-6">
             <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Icon className={cn("h-6 w-6", displayInfo.color)} />
+                <CardTitle>
                     {ruling.topic}
                 </CardTitle>
                  <CardDescription className={cn("font-bold text-lg", displayInfo.color)}>{displayInfo.text}</CardDescription>

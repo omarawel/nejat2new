@@ -111,41 +111,42 @@ export default function CompassInteractive({ c }: CompassInteractiveProps) {
     const requestPermissions = useCallback(async () => {
         setError(null);
         setStatus('loading');
-        if (typeof (DeviceOrientationEvent as any).requestPermission === 'function') {
+        const requestGeo = () => {
+            if (typeof navigator === 'undefined' || !navigator.geolocation) {
+                setError(c.locationDenied);
+                setStatus('location_error');
+                toast({ title: c.errorTitle, description: c.locationDenied, variant: 'destructive' });
+                return;
+            }
+            navigator.geolocation.getCurrentPosition((position) => {
+                calculateQibla(position.coords.latitude, position.coords.longitude);
+            }, () => {
+                setError(c.locationDenied);
+                setStatus('location_error');
+                toast({ title: c.errorTitle, description: c.locationDenied, variant: 'destructive' });
+            }, { timeout: 8000 });
+        };
+
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof (DeviceOrientationEvent as any).requestPermission === 'function') {
             try {
                 const permissionState = await (DeviceOrientationEvent as any).requestPermission();
                 if (permissionState === 'granted') {
                     window.addEventListener('deviceorientation', handleOrientation);
-                    navigator.geolocation.getCurrentPosition((position) => {
-                        calculateQibla(position.coords.latitude, position.coords.longitude);
-                    }, (geoError) => {
-                         console.error("Geolocation Error:", geoError);
-                         setError(c.locationDenied);
-                         setStatus('location_error');
-                         toast({ title: c.errorTitle, description: c.locationDenied, variant: 'destructive' });
-                    });
+                    requestGeo();
                 } else {
                     setError(c.permissionDenied);
                     setStatus('permission_denied');
-                     toast({ title: c.errorTitle, description: c.permissionDenied, variant: 'destructive' });
+                    toast({ title: c.errorTitle, description: c.permissionDenied, variant: 'destructive' });
                 }
-            } catch (err) {
-                console.error("Permission Request Error:", err);
+            } catch {
                 setError(c.permissionDenied);
                 setStatus('permission_denied');
-                 toast({ title: c.errorTitle, description: c.permissionDenied, variant: 'destructive' });
+                toast({ title: c.errorTitle, description: c.permissionDenied, variant: 'destructive' });
             }
         } else {
             // Handle non-iOS 13+ devices
             window.addEventListener('deviceorientation', handleOrientation);
-             navigator.geolocation.getCurrentPosition((position) => {
-                calculateQibla(position.coords.latitude, position.coords.longitude);
-            }, (geoError) => {
-                 console.error("Geolocation Error:", geoError);
-                 setError(c.locationDenied);
-                 setStatus('location_error');
-                  toast({ title: c.errorTitle, description: c.locationDenied, variant: 'destructive' });
-            });
+            requestGeo();
         }
     }, [calculateQibla, handleOrientation, c, toast]);
 

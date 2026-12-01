@@ -6,7 +6,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { getUserDashboard, updateUserDashboard, type DashboardConfig } from '@/lib/dashboard';
 import { Button } from '@/components/ui/button';
-import { Loader2, Save, Settings } from 'lucide-react';
+import { Loader2, Save } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { allTools } from '@/lib/tools';
@@ -144,8 +144,7 @@ export default function CustomizeDashboardPage() {
         <div className="container mx-auto px-4 py-8">
              <header className="mb-12">
                 <div className="text-center">
-                    <h1 className="text-4xl font-bold tracking-tight text-primary flex items-center justify-center gap-3">
-                        <Settings className="h-10 w-10" />
+                    <h1 className="text-4xl font-bold tracking-tight text-primary">
                         {c.title}
                     </h1>
                     <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>

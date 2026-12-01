@@ -6,7 +6,7 @@ import { useLanguage } from '@/components/language-provider';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, User, Clock, ArrowRight, BookOpen } from 'lucide-react';
+import { Calendar, User, Clock, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { de as deLocale, enUS } from 'date-fns/locale';
@@ -97,10 +97,7 @@ export default function BlogPageClient() {
   return (
     <div className="container mx-auto px-4 py-10 max-w-6xl">
       <header className="text-center mb-12">
-        <div className="inline-flex items-center gap-2 text-primary font-medium text-sm mb-3">
-          <BookOpen className="h-4 w-4" />
-          <span>{c.editorialTag}</span>
-        </div>
+        <p className="text-primary font-medium text-sm mb-3">{c.editorialTag}</p>
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-muted-foreground mt-3 text-lg max-w-2xl mx-auto">
           {c.subtitle}

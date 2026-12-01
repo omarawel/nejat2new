@@ -178,15 +178,10 @@ export default function TypesOfSalahPage() {
       </header>
       <div className="max-w-3xl mx-auto">
         <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
-            {c.sections.map((item, index) => {
-                const Icon = item.icon;
-                return (
+            {c.sections.map((item, index) => (
                     <AccordionItem key={index} value={`item-${index}`}>
                         <AccordionTrigger className="text-xl text-left hover:no-underline">
-                           <div className="flex items-center gap-3">
-                               <Icon className="h-6 w-6 text-primary" />
-                               <span>{item.title}</span>
-                           </div>
+                            {item.title}
                         </AccordionTrigger>
                         <AccordionContent className="text-base text-foreground/80 px-4 space-y-4">
                         {item.content && <p>{item.content}</p>}
@@ -202,8 +197,7 @@ export default function TypesOfSalahPage() {
                         )}
                         </AccordionContent>
                     </AccordionItem>
-                )
-            })}
+            ))}
         </Accordion>
       </div>
     </div>

@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
-import { Wand2, Loader2, AlertTriangle } from 'lucide-react';
+import { Loader2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
@@ -175,10 +175,7 @@ export default function IslamicNamesPage() {
                 <Card className="border-primary/50 shadow-lg">
                     <CardHeader>
                         <CardTitle className="flex items-center justify-between">
-                           <div className="flex items-center gap-2">
-                             <Wand2 />
-                             {c.aiTitle}
-                           </div>
+                           <span>{c.aiTitle}</span>
                            <span className="text-sm font-semibold bg-primary text-primary-foreground px-2 py-1 rounded-full">{c.proFeature}</span>
                         </CardTitle>
                         <CardDescription>{c.aiDescription}</CardDescription>

@@ -6,7 +6,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Loader2, Edit, Plus, FileText, Layout, Home } from 'lucide-react';
+import { Loader2, Edit, Plus } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
@@ -98,8 +98,8 @@ export default function AdminContentListPage() {
         <div className="container mx-auto px-4 py-8">
             <header className="flex flex-col sm:flex-row justify-between sm:items-center mb-12 gap-4">
                 <div>
-                    <h1 className="text-4xl font-bold tracking-tight text-primary flex items-center gap-2">
-                       <Layout /> {c.title}
+                    <h1 className="text-4xl font-bold tracking-tight text-primary">
+                       {c.title}
                     </h1>
                     <p className="text-muted-foreground mt-2 text-lg max-w-2xl">{c.description}</p>
                 </div>
@@ -111,7 +111,7 @@ export default function AdminContentListPage() {
                 </Button>
             </header>
 
-            <h2 className="text-2xl font-bold mb-6 flex items-center gap-2"><Home className="text-primary"/> {c.specialSections}</h2>
+            <h2 className="text-2xl font-bold mb-6">{c.specialSections}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
                  <Card className="border-primary/40 bg-primary/5 hover:border-primary transition-colors">
                     <CardHeader>
@@ -129,7 +129,7 @@ export default function AdminContentListPage() {
                 </Card>
             </div>
 
-            <h2 className="text-2xl font-bold mb-6 flex items-center gap-2"><FileText className="text-primary"/> {language === 'de' ? "Weitere Seiten" : "Other Pages"}</h2>
+            <h2 className="text-2xl font-bold mb-6">{language === 'de' ? "Weitere Seiten" : "Other Pages"}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {pages.length > 0 ? pages.map(page => (
                     <Card key={page.id} className="hover:border-primary/50 transition-colors">

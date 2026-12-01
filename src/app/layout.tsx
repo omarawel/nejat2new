@@ -11,7 +11,7 @@ import { Inter } from 'next/font/google';
 import { CookieBanner } from '@/components/cookie-banner';
 import { getSiteSettings } from '@/lib/site-settings';
 import { PrayerNotificationManager } from '@/components/prayer-notification-manager';
-import { AdSenseLoader } from '@/components/adsense-loader';
+import { AdSenseLoader, FeatureGoogleAd } from '@/components/adsense-loader';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
@@ -92,6 +92,7 @@ export default function RootLayout({
                   <Suspense>
                     {children}
                   </Suspense>
+                  <FeatureGoogleAd />
               </main>
               <Footer />
             </div>

@@ -23,7 +23,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BarChart3, BookOpen } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
 import type { HatimGroup } from "@/lib/hatim";
 import type { LastReadProgress, ReadingMilestones } from "@/lib/progress";
@@ -263,8 +263,7 @@ export function ProgressOverviewWidget({
       <CardHeader className="pb-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <CardTitle className="flex items-center gap-2 text-xl font-bold">
-              <BarChart3 className="h-5 w-5 text-primary" />
+            <CardTitle className="text-xl font-bold">
               {c.title}
             </CardTitle>
             <CardDescription className="mt-1">{c.subtitle}</CardDescription>

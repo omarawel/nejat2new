@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { User, Target, ClipboardList, Wand2, Loader2, Sparkles } from 'lucide-react';
+import { User, Target, Wand2, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -113,7 +113,7 @@ function LearningPathComponent() {
 
             <Card className="bg-muted/30">
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><ClipboardList /> {c.resultTitle}</CardTitle>
+                    <CardTitle>{c.resultTitle}</CardTitle>
                     <CardDescription>{c.resultDescription}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">

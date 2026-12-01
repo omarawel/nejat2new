@@ -100,7 +100,7 @@ function MemorizationToolComponent() {
     }
 
     if (audioUrl) {
-        audioRef.current?.play();
+        audioRef.current?.play().catch(() => setPlayingAudio(false));
         setPlayingAudio(true);
         return;
     }
@@ -143,7 +143,7 @@ function MemorizationToolComponent() {
 
   useEffect(() => {
     if (audioUrl && audioRef.current && !playingAudio) {
-        audioRef.current.play().catch(e => console.error("Audio play failed", e));
+        audioRef.current.play().catch(() => setPlayingAudio(false));
         setPlayingAudio(true);
     }
   }, [audioUrl, playingAudio]);

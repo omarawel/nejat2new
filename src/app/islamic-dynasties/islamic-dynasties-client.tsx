@@ -89,10 +89,7 @@ export default function IslamicDynastiesClientPage() {
         {c.sections.map((section, index) => (
             <Card key={index}>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-3">
-                        <section.icon className="h-7 w-7 text-primary" />
-                        {section.title}
-                    </CardTitle>
+                    <CardTitle>{section.title}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <p className="text-muted-foreground">{section.content}</p>

@@ -79,8 +79,8 @@ export function LanguageProvider({
             const root = window.document.documentElement
             root.lang = language
             localStorage.setItem(storageKey, language)
-        } catch (e) {
-            console.error("Could not set language preference in local storage:", e);
+        } catch {
+            // Ignore storage write failures in restricted browser contexts
         }
     }
   }, [language, storageKey, isMounted])

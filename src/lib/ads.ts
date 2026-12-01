@@ -91,7 +91,7 @@ export const getAdBySlot = async (slotId: string): Promise<Ad | null> => {
         }
         return null;
     } catch (error) {
-        console.error(`Error fetching ad for slot ${slotId}:`, error);
+        console.warn(`Unable to fetch ad for slot ${slotId}:`, error instanceof Error ? error.message : String(error));
         return null;
     }
 }

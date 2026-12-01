@@ -77,8 +77,7 @@ export default function AzanInteractivePlayer({ c }: AzanInteractivePlayerProps)
                 audioRef.current.pause();
                 audioRef.current.src = audioUrl;
                 audioRef.current.onended = () => setPlayingAudio(false);
-                audioRef.current.play().catch(e => {
-                    console.error("Audio playback failed:", e);
+                audioRef.current.play().catch(() => {
                     setPlayingAudio(false);
                 });
                 setPlayingAudio(true);

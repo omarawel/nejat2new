@@ -9,7 +9,6 @@ import {
 } from '@/components/ui/accordion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
-import { BookHeart } from 'lucide-react';
 
 const content = {
   de: {
@@ -241,10 +240,7 @@ export default function JanazahPage() {
             ))}
             <AccordionItem value="item-dua">
                 <AccordionTrigger className="text-xl text-left hover:no-underline">
-                     <div className="flex items-center gap-3">
-                        <BookHeart className="h-6 w-6 text-primary" />
-                        <span>{c.duas.title}</span>
-                    </div>
+                    {c.duas.title}
                 </AccordionTrigger>
                  <AccordionContent className="text-base px-4 space-y-4">
                    {c.duas.items.map((dua, index) => (

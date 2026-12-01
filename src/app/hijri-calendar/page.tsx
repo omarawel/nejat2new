@@ -5,7 +5,6 @@ import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Calendar as CalendarIcon, Moon } from 'lucide-react';
 import Link from 'next/link';
 
 const hijriMonths = [
@@ -106,8 +105,7 @@ export default function HijriCalendarPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
         <Card className="bg-primary/5 border-primary/20">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Moon className="h-5 w-5 text-primary" />
+            <CardTitle className="text-lg">
               {c.todayHijri}
             </CardTitle>
           </CardHeader>
@@ -121,8 +119,7 @@ export default function HijriCalendarPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <CalendarIcon className="h-5 w-5 text-primary" />
+            <CardTitle className="text-lg">
               {c.converterTitle}
             </CardTitle>
             <CardDescription>{c.converterDesc}</CardDescription>

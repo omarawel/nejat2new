@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
-import { CheckCircle, XCircle, Drumstick, Fish, GlassWater, HandHeart } from 'lucide-react';
+import { XCircle, Drumstick, Fish, GlassWater } from 'lucide-react';
 
 const content = {
     de: {
@@ -114,8 +114,7 @@ export default function FoodRulesPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto mb-8">
                 <Card className="border-green-500/50 border-2 flex flex-col">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-3 text-green-600 dark:text-green-500">
-                            <CheckCircle className="h-8 w-8" />
+                        <CardTitle className="text-green-600 dark:text-green-500">
                             {c.halal.title}
                         </CardTitle>
                     </CardHeader>
@@ -134,8 +133,7 @@ export default function FoodRulesPage() {
 
                 <Card className="border-destructive/50 border-2 flex flex-col">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-3 text-destructive">
-                            <XCircle className="h-8 w-8" />
+                        <CardTitle className="text-destructive">
                             {c.haram.title}
                         </CardTitle>
                     </CardHeader>
@@ -156,8 +154,7 @@ export default function FoodRulesPage() {
              <div className="max-w-5xl mx-auto mb-8">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-3">
-                            <HandHeart className="h-8 w-8 text-primary" />
+                        <CardTitle>
                             {c.etiquette.title}
                         </CardTitle>
                          <CardDescription>{c.etiquette.description}</CardDescription>

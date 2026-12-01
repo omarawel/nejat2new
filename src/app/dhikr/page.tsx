@@ -9,9 +9,10 @@ import {
 } from "@/components/ui/card";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-import { Sparkles, ExternalLink } from "lucide-react";
 import { DhikrTracker } from "@/components/dhikr/dhikr-tracker";
+import { PRESCRIBED_ADHKAR } from "@/lib/dhikr-tracker-service";
 
 const content = {
   de: {
@@ -19,9 +20,14 @@ const content = {
     description:
       "Verfolge deine täglichen Adhkar und entdecke authentische Gedenkformeln mit haptischem Zähler.",
     backToFeatures: "Zurück zu den Funktionen",
-    openFullscreenTracker: "Vollbild-Tracker öffnen",
     openTasbih: "Zum Tasbih-Zähler",
-    libraryTitle: "Adhkar-Sammlung & Bedeutungen",
+    libraryTitle: "Weitere Adhkar & Bedeutungen",
+    postPrayerTitle: "Dhikr nach dem Gebet (Adhkar ba'da as-Salah)",
+    postPrayerSubtitle:
+      "Alle authentischen Gedenkformeln in ihrer Sunnah-Reihenfolge direkt nach dem Friedensgruß (Taslim) eines jeden Pflichtgebets.",
+    exceptionsTitle: "Die 2 Ausnahmen nach Fajr & Maghrib",
+    exceptionsSubtitle:
+      "Nach dem Fajr- und Maghrib-Gebet gelten zwei besondere Ergänzungen bzw. erhöhte Wiederholungen aus der Sunnah (sowie das kurze Bittgebet direkt nach Fajr).",
     benefitLabel: "Nutzen:",
     dhikrList: [
       {
@@ -115,9 +121,14 @@ const content = {
     description:
       "Track your daily Adhkar progress and explore authentic remembrances with tactile counting.",
     backToFeatures: "Back to Features",
-    openFullscreenTracker: "Open Fullscreen Tracker",
     openTasbih: "Open Tasbih Counter",
-    libraryTitle: "Adhkar Collection & Virtues",
+    libraryTitle: "More Adhkar & Virtues",
+    postPrayerTitle: "Dhikr After Prayer (Adhkar ba'da as-Salah)",
+    postPrayerSubtitle:
+      "All authentic remembrances in their Sunnah order right after concluding any obligatory prayer with Taslim.",
+    exceptionsTitle: "The 2 Exceptions After Fajr & Maghrib",
+    exceptionsSubtitle:
+      "After the Fajr and Maghrib prayers, two special Sunnah additions/repetitions apply (along with the brief supplication right after Fajr).",
     benefitLabel: "Benefit:",
     dhikrList: [
       {
@@ -216,6 +227,8 @@ const DhikrCard = ({
   meaning,
   benefit,
   benefitLabel,
+  badgeText,
+  highlight = false,
 }: {
   title: string;
   arabic: string;
@@ -223,12 +236,37 @@ const DhikrCard = ({
   meaning: string;
   benefit: string;
   benefitLabel: string;
+  badgeText?: string;
+  highlight?: boolean;
 }) => {
   return (
-    <Card className="border-border shadow-xs hover:border-primary/40 transition-colors">
+    <Card
+      className={
+        highlight
+          ? "border-amber-500/40 bg-amber-500/5 shadow-xs hover:border-amber-500/70 transition-colors"
+          : "border-border shadow-xs hover:border-primary/40 transition-colors"
+      }
+    >
       <CardHeader>
-        <CardTitle className="text-xl">{title}</CardTitle>
-        <CardDescription className="text-2xl font-quranic text-right mt-2 text-primary">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <CardTitle className="text-xl">{title}</CardTitle>
+          {badgeText && (
+            <Badge
+              variant={highlight ? "default" : "secondary"}
+              className={
+                highlight
+                  ? "bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 text-xs"
+                  : "text-xs"
+              }
+            >
+              {badgeText}
+            </Badge>
+          )}
+        </div>
+        <CardDescription
+          dir="rtl"
+          className="text-2xl font-quranic text-right mt-2 text-primary whitespace-pre-line leading-relaxed"
+        >
           {arabic}
         </CardDescription>
       </CardHeader>
@@ -246,7 +284,18 @@ const DhikrCard = ({
 
 export default function DhikrPage() {
   const { language } = useLanguage();
-  const c = content[language === "en" ? "en" : "de"];
+  const isEn = language === "en";
+  const c = content[isEn ? "en" : "de"];
+
+  const allPostPrayer = PRESCRIBED_ADHKAR.filter(
+    (item) => item.category === "post_prayer"
+  );
+  const standardPostPrayer = allPostPrayer.filter(
+    (item) => !item.isFajrMaghribException
+  );
+  const fajrMaghribExceptions = allPostPrayer.filter(
+    (item) => item.isFajrMaghribException
+  );
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl space-y-10">
@@ -257,17 +306,64 @@ export default function DhikrPage() {
               <span>{c.openTasbih}</span>
             </Link>
           </Button>
-          <Button asChild size="sm" className="gap-1.5">
-            <Link href="/dhikr-tracker">
-              <Sparkles className="h-4 w-4" />
-              <span>{c.openFullscreenTracker}</span>
-              <ExternalLink className="h-3.5 w-3.5 ml-0.5" />
-            </Link>
-          </Button>
         </div>
       </div>
 
       <DhikrTracker />
+
+      {/* Complete Post-Prayer Adhkar Section */}
+      <section className="space-y-6 pt-6 border-t border-border">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight">
+            {c.postPrayerTitle}
+          </h2>
+          <p className="text-sm text-muted-foreground max-w-3xl">
+            {c.postPrayerSubtitle}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {standardPostPrayer.map((item, idx) => (
+            <DhikrCard
+              key={item.id}
+              title={`${idx + 1}. ${isEn ? item.titleEn : item.titleDe}`}
+              arabic={item.arabic}
+              transliteration={item.transliteration}
+              meaning={isEn ? item.meaningEn : item.meaningDe}
+              benefit={isEn ? item.benefitEn : item.benefitDe}
+              benefitLabel={c.benefitLabel}
+              badgeText={isEn ? item.prayerNoteEn : item.prayerNoteDe}
+            />
+          ))}
+        </div>
+
+        {/* Highlighted Fajr & Maghrib Exceptions */}
+        <div className="space-y-4 pt-4">
+          <div className="space-y-1">
+            <h3 className="text-xl font-bold tracking-tight text-amber-800 dark:text-amber-300">
+              {c.exceptionsTitle}
+            </h3>
+            <p className="text-sm text-muted-foreground max-w-3xl">
+              {c.exceptionsSubtitle}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {fajrMaghribExceptions.map((item) => (
+              <DhikrCard
+                key={item.id}
+                title={isEn ? item.titleEn : item.titleDe}
+                arabic={item.arabic}
+                transliteration={item.transliteration}
+                meaning={isEn ? item.meaningEn : item.meaningDe}
+                benefit={isEn ? item.benefitEn : item.benefitDe}
+                benefitLabel={c.benefitLabel}
+                badgeText={isEn ? item.prayerNoteEn : item.prayerNoteDe}
+                highlight
+              />
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section className="space-y-6 pt-6 border-t border-border">
         <h2 className="text-2xl font-bold tracking-tight">{c.libraryTitle}</h2>

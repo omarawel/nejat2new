@@ -2,7 +2,7 @@
 "use client";
 
 import { useLanguage } from "@/components/language-provider";
-import { Users, Target, Heart, ShieldCheck, Sparkles, Globe } from "lucide-react";
+import { Users, Heart, ShieldCheck, Sparkles, Globe } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 
@@ -71,8 +71,8 @@ export default function AboutClientPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-16 mb-20">
                 <section className="space-y-6">
-                    <h2 className="text-3xl font-bold flex items-center gap-3">
-                        <Target className="text-primary" /> {c.welcome}
+                    <h2 className="text-3xl font-bold">
+                        {c.welcome}
                     </h2>
                     <p className="text-lg leading-relaxed text-muted-foreground">{c.welcomeText}</p>
                     <p className="text-lg leading-relaxed text-muted-foreground">{c.visionText}</p>
@@ -103,7 +103,7 @@ export default function AboutClientPage() {
             </section>
 
             <section className="mb-20">
-                <h2 className="text-3xl font-bold mb-6 flex items-center gap-3"><Users className="text-primary" /> {c.team}</h2>
+                <h2 className="text-3xl font-bold mb-6">{c.team}</h2>
                 <p className="text-lg text-muted-foreground mb-12">{c.teamText}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                     {c.teamMembers.map((member, i) => (

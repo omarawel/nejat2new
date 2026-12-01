@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useLanguage } from "./language-provider";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
@@ -69,8 +69,7 @@ export function FeatureGate({ loading, hasAccess, isLoggedIn, children }: Featur
              <div className="container mx-auto px-4 py-8 flex-grow flex items-center justify-center">
                 <Card className="max-w-md text-center">
                     <CardHeader>
-                        <CardTitle className="flex items-center justify-center gap-2">
-                            <Sparkles className="text-primary" />
+                        <CardTitle>
                             {c.proFeature}
                         </CardTitle>
                     </CardHeader>

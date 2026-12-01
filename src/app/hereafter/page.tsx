@@ -137,10 +137,7 @@ export default function HereafterPage() {
                 {c.stages.map((stage, index) => (
                     <Card key={index}>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-3">
-                                <stage.icon className="h-7 w-7 text-primary" />
-                                <span>{stage.title}</span>
-                            </CardTitle>
+                            <CardTitle>{stage.title}</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <p className="text-muted-foreground">{stage.content}</p>

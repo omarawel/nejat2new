@@ -13,10 +13,10 @@ const content = {
             {
                 icon: BookHeart,
                 title: "Grundlagen des Glaubens vermitteln (Aqidah)",
-                content: "Die wichtigste Aufgabe ist es, Kindern von klein auf die Liebe zu Allah und Seinem Gesandten (ﷺ) zu vermitteln. Lehre sie die Grundlagen des Tauhid (Einzigartigkeit Allahs), die Bedeutung von &apos;La ilaha illallah&apos; und die Namen und Eigenschaften Allahs auf eine einfache und liebevolle Weise.",
+                content: "Die wichtigste Aufgabe ist es, Kindern von klein auf die Liebe zu Allah und Seinem Gesandten (ﷺ) zu vermitteln. Lehre sie die Grundlagen des Tauhid (Einzigartigkeit Allahs), die Bedeutung von 'La ilaha illallah' und die Namen und Eigenschaften Allahs auf eine einfache und liebevolle Weise.",
                 points: [
                     "Erzähle Geschichten über die Allmacht und Barmherzigkeit Allahs.",
-                    "Beziehe Allah in den Alltag ein, z.B. durch Dankbarkeit (&apos;Alhamdulillah&apos;) für das Essen.",
+                    "Beziehe Allah in den Alltag ein, z.B. durch Dankbarkeit ('Alhamdulillah') für das Essen.",
                     "Nutze kindgerechte Bücher und Medien, um den Glauben verständlich zu machen."
                 ]
             },
@@ -32,7 +32,7 @@ const content = {
             },
             {
                 icon: Brain,
-                title: "Wissen und Anbetung (Ilm &amp; Ibadah)",
+                title: "Wissen und Anbetung (Ilm & Ibadah)",
                 content: "Bringe Kindern schrittweise das Gebet (Salah), das Fasten und andere gottesdienstliche Handlungen bei. Mache es zu einer positiven und freudigen Erfahrung. Fördere ihre Liebe zum Koran, indem ihr ihn gemeinsam lest und über seine Bedeutungen sprecht.",
                  points: [
                     "Beginne früh, aber ohne Zwang. Mache das Gebet zu einem gemeinsamen Familienritual.",
@@ -45,7 +45,7 @@ const content = {
                 title: "Kritisches Denken fördern (Tafakkur)",
                 content: "Ermutige Kinder, Fragen zu stellen und über die Schöpfung Allahs nachzudenken. Eine Erziehung, die auf Verständnis statt auf blindem Befolgen basiert, schafft einen stärkeren und beständigeren Glauben.",
                 points: [
-                    "Gehe gemeinsam in die Natur und bestaunt die Schöpfung Allah&apos;s (Sterne, Tiere, Pflanzen).",
+                    "Gehe gemeinsam in die Natur und bestaunt die Schöpfung Allahs (Sterne, Tiere, Pflanzen).",
                     "Beantworte ihre Fragen über den Glauben geduldig und ehrlich, auch wenn du die Antwort nicht sofort weißt.",
                     "Ermutige sie, ihre eigenen Überzeugungen zu entwickeln und zu festigen."
                 ]
@@ -62,14 +62,14 @@ const content = {
             },
             {
                 icon: Smile,
-                title: "Geduld &amp; Barmherzigkeit in der Erziehung",
+                title: "Geduld & Barmherzigkeit in der Erziehung",
                 content: "Erziehung ist ein Marathon, kein Sprint. Es wird schwierige Phasen geben. In diesen Momenten sind Geduld (Sabr) und Barmherzigkeit (Rahmah) die wichtigsten Werkzeuge. Denke daran, dass der Prophet (ﷺ) der barmherzigste Mensch zu Kindern war. Schreien oder harte Strafen führen selten zum Ziel und können das Herz des Kindes verschließen.",
                 points: []
             },
              {
                 icon: MessageCircle,
                 title: "Das Dua der Eltern",
-                content: "Das Bittgebet der Eltern für ihre Kinder wird von Allah erhört. Mache es zur Gewohnheit, regelmäßig für die Rechtleitung, den Schutz und den Erfolg deiner Kinder im Dies- und Jenseits zu beten. Eines der schönsten Gebete im Koran ist: „Mein Herr, mache mich und meine Nachkommen zu Ver-richtern des Gebets. Unser Herr, und nimm mein Gebet an.“ (Sure Ibrahim, 14:40)",
+                content: "Das Bittgebet der Eltern für ihre Kinder wird von Allah erhört. Mache es zur Gewohnheit, regelmäßig für die Rechtleitung, den Schutz und den Erfolg deiner Kinder im Dies- und Jenseits zu beten. Eines der schönsten Gebete im Koran ist: „Mein Herr, mache mich und meine Nachkommen zu Verrichtern des Gebets. Unser Herr, und nimm mein Gebet an.“ (Sure Ibrahim, 14:40)",
                 points: []
             }
         ],
@@ -86,10 +86,10 @@ const content = {
             {
                 icon: BookHeart,
                 title: "Teaching the Foundations of Faith (Aqidah)",
-                content: "The most important task is to instill in children from an early age the love for Allah and His Messenger (ﷺ). Teach them the basics of Tawhid (the Oneness of Allah), the meaning of &apos;La ilaha illallah&apos;, and the names and attributes of Allah in a simple and loving way.",
+                content: "The most important task is to instill in children from an early age the love for Allah and His Messenger (ﷺ). Teach them the basics of Tawhid (the Oneness of Allah), the meaning of 'La ilaha illallah', and the names and attributes of Allah in a simple and loving way.",
                 points: [
                     "Tell stories about the omnipotence and mercy of Allah.",
-                    "Incorporate Allah into daily life, e.g., through gratitude (&apos;Alhamdulillah&apos;) for food.",
+                    "Incorporate Allah into daily life, e.g., through gratitude ('Alhamdulillah') for food.",
                     "Use child-friendly books and media to make faith understandable."
                 ]
             },
@@ -98,14 +98,14 @@ const content = {
                 title: "Character Building (Akhlaq)",
                 content: "Education aims to form a righteous character. Live the Islamic virtues such as honesty, mercy, patience, gratitude, and respect. Children learn best from the example of their parents.",
                  points: [
-                    "Be the best role model yourself. Children imitate their parents&apos; behavior.",
+                    "Be the best role model yourself. Children imitate their parents' behavior.",
                     "Praise good behavior and lovingly explain why bad behavior is undesirable.",
                     "Read stories together about the exemplary character of the Prophet Muhammad (ﷺ)."
                 ]
             },
             {
                 icon: Brain,
-                title: "Knowledge and Worship (Ilm &amp; Ibadah)",
+                title: "Knowledge and Worship (Ilm & Ibadah)",
                 content: "Gradually teach children prayer (Salah), fasting, and other acts of worship. Make it a positive and joyful experience. Foster their love for the Quran by reading it together and discussing its meanings.",
                  points: [
                     "Start early, but without compulsion. Make prayer a joint family ritual.",
@@ -116,10 +116,10 @@ const content = {
             {
                 icon: Lightbulb,
                 title: "Fostering Critical Thinking (Tafakkur)",
-                content: "Encourage children to ask questions and to reflect on Allah&apos;s creation. An education based on understanding rather than blind obedience creates a stronger and more lasting faith.",
+                content: "Encourage children to ask questions and to reflect on Allah's creation. An education based on understanding rather than blind obedience creates a stronger and more lasting faith.",
                 points: [
-                    "Go into nature together and marvel at Allah&apos;s creation (stars, animals, plants).",
-                    "Patiently and honestly answer their questions about faith, even if you don&apos;t know the answer immediately.",
+                    "Go into nature together and marvel at Allah's creation (stars, animals, plants).",
+                    "Patiently and honestly answer their questions about faith, even if you don't know the answer immediately.",
                     "Encourage them to develop and solidify their own convictions."
                 ]
             },
@@ -135,14 +135,14 @@ const content = {
             },
             {
                 icon: Smile,
-                title: "Patience &amp; Mercy in Upbringing",
-                content: "Upbringing is a marathon, not a sprint. There will be difficult phases. In these moments, patience (Sabr) and mercy (Rahmah) are the most important tools. Remember that the Prophet (ﷺ) was the most merciful person to children. Shouting or harsh punishments rarely achieve their goal and can close a child&apos;s heart.",
+                title: "Patience & Mercy in Upbringing",
+                content: "Upbringing is a marathon, not a sprint. There will be difficult phases. In these moments, patience (Sabr) and mercy (Rahmah) are the most important tools. Remember that the Prophet (ﷺ) was the most merciful person to children. Shouting or harsh punishments rarely achieve their goal and can close a child's heart.",
                 points: []
             },
             {
                 icon: MessageCircle,
                 title: "The Dua of Parents",
-                content: "The supplication of parents for their children is answered by Allah. Make it a habit to regularly pray for the guidance, protection, and success of your children in this world and the hereafter. One of the most beautiful prayers in the Quran is: &quot;My Lord, make me an establisher of prayer, and [many] from my descendants. Our Lord, and accept my supplication.&quot; (Surah Ibrahim, 14:40)",
+                content: "The supplication of parents for their children is answered by Allah. Make it a habit to regularly pray for the guidance, protection, and success of your children in this world and the hereafter. One of the most beautiful prayers in the Quran is: \"My Lord, make me an establisher of prayer, and [many] from my descendants. Our Lord, and accept my supplication.\" (Surah Ibrahim, 14:40)",
                 points: []
             }
         ],
@@ -170,10 +170,7 @@ export default function IslamicEducationPage() {
                 {c.sections.map((section, index) => (
                     <Card key={index}>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-3">
-                                <section.icon className="h-7 w-7 text-primary" />
-                                <span>{section.title}</span>
-                            </CardTitle>
+                            <CardTitle>{section.title}</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <p className="text-muted-foreground">{section.content}</p>
