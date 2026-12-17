@@ -1,11 +1,61 @@
 <svg width="192" height="192" viewBox="0 0 192 192" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#FF8C00;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#8A2BE2;stop-opacity:1" />
+    <linearGradient id="bgGrad" x1="16" y1="16" x2="176" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#085F35" />
+      <stop offset="55%" stop-color="#064E2B" />
+      <stop offset="100%" stop-color="#04371E" />
+    </linearGradient>
+    <linearGradient id="crescentGrad" x1="14" y1="10" x2="86" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6DC7D" />
+      <stop offset="48%" stop-color="#DAA02A" />
+      <stop offset="100%" stop-color="#A87012" />
+    </linearGradient>
+    <linearGradient id="domeGrad" x1="38" y1="16" x2="76" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6DC7D" />
+      <stop offset="58%" stop-color="#DAA02A" />
+      <stop offset="100%" stop-color="#A87012" />
     </linearGradient>
   </defs>
-  <rect width="192" height="192" rx="40" fill="url(#grad)"/>
-  <path d="M49 45C49 42.7909 50.7909 41 53 41H139C141.209 41 143 42.7909 143 45V131C143 133.209 141.209 135 139 135H96H53C50.7909 135 49 133.209 49 131V45Z" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M96 135V41" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect width="192" height="192" rx="40" fill="url(#bgGrad)" />
+
+  <g transform="translate(20, 20) scale(1.48)">
+    <!-- Outer Gold Crescent Moon -->
+    <path
+      d="M58.5 8.8C34.2 8.2 13.4 26.8 11.4 51.2C9.3 76.2 28.4 97.6 53.5 98.4C73.4 99.0 90.6 85.4 95.2 66.2C85.4 77.6 69.8 83.4 53.8 80.5C34.4 77.0 21.8 58.6 25.4 39.2C28.4 22.8 41.8 11.2 58.5 8.8Z"
+      fill="url(#crescentGrad)"
+    />
+
+    <!-- Tilted 5-Pointed Star (upper right) -->
+    <path
+      d="M80.5 16.0L83.2 22.8L90.4 21.8L85.4 27.2L88.4 33.8L81.8 30.8L76.4 35.8L77.2 28.4L70.8 25.0L78.0 23.2L80.5 16.0Z"
+      fill="url(#domeGrad)"
+    />
+
+    <!-- Finial Mini-Crescent atop Dome Spire -->
+    <path
+      d="M59.2 18.2C56.2 19.0 54.4 22.0 55.2 25.0C56.0 28.0 59.0 29.8 62.0 29.0C63.6 28.6 64.9 27.6 65.6 26.2C64.4 26.9 63.0 27.1 61.6 26.7C59.2 26.0 57.9 23.6 58.6 21.2C59.0 19.9 59.9 18.9 61.1 18.3C60.5 18.1 59.8 18.1 59.2 18.2Z"
+      fill="url(#domeGrad)"
+    />
+
+    <!-- Spire Stem -->
+    <path
+      d="M59.2 28.6H61.8V31.4C61.8 32.6 62.6 33.4 63.4 34.0H57.6C58.4 33.4 59.2 32.6 59.2 31.4V28.6Z"
+      fill="url(#domeGrad)"
+    />
+
+    <!-- Islamic Onion Dome -->
+    <path
+      d="M60.5 32.4C56.8 37.8 41.2 42.4 41.2 54.8C41.2 57.6 42.0 59.6 43.0 61.0C48.6 59.2 54.6 58.4 60.5 58.4C66.4 58.4 72.4 59.2 78.0 61.0C79.0 59.6 79.8 57.6 79.8 54.8C79.8 42.4 64.2 37.8 60.5 32.4Z"
+      fill="url(#domeGrad)"
+    />
+
+    <!-- Curved Mosque Arched Colonnade -->
+    <path
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M40.6 63.4C46.8 61.2 53.6 60.2 60.5 60.2C67.4 60.2 74.2 61.2 80.4 63.4V74.4C74.6 77.6 67.8 79.4 60.5 79.4C53.2 79.4 46.4 77.6 40.6 74.4V63.4ZM60.5 66.2C57.6 68.0 55.6 70.4 55.6 73.4V79.2C57.2 79.4 58.8 79.5 60.5 79.5C62.2 79.5 63.8 79.4 65.4 79.2V73.4C65.4 70.4 63.4 68.0 60.5 66.2ZM48.2 68.6C46.3 68.6 44.8 70.2 44.8 72.4V76.5C47.0 77.4 49.2 78.2 51.6 78.7V72.4C51.6 70.2 50.1 68.6 48.2 68.6ZM72.8 68.6C70.9 68.6 69.4 70.2 69.4 72.4V78.7C71.8 78.2 74.0 77.4 76.2 76.5V72.4C76.2 70.2 74.7 68.6 72.8 68.6Z"
+      fill="url(#domeGrad)"
+    />
+  </g>
 </svg>

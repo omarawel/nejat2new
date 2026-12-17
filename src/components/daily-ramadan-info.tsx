@@ -7,6 +7,7 @@ import { Card, CardContent } from "./ui/card";
 import { useLanguage } from "./language-provider";
 import { Loader2, BookOpen, Quote, Share2, Copy, Heart, ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge } from "./ui/badge";
+import { NejatLogo } from "@/components/nejat-logo";
 import { ramadan30Days } from "@/lib/ramadan-data";
 import { Button } from "./ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -237,10 +238,7 @@ export function DailyRamadanInfo() {
               </p>
             </div>
             <div className="pt-4 mt-auto">
-              <div className="flex items-center gap-1 text-sm font-bold text-muted-foreground/80">
-                <span>Nejat</span>
-                <Badge variant="outline" className="h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
-              </div>
+              <NejatLogo size="sm" />
             </div>
           </div>
         </CardContent>
@@ -284,10 +282,7 @@ export function DailyRamadanInfo() {
               </p>
             </div>
             <div className="pt-4 mt-auto">
-              <div className="flex items-center gap-1 text-sm font-bold text-muted-foreground/80">
-                <span>Nejat</span>
-                <Badge variant="outline" className="h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
-              </div>
+              <NejatLogo size="sm" />
             </div>
           </div>
         </CardContent>

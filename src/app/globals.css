@@ -42,6 +42,11 @@ body {
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+    --logo-wordmark: #064E2B;
+    --logo-accent-light: #F2D16B;
+    --logo-accent-mid: #D89E28;
+    --logo-accent-dark: #A97212;
+    --logo-accent-text: #D19724;
   }
   .dark {
     --background: 0 0% 3.5%;
@@ -76,6 +81,11 @@ body {
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 16 31% 28%;
     --sidebar-ring: 16 84% 48%;
+    --logo-wordmark: #F5F7F6;
+    --logo-accent-light: #FFE28A;
+    --logo-accent-mid: #ECAC32;
+    --logo-accent-dark: #C47F14;
+    --logo-accent-text: #F2B84B;
   }
   .teal {
     --background: 222.2 84% 4.9%;
@@ -97,6 +107,11 @@ body {
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 172 65% 50%;
+    --logo-wordmark: #5EEAD4;
+    --logo-accent-light: #FAF0A2;
+    --logo-accent-mid: #E5B43F;
+    --logo-accent-dark: #BA841C;
+    --logo-accent-text: #F0C454;
   }
   .rose {
     --background: 350 60% 15%;
@@ -118,6 +133,11 @@ body {
     --border: 350 50% 28%;
     --input: 350 50% 22%;
     --ring: 346.8 77.2% 49.8%;
+    --logo-wordmark: #FFF1F2;
+    --logo-accent-light: #FFE4C4;
+    --logo-accent-mid: #F0B27A;
+    --logo-accent-dark: #D47F52;
+    --logo-accent-text: #F5BE88;
   }
   .blue {
     --background: 222.2 84% 4.9%;
@@ -139,6 +159,11 @@ body {
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 217.2 91.2% 59.8%;
+    --logo-wordmark: #E0F2FE;
+    --logo-accent-light: #FDE68A;
+    --logo-accent-mid: #EAB338;
+    --logo-accent-dark: #C28718;
+    --logo-accent-text: #F4C44E;
   }
   .black {
     --background: 0 0% 8%;
@@ -160,6 +185,11 @@ body {
     --border: 0 0% 18%;
     --input: 0 0% 11%;
     --ring: 16 84% 48%;
+    --logo-wordmark: #FAFAFA;
+    --logo-accent-light: #FFD97D;
+    --logo-accent-mid: #F29C2E;
+    --logo-accent-dark: #C76A10;
+    --logo-accent-text: #F4A842;
   }
 }
 

@@ -16,15 +16,30 @@
       "static/chunks/main-app.js",
       "static/chunks/app/not-found.js"
     ],
+    "/hadith-of-the-day/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/hadith-of-the-day/page.js"
+    ],
+    "/verse-of-the-day/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/verse-of-the-day/page.js"
+    ],
+    "/islamic-quotes/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/islamic-quotes/page.js"
+    ],
+    "/prophet-post-of-the-day/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/prophet-post-of-the-day/page.js"
+    ],
     "/dhikr/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/dhikr/page.js"
-    ],
-    "/dhikr-tracker/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/dhikr-tracker/page.js"
     ],
     "/prayer-times/page": [
       "static/chunks/webpack.js",

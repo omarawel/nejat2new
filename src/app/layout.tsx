@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
     manifest: '/manifest.json',
     icons: {
       icon: favicon,
-      apple: favicon,
+      apple: '/icon-192.png',
     },
     authors: [{ name: 'Nejat Pro Team', url: 'https://nejatpro.com/about' }],
     creator: 'Omar Awel',

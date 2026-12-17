@@ -21,6 +21,7 @@ module.exports = (phase) => {
       ],
     },
     experimental: {
+      instrumentationHook: true,
       serverComponentsExternalPackages: [
         "genkit",
         "@genkit-ai/ai",

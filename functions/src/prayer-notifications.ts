@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 import * as webpush from 'web-push';
 import { initializeApp, getApps } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getFirestore, Timestamp, type DocumentReference } from 'firebase-admin/firestore';
 
 if (getApps().length === 0) {
   initializeApp();
@@ -24,6 +24,126 @@ const DEFAULT_LOCATION = {
   longitude: 6.7735,
   timezone: 'Europe/Berlin',
   method: 4,
+};
+
+interface ReminderMeta {
+  defaultTime: string;
+  url: string;
+  weekdays?: number[]; // 0=Sun .. 6=Sat
+  de: { title: string; body: string };
+  en: { title: string; body: string };
+}
+
+const REMINDER_DEFINITIONS: Record<string, ReminderMeta> = {
+  verse_of_day: {
+    defaultTime: '08:00',
+    url: '/verse-of-the-day',
+    de: {
+      title: 'Nejat Pro • Vers des Tages',
+      body: 'Lies heute deinen inspirierenden Vers aus dem Heiligen Koran.',
+    },
+    en: {
+      title: 'Nejat Pro • Verse of the Day',
+      body: 'Read today’s inspiring verse from the Holy Quran.',
+    },
+  },
+  hadith_of_day: {
+    defaultTime: '12:30',
+    url: '/hadith-of-the-day',
+    de: {
+      title: 'Nejat Pro • Hadith des Tages',
+      body: 'Entdecke den heutigen Hadith des Propheten Muhammad (ﷺ).',
+    },
+    en: {
+      title: 'Nejat Pro • Hadith of the Day',
+      body: 'Discover today’s Hadith of the Prophet Muhammad (ﷺ).',
+    },
+  },
+  morning_dhikr: {
+    defaultTime: '07:00',
+    url: '/dhikr',
+    de: {
+      title: 'Nejat Pro • Morgen-Dhikr',
+      body: 'Beginne deinen Tag mit den Morgen-Adhkar und dem Gedenken an Allah.',
+    },
+    en: {
+      title: 'Nejat Pro • Morning Dhikr',
+      body: 'Start your day with the Morning Adhkar and remembrance of Allah.',
+    },
+  },
+  evening_dhikr: {
+    defaultTime: '18:00',
+    url: '/dhikr',
+    de: {
+      title: 'Nejat Pro • Abend-Dhikr',
+      body: 'Zeit für deine Abend-Adhkar zum Schutz und Frieden am Abend.',
+    },
+    en: {
+      title: 'Nejat Pro • Evening Dhikr',
+      body: 'Time for your Evening Adhkar for peace and protection tonight.',
+    },
+  },
+  fasting_mondays_thursdays: {
+    defaultTime: '20:00',
+    url: '/reminders',
+    weekdays: [0, 3], // Sunday evening for Monday fast, Wednesday evening for Thursday fast
+    de: {
+      title: 'Nejat Pro • Sunna-Fasten morgen',
+      body: 'Erinnerung: Morgen ist Montag/Donnerstag – eine gesegnete Gelegenheit zum freiwilligen Fasten.',
+    },
+    en: {
+      title: 'Nejat Pro • Sunnah Fasting Tomorrow',
+      body: 'Reminder: Tomorrow is Monday/Thursday — a blessed opportunity for voluntary fasting.',
+    },
+  },
+  surah_kahf_friday: {
+    defaultTime: '09:30',
+    url: '/quran',
+    weekdays: [5], // Friday
+    de: {
+      title: 'Nejat Pro • Sura Al-Kahf am Freitag',
+      body: 'Jumu’ah Mubarak! Vergiss heute nicht, Sura Al-Kahf zu rezitieren.',
+    },
+    en: {
+      title: 'Nejat Pro • Surah Al-Kahf on Friday',
+      body: 'Jumu’ah Mubarak! Remember to recite Surah Al-Kahf today.',
+    },
+  },
+  daily_learning: {
+    defaultTime: '19:00',
+    url: '/islamic-education',
+    de: {
+      title: 'Nejat Pro • Tägliche Lern-Session',
+      body: 'Nimm dir heute ein paar Minuten Zeit, um dein islamisches Wissen zu vertiefen.',
+    },
+    en: {
+      title: 'Nejat Pro • Daily Study Session',
+      body: 'Take a few minutes today to deepen your Islamic knowledge.',
+    },
+  },
+  jummah_prep: {
+    defaultTime: '10:30',
+    url: '/prayer-times',
+    weekdays: [5], // Friday
+    de: {
+      title: 'Nejat Pro • Jumu’ah-Vorbereitung',
+      body: 'Zeit für Ghusl, schöne Kleidung, Parfüm, Salawat und den frühen Weg zur Moschee.',
+    },
+    en: {
+      title: 'Nejat Pro • Jumu’ah Preparation',
+      body: 'Time for Ghusl, clean attire, perfume, Salawat, and heading early to the mosque.',
+    },
+  },
+};
+
+const WEEKDAY_MAP: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
 };
 
 const getVapidKeys = async () => {
@@ -56,6 +176,7 @@ const getLocalTimeInfo = (date: Date, timezone?: string) => {
       day: '2-digit',
       hour: '2-digit',
       minute: '2-digit',
+      weekday: 'short',
       hour12: false,
     });
     const parts = formatter.formatToParts(date);
@@ -65,10 +186,13 @@ const getLocalTimeInfo = (date: Date, timezone?: string) => {
     const day = get('day');
     const month = get('month');
     const year = get('year');
+    const weekdayStr = parts.find((p) => p.type === 'weekday')?.value ?? 'Mon';
+    const weekday = WEEKDAY_MAP[weekdayStr] ?? date.getUTCDay();
     return {
       minutes: hour * 60 + minute,
       aladhanDate: `${day}-${month}-${year}`,
       dateKey: `${year}-${month}-${day}`,
+      weekday,
     };
   } catch {
     const y = date.getUTCFullYear();
@@ -78,38 +202,142 @@ const getLocalTimeInfo = (date: Date, timezone?: string) => {
       minutes: date.getUTCHours() * 60 + date.getUTCMinutes(),
       aladhanDate: `${d}-${m}-${y}`,
       dateKey: `${y}-${m}-${d}`,
+      weekday: date.getUTCDay(),
     };
   }
 };
 
-const parsePrayerMinutes = (rawTime: unknown): number => {
+const parseHHMMToMinutes = (rawTime: unknown): number => {
   if (typeof rawTime !== 'string') return -1;
   const match = rawTime.match(/(\d{1,2}):(\d{2})/);
   if (!match) return -1;
-  return Number(match[1]) * 60 + Number(match[2]);
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  if (h < 0 || h > 23 || m < 0 || m > 59) return -1;
+  return h * 60 + m;
 };
 
+interface PushTarget {
+  subscription: webpush.PushSubscription;
+  ref: DocumentReference;
+  isDeviceDoc: boolean;
+}
+
+function toWebPushSubscription(raw: Record<string, unknown> | undefined): webpush.PushSubscription | null {
+  if (!raw) return null;
+  const endpoint = typeof raw.endpoint === 'string' ? raw.endpoint.trim() : '';
+  const keys = raw.keys as Record<string, unknown> | undefined;
+  const p256dh = typeof keys?.p256dh === 'string' ? keys.p256dh.trim() : '';
+  const auth = typeof keys?.auth === 'string' ? keys.auth.trim() : '';
+  if (!endpoint.startsWith('https://') || !p256dh || !auth) {
+    return null;
+  }
+  return {
+    endpoint,
+    keys: { p256dh, auth },
+  };
+}
+
+async function getUserPushTargets(
+  userId: string,
+  fallbackDoc?: { ref: DocumentReference; data: Record<string, unknown> }
+): Promise<PushTarget[]> {
+  const seenEndpoints = new Set<string>();
+  const targets: PushTarget[] = [];
+
+  const devicesSnap = await db
+    .collection('users')
+    .doc(userId)
+    .collection('pushDevices')
+    .get();
+
+  for (const deviceDoc of devicesSnap.docs) {
+    const sub = toWebPushSubscription(deviceDoc.data() as Record<string, unknown>);
+    if (sub && !seenEndpoints.has(sub.endpoint)) {
+      seenEndpoints.add(sub.endpoint);
+      targets.push({ subscription: sub, ref: deviceDoc.ref, isDeviceDoc: true });
+    }
+  }
+
+  if (fallbackDoc) {
+    const fallbackSub = toWebPushSubscription(fallbackDoc.data);
+    if (fallbackSub && !seenEndpoints.has(fallbackSub.endpoint)) {
+      seenEndpoints.add(fallbackSub.endpoint);
+      targets.push({ subscription: fallbackSub, ref: fallbackDoc.ref, isDeviceDoc: false });
+    }
+  }
+
+  return targets;
+}
+
+async function deliverToUserDevices(
+  userId: string,
+  payloadStr: string,
+  ttlSeconds: number,
+  fallbackDoc?: { ref: DocumentReference; data: Record<string, unknown> }
+): Promise<number> {
+  const targets = await getUserPushTargets(userId, fallbackDoc);
+  if (targets.length === 0) return 0;
+
+  let delivered = 0;
+  await Promise.all(
+    targets.map(async (target) => {
+      try {
+        await webpush.sendNotification(target.subscription, payloadStr, {
+          TTL: ttlSeconds,
+          urgency: 'high',
+        });
+        delivered += 1;
+      } catch (err: unknown) {
+        const statusCode =
+          typeof err === 'object' && err !== null && 'statusCode' in err
+            ? Number((err as { statusCode?: number }).statusCode)
+            : undefined;
+        if (statusCode === 410 || statusCode === 404) {
+          console.log(`Expired push endpoint removed for user ${userId} (${target.ref.path}).`);
+          if (target.isDeviceDoc) {
+            await target.ref.delete().catch(() => {});
+          } else {
+            // For legacy topic docs, clear only endpoint/keys instead of deleting the user's reminder preference
+            await target.ref
+              .set({ endpoint: '', keys: null }, { merge: true })
+              .catch(() => {});
+          }
+        } else {
+          console.error(`Push delivery error for user ${userId}:`, err);
+        }
+      }
+    })
+  );
+
+  return delivered;
+}
+
 /**
- * Scheduled function to check prayer times for all users every 5 minutes
- * and deliver Web Push Azan alerts with the user's selected Muezzin.
+ * Scheduled function running every 1 minute to deliver Web Push Azan alerts
+ * across all registered user devices — even when the app is closed.
  */
 export const checkPrayerTimes = functions
   .region('us-central1')
-  .pubsub.schedule('every 5 minutes')
+  .pubsub.schedule('every 1 minutes')
   .onRun(async () => {
-    console.log('Checking prayer times for users...');
-
     const usersSnap = await db
       .collectionGroup('settings')
       .where('notificationsEnabled', '==', true)
       .get();
 
     if (usersSnap.empty) {
-      console.log('No users with azan notifications enabled.');
       return null;
     }
 
-    const vapidKeys = await getVapidKeys();
+    let vapidKeys;
+    try {
+      vapidKeys = await getVapidKeys();
+    } catch (err) {
+      console.warn('Skipping checkPrayerTimes — VAPID keys not configured yet:', err);
+      return null;
+    }
+
     webpush.setVapidDetails(
       'mailto:contact@nejatpro.com',
       vapidKeys.publicKey,
@@ -117,8 +345,34 @@ export const checkPrayerTimes = functions
     );
 
     const now = new Date();
+    const timingsCache = new Map<string, Record<string, string> | null>();
+
+    const getTimingsForLocation = async (
+      aladhanDate: string,
+      latitude: number,
+      longitude: number,
+      method: number
+    ) => {
+      const cacheKey = `${aladhanDate}|${latitude.toFixed(2)}|${longitude.toFixed(2)}|${method}`;
+      if (timingsCache.has(cacheKey)) {
+        return timingsCache.get(cacheKey) || null;
+      }
+      try {
+        const response = await fetch(
+          `https://api.aladhan.com/v1/timings/${aladhanDate}?latitude=${latitude}&longitude=${longitude}&method=${method}`
+        );
+        const data = await response.json();
+        const timings = data?.code === 200 ? (data.data?.timings as Record<string, string>) : null;
+        timingsCache.set(cacheKey, timings);
+        return timings;
+      } catch {
+        timingsCache.set(cacheKey, null);
+        return null;
+      }
+    };
 
     const promises = usersSnap.docs.map(async (azanSettingsDoc) => {
+      if (azanSettingsDoc.id !== 'azan') return;
       const userId = azanSettingsDoc.ref.parent.parent?.id;
       if (!userId) return;
 
@@ -137,6 +391,7 @@ export const checkPrayerTimes = functions
       const muezzinId = MUEZZIN_NAMES[rawMuezzinId] ? rawMuezzinId : 'alafasy';
       const muezzinName = MUEZZIN_NAMES[muezzinId] || 'Mishary Rashid Alafasy';
       const soundEnabled = azanSettings.soundEnabled !== false;
+      const language = azanSettings.language === 'en' ? 'en' : 'de';
       const offsetMinutes =
         typeof azanSettings.notifyMinutesBefore === 'number'
           ? Math.max(0, Math.min(60, azanSettings.notifyMinutesBefore))
@@ -172,80 +427,245 @@ export const checkPrayerTimes = functions
       const localInfo = getLocalTimeInfo(now, timezone);
 
       try {
-        const response = await fetch(
-          `https://api.aladhan.com/v1/timings/${localInfo.aladhanDate}?latitude=${latitude}&longitude=${longitude}&method=${calcMethod}`
+        const timings = await getTimingsForLocation(
+          localInfo.aladhanDate,
+          latitude,
+          longitude,
+          calcMethod
         );
-        const data = await response.json();
+        if (!timings) return;
 
-        if (data.code === 200) {
-          const timings = data.data.timings;
-          const relevantPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+        const relevantPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
-          for (const prayer of relevantPrayers) {
-            if (!enabledPrayers[prayer]) continue;
-            const prayerTimeStr = String(timings[prayer] || '').slice(0, 5);
-            const prayerMinutes = parsePrayerMinutes(prayerTimeStr);
-            if (prayerMinutes < 0) continue;
+        for (const prayer of relevantPrayers) {
+          if (!enabledPrayers[prayer]) continue;
+          const prayerTimeStr = String(timings[prayer] || '').slice(0, 5);
+          const prayerMinutes = parseHHMMToMinutes(prayerTimeStr);
+          if (prayerMinutes < 0) continue;
 
-            const triggerMinutes = (prayerMinutes - offsetMinutes + 1440) % 1440;
-            const diff = (localInfo.minutes - triggerMinutes + 1440) % 1440;
-            const sentKey = `${localInfo.dateKey}:${prayer}:${offsetMinutes}`;
+          const triggerMinutes = (prayerMinutes - offsetMinutes + 1440) % 1440;
+          const diff = (localInfo.minutes - triggerMinutes + 1440) % 1440;
+          const sentKey = `${localInfo.dateKey}:${prayer}:${offsetMinutes}`;
 
-            // Match inside the 5-minute scheduled cron window [0, 4] and deduplicate
-            if (diff >= 0 && diff <= 4 && lastSentKey !== sentKey) {
-              const subsSnap = await db
-                .collection('users')
-                .doc(userId)
-                .collection('subscriptionsByTopic')
-                .doc('azan')
-                .get();
+          if (diff >= 0 && diff <= 4 && lastSentKey !== sentKey) {
+            const legacySubSnap = await db
+              .collection('users')
+              .doc(userId)
+              .collection('subscriptionsByTopic')
+              .doc('azan')
+              .get();
 
-              if (subsSnap.exists) {
-                const subscription = subsSnap.data();
-                const azanUrl = `/azan?playAzan=1&muezzin=${encodeURIComponent(
-                  muezzinId
-                )}&prayer=${encodeURIComponent(prayer)}`;
+            const azanUrl = `/azan?playAzan=1&muezzin=${encodeURIComponent(
+              muezzinId
+            )}&prayer=${encodeURIComponent(prayer)}`;
 
-                const payload = JSON.stringify({
-                  title: `${prayer} Gebetszeit (${prayerTimeStr})`,
-                  body: `Hayya 'alas-Salah! Azan: ${muezzinName}`,
-                  icon: '/icon-192.png',
-                  badge: '/icon-192.png',
-                  tag: `nejat-prayer-${localInfo.dateKey}-${prayer}`,
-                  muezzin: muezzinId,
-                  prayer,
-                  soundEnabled,
-                  url: azanUrl,
-                  data: {
-                    url: azanUrl,
-                    muezzin: muezzinId,
-                    prayer,
-                    soundEnabled,
-                  },
-                });
+            const title =
+              language === 'en'
+                ? offsetMinutes > 0
+                  ? `In ${offsetMinutes} min: ${prayer} Prayer (${prayerTimeStr})`
+                  : `${prayer} Prayer Time (${prayerTimeStr})`
+                : offsetMinutes > 0
+                  ? `In ${offsetMinutes} Min: ${prayer}-Gebet (${prayerTimeStr})`
+                  : `${prayer} Gebetszeit (${prayerTimeStr})`;
 
-                await webpush
-                  .sendNotification(
-                    subscription as unknown as webpush.PushSubscription,
-                    payload,
-                    { TTL: 300, urgency: 'high' }
-                  )
-                  .then(() =>
-                    azanSettingsDoc.ref.set({ lastSentPrayerKey: sentKey }, { merge: true })
-                  )
-                  .catch((err) => {
-                    if (err.statusCode === 410 || err.statusCode === 404) {
-                      console.log(`Subscription for user ${userId} expired.`);
-                      return subsSnap.ref.delete();
-                    }
-                    return null;
-                  });
-              }
+            const body =
+              language === 'en'
+                ? `Hayya 'alas-Salah! Adhan: ${muezzinName}`
+                : `Hayya 'alas-Salah! Azan: ${muezzinName}`;
+
+            const payload = JSON.stringify({
+              title,
+              body,
+              icon: '/icon-192.png',
+              badge: '/icon-192.png',
+              tag: `nejat-prayer-${localInfo.dateKey}-${prayer}`,
+              topic: 'azan',
+              muezzin: muezzinId,
+              prayer,
+              soundEnabled,
+              url: azanUrl,
+              data: {
+                url: azanUrl,
+                topic: 'azan',
+                muezzin: muezzinId,
+                prayer,
+                soundEnabled,
+              },
+            });
+
+            const delivered = await deliverToUserDevices(
+              userId,
+              payload,
+              3600,
+              legacySubSnap.exists
+                ? {
+                    ref: legacySubSnap.ref,
+                    data: legacySubSnap.data() as Record<string, unknown>,
+                  }
+                : undefined
+            );
+
+            if (delivered > 0) {
+              await azanSettingsDoc.ref.set(
+                { lastSentPrayerKey: sentKey, updatedAt: Timestamp.now() },
+                { merge: true }
+              );
             }
           }
         }
       } catch (error) {
-        console.error(`Error processing user ${userId}:`, error);
+        console.error(`Error processing prayer notifications for user ${userId}:`, error);
+      }
+    });
+
+    await Promise.all(promises);
+    return null;
+  });
+
+async function getLatestDailySnippet(
+  collectionKey: 'verses' | 'hadiths',
+  language: 'de' | 'en'
+): Promise<string | null> {
+  try {
+    const snap = await db
+      .collection('dailyContent')
+      .doc(collectionKey)
+      .collection('items')
+      .orderBy('publishDate', 'desc')
+      .limit(1)
+      .get();
+    if (snap.empty) return null;
+    const data = snap.docs[0].data();
+    const text =
+      language === 'en'
+        ? data.text_en || data.text_de || ''
+        : data.text_de || data.text_en || '';
+    if (typeof text === 'string' && text.trim()) {
+      return text.trim().slice(0, 180);
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Scheduled function running every 1 minute to deliver all 8 Islamic Reminder topics
+ * according to each user's configured time, timezone, weekday rules, and language.
+ */
+export const checkScheduledReminders = functions
+  .region('us-central1')
+  .pubsub.schedule('every 1 minutes')
+  .onRun(async () => {
+    const subsSnap = await db
+      .collectionGroup('subscriptionsByTopic')
+      .where('enabled', '==', true)
+      .get();
+
+    if (subsSnap.empty) {
+      return null;
+    }
+
+    let vapidKeys;
+    try {
+      vapidKeys = await getVapidKeys();
+    } catch (err) {
+      console.warn('Skipping checkScheduledReminders — VAPID keys not configured yet:', err);
+      return null;
+    }
+
+    webpush.setVapidDetails(
+      'mailto:contact@nejatpro.com',
+      vapidKeys.publicKey,
+      vapidKeys.privateKey
+    );
+
+    const now = new Date();
+    const snippetCache = new Map<string, string | null>();
+    const fetchSnippetCached = async (
+      col: 'verses' | 'hadiths',
+      lang: 'de' | 'en'
+    ): Promise<string | null> => {
+      const key = `${col}:${lang}`;
+      if (snippetCache.has(key)) return snippetCache.get(key) || null;
+      const val = await getLatestDailySnippet(col, lang);
+      snippetCache.set(key, val);
+      return val;
+    };
+
+    const promises = subsSnap.docs.map(async (topicDoc) => {
+      const topic = topicDoc.id;
+      if (topic === 'azan') return;
+
+      const meta = REMINDER_DEFINITIONS[topic];
+      if (!meta) return;
+
+      const userId = topicDoc.ref.parent.parent?.id;
+      if (!userId) return;
+
+      const data = topicDoc.data();
+      const timezone =
+        typeof data.timezone === 'string' && data.timezone
+          ? data.timezone
+          : DEFAULT_LOCATION.timezone;
+      const language: 'de' | 'en' = data.language === 'en' ? 'en' : 'de';
+      const targetTime =
+        typeof data.time === 'string' && /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(data.time)
+          ? data.time
+          : meta.defaultTime;
+
+      const targetMinutes = parseHHMMToMinutes(targetTime);
+      if (targetMinutes < 0) return;
+
+      const localInfo = getLocalTimeInfo(now, timezone);
+
+      if (meta.weekdays && !meta.weekdays.includes(localInfo.weekday)) {
+        return;
+      }
+
+      const diff = (localInfo.minutes - targetMinutes + 1440) % 1440;
+      const sentKey = `${localInfo.dateKey}:${topic}:${targetTime}`;
+      const lastSentKey = typeof data.lastSentKey === 'string' ? data.lastSentKey : '';
+
+      if (diff >= 0 && diff <= 4 && lastSentKey !== sentKey) {
+        const localized = meta[language];
+        let body = localized.body;
+
+        if (topic === 'verse_of_day') {
+          const snippet = await fetchSnippetCached('verses', language);
+          if (snippet) body = snippet;
+        } else if (topic === 'hadith_of_day') {
+          const snippet = await fetchSnippetCached('hadiths', language);
+          if (snippet) body = snippet;
+        }
+
+        const payload = JSON.stringify({
+          title: localized.title,
+          body,
+          icon: '/icon-192.png',
+          badge: '/icon-192.png',
+          tag: `nejat-reminder-${localInfo.dateKey}-${topic}`,
+          topic,
+          soundEnabled: false,
+          url: meta.url,
+          data: {
+            url: meta.url,
+            topic,
+            soundEnabled: false,
+          },
+        });
+
+        const delivered = await deliverToUserDevices(userId, payload, 7200, {
+          ref: topicDoc.ref,
+          data: data as Record<string, unknown>,
+        });
+
+        if (delivered > 0) {
+          await topicDoc.ref.set(
+            { lastSentKey: sentKey, updatedAt: Timestamp.now() },
+            { merge: true }
+          );
+        }
       }
     });
 

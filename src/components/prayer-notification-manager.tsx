@@ -17,15 +17,19 @@ import {
   getLocalPrayerSettings,
   getMuezzinById,
   getNextPrayerTriggerMs,
+  hasAnyActivePushTopics,
   markFiredPrayerAlert,
+  persistPushDeviceToFirestore,
   playAzanAudio,
   PRAYER_SETTINGS_EVENT,
   registerPrayerServiceWorker,
+  registerPushDeviceForUser,
   showPrayerNotification,
   stopAzanAudio,
   subscribeAzanPlayback,
   subscribeToPrayerLocation,
   subscribeToPrayerSettings,
+  syncPendingSubscriptionFromSW,
   unlockAzanAudio,
   type AzanPlaybackState,
   type PrayerKey,
@@ -67,13 +71,21 @@ export function PrayerNotificationManager() {
     };
   }, []);
 
-  // Handle Service Worker push messages (background push -> immediate Azan playback)
+  // Handle Service Worker push messages (background push -> immediate Azan playback + rotated subscription sync)
   useEffect(() => {
     if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
 
     const handleSwMessage = (event: MessageEvent) => {
       const data = event.data;
-      if (!data || data.type !== "PLAY_AZAN_PUSH") return;
+      if (!data) return;
+
+      if (data.type === "PUSH_SUBSCRIPTION_CHANGED" && data.subscription && user?.uid) {
+        const langKey = language === "en" ? "en" : "de";
+        void persistPushDeviceToFirestore(user.uid, data.subscription, langKey);
+        return;
+      }
+
+      if (data.type !== "PLAY_AZAN_PUSH") return;
       if (data.soundEnabled === false) return;
 
       const muezzinId = data.muezzin || settingsRef.current.muezzin;
@@ -92,7 +104,7 @@ export function PrayerNotificationManager() {
     return () => {
       navigator.serviceWorker.removeEventListener("message", handleSwMessage);
     };
-  }, [toast]);
+  }, [toast, user?.uid, language]);
 
   // Handle opening app from a Push Notification click (?playAzan=1&muezzin=...&prayer=...)
   useEffect(() => {
@@ -113,6 +125,23 @@ export function PrayerNotificationManager() {
   }, []);
 
   useEffect(() => {
+    const langKey = language === "en" ? "en" : "de";
+
+    if (user?.uid) {
+      void syncPendingSubscriptionFromSW(user.uid, langKey);
+      if (
+        typeof window !== "undefined" &&
+        "Notification" in window &&
+        Notification.permission === "granted"
+      ) {
+        void hasAnyActivePushTopics(user.uid).then((hasTopics) => {
+          if (hasTopics) {
+            void registerPushDeviceForUser(user.uid, langKey);
+          }
+        });
+      }
+    }
+
     const unsubSettings = subscribeToPrayerSettings(user?.uid, (next) => {
       settingsRef.current = next;
       setScheduleVersion((v) => v + 1);
@@ -125,7 +154,7 @@ export function PrayerNotificationManager() {
         syncedPushForUidRef.current !== user.uid
       ) {
         syncedPushForUidRef.current = user.uid;
-        void enableWebPushIfConfigured(user.uid);
+        void enableWebPushIfConfigured(user.uid, langKey);
       }
     });
     const unsubLocation = subscribeToPrayerLocation(user?.uid, (next) => {
@@ -145,7 +174,7 @@ export function PrayerNotificationManager() {
       unsubLocation();
       window.removeEventListener(PRAYER_SETTINGS_EVENT, handleLocalSync);
     };
-  }, [user?.uid]);
+  }, [user?.uid, language]);
 
   useEffect(() => {
     let cancelled = false;

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { Timestamp } from 'firebase-admin/firestore';
 import { verifyBearerToken, getAdminFirestore } from '@/lib/firebase-admin';
 import { sanitizeTopic, validatePushSubscription } from '@/lib/push-server';
 
@@ -36,7 +37,8 @@ export async function POST(req: NextRequest) {
           expirationTime: subscription.expirationTime ?? null,
           keys: subscription.keys,
           topic,
-          updatedAt: new Date().toISOString(),
+          enabled: true,
+          updatedAt: Timestamp.now(),
         },
         { merge: true }
       );

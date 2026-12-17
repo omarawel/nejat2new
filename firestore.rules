@@ -96,7 +96,7 @@ service cloud.firestore {
     }
 
     function isValidUserSetting(data) {
-      return data.keys().hasOnly(['muezzin', 'enabledPrayers', 'notificationsEnabled', 'latitude', 'longitude', 'timezone', 'city', 'country', 'method', 'soundEnabled', 'notifyMinutesBefore', 'updatedAt']) &&
+      return data.keys().hasOnly(['muezzin', 'enabledPrayers', 'notificationsEnabled', 'latitude', 'longitude', 'timezone', 'city', 'country', 'method', 'soundEnabled', 'notifyMinutesBefore', 'language', 'pushActive', 'lastSentPrayerKey', 'updatedAt']) &&
              (!('muezzin' in data) || (data.muezzin is string && data.muezzin.size() <= 100)) &&
              (!('enabledPrayers' in data) || data.enabledPrayers is map) &&
              (!('notificationsEnabled' in data) || data.notificationsEnabled is bool) &&
@@ -108,7 +108,52 @@ service cloud.firestore {
              (!('method' in data) || (data.method is number && data.method >= 0 && data.method <= 25)) &&
              (!('soundEnabled' in data) || data.soundEnabled is bool) &&
              (!('notifyMinutesBefore' in data) || (data.notifyMinutesBefore is number && data.notifyMinutesBefore >= 0 && data.notifyMinutesBefore <= 60)) &&
+             (!('language' in data) || data.language in ['de', 'en']) &&
+             (!('pushActive' in data) || data.pushActive is bool) &&
+             (!('lastSentPrayerKey' in data) || (data.lastSentPrayerKey is string && data.lastSentPrayerKey.size() <= 100)) &&
              (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidPushKeys(keys) {
+      return keys is map &&
+             keys.keys().hasAll(['p256dh', 'auth']) &&
+             keys.keys().hasOnly(['p256dh', 'auth']) &&
+             keys.p256dh is string && keys.p256dh.size() > 10 && keys.p256dh.size() <= 500 &&
+             keys.auth is string && keys.auth.size() > 5 && keys.auth.size() <= 500;
+    }
+
+    function isValidPushEndpoint(endpoint) {
+      return endpoint is string &&
+             endpoint.size() > 10 &&
+             endpoint.size() <= 2000 &&
+             endpoint.matches('^https://.*');
+    }
+
+    function isValidPushDevice(data) {
+      return data.keys().hasAll(['endpoint', 'keys', 'updatedAt']) &&
+             data.keys().hasOnly(['endpoint', 'expirationTime', 'keys', 'userAgent', 'platform', 'language', 'updatedAt']) &&
+             isValidPushEndpoint(data.endpoint) &&
+             (!('expirationTime' in data) || data.expirationTime == null || data.expirationTime is number) &&
+             isValidPushKeys(data.keys) &&
+             (!('userAgent' in data) || (data.userAgent is string && data.userAgent.size() <= 300)) &&
+             (!('platform' in data) || (data.platform is string && data.platform.size() <= 80)) &&
+             (!('language' in data) || data.language in ['de', 'en']) &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidTopicSubscription(data) {
+      return data.keys().hasAll(['topic', 'enabled', 'updatedAt']) &&
+             data.keys().hasOnly(['topic', 'enabled', 'time', 'timezone', 'language', 'endpoint', 'expirationTime', 'keys', 'lastSentKey', 'updatedAt']) &&
+             data.topic is string && data.topic.size() > 0 && data.topic.size() <= 100 &&
+             data.enabled is bool &&
+             (!('time' in data) || (data.time is string && data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))) &&
+             (!('timezone' in data) || (data.timezone is string && data.timezone.size() > 0 && data.timezone.size() <= 100)) &&
+             (!('language' in data) || data.language in ['de', 'en']) &&
+             (!('endpoint' in data) || isValidPushEndpoint(data.endpoint)) &&
+             (!('expirationTime' in data) || data.expirationTime == null || data.expirationTime is number) &&
+             (!('keys' in data) || isValidPushKeys(data.keys)) &&
+             (!('lastSentKey' in data) || (data.lastSentKey is string && data.lastSentKey.size() <= 100)) &&
+             data.updatedAt is timestamp;
     }
 
     function isValidDhikrProgress(data) {
@@ -305,9 +350,17 @@ service cloud.firestore {
         allow delete: if isValidId(dateId) && isOwner(userId);
       }
 
+      match /pushDevices/{deviceId} {
+        allow get: if isValidId(deviceId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create, update: if isValidId(deviceId) && isOwner(userId) && isValidPushDevice(incoming());
+        allow delete: if isValidId(deviceId) && isOwner(userId);
+      }
+
       match /subscriptionsByTopic/{topicId} {
         allow get: if isValidId(topicId) && isOwner(userId);
         allow list: if isOwner(userId);
+        allow create, update: if isValidId(topicId) && isOwner(userId) && isValidTopicSubscription(incoming());
         allow delete: if isValidId(topicId) && isOwner(userId);
       }
     }

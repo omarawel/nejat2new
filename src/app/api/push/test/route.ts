@@ -27,6 +27,8 @@ export async function POST(req: NextRequest) {
       body: notifBody,
       muezzin = 'alafasy',
       soundEnabled = true,
+      topic = 'azan',
+      url: rawUrl,
     } = body as Record<string, unknown>;
 
     let targetSub: ValidPushSubscription | null = validatePushSubscription(rawSub);
@@ -55,6 +57,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const safeTopic =
+      typeof topic === 'string' && /^[a-z0-9_-]{1,60}$/i.test(topic) ? topic : 'azan';
     const safeMuezzin =
       typeof muezzin === 'string' && /^[a-z0-9_-]{1,50}$/i.test(muezzin)
         ? muezzin
@@ -67,24 +71,36 @@ export async function POST(req: NextRequest) {
       typeof notifBody === 'string' && notifBody.trim()
         ? notifBody.trim().slice(0, 240)
         : 'Azan Push-Benachrichtigung funktioniert!';
-    const safeSound = soundEnabled !== false;
+    const safeSound = safeTopic === 'azan' && soundEnabled !== false;
 
-    const azanUrl = `/azan?playAzan=1&muezzin=${encodeURIComponent(safeMuezzin)}&prayer=Test`;
+    const isSafeRelativeUrl =
+      typeof rawUrl === 'string' &&
+      rawUrl.startsWith('/') &&
+      !rawUrl.startsWith('//') &&
+      rawUrl.length <= 200;
+
+    const targetUrl = isSafeRelativeUrl
+      ? rawUrl
+      : safeTopic === 'azan'
+        ? `/azan?playAzan=1&muezzin=${encodeURIComponent(safeMuezzin)}&prayer=Test`
+        : '/reminders';
 
     const result = await sendWebPushNotification(targetSub, {
       title: safeTitle,
       body: safeBody,
       icon: '/icon-192.png',
       badge: '/icon-192.png',
-      tag: `nejat-azan-test-${Date.now()}`,
-      muezzin: safeMuezzin,
-      prayer: 'Test',
+      tag: `nejat-push-test-${safeTopic}-${Date.now()}`,
+      topic: safeTopic,
+      muezzin: safeTopic === 'azan' ? safeMuezzin : undefined,
+      prayer: safeTopic === 'azan' ? 'Test' : undefined,
       soundEnabled: safeSound,
-      url: azanUrl,
+      url: targetUrl,
       data: {
-        url: azanUrl,
-        muezzin: safeMuezzin,
-        prayer: 'Test',
+        url: targetUrl,
+        topic: safeTopic,
+        muezzin: safeTopic === 'azan' ? safeMuezzin : undefined,
+        prayer: safeTopic === 'azan' ? 'Test' : undefined,
         soundEnabled: safeSound,
       },
     });

@@ -23,11 +23,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useLanguage } from "../language-provider"
 import { isAdmin } from "@/lib/admin"
 import { QuotaDisplay } from "../quota-display"
-import { Badge } from "../ui/badge"
 import { Skeleton } from "../ui/skeleton"
 import { useOnlineStatus } from "@/hooks/use-online-status"
 import { useSubscription } from "@/hooks/use-subscription"
-import { cn } from "@/lib/utils"
+import { NejatLogo } from "@/components/nejat-logo"
 
 const content = {
   de: {
@@ -117,13 +116,8 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-10 flex h-20 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-8">
-      <Link href="/" className="flex items-center gap-2">
-        <div className="relative">
-            <span className="text-xl font-bold">Nejat</span>
-            <Badge variant={isPro ? "default" : "outline"} className={cn("absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px]", isPro ? "bg-primary text-primary-foreground" : "text-primary border-primary")}>
-                {isPro ? "PRO" : "Pro"}
-            </Badge>
-        </div>
+      <Link href="/" className="flex items-center" aria-label="Nejat Pro">
+        <NejatLogo size="md" />
       </Link>
       <div className="flex-1" />
        {!isOnline && (

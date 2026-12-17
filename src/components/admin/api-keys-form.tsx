@@ -9,10 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Eye, EyeOff, Sparkles, ExternalLink } from 'lucide-react';
+import { Loader2, Eye, EyeOff, Sparkles, ExternalLink, KeyRound } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 
 const content = {
     de: {
@@ -33,6 +33,11 @@ const content = {
         vapidPublicKeyDescription: "Dein öffentlicher VAPID-Schlüssel für Push-Benachrichtigungen.",
         vapidPrivateKeyLabel: "VAPID Private Key",
         vapidPrivateKeyDescription: "Dein privater VAPID-Schlüssel für Push-Benachrichtigungen.",
+        generateVapidButton: "VAPID-Schlüssel automatisch generieren & speichern",
+        generatingVapid: "Schlüssel werden generiert...",
+        vapidGeneratedSuccess: "Neue VAPID-Schlüssel generiert und gespeichert! Hintergrund-Push ist nun bereit.",
+        vapidGenerateError: "VAPID-Schlüssel konnten nicht generiert werden.",
+        vapidHint: "Erforderlich, damit Push-Benachrichtigungen auch bei geschlossener App zugestellt werden können.",
         saveButton: "Schlüssel speichern",
         savingButton: "Wird gespeichert...",
         success: "Einstellungen erfolgreich gespeichert.",
@@ -57,6 +62,11 @@ const content = {
         vapidPublicKeyDescription: "Your public VAPID key for push notifications.",
         vapidPrivateKeyLabel: "VAPID Private Key",
         vapidPrivateKeyDescription: "Your private VAPID key for push notifications.",
+        generateVapidButton: "Generate & Save VAPID Keys Automatically",
+        generatingVapid: "Generating keys...",
+        vapidGeneratedSuccess: "New VAPID keys generated and saved! Background push notifications are now ready.",
+        vapidGenerateError: "Could not generate VAPID keys.",
+        vapidHint: "Required so push notifications can be delivered even when users have closed the app.",
         saveButton: "Save Keys",
         savingButton: "Saving...",
         success: "Settings saved successfully.",
@@ -80,6 +90,7 @@ export function ApiKeysForm() {
     const c = content[language];
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
+    const [isGeneratingVapid, setIsGeneratingVapid] = useState(false);
     const [isFetching, setIsFetching] = useState(true);
     const [visibleKeys, setVisibleKeys] = useState<Record<string, boolean>>({});
 
@@ -154,6 +165,47 @@ export function ApiKeysForm() {
              toast({ title: c.errorSaving, variant: 'destructive' });
         } finally {
             setIsLoading(false);
+        }
+    };
+
+    const handleGenerateVapidKeys = async () => {
+        setIsGeneratingVapid(true);
+        try {
+            const token = await auth.currentUser?.getIdToken();
+            if (!token) {
+                throw new Error("Not authenticated");
+            }
+            const res = await fetch('/api/push/generate-vapid', {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+            const data = await res.json();
+            if (!res.ok || !data?.publicKey || !data?.privateKey) {
+                throw new Error(data?.error || 'Failed to generate keys');
+            }
+            form.setValue('vapidPublicKey', data.publicKey, { shouldDirty: true });
+            form.setValue('vapidPrivateKey', data.privateKey, { shouldDirty: true });
+            await setDoc(
+                doc(db, 'config', 'apiKeys'),
+                {
+                    vapidPublicKey: data.publicKey,
+                    vapidPrivateKey: data.privateKey,
+                },
+                { merge: true }
+            );
+            await setDoc(
+                doc(db, 'config', 'siteSettings'),
+                { vapidPublicKey: data.publicKey },
+                { merge: true }
+            );
+            toast({ title: c.vapidGeneratedSuccess });
+        } catch (error) {
+            console.error("Error generating VAPID keys:", error);
+            toast({ title: c.vapidGenerateError, variant: 'destructive' });
+        } finally {
+            setIsGeneratingVapid(false);
         }
     };
 
@@ -264,6 +316,29 @@ export function ApiKeysForm() {
                                 </FormItem>
                             )}
                         />
+                         <div className="rounded-lg border border-border/70 bg-muted/30 p-4 space-y-3">
+                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                 <div className="space-y-0.5">
+                                     <p className="text-sm font-medium">Web Push (VAPID)</p>
+                                     <p className="text-xs text-muted-foreground">{c.vapidHint}</p>
+                                 </div>
+                                 <Button
+                                     type="button"
+                                     variant="outline"
+                                     size="sm"
+                                     onClick={handleGenerateVapidKeys}
+                                     disabled={isGeneratingVapid}
+                                     className="shrink-0"
+                                 >
+                                     {isGeneratingVapid ? (
+                                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                     ) : (
+                                         <KeyRound className="mr-2 h-4 w-4" />
+                                     )}
+                                     {isGeneratingVapid ? c.generatingVapid : c.generateVapidButton}
+                                 </Button>
+                             </div>
+                         </div>
                          <FormField
                             control={form.control}
                             name="vapidPublicKey"

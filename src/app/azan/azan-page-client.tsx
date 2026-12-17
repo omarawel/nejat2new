@@ -28,6 +28,7 @@ import {
   DEFAULT_PRAYER_SETTINGS,
   MUEZZIN_OPTIONS,
   PRAYER_KEYS,
+  disableTopicSubscription,
   enableWebPushIfConfigured,
   fetchDailyPrayerTimings,
   getAzanPlaybackState,
@@ -140,7 +141,11 @@ const content = {
     loginRequired: "Anmeldung erforderlich",
     notificationsUpdated: "Einstellungen gespeichert",
     muezzinUpdated: "Muezzin gespeichert",
-    guestSyncNote: "Lokal gespeichert · Anmelden für Geräte-Sync",
+    guestSyncNote: "Lokal gespeichert · Anmelden für Hintergrund-Push",
+    backgroundPushReady: "Hintergrund-Push aktiv – Benachrichtigungen kommen auch bei geschlossener App an.",
+    backgroundPushLoginHint: "Melde dich an, damit Push-Benachrichtigungen auch bei geschlossener App zuverlässig ankommen.",
+    backgroundPushNoVapid: "Hinweis: Server-VAPID-Schlüssel sind noch nicht eingerichtet (Admin → API-Schlüssel). Solange die App offen ist, funktionieren lokale Alarme.",
+    signInNow: "Anmelden",
   },
   en: {
     pageTitle: "The Call to Prayer",
@@ -229,7 +234,11 @@ const content = {
     loginRequired: "Login Required",
     notificationsUpdated: "Settings saved",
     muezzinUpdated: "Muezzin saved",
-    guestSyncNote: "Saved locally · Sign in to sync across devices",
+    guestSyncNote: "Saved locally · Sign in for closed-app push",
+    backgroundPushReady: "Background push active — alerts are delivered even when the app is closed.",
+    backgroundPushLoginHint: "Sign in so prayer push alerts continue arriving even when you close the app.",
+    backgroundPushNoVapid: "Note: Server VAPID keys are not configured yet (Admin → API Keys). Local alerts still work while the app is open.",
+    signInNow: "Sign in",
   },
 };
 
@@ -255,6 +264,9 @@ export default function AzanPageClient() {
   const [cityQuery, setCityQuery] = useState("");
   const [isUpdatingLocation, setIsUpdatingLocation] = useState(false);
   const [isProcessingNotifs, setIsProcessingNotifs] = useState(false);
+  const [pushBgStatus, setPushBgStatus] = useState<
+    "idle" | "ready" | "not_logged_in" | "no_vapid" | "error"
+  >("idle");
   const [permissionState, setPermissionState] = useState<
     NotificationPermission | "unsupported" | "ios_pwa"
   >("default");
@@ -424,18 +436,39 @@ export default function AzanPageClient() {
           return;
         }
 
-        const [next] = await Promise.all([
-          savePrayerSettings(user?.uid, { notificationsEnabled: true }),
+        const [next, , pushRes] = await Promise.all([
+          savePrayerSettings(user?.uid, {
+            notificationsEnabled: true,
+            language: langKey,
+          }),
           savePrayerLocation(user?.uid, location),
-          enableWebPushIfConfigured(user?.uid),
+          enableWebPushIfConfigured(user?.uid, langKey),
         ]);
         setSettings(next);
-        toast({ title: c.notificationsUpdated });
+
+        if (pushRes.webPushRegistered) {
+          setPushBgStatus("ready");
+          toast({ title: c.notificationsUpdated, description: c.backgroundPushReady });
+        } else if (pushRes.reason === "not_logged_in") {
+          setPushBgStatus("not_logged_in");
+          toast({ title: c.notificationsUpdated, description: c.backgroundPushLoginHint });
+        } else if (pushRes.reason === "no_vapid") {
+          setPushBgStatus("no_vapid");
+          toast({ title: c.notificationsUpdated, description: c.backgroundPushNoVapid });
+        } else {
+          setPushBgStatus("error");
+          toast({ title: c.notificationsUpdated });
+        }
       } else {
-        const next = await savePrayerSettings(user?.uid, {
-          notificationsEnabled: false,
-        });
+        const [next] = await Promise.all([
+          savePrayerSettings(user?.uid, {
+            notificationsEnabled: false,
+            language: langKey,
+          }),
+          disableTopicSubscription(user?.uid, "azan"),
+        ]);
         setSettings(next);
+        setPushBgStatus("idle");
         toast({ title: c.notificationsUpdated });
       }
     } finally {
@@ -527,7 +560,9 @@ export default function AzanPageClient() {
 
   const handleTestNotification = async () => {
     if (user?.uid && permissionState === "granted") {
-      await enableWebPushIfConfigured(user.uid);
+      const regRes = await enableWebPushIfConfigured(user.uid, langKey);
+      if (regRes.webPushRegistered) setPushBgStatus("ready");
+      else if (regRes.reason === "no_vapid") setPushBgStatus("no_vapid");
     }
     const res = await sendTestPrayerNotification(
       langKey,
@@ -709,6 +744,24 @@ export default function AzanPageClient() {
       {permissionState === "ios_pwa" && (
         <p className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-amber-700 dark:text-amber-300">
           {c.iosPwaHint}
+        </p>
+      )}
+      {settings.notificationsEnabled && !user && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-200">
+          <span>{c.backgroundPushLoginHint}</span>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/login">{c.signInNow}</Link>
+          </Button>
+        </div>
+      )}
+      {settings.notificationsEnabled && user && pushBgStatus === "no_vapid" && (
+        <p className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-200">
+          {c.backgroundPushNoVapid}
+        </p>
+      )}
+      {settings.notificationsEnabled && user && pushBgStatus === "ready" && (
+        <p className="mb-4 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-foreground">
+          {c.backgroundPushReady}
         </p>
       )}
 

@@ -1,7 +1,16 @@
 "use client";
 
 import { auth, db, functions } from "@/lib/firebase";
-import { doc, getDoc, onSnapshot, setDoc, Timestamp } from "firebase/firestore";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  onSnapshot,
+  setDoc,
+  Timestamp,
+} from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 
 export type PrayerKey = "Fajr" | "Dhuhr" | "Asr" | "Maghrib" | "Isha";
@@ -115,6 +124,7 @@ export interface PrayerNotificationSettings {
   muezzin: string;
   soundEnabled: boolean;
   notifyMinutesBefore: number;
+  language?: "de" | "en";
 }
 
 export interface PrayerLocationSettings {
@@ -336,18 +346,20 @@ export async function savePrayerSettings(
   if (userId) {
     const path = `users/${userId}/settings/azan`;
     try {
-      await setDoc(
-        doc(db, "users", userId, "settings", "azan"),
-        {
-          muezzin: next.muezzin.slice(0, 100),
-          enabledPrayers: next.enabledPrayers,
-          notificationsEnabled: next.notificationsEnabled,
-          soundEnabled: next.soundEnabled,
-          notifyMinutesBefore: Math.min(60, Math.max(0, next.notifyMinutesBefore)),
-          updatedAt: Timestamp.now(),
-        },
-        { merge: true }
-      );
+      const payload: Record<string, unknown> = {
+        muezzin: next.muezzin.slice(0, 100),
+        enabledPrayers: next.enabledPrayers,
+        notificationsEnabled: next.notificationsEnabled,
+        soundEnabled: next.soundEnabled,
+        notifyMinutesBefore: Math.min(60, Math.max(0, next.notifyMinutesBefore)),
+        updatedAt: Timestamp.now(),
+      };
+      if (next.language === "de" || next.language === "en") {
+        payload.language = next.language;
+      }
+      await setDoc(doc(db, "users", userId, "settings", "azan"), payload, {
+        merge: true,
+      });
     } catch (error) {
       console.warn(`Unable to persist prayer settings to cloud (${path}):`, error);
     }
@@ -451,7 +463,10 @@ export interface WebPushRegisterResult {
   reason: "ok" | "no_vapid" | "unsupported" | "not_logged_in" | "ios_needs_pwa" | "error";
 }
 
-async function resolveVapidPublicKey(): Promise<string | null> {
+const PUSH_META_CACHE = "nejat-push-meta-v1";
+const PENDING_SUB_CACHE_KEY = "/__nejat_pending_sub__";
+
+export async function resolveVapidPublicKey(): Promise<string | null> {
   if (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim()) {
     return process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY.trim();
   }
@@ -488,8 +503,133 @@ function uint8ArraysEqual(a: Uint8Array, b: Uint8Array): boolean {
   return true;
 }
 
-export async function enableWebPushIfConfigured(
-  userId: string | null | undefined
+function getBrowserTimezone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Berlin";
+  } catch {
+    return "Europe/Berlin";
+  }
+}
+
+async function computePushDeviceId(endpoint: string): Promise<string> {
+  try {
+    if (typeof crypto !== "undefined" && crypto.subtle) {
+      const encoded = new TextEncoder().encode(endpoint);
+      const digest = await crypto.subtle.digest("SHA-256", encoded);
+      const hex = Array.from(new Uint8Array(digest))
+        .slice(0, 16)
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+      return `dev_${hex}`;
+    }
+  } catch {
+    // fall through to deterministic JS hash
+  }
+  let hash = 5381;
+  for (let i = 0; i < endpoint.length; i++) {
+    hash = ((hash << 5) + hash + endpoint.charCodeAt(i)) >>> 0;
+  }
+  return `dev_${hash.toString(16)}_${endpoint.length}`;
+}
+
+function extractPushKeys(
+  subJson: PushSubscriptionJSON | null | undefined
+): { endpoint: string; expirationTime: number | null; keys: { p256dh: string; auth: string } } | null {
+  if (!subJson || typeof subJson.endpoint !== "string") return null;
+  const endpoint = subJson.endpoint.trim();
+  const p256dh = typeof subJson.keys?.p256dh === "string" ? subJson.keys.p256dh.trim() : "";
+  const authKey = typeof subJson.keys?.auth === "string" ? subJson.keys.auth.trim() : "";
+  if (!endpoint.startsWith("https://") || endpoint.length > 2000 || !p256dh || !authKey) {
+    return null;
+  }
+  return {
+    endpoint,
+    expirationTime: typeof subJson.expirationTime === "number" ? subJson.expirationTime : null,
+    keys: {
+      p256dh,
+      auth: authKey,
+    },
+  };
+}
+
+function cacheVapidKeyInServiceWorker(
+  swRegistration: ServiceWorkerRegistration,
+  vapidKey: string
+) {
+  try {
+    const msg = { type: "CACHE_VAPID_KEY", publicKey: vapidKey };
+    swRegistration.active?.postMessage(msg);
+    swRegistration.waiting?.postMessage(msg);
+    swRegistration.installing?.postMessage(msg);
+    navigator.serviceWorker?.controller?.postMessage(msg);
+  } catch {
+    // ignore postMessage errors
+  }
+}
+
+export async function persistPushDeviceToFirestore(
+  userId: string,
+  subJson: PushSubscriptionJSON,
+  language: "de" | "en" = "de"
+): Promise<boolean> {
+  const valid = extractPushKeys(subJson);
+  if (!valid) return false;
+
+  try {
+    const deviceId = await computePushDeviceId(valid.endpoint);
+    const ua =
+      typeof navigator !== "undefined" && navigator.userAgent
+        ? navigator.userAgent.slice(0, 300)
+        : "unknown";
+    const platform =
+      typeof navigator !== "undefined" && navigator.platform
+        ? navigator.platform.slice(0, 80)
+        : "web";
+
+    await setDoc(doc(db, "users", userId, "pushDevices", deviceId), {
+      endpoint: valid.endpoint,
+      expirationTime: valid.expirationTime,
+      keys: valid.keys,
+      userAgent: ua,
+      platform,
+      language,
+      updatedAt: Timestamp.now(),
+    });
+    return true;
+  } catch (error) {
+    console.warn("Unable to save push device to Firestore:", error);
+    return false;
+  }
+}
+
+export async function syncPendingSubscriptionFromSW(
+  userId: string | null | undefined,
+  language: "de" | "en" = "de"
+): Promise<boolean> {
+  if (!userId || typeof window === "undefined" || !("caches" in window)) {
+    return false;
+  }
+  try {
+    const cache = await caches.open(PUSH_META_CACHE);
+    const res = await cache.match(PENDING_SUB_CACHE_KEY);
+    if (!res) return false;
+    const subJson = (await res.json()) as PushSubscriptionJSON;
+    const saved = await persistPushDeviceToFirestore(userId, subJson, language);
+    if (saved) {
+      await cache.delete(PENDING_SUB_CACHE_KEY);
+      navigator.serviceWorker?.controller?.postMessage({
+        type: "CLEAR_PENDING_SUBSCRIPTION",
+      });
+    }
+    return saved;
+  } catch {
+    return false;
+  }
+}
+
+export async function registerPushDeviceForUser(
+  userId: string | null | undefined,
+  language: "de" | "en" = "de"
 ): Promise<WebPushRegisterResult> {
   if (typeof window === "undefined") {
     return { webPushRegistered: false, subscription: null, reason: "unsupported" };
@@ -511,6 +651,8 @@ export async function enableWebPushIfConfigured(
     if (!swRegistration || !swRegistration.pushManager) {
       return { webPushRegistered: false, subscription: null, reason: "unsupported" };
     }
+
+    cacheVapidKeyInServiceWorker(swRegistration, vapidKey);
 
     const expectedKeyBytes = urlBase64ToUint8Array(vapidKey);
     let subscription = await swRegistration.pushManager.getSubscription();
@@ -536,7 +678,67 @@ export async function enableWebPushIfConfigured(
       return { webPushRegistered: false, subscription: subJson, reason: "not_logged_in" };
     }
 
-    let persisted = false;
+    const deviceSaved = await persistPushDeviceToFirestore(userId, subJson, language);
+    return {
+      webPushRegistered: deviceSaved,
+      subscription: subJson,
+      reason: deviceSaved ? "ok" : "error",
+    };
+  } catch (err) {
+    console.warn("Web Push device registration failed:", err);
+    return { webPushRegistered: false, subscription: null, reason: "error" };
+  }
+}
+
+export async function saveTopicSubscription(
+  userId: string | null | undefined,
+  topic: string,
+  options?: {
+    time?: string;
+    timezone?: string;
+    language?: "de" | "en";
+  }
+): Promise<WebPushRegisterResult> {
+  const lang = options?.language === "en" ? "en" : "de";
+  const reg = await registerPushDeviceForUser(userId, lang);
+
+  if (!userId) {
+    return reg;
+  }
+  if (!reg.subscription) {
+    return reg;
+  }
+
+  const valid = extractPushKeys(reg.subscription);
+  if (!valid) {
+    return { webPushRegistered: false, subscription: reg.subscription, reason: "error" };
+  }
+
+  const timezone = (options?.timezone || getBrowserTimezone()).slice(0, 100);
+  const topicDoc: Record<string, unknown> = {
+    topic: topic.slice(0, 100),
+    enabled: true,
+    timezone,
+    language: lang,
+    endpoint: valid.endpoint,
+    expirationTime: valid.expirationTime,
+    keys: valid.keys,
+    updatedAt: Timestamp.now(),
+  };
+
+  if (options?.time && /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(options.time)) {
+    topicDoc.time = options.time;
+  }
+
+  let persisted = false;
+  try {
+    await setDoc(doc(db, "users", userId, "subscriptionsByTopic", topic), topicDoc);
+    persisted = true;
+  } catch (error) {
+    console.warn(`Unable to persist topic subscription (${topic}) via Firestore SDK:`, error);
+  }
+
+  if (!persisted) {
     try {
       const idToken = await auth.currentUser?.getIdToken();
       if (idToken) {
@@ -546,7 +748,7 @@ export async function enableWebPushIfConfigured(
             "Content-Type": "application/json",
             Authorization: `Bearer ${idToken}`,
           },
-          body: JSON.stringify({ subscription: subJson, topic: "azan" }),
+          body: JSON.stringify({ subscription: reg.subscription, topic }),
         });
         if (res.ok) {
           persisted = true;
@@ -555,26 +757,467 @@ export async function enableWebPushIfConfigured(
     } catch {
       // fallback to Cloud Function below
     }
+  }
 
-    if (!persisted) {
-      try {
-        const saveSub = httpsCallable(functions, "saveSubscription");
-        await saveSub({ subscription: subJson, topic: "azan" });
-        persisted = true;
-      } catch {
-        // Cloud Function may not be deployed in preview
+  if (!persisted) {
+    try {
+      const saveSub = httpsCallable(functions, "saveSubscription");
+      await saveSub({ subscription: reg.subscription, topic });
+      persisted = true;
+    } catch {
+      // Cloud Function may not be deployed in preview
+    }
+  }
+
+  return {
+    webPushRegistered: persisted || reg.webPushRegistered,
+    subscription: reg.subscription,
+    reason: persisted || reg.webPushRegistered ? "ok" : "error",
+  };
+}
+
+export async function updateTopicScheduleTime(
+  userId: string | null | undefined,
+  topic: string,
+  time: string,
+  language: "de" | "en" = "de"
+): Promise<boolean> {
+  if (!userId || !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time)) {
+    return false;
+  }
+  try {
+    await setDoc(
+      doc(db, "users", userId, "subscriptionsByTopic", topic),
+      {
+        topic: topic.slice(0, 100),
+        enabled: true,
+        time,
+        timezone: getBrowserTimezone().slice(0, 100),
+        language,
+        updatedAt: Timestamp.now(),
+      },
+      { merge: true }
+    );
+    return true;
+  } catch (error) {
+    console.warn(`Unable to update reminder time (${topic}):`, error);
+    return false;
+  }
+}
+
+export async function disableTopicSubscription(
+  userId: string | null | undefined,
+  topic: string
+): Promise<boolean> {
+  if (!userId) return false;
+  // IMPORTANT: Never call browser subscription.unsubscribe() here so other active reminders & Azan keep working!
+  try {
+    await deleteDoc(doc(db, "users", userId, "subscriptionsByTopic", topic));
+    return true;
+  } catch (error) {
+    console.warn(`Unable to disable topic subscription (${topic}):`, error);
+    try {
+      const unsubscribeFn = httpsCallable(functions, "unsubscribe");
+      await unsubscribeFn({ topic });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+export async function hasAnyActivePushTopics(userId: string): Promise<boolean> {
+  try {
+    const snap = await getDocs(collection(db, "users", userId, "subscriptionsByTopic"));
+    return !snap.empty;
+  } catch {
+    return false;
+  }
+}
+
+export async function enableWebPushIfConfigured(
+  userId: string | null | undefined,
+  language: "de" | "en" = "de"
+): Promise<WebPushRegisterResult> {
+  return saveTopicSubscription(userId, "azan", {
+    timezone: getLocalLocationSettings().timezone || getBrowserTimezone(),
+    language,
+  });
+}
+
+export async function sendTestReminderNotification(
+  language: "de" | "en",
+  topic: string,
+  title: string,
+  body: string,
+  url: string
+): Promise<{
+  ok: boolean;
+  via?: "webpush" | "local";
+  reason?: "unsupported" | "ios_needs_pwa" | "denied" | "error";
+}> {
+  if (typeof window === "undefined") {
+    return { ok: false, reason: "unsupported" };
+  }
+  if (isIosNonStandalone()) {
+    return { ok: false, reason: "ios_needs_pwa" };
+  }
+  if (!("Notification" in window)) {
+    return { ok: false, reason: "unsupported" };
+  }
+
+  let permission = Notification.permission;
+  if (permission === "default") {
+    try {
+      permission = await Notification.requestPermission();
+    } catch {
+      return { ok: false, reason: "denied" };
+    }
+  }
+  if (permission !== "granted") {
+    return { ok: false, reason: "denied" };
+  }
+
+  try {
+    const swReg = await registerPrayerServiceWorker();
+    const existingSub = swReg?.pushManager
+      ? await swReg.pushManager.getSubscription()
+      : null;
+
+    if (existingSub) {
+      const idToken = await auth.currentUser?.getIdToken().catch(() => null);
+      const res = await fetch("/api/push/test", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+        },
+        body: JSON.stringify({
+          subscription: existingSub.toJSON(),
+          topic,
+          title,
+          body,
+          url,
+          soundEnabled: false,
+        }),
+      });
+      if (res.ok) {
+        return { ok: true, via: "webpush" };
+      }
+    }
+  } catch {
+    // fall back to local notification
+  }
+
+  const sent = await showPrayerNotification({
+    title,
+    body,
+    tag: `nejat-reminder-test-${topic}-${Date.now()}`,
+    url,
+    playSound: false,
+  });
+
+  return sent ? { ok: true, via: "local" } : { ok: false, reason: "error" };
+}
+
+export interface TopicReminderSchedule {
+  topic: string;
+  enabled: boolean;
+  time: string;
+  timezone: string;
+  language: "de" | "en";
+}
+
+export const REMINDER_DEFAULT_META: Record<
+  string,
+  {
+    defaultTime: string;
+    url: string;
+    weekdays?: number[];
+    de: { title: string; body: string };
+    en: { title: string; body: string };
+  }
+> = {
+  verse_of_day: {
+    defaultTime: "08:00",
+    url: "/verse-of-the-day",
+    de: {
+      title: "Nejat Pro • Vers des Tages",
+      body: "Lies heute deinen inspirierenden Vers aus dem Heiligen Koran.",
+    },
+    en: {
+      title: "Nejat Pro • Verse of the Day",
+      body: "Read today’s inspiring verse from the Holy Quran.",
+    },
+  },
+  hadith_of_day: {
+    defaultTime: "12:30",
+    url: "/hadith-of-the-day",
+    de: {
+      title: "Nejat Pro • Hadith des Tages",
+      body: "Entdecke den heutigen Hadith des Propheten Muhammad (ﷺ).",
+    },
+    en: {
+      title: "Nejat Pro • Hadith of the Day",
+      body: "Discover today’s Hadith of the Prophet Muhammad (ﷺ).",
+    },
+  },
+  morning_dhikr: {
+    defaultTime: "07:00",
+    url: "/dhikr",
+    de: {
+      title: "Nejat Pro • Morgen-Dhikr",
+      body: "Beginne deinen Tag mit den Morgen-Adhkar und dem Gedenken an Allah.",
+    },
+    en: {
+      title: "Nejat Pro • Morning Dhikr",
+      body: "Start your day with the Morning Adhkar and remembrance of Allah.",
+    },
+  },
+  evening_dhikr: {
+    defaultTime: "18:00",
+    url: "/dhikr",
+    de: {
+      title: "Nejat Pro • Abend-Dhikr",
+      body: "Zeit für deine Abend-Adhkar zum Schutz und Frieden am Abend.",
+    },
+    en: {
+      title: "Nejat Pro • Evening Dhikr",
+      body: "Time for your Evening Adhkar for peace and protection tonight.",
+    },
+  },
+  fasting_mondays_thursdays: {
+    defaultTime: "20:00",
+    url: "/reminders",
+    weekdays: [0, 3],
+    de: {
+      title: "Nejat Pro • Sunna-Fasten morgen",
+      body: "Erinnerung: Morgen ist Montag/Donnerstag – eine gesegnete Gelegenheit zum freiwilligen Fasten.",
+    },
+    en: {
+      title: "Nejat Pro • Sunnah Fasting Tomorrow",
+      body: "Reminder: Tomorrow is Monday/Thursday — a blessed opportunity for voluntary fasting.",
+    },
+  },
+  surah_kahf_friday: {
+    defaultTime: "09:30",
+    url: "/quran",
+    weekdays: [5],
+    de: {
+      title: "Nejat Pro • Sura Al-Kahf am Freitag",
+      body: "Jumu’ah Mubarak! Vergiss heute nicht, Sura Al-Kahf zu rezitieren.",
+    },
+    en: {
+      title: "Nejat Pro • Surah Al-Kahf on Friday",
+      body: "Jumu’ah Mubarak! Remember to recite Surah Al-Kahf today.",
+    },
+  },
+  daily_learning: {
+    defaultTime: "19:00",
+    url: "/islamic-education",
+    de: {
+      title: "Nejat Pro • Tägliche Lern-Session",
+      body: "Nimm dir heute ein paar Minuten Zeit, um dein islamisches Wissen zu vertiefen.",
+    },
+    en: {
+      title: "Nejat Pro • Daily Study Session",
+      body: "Take a few minutes today to deepen your Islamic knowledge.",
+    },
+  },
+  jummah_prep: {
+    defaultTime: "10:30",
+    url: "/prayer-times",
+    weekdays: [5],
+    de: {
+      title: "Nejat Pro • Jumu’ah-Vorbereitung",
+      body: "Zeit für Ghusl, schöne Kleidung, Parfüm, Salawat und den frühen Weg zur Moschee.",
+    },
+    en: {
+      title: "Nejat Pro • Jumu’ah Preparation",
+      body: "Time for Ghusl, clean attire, perfume, Salawat, and heading early to the mosque.",
+    },
+  },
+};
+
+export function subscribeToTopicSchedules(
+  userId: string | null | undefined,
+  callback: (reminders: TopicReminderSchedule[]) => void
+): () => void {
+  if (!userId) {
+    callback([]);
+    return () => {};
+  }
+
+  const colRef = collection(db, "users", userId, "subscriptionsByTopic");
+  return onSnapshot(
+    colRef,
+    (snap) => {
+      const list: TopicReminderSchedule[] = [];
+      snap.forEach((docSnap) => {
+        if (docSnap.id === "azan") return;
+        const data = docSnap.data();
+        const meta = REMINDER_DEFAULT_META[docSnap.id];
+        if (!meta || data?.enabled === false) return;
+        list.push({
+          topic: docSnap.id,
+          enabled: true,
+          time:
+            typeof data?.time === "string" && /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(data.time)
+              ? data.time
+              : meta.defaultTime,
+          timezone:
+            typeof data?.timezone === "string" && data.timezone
+              ? data.timezone
+              : getBrowserTimezone(),
+          language: data?.language === "en" ? "en" : "de",
+        });
+      });
+      callback(list);
+    },
+    (error) => {
+      if (!auth.currentUser || auth.currentUser.uid !== userId) return;
+      console.warn("Unable to listen to reminder schedules:", error);
+    }
+  );
+}
+
+export async function syncRealtimePushScheduleToServer(options: {
+  subscription?: PushSubscriptionJSON | null;
+  azan?: PrayerNotificationSettings;
+  location?: PrayerLocationSettings;
+  reminders?: TopicReminderSchedule[];
+  replaceReminders?: boolean;
+  language?: "de" | "en";
+}): Promise<{ ok: boolean; vapidConfigured?: boolean; deviceCount?: number }> {
+  if (typeof window === "undefined") return { ok: false };
+  try {
+    const idToken = await auth.currentUser?.getIdToken().catch(() => null);
+    if (!idToken) return { ok: false };
+
+    let subJson = options.subscription ?? null;
+    if (!subJson && "serviceWorker" in navigator && "PushManager" in window) {
+      const swReg = await registerPrayerServiceWorker();
+      const existing = swReg?.pushManager
+        ? await swReg.pushManager.getSubscription().catch(() => null)
+        : null;
+      if (existing) {
+        subJson = existing.toJSON();
       }
     }
 
+    const body: Record<string, unknown> = {};
+    if (subJson) {
+      body.subscription = subJson;
+    }
+
+    if (options.azan) {
+      const loc = options.location || getLocalLocationSettings();
+      body.azan = {
+        enabled: options.azan.notificationsEnabled,
+        enabledPrayers: options.azan.enabledPrayers,
+        muezzin: options.azan.muezzin,
+        soundEnabled: options.azan.soundEnabled,
+        notifyMinutesBefore: options.azan.notifyMinutesBefore,
+        language: options.language || options.azan.language || "de",
+        location: {
+          latitude: loc.latitude,
+          longitude: loc.longitude,
+          timezone: loc.timezone || getBrowserTimezone(),
+          city: loc.city,
+          method: loc.method,
+        },
+      };
+    }
+
+    if (Array.isArray(options.reminders)) {
+      body.reminders = options.reminders;
+      body.replaceReminders = options.replaceReminders === true;
+    }
+
+    const res = await fetch("/api/push/schedule", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) return { ok: false };
+    const data = await res.json();
     return {
-      webPushRegistered: persisted,
-      subscription: subJson,
-      reason: persisted ? "ok" : "error",
+      ok: Boolean(data?.ok),
+      vapidConfigured: Boolean(data?.vapidConfigured),
+      deviceCount: typeof data?.deviceCount === "number" ? data.deviceCount : 0,
     };
-  } catch (err) {
-    console.warn("Web Push registration failed:", err);
-    return { webPushRegistered: false, subscription: null, reason: "error" };
+  } catch {
+    return { ok: false };
   }
+}
+
+const FIRED_REMINDERS_KEY = "nejat_reminder_fired_alerts";
+
+export function hasFiredReminderAlert(
+  dateKey: string,
+  topic: string,
+  time: string
+): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const raw = localStorage.getItem(FIRED_REMINDERS_KEY);
+    if (!raw) return false;
+    const map = JSON.parse(raw) as Record<string, boolean>;
+    return Boolean(map[`${dateKey}:${topic}:${time}`]);
+  } catch {
+    return false;
+  }
+}
+
+export function markFiredReminderAlert(
+  dateKey: string,
+  topic: string,
+  time: string
+) {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = localStorage.getItem(FIRED_REMINDERS_KEY);
+    const prev = raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
+    const next: Record<string, boolean> = {};
+    for (const [k, v] of Object.entries(prev)) {
+      if (k.startsWith(`${dateKey}:`)) next[k] = v;
+    }
+    next[`${dateKey}:${topic}:${time}`] = true;
+    localStorage.setItem(FIRED_REMINDERS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getDueReminderAlert(
+  reminders: TopicReminderSchedule[],
+  now: Date = new Date()
+): TopicReminderSchedule | null {
+  const dateKey = getLocalDateKey(now);
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const weekday = now.getDay();
+
+  for (const rem of reminders) {
+    if (!rem.enabled) continue;
+    const meta = REMINDER_DEFAULT_META[rem.topic];
+    if (!meta) continue;
+    if (meta.weekdays && !meta.weekdays.includes(weekday)) continue;
+
+    const [hStr, mStr] = rem.time.split(":");
+    const targetMinutes = Number(hStr) * 60 + Number(mStr);
+    if (Number.isNaN(targetMinutes)) continue;
+
+    const diff = (nowMinutes - targetMinutes + 1440) % 1440;
+    if (diff >= 0 && diff <= 3 && !hasFiredReminderAlert(dateKey, rem.topic, rem.time)) {
+      return rem;
+    }
+  }
+
+  return null;
 }
 
 export interface AzanPlaybackState {

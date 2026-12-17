@@ -16,7 +16,21 @@ export interface VapidConfig {
   subject: string;
 }
 
-const VALID_TOPICS = new Set(['azan', 'daily_hadith', 'daily_verse', 'jummah', 'ramadan']);
+const VALID_TOPICS = new Set([
+  'azan',
+  'verse_of_day',
+  'hadith_of_day',
+  'morning_dhikr',
+  'evening_dhikr',
+  'fasting_mondays_thursdays',
+  'surah_kahf_friday',
+  'daily_learning',
+  'jummah_prep',
+  'daily_hadith',
+  'daily_verse',
+  'jummah',
+  'ramadan',
+]);
 
 export function sanitizeTopic(topic: unknown): string {
   if (typeof topic !== 'string') return 'azan';

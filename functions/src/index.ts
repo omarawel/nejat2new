@@ -12,4 +12,4 @@ export {
   onContactSubmissionEmail, 
   onSubscriptionActivatedEmail 
 } from './email-triggers';
-export { checkPrayerTimes } from './prayer-notifications';
+export { checkPrayerTimes, checkScheduledReminders } from './prayer-notifications';

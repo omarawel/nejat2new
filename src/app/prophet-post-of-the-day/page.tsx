@@ -12,8 +12,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
-import { Badge } from '@/components/ui/badge';
-import { Moon } from 'lucide-react';
+import { NejatLogo } from '@/components/nejat-logo';
 import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
 import { FALLBACK_PROPHET_POSTS, getDayOfYearIndex } from '@/lib/default-daily-content';
 
@@ -160,10 +159,9 @@ export default function ProphetPostOfTheDayPage() {
                                     </div>
                                 ) : <p className="text-muted-foreground">{c.noContent}</p>}
                             </div>
-                             <div className="relative pt-4 mt-auto">
-                                <Link href="/" className="inline-block relative">
-                                    <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>
-                                    <Badge variant="outline" className="absolute -top-2.5 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
+                             <div className="pt-4 mt-auto">
+                                <Link href="/" className="inline-flex items-center" aria-label="Nejat Pro">
+                                    <NejatLogo size="sm" />
                                 </Link>
                             </div>
                         </div>

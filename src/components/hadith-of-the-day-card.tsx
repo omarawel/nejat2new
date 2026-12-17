@@ -12,8 +12,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
-import { Badge } from './ui/badge';
-import { Moon } from 'lucide-react';
+import { NejatLogo } from '@/components/nejat-logo';
 
 interface Quote {
   text_de: string;
@@ -108,10 +107,9 @@ export function HadithOfTheDayCard() {
                             </div>
                         ) : null}
                     </div>
-                     <div className="relative pt-4 mt-auto">
-                        <Link href="/" className="inline-block relative">
-                           <span className="text-sm font-bold text-muted-foreground/80">Nejat</span>
-                            <Badge variant="outline" className="absolute -top-3.5 -right-7 h-auto px-1 py-0 text-[10px] text-primary border-primary">Pro</Badge>
+                     <div className="pt-4 mt-auto">
+                        <Link href="/" className="inline-flex items-center" aria-label="Nejat Pro">
+                           <NejatLogo size="sm" />
                         </Link>
                     </div>
                 </div>

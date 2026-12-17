@@ -7,8 +7,8 @@ import { FacebookIcon, InstagramIcon, TwitterIcon, YouTubeIcon, XIcon, TikTokIco
 import { useEffect, useState, useRef } from "react";
 import { getFooterContentOnce, type FooterContent, type SocialLink } from "@/lib/footer";
 import { Skeleton } from "../ui/skeleton";
-import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
+import { NejatLogo } from "@/components/nejat-logo";
 import { Share2, Download } from "lucide-react";
 import {
   Dialog,
@@ -180,11 +180,8 @@ export function Footer() {
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
                     <div className="md:col-span-2 lg:col-span-2">
-                         <Link href="/" className="flex items-center gap-2 mb-2">
-                            <div className="relative">
-                                <span className="text-xl font-bold">Nejat</span>
-                                <Badge variant="outline" className="absolute -top-2 -right-7 h-auto px-1 py-0 text-[9px] text-primary border-primary">Pro</Badge>
-                            </div>
+                         <Link href="/" className="inline-flex items-center mb-3" aria-label="Nejat Pro">
+                            <NejatLogo size="lg" />
                         </Link>
                         <p className="text-muted-foreground max-w-md">{c.description}</p>
                         <p className="text-xs text-muted-foreground mt-4">{s.copyright}</p>
