@@ -35,7 +35,7 @@ export function NejatLogo({ size = "md", className }: NejatLogoProps) {
     <span className={cn("inline-flex items-center select-none", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`/brand/nejat-logo-${resolvedTheme}.png`}
+        src={`/brand/nejat-logo-${resolvedTheme}.png?v=2`}
         alt="NejatPro"
         draggable={false}
         className={cn(

@@ -16,45 +16,15 @@
       "static/chunks/main-app.js",
       "static/chunks/app/not-found.js"
     ],
-    "/hadith-of-the-day/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/hadith-of-the-day/page.js"
-    ],
-    "/verse-of-the-day/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/verse-of-the-day/page.js"
-    ],
-    "/islamic-quotes/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/islamic-quotes/page.js"
-    ],
-    "/prophet-post-of-the-day/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/prophet-post-of-the-day/page.js"
-    ],
-    "/dhikr/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/dhikr/page.js"
-    ],
     "/prayer-times/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/prayer-times/page.js"
     ],
-    "/compass/page": [
+    "/dhikr/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/compass/page.js"
-    ],
-    "/azan/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/azan/page.js"
+      "static/chunks/app/dhikr/page.js"
     ]
   }
 }
