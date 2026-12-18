@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyBearerToken } from '@/lib/firebase-admin';
 import {
+  computeGuestScheduleId,
+  computeUserScheduleId,
   getVapidConfig,
+  isTrustedPushEndpoint,
   sanitizeTopic,
   validatePushSubscription,
 } from '@/lib/push-server';
@@ -106,15 +109,27 @@ function parseReminders(raw: unknown): ScheduledReminderConfig[] | undefined {
 
 export async function GET(req: NextRequest) {
   const decoded = await verifyBearerToken(req.headers.get('authorization'));
-  if (!decoded) {
-    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+  const endpointParam = req.nextUrl.searchParams.get('endpoint')?.trim() || '';
+
+  let scheduleId: string | null = null;
+  let mode: 'user' | 'guest' = 'user';
+
+  if (decoded) {
+    scheduleId = computeUserScheduleId(decoded.uid);
+    mode = 'user';
+  } else if (endpointParam && isTrustedPushEndpoint(endpointParam)) {
+    scheduleId = computeGuestScheduleId(endpointParam);
+    mode = 'guest';
+  } else {
+    return NextResponse.json({ error: 'Authentication or valid push endpoint required.' }, { status: 401 });
   }
 
   const vapid = await getVapidConfig();
-  const status = getUserPushScheduleStatus(decoded.uid);
+  const status = await getUserPushScheduleStatus(scheduleId);
 
   return NextResponse.json({
     ok: true,
+    mode,
     vapidConfigured: Boolean(vapid.publicKey && vapid.privateKey),
     ...status,
   });
@@ -123,9 +138,6 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const decoded = await verifyBearerToken(req.headers.get('authorization'));
-    if (!decoded) {
-      return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
-    }
 
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== 'object') {
@@ -141,11 +153,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid Web Push subscription.' }, { status: 400 });
     }
 
+    // Security boundary: either authenticated Firebase user OR caller holding a valid trusted-host PushSubscription
+    if (!decoded && !subscription) {
+      return NextResponse.json(
+        { error: 'Authentication or valid Web Push subscription required.' },
+        { status: 401 }
+      );
+    }
+
+    const scheduleId = decoded
+      ? computeUserScheduleId(decoded.uid)
+      : computeGuestScheduleId(subscription!.endpoint);
+
     const azan = parseAzanConfig(payload.azan);
     const reminders = parseReminders(payload.reminders);
     const replaceReminders = payload.replaceReminders === true;
 
-    const status = upsertUserPushSchedule(decoded.uid, {
+    const status = await upsertUserPushSchedule(scheduleId, {
+      authUid: decoded?.uid ?? null,
       subscription,
       azan,
       reminders,
@@ -156,6 +181,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       ok: true,
+      mode: decoded ? 'user' : 'guest',
       vapidConfigured: Boolean(vapid.publicKey && vapid.privateKey),
       ...status,
     });

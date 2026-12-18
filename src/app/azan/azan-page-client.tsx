@@ -96,7 +96,14 @@ const content = {
     lead15: "15 Min. vorher",
     soundLabel: "Azan-Ton",
     testButton: "Push testen",
+    bgTestButton: "10s Hintergrund-Test",
+    bgTestRunning: "Läuft… App schließen",
+    bgTestStartedTitle: "Hintergrund-Test gestartet (10 Sek.)",
+    bgTestStartedDesc: "Minimiere oder schließe die PWA jetzt – der Server sendet in 10 Sekunden einen echten Push.",
+    bgTestFailed: "Server-Push konnte nicht zugestellt werden. Bitte Push-Alarme aus- und wieder einschalten.",
     testSent: "Azan-Push gesendet!",
+    testSentWebPush: "Echter Server-Web-Push erfolgreich zugestellt.",
+    testSentLocal: "Nur lokal zugestellt (Gerät noch nicht beim Push-Server registriert).",
     permGranted: "Berechtigung aktiv",
     permDefault: "Berechtigung beim Aktivieren",
     permDenied: "Im Browser blockiert – bitte in den Website-Einstellungen erlauben.",
@@ -141,9 +148,10 @@ const content = {
     loginRequired: "Anmeldung erforderlich",
     notificationsUpdated: "Einstellungen gespeichert",
     muezzinUpdated: "Muezzin gespeichert",
-    guestSyncNote: "Lokal gespeichert · Anmelden für Hintergrund-Push",
-    backgroundPushReady: "Hintergrund-Push aktiv – Benachrichtigungen kommen auch bei geschlossener App an.",
-    backgroundPushLoginHint: "Melde dich an, damit Push-Benachrichtigungen auch bei geschlossener App zuverlässig ankommen.",
+    guestSyncNote: "Hintergrund-Push auch ohne Konto aktiv",
+    backgroundPushReady: "Hintergrund-Push aktiv – Azan-Alarme kommen auch außerhalb der geschlossenen App an.",
+    backgroundPushError: "Gerät konnte noch nicht mit dem Push-Server synchronisiert werden.",
+    retrySync: "Neu verbinden",
     backgroundPushNoVapid: "Hinweis: Server-VAPID-Schlüssel sind noch nicht eingerichtet (Admin → API-Schlüssel). Solange die App offen ist, funktionieren lokale Alarme.",
     signInNow: "Anmelden",
   },
@@ -189,7 +197,14 @@ const content = {
     lead15: "15m before",
     soundLabel: "Adhan sound",
     testButton: "Test Push",
+    bgTestButton: "10s Background Test",
+    bgTestRunning: "Running… close app",
+    bgTestStartedTitle: "Background test started (10s)",
+    bgTestStartedDesc: "Minimize or close the PWA now — the server will deliver a real push in 10 seconds.",
+    bgTestFailed: "Could not deliver server push. Please toggle Push Alerts off and back on.",
     testSent: "Adhan push sent!",
+    testSentWebPush: "Delivered via real server Web Push.",
+    testSentLocal: "Delivered locally only (device not yet registered with push server).",
     permGranted: "Permission granted",
     permDefault: "Permission asked on enable",
     permDenied: "Blocked in browser – please allow notifications in site settings.",
@@ -234,9 +249,10 @@ const content = {
     loginRequired: "Login Required",
     notificationsUpdated: "Settings saved",
     muezzinUpdated: "Muezzin saved",
-    guestSyncNote: "Saved locally · Sign in for closed-app push",
-    backgroundPushReady: "Background push active — alerts are delivered even when the app is closed.",
-    backgroundPushLoginHint: "Sign in so prayer push alerts continue arriving even when you close the app.",
+    guestSyncNote: "Background push works without sign-in too",
+    backgroundPushReady: "Background push active — Adhan alerts arrive even outside the closed app.",
+    backgroundPushError: "Device could not sync with the push server yet.",
+    retrySync: "Reconnect",
     backgroundPushNoVapid: "Note: Server VAPID keys are not configured yet (Admin → API Keys). Local alerts still work while the app is open.",
     signInNow: "Sign in",
   },
@@ -264,8 +280,9 @@ export default function AzanPageClient() {
   const [cityQuery, setCityQuery] = useState("");
   const [isUpdatingLocation, setIsUpdatingLocation] = useState(false);
   const [isProcessingNotifs, setIsProcessingNotifs] = useState(false);
+  const [isTestingBgPush, setIsTestingBgPush] = useState(false);
   const [pushBgStatus, setPushBgStatus] = useState<
-    "idle" | "ready" | "not_logged_in" | "no_vapid" | "error"
+    "idle" | "ready" | "no_vapid" | "error"
   >("idle");
   const [permissionState, setPermissionState] = useState<
     NotificationPermission | "unsupported" | "ios_pwa"
@@ -307,6 +324,30 @@ export default function AzanPageClient() {
       unsubLocation();
     };
   }, [user?.uid, authLoading]);
+
+  // Ensure server-side background Web Push registration is verified whenever alerts are active (for both signed-in and guest PWA users)
+  useEffect(() => {
+    if (!settings.notificationsEnabled || permissionState !== "granted") {
+      if (!settings.notificationsEnabled) {
+        setPushBgStatus("idle");
+      }
+      return;
+    }
+    let cancelled = false;
+    enableWebPushIfConfigured(user?.uid, langKey).then((regRes) => {
+      if (cancelled) return;
+      if (regRes.webPushRegistered) {
+        setPushBgStatus("ready");
+      } else if (regRes.reason === "no_vapid") {
+        setPushBgStatus("no_vapid");
+      } else {
+        setPushBgStatus("error");
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.notificationsEnabled, permissionState, user?.uid, langKey]);
 
   useEffect(() => {
     let cancelled = false;
@@ -449,15 +490,12 @@ export default function AzanPageClient() {
         if (pushRes.webPushRegistered) {
           setPushBgStatus("ready");
           toast({ title: c.notificationsUpdated, description: c.backgroundPushReady });
-        } else if (pushRes.reason === "not_logged_in") {
-          setPushBgStatus("not_logged_in");
-          toast({ title: c.notificationsUpdated, description: c.backgroundPushLoginHint });
         } else if (pushRes.reason === "no_vapid") {
           setPushBgStatus("no_vapid");
           toast({ title: c.notificationsUpdated, description: c.backgroundPushNoVapid });
         } else {
           setPushBgStatus("error");
-          toast({ title: c.notificationsUpdated });
+          toast({ title: c.notificationsUpdated, description: c.backgroundPushError });
         }
       } else {
         const [next] = await Promise.all([
@@ -558,11 +596,31 @@ export default function AzanPageClient() {
     }
   };
 
+  const handleRetryPushSync = async () => {
+    setIsProcessingNotifs(true);
+    try {
+      const regRes = await enableWebPushIfConfigured(user?.uid, langKey);
+      if (regRes.webPushRegistered) {
+        setPushBgStatus("ready");
+        toast({ title: c.notificationsUpdated, description: c.backgroundPushReady });
+      } else if (regRes.reason === "no_vapid") {
+        setPushBgStatus("no_vapid");
+        toast({ title: c.backgroundPushNoVapid, variant: "destructive" });
+      } else {
+        setPushBgStatus("error");
+        toast({ title: c.backgroundPushError, variant: "destructive" });
+      }
+    } finally {
+      setIsProcessingNotifs(false);
+    }
+  };
+
   const handleTestNotification = async () => {
-    if (user?.uid && permissionState === "granted") {
-      const regRes = await enableWebPushIfConfigured(user.uid, langKey);
+    if (permissionState === "granted") {
+      const regRes = await enableWebPushIfConfigured(user?.uid, langKey);
       if (regRes.webPushRegistered) setPushBgStatus("ready");
       else if (regRes.reason === "no_vapid") setPushBgStatus("no_vapid");
+      else setPushBgStatus("error");
     }
     const res = await sendTestPrayerNotification(
       langKey,
@@ -580,7 +638,10 @@ export default function AzanPageClient() {
       const chosen = getMuezzinById(settings.muezzin);
       toast({
         title: c.testSent,
-        description: settings.soundEnabled ? chosen.name : undefined,
+        description:
+          res.via === "webpush"
+            ? `${c.testSentWebPush}${settings.soundEnabled ? ` (${chosen.name})` : ""}`
+            : c.testSentLocal,
       });
     } else if (res.reason === "ios_needs_pwa") {
       toast({ title: c.iosPwaHint, variant: "destructive" });
@@ -590,6 +651,46 @@ export default function AzanPageClient() {
       toast({ title: c.unsupported, variant: "destructive" });
     } else {
       toast({ title: c.testError, variant: "destructive" });
+    }
+  };
+
+  const handleBackgroundPushTest = async () => {
+    if (isTestingBgPush) return;
+    setIsTestingBgPush(true);
+    try {
+      if (permissionState === "granted") {
+        const regRes = await enableWebPushIfConfigured(user?.uid, langKey);
+        if (regRes.webPushRegistered) setPushBgStatus("ready");
+        else if (regRes.reason === "no_vapid") setPushBgStatus("no_vapid");
+      }
+
+      toast({
+        title: c.bgTestStartedTitle,
+        description: c.bgTestStartedDesc,
+      });
+
+      const res = await sendTestPrayerNotification(
+        langKey,
+        settings.soundEnabled,
+        settings.muezzin,
+        { delaySeconds: 10, requireWebPush: true }
+      );
+
+      if (res.ok) {
+        setPushBgStatus("ready");
+        toast({
+          title: c.testSent,
+          description: c.testSentWebPush,
+        });
+      } else if (res.reason === "ios_needs_pwa") {
+        toast({ title: c.iosPwaHint, variant: "destructive" });
+      } else if (res.reason === "denied") {
+        toast({ title: c.permDenied, variant: "destructive" });
+      } else {
+        toast({ title: c.bgTestFailed, variant: "destructive" });
+      }
+    } finally {
+      setIsTestingBgPush(false);
     }
   };
 
@@ -746,23 +847,46 @@ export default function AzanPageClient() {
           {c.iosPwaHint}
         </p>
       )}
-      {settings.notificationsEnabled && !user && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-200">
-          <span>{c.backgroundPushLoginHint}</span>
-          <Button asChild size="sm" variant="outline">
-            <Link href="/login">{c.signInNow}</Link>
-          </Button>
-        </div>
-      )}
-      {settings.notificationsEnabled && user && pushBgStatus === "no_vapid" && (
+      {settings.notificationsEnabled && pushBgStatus === "no_vapid" && (
         <p className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-200">
           {c.backgroundPushNoVapid}
         </p>
       )}
-      {settings.notificationsEnabled && user && pushBgStatus === "ready" && (
-        <p className="mb-4 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-foreground">
-          {c.backgroundPushReady}
-        </p>
+      {settings.notificationsEnabled && pushBgStatus === "error" && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-200">
+          <span>{c.backgroundPushError}</span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={handleRetryPushSync}
+            disabled={isProcessingNotifs}
+          >
+            {c.retrySync}
+          </Button>
+        </div>
+      )}
+      {settings.notificationsEnabled && pushBgStatus === "ready" && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-foreground">
+          <span>{c.backgroundPushReady}</span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={handleBackgroundPushTest}
+            disabled={isTestingBgPush}
+            className="min-h-[36px] text-xs whitespace-nowrap shrink-0"
+          >
+            {isTestingBgPush ? (
+              <>
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                {c.bgTestRunning}
+              </>
+            ) : (
+              c.bgTestButton
+            )}
+          </Button>
+        </div>
       )}
 
       {/* Main Split Grid: Side-by-Side on Desktop, Compact Multi-Column Groups on Mobile */}

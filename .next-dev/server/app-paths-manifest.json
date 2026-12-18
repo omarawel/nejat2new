@@ -1,5 +1,6 @@
 {
-  "/dhikr/page": "app/dhikr/page.js",
-  "/prayer-times/page": "app/prayer-times/page.js",
-  "/page": "app/page.js"
+  "/page": "app/page.js",
+  "/azan/page": "app/azan/page.js",
+  "/api/push/vapid-key/route": "app/api/push/vapid-key/route.js",
+  "/api/push/dispatch/route": "app/api/push/dispatch/route.js"
 }

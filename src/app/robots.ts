@@ -4,6 +4,10 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
+        userAgent: 'Google-adstxt',
+        allow: '/',
+      },
+      {
         userAgent: '*',
         allow: '/',
         disallow: [

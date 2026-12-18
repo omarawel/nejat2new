@@ -321,15 +321,6 @@ export const checkPrayerTimes = functions
   .region('us-central1')
   .pubsub.schedule('every 1 minutes')
   .onRun(async () => {
-    const usersSnap = await db
-      .collectionGroup('settings')
-      .where('notificationsEnabled', '==', true)
-      .get();
-
-    if (usersSnap.empty) {
-      return null;
-    }
-
     let vapidKeys;
     try {
       vapidKeys = await getVapidKeys();
@@ -371,10 +362,180 @@ export const checkPrayerTimes = functions
       }
     };
 
+    // 1. Process top-level pushSchedules collection (supports both signed-in and guest PWA devices, no collectionGroup index required)
+    const handledAuthUids = new Set<string>();
+    try {
+      const schedulesSnap = await db.collection('pushSchedules').get();
+      await Promise.all(
+        schedulesSnap.docs.map(async (scheduleDoc) => {
+          const data = scheduleDoc.data() as Record<string, unknown>;
+          const azan = data.azan as Record<string, unknown> | undefined;
+          const authUid = typeof data.authUid === 'string' && data.authUid ? data.authUid : null;
+          if (!azan || azan.enabled !== true) return;
+
+          const rawDevices = Array.isArray(data.devices) ? data.devices : [];
+          const validSubs = rawDevices
+            .map((d) => toWebPushSubscription(d as Record<string, unknown>))
+            .filter((d): d is webpush.PushSubscription => Boolean(d));
+          if (validSubs.length === 0) return;
+
+          if (authUid) handledAuthUids.add(authUid);
+
+          const enabledPrayers = (azan.enabledPrayers as Record<string, boolean>) || {
+            Fajr: true,
+            Dhuhr: true,
+            Asr: true,
+            Maghrib: true,
+            Isha: true,
+          };
+          const rawMuezzinId = typeof azan.muezzin === 'string' ? azan.muezzin : 'alafasy';
+          const muezzinId = MUEZZIN_NAMES[rawMuezzinId] ? rawMuezzinId : 'alafasy';
+          const muezzinName = MUEZZIN_NAMES[muezzinId] || 'Mishary Rashid Alafasy';
+          const soundEnabled = azan.soundEnabled !== false;
+          const language = azan.language === 'en' ? 'en' : 'de';
+          const offsetMinutes =
+            typeof azan.notifyMinutesBefore === 'number'
+              ? Math.max(0, Math.min(60, azan.notifyMinutesBefore))
+              : 0;
+          const lastSentKey =
+            typeof azan.lastSentPrayerKey === 'string' ? azan.lastSentPrayerKey : '';
+
+          const loc = (azan.location as Record<string, unknown>) || DEFAULT_LOCATION;
+          const latitude =
+            typeof loc.latitude === 'number' ? loc.latitude : DEFAULT_LOCATION.latitude;
+          const longitude =
+            typeof loc.longitude === 'number' ? loc.longitude : DEFAULT_LOCATION.longitude;
+          const timezone =
+            typeof loc.timezone === 'string' && loc.timezone
+              ? loc.timezone
+              : DEFAULT_LOCATION.timezone;
+          const calcMethod =
+            typeof loc.method === 'number' ? loc.method : DEFAULT_LOCATION.method;
+
+          const localInfo = getLocalTimeInfo(now, timezone);
+          const timings = await getTimingsForLocation(
+            localInfo.aladhanDate,
+            latitude,
+            longitude,
+            calcMethod
+          );
+          if (!timings) return;
+
+          for (const prayer of ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']) {
+            if (!enabledPrayers[prayer]) continue;
+            const prayerTimeStr = String(timings[prayer] || '').slice(0, 5);
+            const prayerMinutes = parseHHMMToMinutes(prayerTimeStr);
+            if (prayerMinutes < 0) continue;
+
+            const triggerMinutes = (prayerMinutes - offsetMinutes + 1440) % 1440;
+            const diff = (localInfo.minutes - triggerMinutes + 1440) % 1440;
+            const sentKey = `${localInfo.dateKey}:${prayer}:${offsetMinutes}`;
+
+            if (diff >= 0 && diff <= 4 && lastSentKey !== sentKey) {
+              // Claim atomically in transaction to prevent double-sends with App Hosting scheduler
+              const claimed = await db.runTransaction(async (tx) => {
+                const fresh = await tx.get(scheduleDoc.ref);
+                const freshAzan = (fresh.data()?.azan as Record<string, unknown> | undefined) || {};
+                if (freshAzan.lastSentPrayerKey === sentKey) return false;
+                tx.set(
+                  scheduleDoc.ref,
+                  {
+                    azan: { ...freshAzan, lastSentPrayerKey: sentKey },
+                    updatedAt: Date.now(),
+                    updatedAtTs: Timestamp.now(),
+                  },
+                  { merge: true }
+                );
+                return true;
+              });
+              if (!claimed) continue;
+
+              const azanUrl = `/azan?playAzan=1&muezzin=${encodeURIComponent(
+                muezzinId
+              )}&prayer=${encodeURIComponent(prayer)}`;
+              const title =
+                language === 'en'
+                  ? offsetMinutes > 0
+                    ? `In ${offsetMinutes} min: ${prayer} Prayer (${prayerTimeStr})`
+                    : `${prayer} Prayer Time (${prayerTimeStr})`
+                  : offsetMinutes > 0
+                    ? `In ${offsetMinutes} Min: ${prayer}-Gebet (${prayerTimeStr})`
+                    : `${prayer} Gebetszeit (${prayerTimeStr})`;
+              const body =
+                language === 'en'
+                  ? `Hayya 'alas-Salah! Adhan: ${muezzinName}`
+                  : `Hayya 'alas-Salah! Azan: ${muezzinName}`;
+
+              const payloadStr = JSON.stringify({
+                title,
+                body,
+                icon: '/icon-192.png',
+                badge: '/icon-192.png',
+                tag: `nejat-prayer-${localInfo.dateKey}-${prayer}`,
+                topic: 'azan',
+                muezzin: muezzinId,
+                prayer,
+                soundEnabled,
+                url: azanUrl,
+                data: {
+                  url: azanUrl,
+                  topic: 'azan',
+                  muezzin: muezzinId,
+                  prayer,
+                  soundEnabled,
+                },
+              });
+
+              await Promise.all(
+                validSubs.map(async (sub) => {
+                  try {
+                    await webpush.sendNotification(sub, payloadStr, {
+                      TTL: 3600,
+                      urgency: 'high',
+                    });
+                  } catch {
+                    // ignore individual delivery failures here
+                  }
+                })
+              );
+
+              if (authUid) {
+                await db
+                  .collection('users')
+                  .doc(authUid)
+                  .collection('settings')
+                  .doc('azan')
+                  .set({ lastSentPrayerKey: sentKey, updatedAt: Timestamp.now() }, { merge: true })
+                  .catch(() => {});
+              }
+            }
+          }
+        })
+      );
+    } catch (err) {
+      console.warn('Error processing pushSchedules in checkPrayerTimes:', err);
+    }
+
+    // 2. Legacy fallback for users who haven't synced to pushSchedules yet
+    let usersSnap;
+    try {
+      usersSnap = await db
+        .collectionGroup('settings')
+        .where('notificationsEnabled', '==', true)
+        .get();
+    } catch (err) {
+      console.warn('Skipping legacy collectionGroup(settings) query:', err);
+      return null;
+    }
+
+    if (usersSnap.empty) {
+      return null;
+    }
+
     const promises = usersSnap.docs.map(async (azanSettingsDoc) => {
       if (azanSettingsDoc.id !== 'azan') return;
       const userId = azanSettingsDoc.ref.parent.parent?.id;
-      if (!userId) return;
+      if (!userId || handledAuthUids.has(userId)) return;
 
       const azanSettings = azanSettingsDoc.data();
       const enabledPrayers = azanSettings.enabledPrayers || {
@@ -557,10 +718,16 @@ export const checkScheduledReminders = functions
   .region('us-central1')
   .pubsub.schedule('every 1 minutes')
   .onRun(async () => {
-    const subsSnap = await db
-      .collectionGroup('subscriptionsByTopic')
-      .where('enabled', '==', true)
-      .get();
+    let subsSnap;
+    try {
+      subsSnap = await db
+        .collectionGroup('subscriptionsByTopic')
+        .where('enabled', '==', true)
+        .get();
+    } catch (err) {
+      console.warn('Skipping checkScheduledReminders collectionGroup query:', err);
+      return null;
+    }
 
     if (subsSnap.empty) {
       return null;

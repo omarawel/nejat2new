@@ -30,6 +30,7 @@ import {
   subscribeToPrayerLocation,
   subscribeToPrayerSettings,
   syncPendingSubscriptionFromSW,
+  syncRealtimePushScheduleToServer,
   unlockAzanAudio,
   type AzanPlaybackState,
   type PrayerKey,
@@ -79,9 +80,17 @@ export function PrayerNotificationManager() {
       const data = event.data;
       if (!data) return;
 
-      if (data.type === "PUSH_SUBSCRIPTION_CHANGED" && data.subscription && user?.uid) {
+      if (data.type === "PUSH_SUBSCRIPTION_CHANGED" && data.subscription) {
         const langKey = language === "en" ? "en" : "de";
-        void persistPushDeviceToFirestore(user.uid, data.subscription, langKey);
+        if (user?.uid) {
+          void persistPushDeviceToFirestore(user.uid, data.subscription, langKey);
+        }
+        void syncRealtimePushScheduleToServer({
+          subscription: data.subscription,
+          azan: settingsRef.current,
+          location: locationRef.current,
+          language: langKey,
+        });
         return;
       }
 
@@ -126,35 +135,34 @@ export function PrayerNotificationManager() {
 
   useEffect(() => {
     const langKey = language === "en" ? "en" : "de";
+    const syncKey = `${user?.uid || "guest"}:${langKey}`;
 
-    if (user?.uid) {
-      void syncPendingSubscriptionFromSW(user.uid, langKey);
-      if (
-        typeof window !== "undefined" &&
-        "Notification" in window &&
-        Notification.permission === "granted"
-      ) {
-        void hasAnyActivePushTopics(user.uid).then((hasTopics) => {
-          if (hasTopics) {
-            void registerPushDeviceForUser(user.uid, langKey);
-          }
-        });
-      }
+    void syncPendingSubscriptionFromSW(user?.uid, langKey);
+    if (
+      user?.uid &&
+      typeof window !== "undefined" &&
+      "Notification" in window &&
+      Notification.permission === "granted"
+    ) {
+      void hasAnyActivePushTopics(user.uid).then((hasTopics) => {
+        if (hasTopics) {
+          void registerPushDeviceForUser(user.uid, langKey);
+        }
+      });
     }
 
     const unsubSettings = subscribeToPrayerSettings(user?.uid, (next) => {
       settingsRef.current = next;
       setScheduleVersion((v) => v + 1);
       if (
-        user?.uid &&
         next.notificationsEnabled &&
         typeof window !== "undefined" &&
         "Notification" in window &&
         Notification.permission === "granted" &&
-        syncedPushForUidRef.current !== user.uid
+        syncedPushForUidRef.current !== syncKey
       ) {
-        syncedPushForUidRef.current = user.uid;
-        void enableWebPushIfConfigured(user.uid, langKey);
+        syncedPushForUidRef.current = syncKey;
+        void enableWebPushIfConfigured(user?.uid, langKey);
       }
     });
     const unsubLocation = subscribeToPrayerLocation(user?.uid, (next) => {

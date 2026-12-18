@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import webpush from 'web-push';
 import { getAdminFirestore } from './firebase-admin';
 
@@ -58,23 +59,34 @@ function isTrustedPushHost(hostname: string): boolean {
   );
 }
 
+export function isTrustedPushEndpoint(endpoint: string): boolean {
+  const trimmed = endpoint.trim();
+  if (!trimmed || trimmed.length > 2000) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port) {
+      return false;
+    }
+    return isTrustedPushHost(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export function computeGuestScheduleId(endpoint: string): string {
+  const digest = crypto.createHash('sha256').update(endpoint.trim()).digest('hex').slice(0, 32);
+  return `guest_${digest}`;
+}
+
+export function computeUserScheduleId(uid: string): string {
+  return `user_${uid}`;
+}
+
 export function validatePushSubscription(raw: unknown): ValidPushSubscription | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
   const endpoint = typeof obj.endpoint === 'string' ? obj.endpoint.trim() : '';
-  if (!endpoint || endpoint.length > 2000) return null;
-
-  try {
-    const parsed = new URL(endpoint);
-    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port) {
-      return null;
-    }
-    if (!isTrustedPushHost(parsed.hostname)) {
-      return null;
-    }
-  } catch {
-    return null;
-  }
+  if (!isTrustedPushEndpoint(endpoint)) return null;
 
   const keys = obj.keys as Record<string, unknown> | undefined;
   const p256dh = typeof keys?.p256dh === 'string' ? keys.p256dh.trim() : '';
@@ -133,17 +145,23 @@ export async function getVapidConfig(): Promise<VapidConfig> {
 
 export async function sendWebPushNotification(
   subscription: ValidPushSubscription,
-  payload: Record<string, unknown>
+  payload: Record<string, unknown>,
+  options?: { ttlSeconds?: number }
 ): Promise<{ ok: boolean; statusCode?: number; error?: string }> {
   const vapid = await getVapidConfig();
   if (!vapid.publicKey || !vapid.privateKey) {
     return { ok: false, error: 'VAPID keys are not configured on the server.' };
   }
 
+  const ttlSeconds =
+    typeof options?.ttlSeconds === 'number' && Number.isFinite(options.ttlSeconds)
+      ? Math.max(60, Math.min(86400, Math.round(options.ttlSeconds)))
+      : 1800;
+
   try {
     webpush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
     await webpush.sendNotification(subscription, JSON.stringify(payload), {
-      TTL: 300,
+      TTL: ttlSeconds,
       urgency: 'high',
     });
     return { ok: true };

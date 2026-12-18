@@ -5,7 +5,7 @@ runConfig:
   cpu: 1
   memoryMiB: 1024
   maxInstances: 2
-  minInstances: 0
+  minInstances: 1
   concurrency: 80
 
 env:

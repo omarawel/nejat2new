@@ -365,6 +365,13 @@ export async function savePrayerSettings(
     }
   }
 
+  // Always keep the 24/7 server push scheduler in sync (both signed-in and guest PWA devices)
+  void syncRealtimePushScheduleToServer({
+    azan: next,
+    location: getLocalLocationSettings(),
+    language: next.language || "de",
+  });
+
   return next;
 }
 
@@ -393,6 +400,16 @@ export async function savePrayerLocation(
     } catch (error) {
       console.warn(`Unable to persist prayer location to cloud (${path}):`, error);
     }
+  }
+
+  // Keep server-side Azan timings synced with the updated location
+  const currentSettings = getLocalPrayerSettings();
+  if (currentSettings.notificationsEnabled) {
+    void syncRealtimePushScheduleToServer({
+      azan: currentSettings,
+      location,
+      language: currentSettings.language || "de",
+    });
   }
 
   return location;
@@ -606,7 +623,7 @@ export async function syncPendingSubscriptionFromSW(
   userId: string | null | undefined,
   language: "de" | "en" = "de"
 ): Promise<boolean> {
-  if (!userId || typeof window === "undefined" || !("caches" in window)) {
+  if (typeof window === "undefined" || !("caches" in window)) {
     return false;
   }
   try {
@@ -614,7 +631,21 @@ export async function syncPendingSubscriptionFromSW(
     const res = await cache.match(PENDING_SUB_CACHE_KEY);
     if (!res) return false;
     const subJson = (await res.json()) as PushSubscriptionJSON;
-    const saved = await persistPushDeviceToFirestore(userId, subJson, language);
+
+    let saved = false;
+    if (userId) {
+      saved = await persistPushDeviceToFirestore(userId, subJson, language);
+    }
+    const serverRes = await syncRealtimePushScheduleToServer({
+      subscription: subJson,
+      azan: getLocalPrayerSettings(),
+      location: getLocalLocationSettings(),
+      language,
+    });
+    if (serverRes.ok) {
+      saved = true;
+    }
+
     if (saved) {
       await cache.delete(PENDING_SUB_CACHE_KEY);
       navigator.serviceWorker?.controller?.postMessage({
@@ -674,15 +705,25 @@ export async function registerPushDeviceForUser(
     }
 
     const subJson = subscription.toJSON();
-    if (!userId) {
-      return { webPushRegistered: false, subscription: subJson, reason: "not_logged_in" };
+    let deviceSaved = false;
+
+    if (userId) {
+      deviceSaved = await persistPushDeviceToFirestore(userId, subJson, language);
     }
 
-    const deviceSaved = await persistPushDeviceToFirestore(userId, subJson, language);
-    return {
-      webPushRegistered: deviceSaved,
+    // Sync device subscription + Azan schedule to our persistent 24/7 server scheduler (works for both signed-in and guest PWA devices)
+    const serverSync = await syncRealtimePushScheduleToServer({
       subscription: subJson,
-      reason: deviceSaved ? "ok" : "error",
+      azan: getLocalPrayerSettings(),
+      location: getLocalLocationSettings(),
+      language,
+    });
+
+    const registered = Boolean(serverSync.ok || deviceSaved);
+    return {
+      webPushRegistered: registered,
+      subscription: subJson,
+      reason: registered ? "ok" : "error",
     };
   } catch (err) {
     console.warn("Web Push device registration failed:", err);
@@ -703,6 +744,27 @@ export async function saveTopicSubscription(
   const reg = await registerPushDeviceForUser(userId, lang);
 
   if (!userId) {
+    // Guest PWA device: registerPushDeviceForUser already synced Azan schedule to /api/push/schedule
+    if (topic !== "azan" && reg.subscription) {
+      const syncRes = await syncRealtimePushScheduleToServer({
+        subscription: reg.subscription,
+        reminders: [
+          {
+            topic,
+            enabled: true,
+            time: options?.time || REMINDER_DEFAULT_META[topic]?.defaultTime || "08:00",
+            timezone: (options?.timezone || getBrowserTimezone()).slice(0, 100),
+            language: lang,
+          },
+        ],
+        language: lang,
+      });
+      return {
+        webPushRegistered: syncRes.ok || reg.webPushRegistered,
+        subscription: reg.subscription,
+        reason: syncRes.ok || reg.webPushRegistered ? "ok" : reg.reason,
+      };
+    }
     return reg;
   }
   if (!reg.subscription) {
@@ -809,8 +871,30 @@ export async function disableTopicSubscription(
   userId: string | null | undefined,
   topic: string
 ): Promise<boolean> {
-  if (!userId) return false;
   // IMPORTANT: Never call browser subscription.unsubscribe() here so other active reminders & Azan keep working!
+  if (topic === "azan") {
+    void syncRealtimePushScheduleToServer({
+      azan: {
+        ...getLocalPrayerSettings(),
+        notificationsEnabled: false,
+      },
+      location: getLocalLocationSettings(),
+    });
+  } else {
+    void syncRealtimePushScheduleToServer({
+      reminders: [
+        {
+          topic,
+          enabled: false,
+          time: REMINDER_DEFAULT_META[topic]?.defaultTime || "08:00",
+          timezone: getBrowserTimezone(),
+          language: "de",
+        },
+      ],
+    });
+  }
+
+  if (!userId) return true;
   try {
     await deleteDoc(doc(db, "users", userId, "subscriptionsByTopic", topic));
     return true;
@@ -839,10 +923,32 @@ export async function enableWebPushIfConfigured(
   userId: string | null | undefined,
   language: "de" | "en" = "de"
 ): Promise<WebPushRegisterResult> {
-  return saveTopicSubscription(userId, "azan", {
+  const res = await saveTopicSubscription(userId, "azan", {
     timezone: getLocalLocationSettings().timezone || getBrowserTimezone(),
     language,
   });
+
+  if (res.subscription) {
+    const serverSync = await syncRealtimePushScheduleToServer({
+      subscription: res.subscription,
+      azan: {
+        ...getLocalPrayerSettings(),
+        notificationsEnabled: true,
+        language,
+      },
+      location: getLocalLocationSettings(),
+      language,
+    });
+    if (serverSync.ok) {
+      return {
+        webPushRegistered: true,
+        subscription: res.subscription,
+        reason: "ok",
+      };
+    }
+  }
+
+  return res;
 }
 
 export async function sendTestReminderNotification(
@@ -1088,11 +1194,16 @@ export async function syncRealtimePushScheduleToServer(options: {
   reminders?: TopicReminderSchedule[];
   replaceReminders?: boolean;
   language?: "de" | "en";
-}): Promise<{ ok: boolean; vapidConfigured?: boolean; deviceCount?: number }> {
+}): Promise<{
+  ok: boolean;
+  vapidConfigured?: boolean;
+  deviceCount?: number;
+  azanEnabled?: boolean;
+  persistedToFirestore?: boolean;
+}> {
   if (typeof window === "undefined") return { ok: false };
   try {
     const idToken = await auth.currentUser?.getIdToken().catch(() => null);
-    if (!idToken) return { ok: false };
 
     let subJson = options.subscription ?? null;
     if (!subJson && "serviceWorker" in navigator && "PushManager" in window) {
@@ -1103,6 +1214,11 @@ export async function syncRealtimePushScheduleToServer(options: {
       if (existing) {
         subJson = existing.toJSON();
       }
+    }
+
+    // Must have either a signed-in token or a valid browser PushSubscription to register with server
+    if (!idToken && !subJson) {
+      return { ok: false };
     }
 
     const body: Record<string, unknown> = {};
@@ -1134,12 +1250,16 @@ export async function syncRealtimePushScheduleToServer(options: {
       body.replaceReminders = options.replaceReminders === true;
     }
 
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (idToken) {
+      headers.Authorization = `Bearer ${idToken}`;
+    }
+
     const res = await fetch("/api/push/schedule", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${idToken}`,
-      },
+      headers,
       body: JSON.stringify(body),
     });
 
@@ -1149,6 +1269,8 @@ export async function syncRealtimePushScheduleToServer(options: {
       ok: Boolean(data?.ok),
       vapidConfigured: Boolean(data?.vapidConfigured),
       deviceCount: typeof data?.deviceCount === "number" ? data.deviceCount : 0,
+      azanEnabled: Boolean(data?.azanEnabled),
+      persistedToFirestore: Boolean(data?.persistedToFirestore),
     };
   } catch {
     return { ok: false };
@@ -1504,11 +1626,15 @@ export async function showPrayerNotification({
 export async function sendTestPrayerNotification(
   language: "de" | "en",
   soundEnabled: boolean,
-  muezzinId?: string
+  muezzinId?: string,
+  options?: {
+    delaySeconds?: number;
+    requireWebPush?: boolean;
+  }
 ): Promise<{
   ok: boolean;
   via?: "webpush" | "local";
-  reason?: "unsupported" | "ios_needs_pwa" | "denied" | "error";
+  reason?: "unsupported" | "ios_needs_pwa" | "denied" | "webpush_failed" | "error";
 }> {
   if (typeof window === "undefined") {
     return { ok: false, reason: "unsupported" };
@@ -1538,12 +1664,26 @@ export async function sendTestPrayerNotification(
     muezzinId || getLocalPrayerSettings().muezzin
   );
 
+  const delaySeconds =
+    typeof options?.delaySeconds === "number" && options.delaySeconds > 0
+      ? Math.min(20, Math.round(options.delaySeconds))
+      : 0;
+
   const title =
-    language === "de"
+    delaySeconds > 0
+      ? language === "de"
+        ? "Nejat Pro • Hintergrund-Azan-Test"
+        : "Nejat Pro • Background Adhan Test"
+      : language === "de"
       ? "Nejat Pro • Azan-Push-Test"
       : "Nejat Pro • Adhan Push Test";
+
   const body =
-    language === "de"
+    delaySeconds > 0
+      ? language === "de"
+        ? `Erfolgreich! Hintergrund-Push funktioniert (Muezzin: ${chosenMuezzin.name}).`
+        : `Success! Background push works outside the app (Muezzin: ${chosenMuezzin.name}).`
+      : language === "de"
       ? soundEnabled
         ? `Azan von ${chosenMuezzin.name} wird abgespielt.`
         : `Gebetszeit-Push aktiv (Muezzin: ${chosenMuezzin.name}).`
@@ -1551,17 +1691,25 @@ export async function sendTestPrayerNotification(
       ? `Playing Adhan by ${chosenMuezzin.name}.`
       : `Prayer push alerts active (Muezzin: ${chosenMuezzin.name}).`;
 
-  // Attempt true end-to-end Web Push test via Service Worker when PushManager & VAPID are active
+  // Attempt true end-to-end Web Push test via Service Worker & server (works for both signed-in and guest PWA devices)
   try {
     const swReg = await registerPrayerServiceWorker();
-    const existingSub = swReg?.pushManager
+    let existingSub = swReg?.pushManager
       ? await swReg.pushManager.getSubscription()
       : null;
+
+    if (!existingSub) {
+      const reg = await registerPushDeviceForUser(auth.currentUser?.uid, language);
+      if (reg.subscription && swReg?.pushManager) {
+        existingSub = await swReg.pushManager.getSubscription();
+      }
+    }
 
     if (existingSub) {
       const idToken = await auth.currentUser?.getIdToken().catch(() => null);
       const res = await fetch("/api/push/test", {
         method: "POST",
+        keepalive: delaySeconds > 0,
         headers: {
           "Content-Type": "application/json",
           ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
@@ -1572,17 +1720,22 @@ export async function sendTestPrayerNotification(
           body,
           muezzin: chosenMuezzin.id,
           soundEnabled,
+          delaySeconds,
         }),
       });
       if (res.ok) {
-        if (soundEnabled) {
+        if (soundEnabled && delaySeconds === 0) {
           void playAzanAudio(chosenMuezzin.id, { prayer: "Test" });
         }
         return { ok: true, via: "webpush" };
       }
     }
   } catch {
-    // Fall back to direct Service Worker / Browser notification below
+    // Fall through below
+  }
+
+  if (options?.requireWebPush || delaySeconds > 0) {
+    return { ok: false, reason: "webpush_failed" };
   }
 
   const sent = await showPrayerNotification({

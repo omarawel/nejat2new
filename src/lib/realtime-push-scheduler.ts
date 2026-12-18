@@ -1,7 +1,10 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { Timestamp } from 'firebase-admin/firestore';
+import { getAdminFirestore } from './firebase-admin';
 import {
+  computeGuestScheduleId,
   getVapidConfig,
   sanitizeTopic,
   sendWebPushNotification,
@@ -36,7 +39,8 @@ export interface ScheduledReminderConfig {
 }
 
 export interface UserPushScheduleRecord {
-  uid: string;
+  uid: string; // scheduleId: "user_<uid>" or "guest_<hash>"
+  authUid?: string | null;
   devices: ValidPushSubscription[];
   azan?: ScheduledAzanConfig;
   reminders: Record<string, ScheduledReminderConfig>;
@@ -173,19 +177,37 @@ const WEEKDAY_MAP: Record<string, number> = {
   Sat: 6,
 };
 
+const PUSH_SCHEDULES_COLLECTION = 'pushSchedules';
 const STORE_FILE = path.resolve(os.tmpdir(), 'nejat-realtime-push-schedules.json');
 const MAX_DEVICES_PER_USER = 10;
-const TICK_INTERVAL_MS = 15_000;
+const TICK_INTERVAL_MS = 20_000;
+const FIRESTORE_SYNC_INTERVAL_MS = 60_000;
 
 interface GlobalSchedulerState {
   schedules: Map<string, UserPushScheduleRecord>;
   timingsCache: Map<string, { timings: Record<string, string>; fetchedAt: number }>;
-  loaded: boolean;
+  loadedDisk: boolean;
+  lastFirestoreSyncAt: number;
+  firestoreUnavailable: boolean;
   timer: ReturnType<typeof setInterval> | null;
   tickInProgress: boolean;
 }
 
 const globalKey = '__nejatRealtimePushScheduler__' as const;
+
+function isFirestorePermissionError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { code?: unknown; message?: unknown };
+  if (e.code === 7 || e.code === 'permission-denied' || e.code === 'PERMISSION_DENIED') {
+    return true;
+  }
+  const msg = typeof e.message === 'string' ? e.message : '';
+  return (
+    msg.includes('PERMISSION_DENIED') ||
+    msg.includes('Missing or insufficient permissions') ||
+    msg.includes('Could not load the default credentials')
+  );
+}
 
 function getState(): GlobalSchedulerState {
   const g = globalThis as unknown as Record<string, GlobalSchedulerState | undefined>;
@@ -193,7 +215,9 @@ function getState(): GlobalSchedulerState {
     g[globalKey] = {
       schedules: new Map(),
       timingsCache: new Map(),
-      loaded: false,
+      loadedDisk: false,
+      lastFirestoreSyncAt: 0,
+      firestoreUnavailable: false,
       timer: null,
       tickInProgress: false,
     };
@@ -201,27 +225,43 @@ function getState(): GlobalSchedulerState {
   return g[globalKey]!;
 }
 
+function normalizeRecord(scheduleId: string, raw: Record<string, unknown>): UserPushScheduleRecord | null {
+  const rawDevices = Array.isArray(raw.devices) ? raw.devices : [];
+  const validDevices = rawDevices
+    .map((d) => validatePushSubscription(d))
+    .filter((d): d is ValidPushSubscription => Boolean(d))
+    .slice(-MAX_DEVICES_PER_USER);
+
+  const rawAzan = raw.azan && typeof raw.azan === 'object' ? (raw.azan as ScheduledAzanConfig) : undefined;
+  const rawReminders =
+    raw.reminders && typeof raw.reminders === 'object'
+      ? (raw.reminders as Record<string, ScheduledReminderConfig>)
+      : {};
+
+  return {
+    uid: typeof raw.uid === 'string' && raw.uid ? raw.uid : scheduleId,
+    authUid: typeof raw.authUid === 'string' ? raw.authUid : null,
+    devices: validDevices,
+    azan: rawAzan,
+    reminders: rawReminders,
+    updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now(),
+  };
+}
+
 function loadFromDisk(state: GlobalSchedulerState) {
-  if (state.loaded) return;
-  state.loaded = true;
+  if (state.loadedDisk) return;
+  state.loadedDisk = true;
   try {
     if (!fs.existsSync(STORE_FILE)) return;
     const raw = fs.readFileSync(STORE_FILE, 'utf8');
-    const parsed = JSON.parse(raw) as Record<string, UserPushScheduleRecord>;
+    const parsed = JSON.parse(raw) as Record<string, Record<string, unknown>>;
     if (parsed && typeof parsed === 'object') {
-      for (const [uid, rec] of Object.entries(parsed)) {
-        if (rec && typeof rec.uid === 'string' && Array.isArray(rec.devices)) {
-          const validDevices = rec.devices
-            .map((d) => validatePushSubscription(d))
-            .filter((d): d is ValidPushSubscription => Boolean(d))
-            .slice(-MAX_DEVICES_PER_USER);
-          state.schedules.set(uid, {
-            uid: rec.uid,
-            devices: validDevices,
-            azan: rec.azan,
-            reminders: rec.reminders || {},
-            updatedAt: typeof rec.updatedAt === 'number' ? rec.updatedAt : Date.now(),
-          });
+      for (const [id, rec] of Object.entries(parsed)) {
+        if (rec && typeof rec === 'object') {
+          const normalized = normalizeRecord(id, rec);
+          if (normalized) {
+            state.schedules.set(id, normalized);
+          }
         }
       }
     }
@@ -239,6 +279,168 @@ function saveToDisk(state: GlobalSchedulerState) {
     fs.writeFileSync(STORE_FILE, JSON.stringify(obj), { mode: 0o600 });
   } catch {
     // ignore filesystem errors in read-only runtimes
+  }
+}
+
+async function persistScheduleToFirestore(scheduleId: string, rec: UserPushScheduleRecord): Promise<boolean> {
+  const state = getState();
+  if (state.firestoreUnavailable) return false;
+  try {
+    const db = getAdminFirestore();
+    const docData: Record<string, unknown> = {
+      uid: rec.uid,
+      authUid: rec.authUid ?? null,
+      devices: rec.devices,
+      reminders: rec.reminders,
+      updatedAt: rec.updatedAt,
+      updatedAtTs: Timestamp.now(),
+    };
+    if (rec.azan) {
+      docData.azan = rec.azan;
+    }
+    await db.collection(PUSH_SCHEDULES_COLLECTION).doc(scheduleId).set(docData, { merge: true });
+    return true;
+  } catch (err) {
+    if (isFirestorePermissionError(err)) {
+      state.firestoreUnavailable = true;
+    }
+    return false;
+  }
+}
+
+async function syncSchedulesFromFirestore(state: GlobalSchedulerState, force = false): Promise<void> {
+  if (state.firestoreUnavailable) return;
+  const now = Date.now();
+  if (!force && now - state.lastFirestoreSyncAt < FIRESTORE_SYNC_INTERVAL_MS) {
+    return;
+  }
+  state.lastFirestoreSyncAt = now;
+
+  try {
+    const db = getAdminFirestore();
+    const snap = await db.collection(PUSH_SCHEDULES_COLLECTION).get();
+    for (const docSnap of snap.docs) {
+      const normalized = normalizeRecord(docSnap.id, docSnap.data() as Record<string, unknown>);
+      if (!normalized) continue;
+
+      const existing = state.schedules.get(docSnap.id);
+      if (!existing || normalized.updatedAt >= existing.updatedAt) {
+        // Preserve whichever lastSentPrayerKey is already recorded if newer
+        if (existing?.azan?.lastSentPrayerKey && normalized.azan && !normalized.azan.lastSentPrayerKey) {
+          normalized.azan.lastSentPrayerKey = existing.azan.lastSentPrayerKey;
+        }
+        state.schedules.set(docSnap.id, normalized);
+      }
+    }
+  } catch (err) {
+    if (isFirestorePermissionError(err)) {
+      state.firestoreUnavailable = true;
+    }
+  }
+}
+
+async function claimAzanSendKey(
+  scheduleId: string,
+  sentKey: string,
+  authUid?: string | null
+): Promise<boolean> {
+  const state = getState();
+  if (state.firestoreUnavailable) return true;
+  try {
+    const db = getAdminFirestore();
+    const docRef = db.collection(PUSH_SCHEDULES_COLLECTION).doc(scheduleId);
+    const claimed = await db.runTransaction(async (tx) => {
+      const snap = await tx.get(docRef);
+      if (!snap.exists) return true;
+      const data = snap.data() as Record<string, unknown> | undefined;
+      const azan = data?.azan as Record<string, unknown> | undefined;
+      if (azan?.lastSentPrayerKey === sentKey) {
+        return false;
+      }
+      tx.set(
+        docRef,
+        {
+          azan: {
+            ...(azan || {}),
+            lastSentPrayerKey: sentKey,
+          },
+          updatedAt: Date.now(),
+          updatedAtTs: Timestamp.now(),
+        },
+        { merge: true }
+      );
+      return true;
+    });
+
+    if (claimed && authUid) {
+      // Mirror lastSentPrayerKey to users/{uid}/settings/azan so Cloud Functions won't double-send
+      await db
+        .collection('users')
+        .doc(authUid)
+        .collection('settings')
+        .doc('azan')
+        .set({ lastSentPrayerKey: sentKey, updatedAt: Timestamp.now() }, { merge: true })
+        .catch(() => {});
+    }
+
+    return claimed;
+  } catch {
+    // If Admin Firestore is unavailable, allow in-memory dedup to proceed
+    return true;
+  }
+}
+
+async function claimReminderSendKey(
+  scheduleId: string,
+  topicKey: string,
+  sentKey: string,
+  authUid?: string | null
+): Promise<boolean> {
+  const state = getState();
+  if (state.firestoreUnavailable) return true;
+  try {
+    const db = getAdminFirestore();
+    const docRef = db.collection(PUSH_SCHEDULES_COLLECTION).doc(scheduleId);
+    const claimed = await db.runTransaction(async (tx) => {
+      const snap = await tx.get(docRef);
+      if (!snap.exists) return true;
+      const data = snap.data() as Record<string, unknown> | undefined;
+      const reminders = (data?.reminders as Record<string, Record<string, unknown>> | undefined) || {};
+      const currentRem = reminders[topicKey];
+      if (currentRem?.lastSentKey === sentKey) {
+        return false;
+      }
+      tx.set(
+        docRef,
+        {
+          reminders: {
+            ...reminders,
+            [topicKey]: {
+              ...(currentRem || {}),
+              lastSentKey: sentKey,
+            },
+          },
+          updatedAt: Date.now(),
+          updatedAtTs: Timestamp.now(),
+        },
+        { merge: true }
+      );
+      return true;
+    });
+
+    if (claimed && authUid) {
+      await db
+        .collection('users')
+        .doc(authUid)
+        .collection('subscriptionsByTopic')
+        .doc(topicKey)
+        .set({ lastSentKey: sentKey, updatedAt: Timestamp.now() }, { merge: true })
+        .catch(() => {});
+    }
+
+    return claimed;
+  } catch {
+    return true;
   }
 }
 
@@ -326,7 +528,8 @@ async function fetchPrayerTimingsCached(
 
 async function sendToUserDevices(
   rec: UserPushScheduleRecord,
-  payload: Record<string, unknown>
+  payload: Record<string, unknown>,
+  ttlSeconds = 1800
 ): Promise<{ sent: number; changed: boolean }> {
   if (rec.devices.length === 0) return { sent: 0, changed: false };
 
@@ -335,7 +538,7 @@ async function sendToUserDevices(
 
   await Promise.all(
     rec.devices.map(async (sub) => {
-      const res = await sendWebPushNotification(sub, payload);
+      const res = await sendWebPushNotification(sub, payload, { ttlSeconds });
       if (res.ok) {
         sent += 1;
       } else if (res.statusCode === 404 || res.statusCode === 410) {
@@ -353,24 +556,39 @@ async function sendToUserDevices(
   return { sent, changed };
 }
 
-export async function runRealtimePushTick(): Promise<void> {
+export async function runRealtimePushTick(options?: {
+  forceSync?: boolean;
+}): Promise<{ checked: number; sent: number; activeSchedules: number }> {
   const state = getState();
   loadFromDisk(state);
 
-  if (state.tickInProgress || state.schedules.size === 0) return;
+  if (state.tickInProgress) {
+    return { checked: 0, sent: 0, activeSchedules: state.schedules.size };
+  }
   state.tickInProgress = true;
 
+  let checked = 0;
+  let totalSent = 0;
+
   try {
+    await syncSchedulesFromFirestore(state, options?.forceSync === true);
+
+    if (state.schedules.size === 0) {
+      return { checked: 0, sent: 0, activeSchedules: 0 };
+    }
+
     const vapid = await getVapidConfig();
     if (!vapid.publicKey || !vapid.privateKey) {
-      return;
+      return { checked: 0, sent: 0, activeSchedules: state.schedules.size };
     }
 
     const now = new Date();
     let dirty = false;
 
-    for (const rec of state.schedules.values()) {
+    for (const [scheduleId, rec] of state.schedules.entries()) {
       if (rec.devices.length === 0) continue;
+      checked += 1;
+      let recordChanged = false;
 
       // 1. Check 5 daily prayers (Azan)
       if (rec.azan?.enabled) {
@@ -398,7 +616,13 @@ export async function runRealtimePushTick(): Promise<void> {
             const diff = (localInfo.minutes - triggerMin + 1440) % 1440;
             const sentKey = `${localInfo.dateKey}:${prayer}:${offset}`;
 
-            if (diff >= 0 && diff <= 3 && azan.lastSentPrayerKey !== sentKey) {
+            if (diff >= 0 && diff <= 4 && azan.lastSentPrayerKey !== sentKey) {
+              const claimed = await claimAzanSendKey(scheduleId, sentKey, rec.authUid);
+              if (!claimed) {
+                azan.lastSentPrayerKey = sentKey;
+                continue;
+              }
+
               const muezzinName = MUEZZIN_NAMES[azan.muezzin] || 'Mishary Rashid Alafasy';
               const azanUrl = `/azan?playAzan=1&muezzin=${encodeURIComponent(
                 azan.muezzin
@@ -418,31 +642,39 @@ export async function runRealtimePushTick(): Promise<void> {
                   ? `Hayya 'alas-Salah! Adhan: ${muezzinName}`
                   : `Hayya 'alas-Salah! Azan: ${muezzinName}`;
 
-              const res = await sendToUserDevices(rec, {
-                title,
-                body,
-                icon: '/icon-192.png',
-                badge: '/icon-192.png',
-                tag: `nejat-prayer-${localInfo.dateKey}-${prayer}`,
-                topic: 'azan',
-                muezzin: azan.muezzin,
-                prayer,
-                soundEnabled: azan.soundEnabled,
-                url: azanUrl,
-                data: {
-                  url: azanUrl,
+              const res = await sendToUserDevices(
+                rec,
+                {
+                  title,
+                  body,
+                  icon: '/icon-192.png',
+                  badge: '/icon-192.png',
+                  tag: `nejat-prayer-${localInfo.dateKey}-${prayer}`,
                   topic: 'azan',
                   muezzin: azan.muezzin,
                   prayer,
                   soundEnabled: azan.soundEnabled,
+                  url: azanUrl,
+                  data: {
+                    url: azanUrl,
+                    topic: 'azan',
+                    muezzin: azan.muezzin,
+                    prayer,
+                    soundEnabled: azan.soundEnabled,
+                  },
                 },
-              });
+                3600
+              );
 
               if (res.sent > 0) {
+                totalSent += res.sent;
                 azan.lastSentPrayerKey = sentKey;
                 dirty = true;
               }
-              if (res.changed) dirty = true;
+              if (res.changed) {
+                recordChanged = true;
+                dirty = true;
+              }
             }
           }
         }
@@ -466,30 +698,49 @@ export async function runRealtimePushTick(): Promise<void> {
         const diff = (localInfo.minutes - targetMin + 1440) % 1440;
         const sentKey = `${localInfo.dateKey}:${topicKey}:${targetTime}`;
 
-        if (diff >= 0 && diff <= 3 && rem.lastSentKey !== sentKey) {
+        if (diff >= 0 && diff <= 4 && rem.lastSentKey !== sentKey) {
+          const claimed = await claimReminderSendKey(scheduleId, topicKey, sentKey, rec.authUid);
+          if (!claimed) {
+            rem.lastSentKey = sentKey;
+            continue;
+          }
+
           const localized = tpl[rem.language === 'en' ? 'en' : 'de'];
-          const res = await sendToUserDevices(rec, {
-            title: localized.title,
-            body: localized.body,
-            icon: '/icon-192.png',
-            badge: '/icon-192.png',
-            tag: `nejat-reminder-${localInfo.dateKey}-${topicKey}`,
-            topic: topicKey,
-            soundEnabled: false,
-            url: tpl.url,
-            data: {
-              url: tpl.url,
+          const res = await sendToUserDevices(
+            rec,
+            {
+              title: localized.title,
+              body: localized.body,
+              icon: '/icon-192.png',
+              badge: '/icon-192.png',
+              tag: `nejat-reminder-${localInfo.dateKey}-${topicKey}`,
               topic: topicKey,
               soundEnabled: false,
+              url: tpl.url,
+              data: {
+                url: tpl.url,
+                topic: topicKey,
+                soundEnabled: false,
+              },
             },
-          });
+            7200
+          );
 
           if (res.sent > 0) {
+            totalSent += res.sent;
             rem.lastSentKey = sentKey;
             dirty = true;
           }
-          if (res.changed) dirty = true;
+          if (res.changed) {
+            recordChanged = true;
+            dirty = true;
+          }
         }
+      }
+
+      if (recordChanged) {
+        rec.updatedAt = Date.now();
+        await persistScheduleToFirestore(scheduleId, rec);
       }
     }
 
@@ -501,12 +752,19 @@ export async function runRealtimePushTick(): Promise<void> {
   } finally {
     state.tickInProgress = false;
   }
+
+  return { checked, sent: totalSent, activeSchedules: state.schedules.size };
 }
 
 export function ensureRealtimePushSchedulerStarted(): void {
   const state = getState();
   loadFromDisk(state);
   if (state.timer) return;
+
+  // Run an initial sync/tick shortly after startup so cold starts immediately load Firestore schedules
+  setTimeout(() => {
+    void runRealtimePushTick({ forceSync: true });
+  }, 3000);
 
   state.timer = setInterval(() => {
     void runRealtimePushTick();
@@ -517,25 +775,53 @@ export function ensureRealtimePushSchedulerStarted(): void {
   }
 }
 
-export function upsertUserPushSchedule(
-  uid: string,
+export async function upsertUserPushSchedule(
+  scheduleId: string,
   input: {
+    authUid?: string | null;
     subscription?: ValidPushSubscription | null;
     azan?: ScheduledAzanConfig;
     reminders?: ScheduledReminderConfig[];
     replaceReminders?: boolean;
   }
-): { deviceCount: number; activeReminderCount: number; azanEnabled: boolean } {
+): Promise<{
+  deviceCount: number;
+  activeReminderCount: number;
+  azanEnabled: boolean;
+  persistedToFirestore: boolean;
+}> {
   const state = getState();
   loadFromDisk(state);
   ensureRealtimePushSchedulerStarted();
 
-  const existing: UserPushScheduleRecord = state.schedules.get(uid) || {
-    uid,
-    devices: [],
-    reminders: {},
-    updatedAt: Date.now(),
-  };
+  let existing = state.schedules.get(scheduleId);
+  if (!existing && !state.firestoreUnavailable) {
+    try {
+      const db = getAdminFirestore();
+      const snap = await db.collection(PUSH_SCHEDULES_COLLECTION).doc(scheduleId).get();
+      if (snap.exists) {
+        existing = normalizeRecord(scheduleId, snap.data() as Record<string, unknown>) || undefined;
+      }
+    } catch (err) {
+      if (isFirestorePermissionError(err)) {
+        state.firestoreUnavailable = true;
+      }
+    }
+  }
+
+  if (!existing) {
+    existing = {
+      uid: scheduleId,
+      authUid: input.authUid ?? null,
+      devices: [],
+      reminders: {},
+      updatedAt: Date.now(),
+    };
+  }
+
+  if (input.authUid) {
+    existing.authUid = input.authUid;
+  }
 
   if (input.subscription) {
     const filtered = existing.devices.filter(
@@ -543,6 +829,25 @@ export function upsertUserPushSchedule(
     );
     filtered.push(input.subscription);
     existing.devices = filtered.slice(-MAX_DEVICES_PER_USER);
+
+    // If a signed-in user registers a device endpoint, clean up any prior guest schedule for this same endpoint
+    // so the device never receives duplicate notifications.
+    if (input.authUid) {
+      const guestId = computeGuestScheduleId(input.subscription.endpoint);
+      if (guestId !== scheduleId) {
+        state.schedules.delete(guestId);
+        if (!state.firestoreUnavailable) {
+          try {
+            const db = getAdminFirestore();
+            await db.collection(PUSH_SCHEDULES_COLLECTION).doc(guestId).delete();
+          } catch (err) {
+            if (isFirestorePermissionError(err)) {
+              state.firestoreUnavailable = true;
+            }
+          }
+        }
+      }
+    }
   }
 
   if (input.azan) {
@@ -578,8 +883,10 @@ export function upsertUserPushSchedule(
   }
 
   existing.updatedAt = Date.now();
-  state.schedules.set(uid, existing);
+  state.schedules.set(scheduleId, existing);
   saveToDisk(state);
+
+  const persistedToFirestore = await persistScheduleToFirestore(scheduleId, existing);
 
   // Trigger an immediate non-blocking check in case a reminder/prayer is due right now
   void runRealtimePushTick();
@@ -588,20 +895,38 @@ export function upsertUserPushSchedule(
     deviceCount: existing.devices.length,
     activeReminderCount: Object.values(existing.reminders).filter((r) => r.enabled).length,
     azanEnabled: Boolean(existing.azan?.enabled),
+    persistedToFirestore,
   };
 }
 
-export function getUserPushScheduleStatus(uid: string): {
+export async function getUserPushScheduleStatus(scheduleId: string): Promise<{
   registered: boolean;
   deviceCount: number;
   azanEnabled: boolean;
   activeReminderCount: number;
-} {
+}> {
   const state = getState();
   loadFromDisk(state);
   ensureRealtimePushSchedulerStarted();
 
-  const rec = state.schedules.get(uid);
+  let rec = state.schedules.get(scheduleId);
+  if (!rec && !state.firestoreUnavailable) {
+    try {
+      const db = getAdminFirestore();
+      const snap = await db.collection(PUSH_SCHEDULES_COLLECTION).doc(scheduleId).get();
+      if (snap.exists) {
+        rec = normalizeRecord(scheduleId, snap.data() as Record<string, unknown>) || undefined;
+        if (rec) {
+          state.schedules.set(scheduleId, rec);
+        }
+      }
+    } catch (err) {
+      if (isFirestorePermissionError(err)) {
+        state.firestoreUnavailable = true;
+      }
+    }
+  }
+
   if (!rec) {
     return { registered: false, deviceCount: 0, azanEnabled: false, activeReminderCount: 0 };
   }
@@ -611,4 +936,35 @@ export function getUserPushScheduleStatus(uid: string): {
     azanEnabled: Boolean(rec.azan?.enabled),
     activeReminderCount: Object.values(rec.reminders).filter((r) => r.enabled).length,
   };
+}
+
+export async function getStoredPushSubscriptions(scheduleId: string): Promise<ValidPushSubscription[]> {
+  const state = getState();
+  loadFromDisk(state);
+
+  const inMem = state.schedules.get(scheduleId);
+  if (inMem && inMem.devices.length > 0) {
+    return inMem.devices;
+  }
+
+  if (state.firestoreUnavailable) {
+    return [];
+  }
+
+  try {
+    const db = getAdminFirestore();
+    const snap = await db.collection(PUSH_SCHEDULES_COLLECTION).doc(scheduleId).get();
+    if (snap.exists) {
+      const normalized = normalizeRecord(scheduleId, snap.data() as Record<string, unknown>);
+      if (normalized) {
+        state.schedules.set(scheduleId, normalized);
+        return normalized.devices;
+      }
+    }
+  } catch (err) {
+    if (isFirestorePermissionError(err)) {
+      state.firestoreUnavailable = true;
+    }
+  }
+  return [];
 }
