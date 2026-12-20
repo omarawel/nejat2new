@@ -1634,6 +1634,8 @@ export async function sendTestPrayerNotification(
 ): Promise<{
   ok: boolean;
   via?: "webpush" | "local";
+  scheduled?: boolean;
+  error?: string;
   reason?: "unsupported" | "ios_needs_pwa" | "denied" | "webpush_failed" | "error";
 }> {
   if (typeof window === "undefined") {
@@ -1691,6 +1693,8 @@ export async function sendTestPrayerNotification(
       ? `Playing Adhan by ${chosenMuezzin.name}.`
       : `Prayer push alerts active (Muezzin: ${chosenMuezzin.name}).`;
 
+  let lastServerError: string | undefined;
+
   // Attempt true end-to-end Web Push test via Service Worker & server (works for both signed-in and guest PWA devices)
   try {
     const swReg = await registerPrayerServiceWorker();
@@ -1709,7 +1713,6 @@ export async function sendTestPrayerNotification(
       const idToken = await auth.currentUser?.getIdToken().catch(() => null);
       const res = await fetch("/api/push/test", {
         method: "POST",
-        keepalive: delaySeconds > 0,
         headers: {
           "Content-Type": "application/json",
           ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
@@ -1723,19 +1726,31 @@ export async function sendTestPrayerNotification(
           delaySeconds,
         }),
       });
-      if (res.ok) {
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok) {
         if (soundEnabled && delaySeconds === 0) {
           void playAzanAudio(chosenMuezzin.id, { prayer: "Test" });
         }
-        return { ok: true, via: "webpush" };
+        return {
+          ok: true,
+          via: "webpush",
+          scheduled: Boolean(data?.scheduled),
+        };
       }
+      if (typeof data?.error === "string" && data.error) {
+        lastServerError = data.error;
+      } else {
+        lastServerError = `HTTP ${res.status}`;
+      }
+    } else {
+      lastServerError = "No active browser PushSubscription.";
     }
-  } catch {
-    // Fall through below
+  } catch (err) {
+    lastServerError = err instanceof Error ? err.message : "Network error";
   }
 
   if (options?.requireWebPush || delaySeconds > 0) {
-    return { ok: false, reason: "webpush_failed" };
+    return { ok: false, reason: "webpush_failed", error: lastServerError };
   }
 
   const sent = await showPrayerNotification({
@@ -1747,7 +1762,9 @@ export async function sendTestPrayerNotification(
     prayer: "Test",
   });
 
-  return sent ? { ok: true, via: "local" } : { ok: false, reason: "error" };
+  return sent
+    ? { ok: true, via: "local", error: lastServerError }
+    : { ok: false, reason: "error", error: lastServerError };
 }
 
 export function getLocalDateKey(date: Date = new Date()): string {

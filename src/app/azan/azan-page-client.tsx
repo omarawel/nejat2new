@@ -664,11 +664,6 @@ export default function AzanPageClient() {
         else if (regRes.reason === "no_vapid") setPushBgStatus("no_vapid");
       }
 
-      toast({
-        title: c.bgTestStartedTitle,
-        description: c.bgTestStartedDesc,
-      });
-
       const res = await sendTestPrayerNotification(
         langKey,
         settings.soundEnabled,
@@ -679,15 +674,19 @@ export default function AzanPageClient() {
       if (res.ok) {
         setPushBgStatus("ready");
         toast({
-          title: c.testSent,
-          description: c.testSentWebPush,
+          title: c.bgTestStartedTitle,
+          description: c.bgTestStartedDesc,
         });
       } else if (res.reason === "ios_needs_pwa") {
         toast({ title: c.iosPwaHint, variant: "destructive" });
       } else if (res.reason === "denied") {
         toast({ title: c.permDenied, variant: "destructive" });
       } else {
-        toast({ title: c.bgTestFailed, variant: "destructive" });
+        toast({
+          title: c.bgTestFailed,
+          description: res.error || undefined,
+          variant: "destructive",
+        });
       }
     } finally {
       setIsTestingBgPush(false);

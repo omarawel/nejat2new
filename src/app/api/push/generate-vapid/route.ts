@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import webpush from 'web-push';
 import { verifyBearerToken, getAdminFirestore } from '@/lib/firebase-admin';
+import { generateVapidKeyPair } from '@/lib/push-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Admin access required.' }, { status: 403 });
     }
 
-    const keys = webpush.generateVAPIDKeys();
+    const keys = await generateVapidKeyPair();
     return NextResponse.json({
       publicKey: keys.publicKey,
       privateKey: keys.privateKey,

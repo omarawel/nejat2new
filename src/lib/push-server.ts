@@ -1,6 +1,56 @@
 import crypto from 'crypto';
-import webpush from 'web-push';
 import { getAdminFirestore } from './firebase-admin';
+
+interface WebPushClient {
+  generateVAPIDKeys: () => { publicKey: string; privateKey: string };
+  generateRequestDetails: (
+    subscription: ValidPushSubscription,
+    payload?: string | Buffer | null,
+    options?: Record<string, unknown>
+  ) => unknown;
+  sendNotification: (
+    subscription: ValidPushSubscription,
+    payload?: string | Buffer | null,
+    options?: Record<string, unknown>
+  ) => Promise<unknown>;
+}
+
+let cachedWebPushClient: WebPushClient | null = null;
+
+async function getWebPushClient(): Promise<WebPushClient> {
+  if (cachedWebPushClient) {
+    return cachedWebPushClient;
+  }
+  const mod = (await import('web-push')) as unknown as Partial<WebPushClient> & {
+    default?: Partial<WebPushClient>;
+  };
+  const resolved =
+    typeof mod.sendNotification === 'function'
+      ? mod
+      : mod.default && typeof mod.default.sendNotification === 'function'
+        ? mod.default
+        : null;
+
+  if (
+    !resolved ||
+    typeof resolved.sendNotification !== 'function' ||
+    typeof resolved.generateVAPIDKeys !== 'function' ||
+    typeof resolved.generateRequestDetails !== 'function'
+  ) {
+    throw new Error('web-push module failed to load sendNotification.');
+  }
+
+  cachedWebPushClient = resolved as WebPushClient;
+  return cachedWebPushClient;
+}
+
+export async function generateVapidKeyPair(): Promise<{
+  publicKey: string;
+  privateKey: string;
+}> {
+  const webpush = await getWebPushClient();
+  return webpush.generateVAPIDKeys();
+}
 
 export interface ValidPushSubscription {
   endpoint: string;
@@ -143,6 +193,39 @@ export async function getVapidConfig(): Promise<VapidConfig> {
   return { publicKey, privateKey, subject };
 }
 
+export async function validateWebPushDispatch(
+  subscription: ValidPushSubscription,
+  payload: Record<string, unknown>,
+  options?: { ttlSeconds?: number }
+): Promise<{ ok: boolean; error?: string }> {
+  const vapid = await getVapidConfig();
+  if (!vapid.publicKey || !vapid.privateKey) {
+    return { ok: false, error: 'VAPID keys are not configured on the server.' };
+  }
+
+  const ttlSeconds =
+    typeof options?.ttlSeconds === 'number' && Number.isFinite(options.ttlSeconds)
+      ? Math.max(60, Math.min(86400, Math.round(options.ttlSeconds)))
+      : 1800;
+
+  try {
+    const webpush = await getWebPushClient();
+    webpush.generateRequestDetails(subscription, JSON.stringify(payload), {
+      TTL: ttlSeconds,
+      urgency: 'high',
+      vapidDetails: {
+        subject: vapid.subject,
+        publicKey: vapid.publicKey,
+        privateKey: vapid.privateKey,
+      },
+    });
+    return { ok: true };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Invalid Web Push configuration or subscription.';
+    return { ok: false, error: message };
+  }
+}
+
 export async function sendWebPushNotification(
   subscription: ValidPushSubscription,
   payload: Record<string, unknown>,
@@ -159,10 +242,15 @@ export async function sendWebPushNotification(
       : 1800;
 
   try {
-    webpush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
+    const webpush = await getWebPushClient();
     await webpush.sendNotification(subscription, JSON.stringify(payload), {
       TTL: ttlSeconds,
       urgency: 'high',
+      vapidDetails: {
+        subject: vapid.subject,
+        publicKey: vapid.publicKey,
+        privateKey: vapid.privateKey,
+      },
     });
     return { ok: true };
   } catch (err: unknown) {

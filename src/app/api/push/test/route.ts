@@ -4,6 +4,7 @@ import {
   computeUserScheduleId,
   sendWebPushNotification,
   validatePushSubscription,
+  validateWebPushDispatch,
   type ValidPushSubscription,
 } from '@/lib/push-server';
 import { getStoredPushSubscriptions } from '@/lib/realtime-push-scheduler';
@@ -116,34 +117,54 @@ export async function POST(req: NextRequest) {
         ? `/azan?playAzan=1&muezzin=${encodeURIComponent(safeMuezzin)}&prayer=Test`
         : '/reminders';
 
-    // Wait server-side when requested (e.g. 10s delayed closed-app background push test)
-    if (delaySeconds > 0) {
-      await new Promise((resolve) => setTimeout(resolve, delaySeconds * 1000));
-    }
-
-    const result = await sendWebPushNotification(
-      targetSub,
-      {
-        title: safeTitle,
-        body: safeBody,
-        icon: '/icon-192.png',
-        badge: '/icon-192.png',
-        tag: `nejat-push-test-${safeTopic}-${Date.now()}`,
+    const pushPayload: Record<string, unknown> = {
+      title: safeTitle,
+      body: safeBody,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: `nejat-push-test-${safeTopic}-${Date.now()}`,
+      topic: safeTopic,
+      muezzin: safeTopic === 'azan' ? safeMuezzin : undefined,
+      prayer: safeTopic === 'azan' ? 'Test' : undefined,
+      soundEnabled: safeSound,
+      url: targetUrl,
+      data: {
+        url: targetUrl,
         topic: safeTopic,
         muezzin: safeTopic === 'azan' ? safeMuezzin : undefined,
         prayer: safeTopic === 'azan' ? 'Test' : undefined,
         soundEnabled: safeSound,
-        url: targetUrl,
-        data: {
-          url: targetUrl,
-          topic: safeTopic,
-          muezzin: safeTopic === 'azan' ? safeMuezzin : undefined,
-          prayer: safeTopic === 'azan' ? 'Test' : undefined,
-          soundEnabled: safeSound,
-        },
       },
-      { ttlSeconds: 600 }
-    );
+    };
+
+    // For delayed closed-app tests, pre-validate encryption & VAPID immediately, schedule server-side,
+    // and return 200 OK right away so exiting the PWA never aborts the request.
+    if (delaySeconds > 0) {
+      const check = await validateWebPushDispatch(targetSub, pushPayload, { ttlSeconds: 600 });
+      if (!check.ok) {
+        return NextResponse.json(
+          { ok: false, error: check.error || 'Web Push configuration error.' },
+          { status: 503 }
+        );
+      }
+
+      const subToSend = targetSub;
+      setTimeout(() => {
+        void sendWebPushNotification(subToSend, pushPayload, { ttlSeconds: 600 }).then((res) => {
+          if (!res.ok) {
+            console.warn('Delayed Web Push test delivery failed:', res.statusCode, res.error);
+          }
+        });
+      }, delaySeconds * 1000);
+
+      return NextResponse.json({
+        ok: true,
+        scheduled: true,
+        delaySeconds,
+      });
+    }
+
+    const result = await sendWebPushNotification(targetSub, pushPayload, { ttlSeconds: 600 });
 
     if (!result.ok) {
       return NextResponse.json(
@@ -152,7 +173,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({ ok: true, delaySeconds });
+    return NextResponse.json({ ok: true, scheduled: false, delaySeconds: 0 });
   } catch (error) {
     console.error('Error sending test Web Push:', error);
     return NextResponse.json(

@@ -1,6 +1,4 @@
 {
-  "/page": "app/page.js",
-  "/azan/page": "app/azan/page.js",
-  "/api/push/vapid-key/route": "app/api/push/vapid-key/route.js",
-  "/api/push/dispatch/route": "app/api/push/dispatch/route.js"
+  "/api/push/test/route": "app/api/push/test/route.js",
+  "/azan/page": "app/azan/page.js"
 }
