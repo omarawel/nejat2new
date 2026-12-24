@@ -1,4 +1,9 @@
 {
-  "/api/push/test/route": "app/api/push/test/route.js",
-  "/azan/page": "app/azan/page.js"
+  "/blog/page": "app/blog/page.js",
+  "/admin/blog/page": "app/admin/blog/page.js",
+  "/api/content/openapi.json/route": "app/api/content/openapi.json/route.js",
+  "/api/media/route": "app/api/media/route.js",
+  "/admin/api-keys/page": "app/admin/api-keys/page.js",
+  "/admin/system-settings/page": "app/admin/system-settings/page.js",
+  "/page": "app/page.js"
 }

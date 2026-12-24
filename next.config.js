@@ -18,6 +18,7 @@ module.exports = (phase) => {
         { protocol: "https", hostname: "raw.githubusercontent.com" },
         { protocol: "https", hostname: "everyayah.com" },
         { protocol: "https", hostname: "*.firebasestorage.app" },
+        { protocol: "https", hostname: "firebasestorage.googleapis.com" },
       ],
     },
     experimental: {
@@ -35,6 +36,7 @@ module.exports = (phase) => {
         "firebase-admin",
         "stripe",
         "web-push",
+        "sanitize-html",
       ],
     },
     webpack: (config) => {

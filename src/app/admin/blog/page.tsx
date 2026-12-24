@@ -12,18 +12,27 @@ import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getBlogPosts, deleteBlogPost, type BlogPost } from '@/lib/blog';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { getBlogPosts, deleteBlogPost, updateBlogPost, type BlogPost, type EditorialContentType } from '@/lib/blog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { BlogPostForm } from '@/components/admin/blog-post-form';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
+import { Timestamp } from 'firebase/firestore';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const TYPE_LABELS: Record<EditorialContentType, string> = {
+    blog: 'Blog',
+    news: 'News',
+    faq: 'FAQ',
+    khutbah: 'Khutbah',
+};
 
 const content = {
     de: {
-        title: "Blogbeiträge verwalten",
-        description: "Erstelle, bearbeite und verwalte alle Blogbeiträge.",
+        title: "Redaktion & Beiträge verwalten",
+        description: "Verwalte Blog-Artikel, News, FAQ und Khutbah-Beiträge – inklusive Entwürfen aus der Content REST API (Muse).",
         backToDashboard: "Zurück zum Admin Dashboard",
         accessDenied: "Zugriff verweigert",
         noAccess: "Du hast keine Berechtigung, auf diese Seite zuzugreifen.",
@@ -31,23 +40,31 @@ const content = {
         loading: "Beiträge werden geladen...",
         addNewPost: "Neuen Beitrag hinzufügen",
         editPost: "Beitrag bearbeiten",
+        apiKeysBtn: "Content API Keys",
         titleHeader: "Titel",
+        typeHeader: "Typ",
+        langHeader: "Sprache",
         status: "Status",
         createdAt: "Erstellt am",
         actions: "Aktionen",
-        noPosts: "Noch keine Beiträge erstellt. Füge einen neuen hinzu, um zu beginnen.",
+        noPosts: "Keine Beiträge für diesen Filter gefunden.",
         published: "Veröffentlicht",
         draft: "Entwurf",
+        publishAction: "Live schalten",
+        unpublishAction: "Auf Entwurf",
+        allTypes: "Alle Typen",
+        allStatus: "Alle Status",
         confirmDeleteTitle: "Bist du sicher?",
-        confirmDeleteDesc: "Diese Aktion kann nicht rückgängig gemacht werden. Dadurch wird der Blogbeitrag dauerhaft gelöscht.",
+        confirmDeleteDesc: "Diese Aktion kann nicht rückgängig gemacht werden. Dadurch wird der Beitrag dauerhaft gelöscht.",
         cancel: "Abbrechen",
         confirm: "Bestätigen",
         postDeleted: "Beitrag gelöscht.",
         errorDeleting: "Fehler beim Löschen des Beitrags.",
+        statusUpdated: "Status aktualisiert.",
     },
     en: {
-        title: "Manage Blog Posts",
-        description: "Create, edit, and manage all blog posts.",
+        title: "Editorial & Content Management",
+        description: "Manage Blog articles, News, FAQ, and Khutbah posts — including drafts created via the Content REST API (Muse).",
         backToDashboard: "Back to Admin Dashboard",
         accessDenied: "Access Denied",
         noAccess: "You do not have permission to access this page.",
@@ -55,19 +72,27 @@ const content = {
         loading: "Loading posts...",
         addNewPost: "Add New Post",
         editPost: "Edit Post",
+        apiKeysBtn: "Content API Keys",
         titleHeader: "Title",
+        typeHeader: "Type",
+        langHeader: "Lang",
         status: "Status",
         createdAt: "Created At",
         actions: "Actions",
-        noPosts: "No posts created yet. Add a new one to get started.",
+        noPosts: "No posts found for this filter.",
         published: "Published",
         draft: "Draft",
+        publishAction: "Publish",
+        unpublishAction: "Unpublish",
+        allTypes: "All types",
+        allStatus: "All statuses",
         confirmDeleteTitle: "Are you sure?",
-        confirmDeleteDesc: "This action cannot be undone. This will permanently delete the blog post.",
+        confirmDeleteDesc: "This action cannot be undone. This will permanently delete the post.",
         cancel: "Cancel",
         confirm: "Confirm",
         postDeleted: "Post deleted.",
         errorDeleting: "Error deleting post.",
+        statusUpdated: "Status updated.",
     }
 };
 
@@ -81,6 +106,8 @@ export default function BlogManagementPage() {
     const [userIsAdmin, setUserIsAdmin] = useState(false);
     const [loading, setLoading] = useState(true);
     const [posts, setPosts] = useState<BlogPost[]>([]);
+    const [typeFilter, setTypeFilter] = useState<string>('all');
+    const [statusFilter, setStatusFilter] = useState<string>('all');
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
     
@@ -122,12 +149,38 @@ export default function BlogManagementPage() {
             console.error(e);
             toast({ variant: 'destructive', title: 'Error', description: c.errorDeleting });
         }
-    }
+    };
+
+    const handleTogglePublish = async (post: BlogPost) => {
+        if (!post.id) return;
+        try {
+            const nextPublished = !post.isPublished;
+            const now = Timestamp.now();
+            await updateBlogPost(post.id, {
+                isPublished: nextPublished,
+                status: nextPublished ? 'published' : 'draft',
+                updatedAt: now,
+                ...(nextPublished && !post.publishedAt ? { publishedAt: now } : {}),
+            });
+            toast({ title: c.statusUpdated });
+        } catch (e) {
+            console.error(e);
+            toast({ variant: 'destructive', title: 'Error', description: c.errorDeleting });
+        }
+    };
 
     const handleOpenForm = (post: BlogPost | null = null) => {
         setSelectedPost(post);
         setIsFormOpen(true);
     };
+
+    const filteredPosts = posts.filter((post) => {
+        const postType = post.type || 'blog';
+        const postStatus = post.isPublished || post.status === 'published' ? 'published' : 'draft';
+        if (typeFilter !== 'all' && postType !== typeFilter) return false;
+        if (statusFilter !== 'all' && postStatus !== statusFilter) return false;
+        return true;
+    });
 
     if (loadingAuth || loading) {
         return (
@@ -156,39 +209,94 @@ export default function BlogManagementPage() {
     return (
         <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
             <div className="container mx-auto px-4 py-8">
-                <header className="flex flex-col sm:flex-row justify-between sm:items-center mb-12 gap-4">
+                <header className="flex flex-col sm:flex-row justify-between sm:items-center mb-8 gap-4">
                     <div>
                         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
                         <p className="text-muted-foreground mt-2 text-lg max-w-2xl">{c.description}</p>
                     </div>
-                     <Button onClick={() => handleOpenForm()}>
-                        <PlusCircle className="mr-2 h-4 w-4" />{c.addNewPost}
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        <Button variant="outline" asChild>
+                            <Link href="/admin/api-keys">{c.apiKeysBtn}</Link>
+                        </Button>
+                        <Button onClick={() => handleOpenForm()}>
+                            <PlusCircle className="mr-2 h-4 w-4" />{c.addNewPost}
+                        </Button>
+                    </div>
                 </header>
 
+                <div className="flex flex-wrap gap-3 mb-4">
+                    <Select value={typeFilter} onValueChange={setTypeFilter}>
+                        <SelectTrigger className="w-[160px]">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">{c.allTypes}</SelectItem>
+                            <SelectItem value="blog">Blog</SelectItem>
+                            <SelectItem value="news">News</SelectItem>
+                            <SelectItem value="faq">FAQ</SelectItem>
+                            <SelectItem value="khutbah">Khutbah</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                        <SelectTrigger className="w-[170px]">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">{c.allStatus}</SelectItem>
+                            <SelectItem value="draft">{c.draft}</SelectItem>
+                            <SelectItem value="published">{c.published}</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+
                 <Card>
-                    <CardContent className="p-0">
+                    <CardContent className="p-0 overflow-x-auto">
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead className="w-[50%]">{c.titleHeader}</TableHead>
+                                    <TableHead className="w-[38%]">{c.titleHeader}</TableHead>
+                                    <TableHead>{c.typeHeader}</TableHead>
+                                    <TableHead>{c.langHeader}</TableHead>
                                     <TableHead>{c.status}</TableHead>
                                     <TableHead>{c.createdAt}</TableHead>
-                                    <TableHead className="text-right w-[15%]">{c.actions}</TableHead>
+                                    <TableHead className="text-right w-[18%]">{c.actions}</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {posts.length > 0 ? (
-                                    posts.map(post => (
+                                {filteredPosts.length > 0 ? (
+                                    filteredPosts.map(post => {
+                                        const postType = post.type || 'blog';
+                                        const isPub = Boolean(post.isPublished || post.status === 'published');
+                                        return (
                                         <TableRow key={post.id}>
-                                            <TableCell className="font-semibold">{post.title}</TableCell>
+                                            <TableCell className="font-semibold">
+                                                <div dir="auto">{post.title}</div>
+                                                <div className="text-xs font-normal text-muted-foreground mt-0.5 flex flex-wrap gap-2">
+                                                    <span>/{post.slug}</span>
+                                                    {post.category && <span>· {post.category}</span>}
+                                                    {post.createdBySource === 'api' && (
+                                                        <Badge variant="outline" className="text-[10px] py-0 px-1.5">API</Badge>
+                                                    )}
+                                                </div>
+                                            </TableCell>
                                             <TableCell>
-                                                <Badge variant={post.isPublished ? "default" : "secondary"}>
-                                                    {post.isPublished ? c.published : c.draft}
+                                                <Badge variant="outline">{TYPE_LABELS[postType]}</Badge>
+                                            </TableCell>
+                                            <TableCell>
+                                                <span className="text-xs font-mono uppercase">{post.language || 'de'}</span>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Badge variant={isPub ? "default" : "secondary"}>
+                                                    {isPub ? c.published : c.draft}
                                                 </Badge>
                                             </TableCell>
-                                            <TableCell>{format(post.createdAt.toDate(), 'PP')}</TableCell>
-                                            <TableCell className="text-right">
+                                            <TableCell className="text-sm whitespace-nowrap">
+                                                {post.createdAt?.toDate ? format(post.createdAt.toDate(), 'PP') : '-'}
+                                            </TableCell>
+                                            <TableCell className="text-right whitespace-nowrap space-x-1">
+                                                <Button variant="outline" size="sm" onClick={() => handleTogglePublish(post)}>
+                                                    {isPub ? c.unpublishAction : c.publishAction}
+                                                </Button>
                                                 <Button variant="ghost" size="icon" onClick={() => handleOpenForm(post)}><Edit className="h-4 w-4" /></Button>
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
@@ -207,10 +315,11 @@ export default function BlogManagementPage() {
                                                 </AlertDialog>
                                             </TableCell>
                                         </TableRow>
-                                    ))
+                                        );
+                                    })
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={4} className="h-24 text-center">{c.noPosts}</TableCell>
+                                        <TableCell colSpan={6} className="h-24 text-center">{c.noPosts}</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>

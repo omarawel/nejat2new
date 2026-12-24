@@ -2,15 +2,37 @@
 import { db, isFirebaseConfigured } from './firebase';
 import { collection, addDoc, onSnapshot, query, doc, getDoc, getDocs, deleteDoc, updateDoc, Timestamp, orderBy, where, limit } from 'firebase/firestore';
 
+export type EditorialContentType = 'blog' | 'news' | 'faq' | 'khutbah';
+export type EditorialLanguage = 'de' | 'en';
+export type EditorialStatus = 'draft' | 'published';
+
 export interface BlogPost {
   id?: string;
+  type?: EditorialContentType;
   slug: string;
   title: string;
+  excerpt?: string;
   content: string;
+  body?: string;
+  bodyFormat?: 'markdown' | 'html';
   author: string;
+  speaker?: string | null;
   imageUrl?: string;
+  coverImageUrl?: string | null;
+  category?: string | null;
+  tags?: string[];
+  language?: EditorialLanguage;
+  translationGroupId?: string | null;
+  status?: EditorialStatus;
+  seoTitle?: string | null;
+  metaDescription?: string | null;
+  sources?: string[];
   createdAt: Timestamp;
+  updatedAt?: Timestamp;
+  publishedAt?: Timestamp | null;
   isPublished: boolean;
+  createdByApiKeyId?: string | null;
+  createdBySource?: 'admin' | 'api';
 }
 
 // Add a new blog post

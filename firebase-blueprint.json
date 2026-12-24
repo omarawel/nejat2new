@@ -171,18 +171,77 @@
     },
     "BlogPost": {
       "title": "BlogPost",
-      "description": "Bilingual or editorial blog article.",
+      "description": "Unified editorial content item (blog, news, faq, khutbah) managed via Admin Panel and Content REST API.",
       "type": "object",
       "properties": {
+        "type": { "type": "string", "enum": ["blog", "news", "faq", "khutbah"] },
         "slug": { "type": "string", "maxLength": 200, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "title": { "type": "string", "maxLength": 300 },
-        "content": { "type": "string", "maxLength": 100000 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "excerpt": { "type": "string", "maxLength": 1000 },
+        "content": { "type": "string", "maxLength": 200000 },
+        "body": { "type": "string", "maxLength": 200000 },
+        "bodyFormat": { "type": "string", "enum": ["markdown", "html"] },
         "author": { "type": "string", "maxLength": 150 },
+        "speaker": { "type": "string", "maxLength": 200 },
         "imageUrl": { "type": "string", "maxLength": 2000 },
+        "coverImageUrl": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 100 },
+        "tags": { "type": "array" },
+        "language": { "type": "string", "enum": ["de", "en"] },
+        "translationGroupId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "seoTitle": { "type": "string", "maxLength": 160 },
+        "metaDescription": { "type": "string", "maxLength": 320 },
+        "sources": { "type": "array" },
         "isPublished": { "type": "boolean" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdByApiKeyId": { "type": "string", "maxLength": 128 },
+        "createdBySource": { "type": "string", "enum": ["admin", "api"] }
       },
       "required": ["slug", "title", "content", "isPublished"]
+    },
+    "ApiKey": {
+      "title": "ApiKey",
+      "description": "SHA-256 hashed scoped API key for the Nejat Pro Content REST API.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "prefix": { "type": "string", "maxLength": 40 },
+        "keyHash": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "scopes": { "type": "array" },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "lastUsedAt": { "type": "string", "format": "date-time" },
+        "requestCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "revokedAt": { "type": "string", "format": "date-time" },
+        "rotatedFromId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["name", "prefix", "keyHash", "scopes", "status", "createdAt"]
+    },
+    "ApiAuditLog": {
+      "title": "ApiAuditLog",
+      "description": "Server-generated audit trail for Content API requests and admin key management actions.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "maxLength": 80 },
+        "actorType": { "type": "string", "enum": ["api_key", "admin", "anonymous"] },
+        "actorId": { "type": "string", "maxLength": 128 },
+        "keyId": { "type": "string", "maxLength": 128 },
+        "keyName": { "type": "string", "maxLength": 120 },
+        "method": { "type": "string", "maxLength": 16 },
+        "path": { "type": "string", "maxLength": 240 },
+        "resourceType": { "type": "string", "maxLength": 60 },
+        "resourceId": { "type": "string", "maxLength": 128 },
+        "statusCode": { "type": "number" },
+        "ipHash": { "type": "string", "maxLength": 32 },
+        "note": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "actorType", "actorId", "method", "path", "statusCode", "createdAt"]
     },
     "DailyContentItem": {
       "title": "DailyContentItem",
@@ -398,6 +457,14 @@
     "/ambassadorApplications/{appId}": {
       "schema": { "$ref": "#/entities/AmbassadorApplication" },
       "description": "Ambassador program applications."
+    },
+    "/apiKeys/{keyId}": {
+      "schema": { "$ref": "#/entities/ApiKey" },
+      "description": "Hashed scoped API keys for the Content REST API (admin read-only, server write-only)."
+    },
+    "/apiAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ApiAuditLog" },
+      "description": "Audit log entries for Content API and key lifecycle actions (admin read-only, server write-only)."
     }
   }
 }

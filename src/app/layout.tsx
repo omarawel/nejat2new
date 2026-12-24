@@ -12,58 +12,101 @@ import { CookieBanner } from '@/components/cookie-banner';
 import { getSiteSettings } from '@/lib/site-settings';
 import { PrayerNotificationManager } from '@/components/prayer-notification-manager';
 import { AdSenseLoader, FeatureGoogleAd } from '@/components/adsense-loader';
+import { buildGlobalGraphSchema, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  const favicon = settings?.faviconUrl || '/logo.svg';
+  const favicon = settings?.faviconUrl || '/icon-192.png';
 
   return {
-    metadataBase: new URL('https://nejatpro.com'),
+    metadataBase: new URL(SITE_URL),
     title: {
-      default: 'Nejat Pro: Dein digitaler islamischer Begleiter | Koran, Hadith & Gebet',
-      template: '%s | Nejat Pro',
+      default: 'Nejat Pro – Islamic Companion: Quran, Hadith & Prayer Times',
+      template: `%s | ${SITE_NAME}`,
     },
-    description: 'Nejat Pro ist deine umfassende islamische Plattform für den Alltag. Mit präzisen Gebetszeiten, Qibla-Kompass, digitalem Koran, authentischen Hadithen und innovativen KI-Tools wie dem Dua-Generator und Halal-Checker.',
+    description:
+      'Explore the Holy Quran, authentic Hadiths, daily prayer times, Adhan alerts, Qibla compass, and Zakat calculator on Nejat Pro in German and English.',
     keywords: [
-      'islamische app', 'muslimische app', 'digitaler islamischer begleiter', 'koran online lesen', 'hadith deutsch', 'gebetszeiten deutschland', 'qibla kompass online', 'zakat rechner', 'dua generator ki', 'halal haram checker',
-      'islamic app', 'muslim app', 'quran online', 'hadith english', 'prayer times', 'qibla finder', 'dua generator ai', 'learn islam', 'nejat pro', 'nejatpro'
+      'Nejat Pro',
+      'nejatpro',
+      'Islamic platform',
+      'Muslim companion app',
+      'Holy Quran online',
+      'Quran German English translation',
+      'authentic Hadith collection',
+      'Sahih al-Bukhari',
+      'Sahih Muslim',
+      'Islamic prayer times',
+      'Salat times calculator',
+      'Adhan push notifications',
+      'Qibla compass online',
+      'Zakat calculator Nisab',
+      'Dhikr and Dua',
+      'Hisnul Muslim',
+      'islamische Plattform',
+      'digitaler islamischer Begleiter',
+      'Koran online lesen Deutsch',
+      'Hadith Deutsch Sammlung',
+      'Gebetszeiten berechnen',
+      'Azan Benachrichtigung',
+      'Qibla Kompass online',
+      'Zakat Rechner',
+      'islamisches Wissen',
     ],
+    applicationName: SITE_NAME,
+    category: 'Religion & Spirituality',
     manifest: '/manifest.json',
     icons: {
       icon: favicon,
       apple: '/icon-192.png',
     },
-    authors: [{ name: 'Nejat Pro Team', url: 'https://nejatpro.com/about' }],
+    authors: [{ name: 'Nejat Pro Editorial Team', url: `${SITE_URL}/about` }],
     creator: 'Omar Awel',
-    publisher: 'Nejat Pro',
+    publisher: SITE_NAME,
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-snippet': -1,
+        'max-image-preview': 'large',
+        'max-video-preview': -1,
+      },
+    },
     openGraph: {
       type: 'website',
-      url: 'https://nejatpro.com',
-      title: 'Nejat Pro: Wissen und Praxis im digitalen Zeitalter',
-      description: 'Die All-in-One Plattform für Muslime. Entdecke den Koran, Hadithe und smarte KI-Funktionen für deine spirituelle Reise.',
-      siteName: 'Nejat Pro',
+      url: SITE_URL,
+      locale: 'de_DE',
+      alternateLocale: ['en_US'],
+      title: 'Nejat Pro – Islamic Companion: Quran, Hadith & Prayer Times',
+      description:
+        'Explore the Holy Quran, authentic Hadiths, daily prayer times, Adhan alerts, Qibla compass, and Zakat calculator on Nejat Pro in German and English.',
+      siteName: SITE_NAME,
       images: [
         {
-          url: favicon,
+          url: DEFAULT_OG_IMAGE,
           width: 512,
           height: 512,
-          alt: 'Nejat Pro Logo',
+          alt: 'Nejat Pro – Bilingual Islamic Knowledge & Prayer Companion',
         },
       ],
     },
     twitter: {
-      card: 'summary',
-      title: 'Nejat Pro: Dein Begleiter für den Iman',
-      description: 'Präzise Gebetszeiten, Koran-Studium und innovative Werkzeuge auf einer zweisprachigen Plattform.',
-      images: [favicon],
+      card: 'summary_large_image',
+      title: 'Nejat Pro – Islamic Companion: Quran, Hadith & Prayer Times',
+      description:
+        'Bilingual German & English platform for the Holy Quran, authentic Hadiths, daily prayer times, Adhan alerts, Qibla compass, and Zakat calculation.',
+      images: [DEFAULT_OG_IMAGE],
     },
     alternates: {
-      canonical: 'https://nejatpro.com',
+      canonical: SITE_URL,
       languages: {
-        'de-DE': 'https://nejatpro.com',
-        'en-US': 'https://nejatpro.com?lang=en',
+        'de-DE': SITE_URL,
+        'en-US': `${SITE_URL}?lang=en`,
+        'x-default': SITE_URL,
       },
     },
   };
@@ -74,6 +117,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const globalSchema = buildGlobalGraphSchema();
+
   return (
     <html lang="de" suppressHydrationWarning>
       <head>
@@ -82,6 +127,10 @@ export default function RootLayout({
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
           <meta name="apple-mobile-web-app-title" content="Nejat Pro" />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchema) }}
+          />
       </head>
       <body className={`${inter.variable} font-sans antialiased`}>
         <ThemeProvider>

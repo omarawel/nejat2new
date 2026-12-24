@@ -1,6 +1,6 @@
 "use client"
 
-import { getPublishedPostsOnce, type BlogPost } from '@/lib/blog';
+import { getPublishedPostsOnce, type BlogPost, type EditorialContentType } from '@/lib/blog';
 import { CURATED_BLOG_POSTS, type CuratedBlogPost } from '@/lib/default-blog-posts';
 import { useLanguage } from '@/components/language-provider';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -15,31 +15,48 @@ import { useState, useEffect, useMemo } from 'react';
 const uiText = {
   de: {
     title: 'Nejat Blog & Wissensmagazin',
-    subtitle: 'Fundierte Artikel zu Koran, Sunnah, Spiritualität und islamischer Ethik im Alltag.',
-    readMore: 'Artikel lesen',
+    subtitle: 'Fundierte Artikel zu Koran, Sunnah, News, FAQ und Khutbah für den Alltag.',
+    readMore: 'Beitrag lesen',
     minRead: 'Min. Lesezeit',
     editorialTag: 'Redaktion',
-    communityTag: 'Beitrag',
+    communityTag: 'Blog',
+    allFilter: 'Alle',
+    typeLabels: {
+      blog: 'Blog',
+      news: 'News',
+      faq: 'FAQ',
+      khutbah: 'Khutbah',
+    } as Record<EditorialContentType, string>,
   },
   en: {
     title: 'Nejat Blog & Knowledge Journal',
-    subtitle: 'In-depth articles on the Quran, Sunnah, spirituality, and Islamic ethics for everyday life.',
+    subtitle: 'In-depth articles on the Quran, Sunnah, news, FAQs, and weekly Khutbahs for everyday life.',
     readMore: 'Read Article',
     minRead: 'min read',
     editorialTag: 'Editorial',
-    communityTag: 'Article',
+    communityTag: 'Blog',
+    allFilter: 'All',
+    typeLabels: {
+      blog: 'Blog',
+      news: 'News',
+      faq: 'FAQ',
+      khutbah: 'Khutbah',
+    } as Record<EditorialContentType, string>,
   },
 };
 
 type UnifiedCardPost = {
   id: string;
   slug: string;
+  type: EditorialContentType;
   title: string;
   excerpt: string;
   author: string;
   date: Date;
   category: string;
   readingTimeMinutes: number;
+  language?: 'de' | 'en';
+  coverImageUrl?: string | null;
 };
 
 export default function BlogPageClient() {
@@ -47,6 +64,7 @@ export default function BlogPageClient() {
   const c = uiText[language] || uiText.de;
   const dateLocale = language === 'de' ? deLocale : enUS;
   const [firestorePosts, setFirestorePosts] = useState<BlogPost[]>([]);
+  const [activeType, setActiveType] = useState<'all' | EditorialContentType>('all');
 
   useEffect(() => {
     getPublishedPostsOnce()
@@ -60,21 +78,31 @@ export default function BlogPageClient() {
       });
   }, []);
 
-  const posts: UnifiedCardPost[] = useMemo(() => {
+  const allPosts: UnifiedCardPost[] = useMemo(() => {
     const firestoreSlugs = new Set(firestorePosts.map((p) => p.slug));
 
     const dynamicCards: UnifiedCardPost[] = firestorePosts.map((post) => {
-      const plainText = post.content.replace(/\s+/g, ' ').trim();
+      const sourceText = post.body || post.content || '';
+      const plainText = sourceText.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
       const words = plainText ? plainText.split(' ').length : 100;
+      const postType: EditorialContentType = post.type || 'blog';
       return {
         id: post.id || post.slug,
         slug: post.slug,
+        type: postType,
         title: post.title,
-        excerpt: plainText.length > 180 ? `${plainText.slice(0, 177)}...` : plainText,
+        excerpt:
+          post.excerpt && post.excerpt.trim()
+            ? post.excerpt
+            : plainText.length > 180
+              ? `${plainText.slice(0, 177)}...`
+              : plainText,
         author: post.author || 'Nejat Pro',
-        date: post.createdAt ? post.createdAt.toDate() : new Date(),
-        category: c.communityTag,
+        date: post.publishedAt?.toDate?.() || (post.createdAt ? post.createdAt.toDate() : new Date()),
+        category: post.category || c.typeLabels[postType],
         readingTimeMinutes: Math.max(2, Math.round(words / 180)),
+        language: post.language,
+        coverImageUrl: post.coverImageUrl || post.imageUrl || null,
       };
     });
 
@@ -83,6 +111,7 @@ export default function BlogPageClient() {
       .map((post: CuratedBlogPost) => ({
         id: post.id,
         slug: post.slug,
+        type: 'blog' as EditorialContentType,
         title: post.title[language] || post.title.de,
         excerpt: post.excerpt[language] || post.excerpt.de,
         author: post.author,
@@ -92,30 +121,64 @@ export default function BlogPageClient() {
       }));
 
     return [...dynamicCards, ...curatedCards];
-  }, [firestorePosts, language, c.communityTag]);
+  }, [firestorePosts, language, c.typeLabels]);
+
+  const posts = useMemo(() => {
+    if (activeType === 'all') return allPosts;
+    return allPosts.filter((p) => p.type === activeType);
+  }, [allPosts, activeType]);
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-6xl">
-      <header className="text-center mb-12">
+      <header className="text-center mb-10">
         <p className="text-primary font-medium text-sm mb-3">{c.editorialTag}</p>
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-muted-foreground mt-3 text-lg max-w-2xl mx-auto">
           {c.subtitle}
         </p>
+
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          {(['all', 'blog', 'news', 'faq', 'khutbah'] as const).map((t) => (
+            <Button
+              key={t}
+              size="sm"
+              variant={activeType === t ? 'default' : 'outline'}
+              onClick={() => setActiveType(t)}
+            >
+              {t === 'all' ? c.allFilter : c.typeLabels[t]}
+            </Button>
+          ))}
+        </div>
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {posts.map((post) => (
-          <Card key={post.id} className="flex flex-col border-border/70 hover:border-primary/40 transition-colors">
+          <Card key={post.id} className="flex flex-col overflow-hidden border-border/70 hover:border-primary/40 transition-colors">
+            {post.coverImageUrl && (
+              <div className="aspect-video w-full overflow-hidden bg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={post.coverImageUrl}
+                  alt={post.title}
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+            )}
             <CardHeader>
               <div className="flex items-center justify-between gap-2 mb-2">
-                <Badge variant="secondary">{post.category}</Badge>
-                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <Badge variant="secondary">{post.category}</Badge>
+                  {post.type !== 'blog' && (
+                    <Badge variant="outline">{c.typeLabels[post.type]}</Badge>
+                  )}
+                </div>
+                <span className="text-xs text-muted-foreground flex items-center gap-1 shrink-0">
                   <Clock className="h-3.5 w-3.5" />
                   {post.readingTimeMinutes} {c.minRead}
                 </span>
               </div>
-              <CardTitle className="leading-snug text-xl">
+              <CardTitle className="leading-snug text-xl" dir="auto">
                 <Link href={`/blog/${post.slug}`} className="hover:text-primary transition-colors">
                   {post.title}
                 </Link>
@@ -132,7 +195,7 @@ export default function BlogPageClient() {
               </div>
             </CardHeader>
             <CardContent className="flex-grow">
-              <p className="text-muted-foreground text-sm leading-relaxed">
+              <p className="text-muted-foreground text-sm leading-relaxed" dir="auto">
                 {post.excerpt}
               </p>
             </CardContent>

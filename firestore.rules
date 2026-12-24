@@ -200,6 +200,33 @@ service cloud.firestore {
              data.createdAt is timestamp;
     }
 
+    function isValidBlogPost(data) {
+      return data.keys().hasAll(['slug', 'title', 'content', 'isPublished']) &&
+             data.keys().hasOnly(['type', 'slug', 'title', 'excerpt', 'content', 'body', 'bodyFormat', 'author', 'speaker', 'imageUrl', 'coverImageUrl', 'category', 'tags', 'language', 'translationGroupId', 'status', 'seoTitle', 'metaDescription', 'sources', 'isPublished', 'publishedAt', 'createdAt', 'updatedAt', 'createdByApiKeyId', 'createdBySource']) &&
+             data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 200 && data.slug.matches('^[a-zA-Z0-9_\\-]+$') &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+             data.content is string && data.content.size() <= 200000 &&
+             data.isPublished is bool &&
+             (!('type' in data) || data.type in ['blog', 'news', 'faq', 'khutbah']) &&
+             (!('excerpt' in data) || data.excerpt == null || (data.excerpt is string && data.excerpt.size() <= 1000)) &&
+             (!('body' in data) || data.body == null || (data.body is string && data.body.size() <= 200000)) &&
+             (!('bodyFormat' in data) || data.bodyFormat in ['markdown', 'html']) &&
+             (!('author' in data) || data.author == null || (data.author is string && data.author.size() <= 150)) &&
+             (!('speaker' in data) || data.speaker == null || (data.speaker is string && data.speaker.size() <= 200)) &&
+             (!('imageUrl' in data) || data.imageUrl == null || (data.imageUrl is string && data.imageUrl.size() <= 2000)) &&
+             (!('coverImageUrl' in data) || data.coverImageUrl == null || (data.coverImageUrl is string && data.coverImageUrl.size() <= 2000)) &&
+             (!('category' in data) || data.category == null || (data.category is string && data.category.size() <= 100)) &&
+             (!('tags' in data) || (data.tags is list && data.tags.size() <= 20)) &&
+             (!('language' in data) || data.language in ['de', 'en']) &&
+             (!('translationGroupId' in data) || data.translationGroupId == null || (data.translationGroupId is string && data.translationGroupId.size() <= 128)) &&
+             (!('status' in data) || data.status in ['draft', 'published']) &&
+             (!('seoTitle' in data) || data.seoTitle == null || (data.seoTitle is string && data.seoTitle.size() <= 160)) &&
+             (!('metaDescription' in data) || data.metaDescription == null || (data.metaDescription is string && data.metaDescription.size() <= 320)) &&
+             (!('sources' in data) || (data.sources is list && data.sources.size() <= 30)) &&
+             (!('createdByApiKeyId' in data) || data.createdByApiKeyId == null || (data.createdByApiKeyId is string && data.createdByApiKeyId.size() <= 128)) &&
+             (!('createdBySource' in data) || data.createdBySource in ['admin', 'api']);
+    }
+
     // --- CONNECTIVITY CHECK ---
     match /test/{docId} {
       allow get: if docId == 'connection';
@@ -215,7 +242,22 @@ service cloud.firestore {
     match /blogPosts/{postId} {
       allow get: if isValidId(postId) && (existing().isPublished == true || isAdmin());
       allow list: if existing().isPublished == true || isAdmin();
-      allow create, update, delete: if isValidId(postId) && isAdmin();
+      allow create: if isValidId(postId) && isAdmin() && isValidBlogPost(incoming());
+      allow update: if isValidId(postId) && isAdmin() && isValidBlogPost(incoming());
+      allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    // --- SCOPED CONTENT API KEYS & AUDIT LOGS (Server Admin SDK writes only) ---
+    match /apiKeys/{keyId} {
+      allow get: if isValidId(keyId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /apiAuditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
     }
 
     match /dailyContent/{type}/items/{itemId} {

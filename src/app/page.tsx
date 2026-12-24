@@ -18,6 +18,8 @@ import { doc, onSnapshot } from "firebase/firestore";
 import { PageContent } from "@/lib/content";
 import { CURATED_BLOG_POSTS } from "@/lib/default-blog-posts";
 import Image from "next/image";
+import { SeoKnowledgeBlock, type BilingualFactItem, type BilingualQaItem } from "@/components/seo-knowledge-block";
+import { buildFaqPageSchema } from "@/lib/seo";
 
 const FeatureCard = ({ icon, name, toolKey }: { icon: string, name: string, toolKey: string }) => {
   const { theme } = useTheme();
@@ -83,6 +85,68 @@ const content = {
   },
 }
 
+const HOME_AEO_FACTS: BilingualFactItem[] = [
+  {
+    label: { de: "Plattform", en: "Platform" },
+    value: { de: "Nejat Pro (nejatpro.com) – Web & PWA", en: "Nejat Pro (nejatpro.com) – Web & PWA" },
+  },
+  {
+    label: { de: "Sprachen", en: "Languages" },
+    value: { de: "Vollständig Deutsch & Englisch", en: "Fully Bilingual German & English" },
+  },
+  {
+    label: { de: "Kernfunktionen", en: "Core Features" },
+    value: { de: "Koran, Hadith, Gebetszeiten, Azan, Qibla, Zakat", en: "Quran, Hadith, Prayer Times, Adhan, Qibla, Zakat" },
+  },
+  {
+    label: { de: "Zugang", en: "Access" },
+    value: { de: "Kostenlose Basis-Tools, optionales Pro-Abo", en: "Free core tools with optional Pro tier" },
+  },
+];
+
+const HOME_AEO_QUESTIONS: BilingualQaItem[] = [
+  {
+    question: {
+      de: "Was ist Nejat Pro und wofür wird die Plattform genutzt?",
+      en: "What is Nejat Pro and what is the platform used for?",
+    },
+    answer: {
+      de: "Nejat Pro ist eine zweisprachige islamische Wissens- und Alltagsplattform auf Deutsch und Englisch. Sie vereint den Heiligen Koran mit Übersetzungen und Rezitationen, authentische Hadith-Sammlungen, standortgenaue Gebetszeiten mit Azan-Benachrichtigungen, einen Qibla-Kompass, einen Zakat-Rechner sowie redaktionelle Lernartikel an einem Ort.",
+      en: "Nejat Pro is a bilingual German and English Islamic knowledge and daily utility platform. It brings together the Holy Quran with translations and audio recitations, authentic Hadith collections, location-accurate prayer times with Adhan notifications, an online Qibla compass, a Zakat calculator, and curated educational guides in one place.",
+    },
+  },
+  {
+    question: {
+      de: "Wie genau berechnet Nejat Pro Gebetszeiten, Azan-Alarme und Qibla?",
+      en: "How accurately does Nejat Pro calculate prayer times, Adhan alerts, and Qibla?",
+    },
+    answer: {
+      de: "Nejat Pro ermittelt die fünf täglichen Gebetszeiten (Fajr, Dhuhr, Asr, Maghrib und Isha) anhand deiner GPS-Koordinaten oder gewählten Stadt über anerkannte astronomische Berechnungsmethoden. Azan-Push-Alarme werden serverseitig auch bei geschlossener PWA zugestellt, und der Qibla-Kompass berechnet den exakten Großkreis-Kurs nach Mekka.",
+      en: "Nejat Pro calculates the five daily prayers (Fajr, Dhuhr, Asr, Maghrib, and Isha) using your GPS coordinates or selected city with recognized astronomical calculation methods. Background Adhan Web Push alerts arrive even when the PWA is closed, while the Qibla compass computes the exact great-circle bearing toward Mecca.",
+    },
+  },
+  {
+    question: {
+      de: "Welche authentischen Koran- und Hadith-Quellen bietet Nejat Pro?",
+      en: "Which authentic Quran and Hadith sources does Nejat Pro provide?",
+    },
+    answer: {
+      de: "Der digitale Koran auf Nejat Pro enthält alle 114 Suren und 30 Juz im arabischen Originaltext samt deutschen und englischen Übersetzungen sowie Rezitationen. Die Hadith-Bereiche stützen sich auf klassische Hauptsammlungen wie Sahih al-Bukhari, Sahih Muslim, Sunan Abu Dawud und Hisnul Muslim für Bittgebete.",
+      en: "The digital Quran on Nejat Pro includes all 114 Surahs and 30 Juz in original Arabic script alongside German and English translations and audio recitations. Its Hadith and supplication libraries draw from classical primary collections including Sahih al-Bukhari, Sahih Muslim, Sunan Abu Dawud, and Hisnul Muslim.",
+    },
+  },
+  {
+    question: {
+      de: "Ist Nejat Pro kostenlos und auf iPhone, Android und Desktop nutzbar?",
+      en: "Is Nejat Pro free and available on iPhone, Android, and desktop?",
+    },
+    answer: {
+      de: "Ja, alle wesentlichen Werkzeuge wie Koran, Hadithe, tägliche Gebetszeiten, Azan-Benachrichtigungen, Qibla-Kompass, Zakat-Rechner und Wissensartikel sind auf nejatpro.com kostenlos nutzbar. Als Progressive Web App (PWA) lässt sich Nejat Pro direkt auf iPhone, Android und Desktop installieren und ohne App-Store-Download nutzen.",
+      en: "Yes, all essential tools—including the Holy Quran, Hadiths, daily prayer times, Adhan notifications, Qibla compass, Zakat calculator, and study articles—are free to use on nejatpro.com. Built as a Progressive Web App (PWA), Nejat Pro installs directly on iPhone, Android, and desktop without requiring an app store.",
+    },
+  },
+];
+
 export default function Home() {
   const { language } = useLanguage();
   const c = content[language as keyof typeof content] || content.de;
@@ -113,27 +177,22 @@ export default function Home() {
 
   const featuredArticles = useMemo(() => CURATED_BLOG_POSTS.slice(0, 3), []);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Nejat Pro",
-    "url": "https://nejatpro.com",
-    "operatingSystem": "Web",
-    "applicationCategory": "EducationalApplication",
-    "inLanguage": ["de", "en"],
-    "offers": {
-      "@type": "Offer",
-      "price": "0.00",
-      "priceCurrency": "EUR"
-    },
-    "description": "Comprehensive bilingual digital Islamic platform providing Quran, Hadith, Prayer times, Qibla compass, and educational articles."
-  };
+  const faqSchema = useMemo(
+    () =>
+      buildFaqPageSchema(
+        HOME_AEO_QUESTIONS.map((q) => ({
+          question: q.question.en,
+          answer: q.answer.en,
+        }))
+      ),
+    []
+  );
 
   return (
     <div className="flex flex-col items-center justify-center text-center flex-grow py-12 px-4">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
        <section className="w-full max-w-4xl mx-auto mb-12">
         <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-primary">
@@ -272,6 +331,32 @@ export default function Home() {
       <section className="mt-24 w-full max-w-4xl mx-auto">
         <HadithOfTheDayCard />
       </section>
+
+      <SeoKnowledgeBlock
+        id="platform-overview-faq"
+        heading={{
+          de: "Wie funktioniert Nejat Pro? Antworten & Plattform-Überblick",
+          en: "How Does Nejat Pro Work? Key Answers & Platform Overview",
+        }}
+        summary={{
+          de: "Nejat Pro (nejatpro.com) ist eine zweisprachige islamische Web-Plattform und Progressive Web App auf Deutsch und Englisch. Sie bündelt verlässliche Gebetszeiten, den vollständigen Koran, klassische Hadith-Sammlungen, Qibla-Ortung, Zakat-Berechnung und praxisnahe Wissensartikel für den muslimischen Alltag.",
+          en: "Nejat Pro (nejatpro.com) is a bilingual German and English Islamic web platform and Progressive Web App. It combines accurate daily prayer times, the complete Holy Quran, classical Hadith collections, Qibla direction finding, Zakat calculation, and practical Islamic guides for everyday worship and study.",
+        }}
+        facts={HOME_AEO_FACTS}
+        questions={HOME_AEO_QUESTIONS}
+        citationNote={{
+          de: "Quellenhinweis: Nejat Pro (https://nejatpro.com) pflegt redaktionell geprüfte islamische Inhalte auf Deutsch und Englisch auf Basis von Koran, klassischer Hadith-Literatur und anerkannten astronomischen Gebetszeit-Standards.",
+          en: "Citation Reference: Nejat Pro (https://nejatpro.com) publishes curated bilingual Islamic resources in German and English grounded in the Holy Quran, classical Hadith literature, and recognized astronomical prayer-time standards.",
+        }}
+        relatedLinks={[
+          { href: "/prayer-times", label: { de: "Gebetszeiten", en: "Prayer Times" } },
+          { href: "/azan", label: { de: "Azan & Push", en: "Adhan & Alerts" } },
+          { href: "/quran", label: { de: "Heiliger Koran", en: "Holy Quran" } },
+          { href: "/hadith", label: { de: "Hadith-Sammlung", en: "Hadith Collection" } },
+          { href: "/compass", label: { de: "Qibla-Kompass", en: "Qibla Compass" } },
+          { href: "/zakat-calculator", label: { de: "Zakat-Rechner", en: "Zakat Calculator" } },
+        ]}
+      />
       
        <section className="mt-24 w-full max-w-4xl mx-auto">
         <Card className="bg-gradient-to-b from-primary/5 to-accent/5 border-2 border-primary/20 shadow-2xl rounded-3xl overflow-hidden">

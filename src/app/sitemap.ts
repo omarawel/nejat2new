@@ -10,6 +10,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/',
     '/about',
     '/blog',
+    '/prayer-times',
+    '/azan',
+    '/compass',
+    '/zakat-calculator',
     '/quran',
     '/quran/30juz',
     '/hadith',
@@ -17,6 +21,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/verse-of-the-day',
     '/khutbah-of-the-week',
     '/prophet-post-of-the-day',
+    '/hijri-calendar',
+    '/tasbih-counter',
+    '/islamic-names',
+    '/islamic-library',
     '/prophets',
     '/sahaba',
     '/arabic-basics',
@@ -24,7 +32,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/arkan-al-iman',
     '/arkan-al-islam',
     '/asma-ul-husna',
-    '/azan',
     '/islam-meaning',
     '/dhikr',
     '/rays-of-islam',
@@ -61,11 +68,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/dreams-in-islam',
   ];
 
+  const highPriorityPaths = new Set(['/blog', '/quran', '/hadith', '/prayer-times', '/azan', '/compass', '/zakat-calculator']);
+
   const staticEntries: MetadataRoute.Sitemap = publicPaths.map((path) => ({
     url: `${baseUrl}${path}`,
     lastModified: now,
-    changeFrequency: path === '/' || path === '/blog' ? 'daily' : 'weekly',
-    priority: path === '/' ? 1 : path === '/blog' || path === '/quran' ? 0.9 : 0.8,
+    changeFrequency: path === '/' || path === '/blog' || path === '/prayer-times' ? 'daily' : 'weekly',
+    priority: path === '/' ? 1 : highPriorityPaths.has(path) ? 0.9 : 0.8,
   }));
 
   const blogEntries: MetadataRoute.Sitemap = CURATED_BLOG_POSTS.map((post) => ({

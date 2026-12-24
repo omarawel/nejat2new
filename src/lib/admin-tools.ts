@@ -92,6 +92,12 @@ export const allAdminTools: AdminTool[] = [
         href: "/admin/footer"
     },
     {
+        key: "content_api_keys",
+        name: "Content API Keys (Muse)",
+        description: "Erstelle, rotiere und widerrufe API-Schlüssel für die Content-REST-API.",
+        href: "/admin/api-keys"
+    },
+    {
         key: "system_settings",
         name: "System Settings",
         description: "Manage API keys and other system-level configurations.",

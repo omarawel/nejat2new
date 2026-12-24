@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ApiKeysForm } from '@/components/admin/api-keys-form';
 import { GeneralSettingsForm } from '@/components/admin/general-settings-form';
+import { ContentApiKeysManager } from '@/components/admin/content-api-keys-manager';
 
 const content = {
     de: {
@@ -25,6 +26,7 @@ const content = {
         goHome: "Zur Startseite",
         loading: "Lade Einstellungen...",
         apiKeys: "API Schlüssel",
+        contentApiKeys: "Content API Keys",
         siteSettings: "Website-Einstellungen",
     },
     en: {
@@ -36,6 +38,7 @@ const content = {
         goHome: "Go to Homepage",
         loading: "Loading settings...",
         apiKeys: "API Keys",
+        contentApiKeys: "Content API Keys",
         siteSettings: "Site Settings",
     }
 };
@@ -103,14 +106,18 @@ export default function SystemSettingsPage() {
                 </div>
             </header>
 
-             <Tabs defaultValue="api_keys" className="w-full">
-                <TabsList>
+             <Tabs defaultValue="content_api_keys" className="w-full">
+                <TabsList className="flex-wrap h-auto">
+                    <TabsTrigger value="content_api_keys">{c.contentApiKeys}</TabsTrigger>
                     <TabsTrigger value="api_keys">{c.apiKeys}</TabsTrigger>
                     <TabsTrigger value="site_settings" className="flex items-center gap-2">
                         <Globe className="h-4 w-4" />
                         {c.siteSettings}
                     </TabsTrigger>
                 </TabsList>
+                <TabsContent value="content_api_keys" className="mt-6">
+                   <ContentApiKeysManager />
+                </TabsContent>
                 <TabsContent value="api_keys" className="mt-6">
                    <ApiKeysForm />
                 </TabsContent>
