@@ -1,10 +1,9 @@
 import { initializeApp, getApps, getApp, type App } from 'firebase-admin/app';
 import { getAuth, type DecodedIdToken } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
-import { getStorage } from 'firebase-admin/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-function getAdminApp(): App {
+export function getAdminApp(): App {
   if (getApps().length > 0) {
     return getApp();
   }
@@ -21,11 +20,6 @@ export function getAdminFirestore(): Firestore {
     return getFirestore(app, dbId);
   }
   return getFirestore(app);
-}
-
-export function getAdminStorageBucket() {
-  const app = getAdminApp();
-  return getStorage(app).bucket(firebaseConfig.storageBucket);
 }
 
 export async function verifyBearerToken(authHeader: string | null): Promise<DecodedIdToken | null> {

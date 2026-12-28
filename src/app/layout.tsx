@@ -4,6 +4,7 @@ import './globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
 import { LanguageProvider } from '@/components/language-provider';
 import { AppHeader } from '@/components/layout/header';
+import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import { Toaster } from '@/components/ui/toaster';
 import { Suspense } from 'react';
 import { Footer } from '@/components/layout/footer';
@@ -13,6 +14,7 @@ import { getSiteSettings } from '@/lib/site-settings';
 import { PrayerNotificationManager } from '@/components/prayer-notification-manager';
 import { AdSenseLoader, FeatureGoogleAd } from '@/components/adsense-loader';
 import { buildGlobalGraphSchema, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
+import { INITIAL_LANGUAGE_HEAD_SCRIPT } from '@/lib/language-detection';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
@@ -128,6 +130,9 @@ export default function RootLayout({
           <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
           <meta name="apple-mobile-web-app-title" content="Nejat Pro" />
           <script
+            dangerouslySetInnerHTML={{ __html: INITIAL_LANGUAGE_HEAD_SCRIPT }}
+          />
+          <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchema) }}
           />
@@ -135,7 +140,7 @@ export default function RootLayout({
       <body className={`${inter.variable} font-sans antialiased`}>
         <ThemeProvider>
           <LanguageProvider>
-            <div className="flex flex-col min-h-screen">
+            <div className="flex flex-col min-h-screen pb-16 md:pb-0">
               <AppHeader />
               <main className="flex-grow">
                   <Suspense>
@@ -145,6 +150,7 @@ export default function RootLayout({
               </main>
               <Footer />
             </div>
+            <MobileBottomNav />
             <AdSenseLoader />
             <PrayerNotificationManager />
             <Toaster />

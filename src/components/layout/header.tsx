@@ -2,9 +2,16 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { User, onAuthStateChanged, signOut } from "firebase/auth"
-import { LogIn, UserPlus, LogOut, UserCircle, LayoutGrid, Shield, Star, WifiOff } from "lucide-react"
+import {
+  LogIn,
+  LogOut,
+  UserCircle,
+  LayoutGrid,
+  Shield,
+  WifiOff,
+} from "lucide-react"
 
 import { ThemeToggle } from "@/components/theme-toggle"
 import { LanguageToggle } from "@/components/language-toggle"
@@ -27,13 +34,14 @@ import { Skeleton } from "../ui/skeleton"
 import { useOnlineStatus } from "@/hooks/use-online-status"
 import { useSubscription } from "@/hooks/use-subscription"
 import { NejatLogo } from "@/components/nejat-logo"
+import { cn } from "@/lib/utils"
 
 const content = {
   de: {
     login: "Anmelden",
-    signup: "Konto erstellen",
+    signup: "Registrieren",
     myAccount: "Mein Konto",
-    profile: "Profil",
+    profile: "Profil & Sprache",
     dashboard: "Mein Dashboard",
     admin: "Admin",
     logout: "Abmelden",
@@ -42,14 +50,20 @@ const content = {
     logoutFailed: "Abmeldung fehlgeschlagen",
     logoutError: "Beim Abmelden ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     user: "Benutzer",
-    upgrade: "Upgrade",
     offline: "Offline",
+    nav: {
+      prayer: "Gebetszeiten",
+      quran: "Koran",
+      hadith: "Hadith",
+      blog: "Magazin",
+      khutbah: "Khutbah",
+    },
   },
   en: {
-    login: "Login",
-    signup: "Create Account",
+    login: "Sign in",
+    signup: "Sign up",
     myAccount: "My Account",
-    profile: "Profile",
+    profile: "Profile & Language",
     dashboard: "My Dashboard",
     admin: "Admin",
     logout: "Log out",
@@ -58,33 +72,40 @@ const content = {
     logoutFailed: "Logout Failed",
     logoutError: "An error occurred while logging out. Please try again.",
     user: "User",
-    upgrade: "Upgrade",
     offline: "Offline",
+    nav: {
+      prayer: "Prayer Times",
+      quran: "Quran",
+      hadith: "Hadith",
+      blog: "Journal",
+      khutbah: "Khutbah",
+    },
   },
 }
 
 export function AppHeader() {
   const [user, setUser] = useState<User | null>(null)
-  const [userIsAdmin, setUserIsAdmin] = useState(false);
+  const [userIsAdmin, setUserIsAdmin] = useState(false)
   const router = useRouter()
+  const pathname = usePathname()
   const { toast } = useToast()
-  const { language } = useLanguage();
-  const isOnline = useOnlineStatus();
-  const { isPro, loading: subLoading } = useSubscription();
-  const c = content[language as keyof typeof content] || content.de;
+  const { language } = useLanguage()
+  const isOnline = useOnlineStatus()
+  const { isPro, loading: subLoading } = useSubscription()
+  const c = content[language as keyof typeof content] || content.de
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
+      setUser(currentUser)
       if (currentUser) {
         try {
-          const adminStatus = await isAdmin(currentUser.uid);
-          setUserIsAdmin(adminStatus);
+          const adminStatus = await isAdmin(currentUser.uid)
+          setUserIsAdmin(adminStatus)
         } catch {
-          setUserIsAdmin(false);
+          setUserIsAdmin(false)
         }
       } else {
-        setUserIsAdmin(false);
+        setUserIsAdmin(false)
       }
     })
     return () => unsubscribe()
@@ -98,7 +119,7 @@ export function AppHeader() {
         description: c.loggedOutSuccess,
       })
       router.push("/login")
-    } catch (error) {
+    } catch {
       toast({
         variant: "destructive",
         title: c.logoutFailed,
@@ -109,90 +130,155 @@ export function AppHeader() {
 
   const getInitials = (name?: string | null) => {
     if (!name) return ""
-    return name.split(' ').map(n => n[0]).join('').toUpperCase()
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
   }
 
-  const isLoading = subLoading && !!user;
+  const isLoading = subLoading && !!user
+
+  const navLinks = [
+    { href: "/prayer-times", label: c.nav.prayer },
+    { href: "/quran", label: c.nav.quran },
+    { href: "/hadith", label: c.nav.hadith },
+    { href: "/blog", label: c.nav.blog },
+    { href: "/khutbah-of-the-week", label: c.nav.khutbah },
+  ]
 
   return (
-    <header className="sticky top-0 z-10 flex h-20 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-8">
-      <Link href="/" className="flex items-center" aria-label="Nejat Pro">
-        <NejatLogo size="md" />
-      </Link>
-      <div className="flex-1" />
-       {!isOnline && (
-        <div className="flex items-center gap-2 text-sm font-medium text-destructive">
-          <WifiOff className="h-4 w-4" />
-          <span>{c.offline}</span>
-        </div>
-      )}
-      <div className="flex items-center gap-2">
-        {isLoading ? (
-          <>
+    <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6">
+        <Link
+          href="/"
+          className="flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+          aria-label="Nejat Pro"
+        >
+          <NejatLogo size="md" />
+        </Link>
+
+        <nav
+          aria-label={language === "de" ? "Hauptnavigation" : "Primary navigation"}
+          className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground"
+        >
+          {navLinks.map((link) => {
+            const active =
+              pathname === link.href ||
+              (link.href !== "/" && pathname?.startsWith(link.href))
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "whitespace-nowrap shrink-0 py-1 transition-colors duration-150 hover:text-foreground",
+                  active && "text-primary font-semibold underline underline-offset-8 decoration-2"
+                )}
+              >
+                {link.label}
+              </Link>
+            )
+          })}
+        </nav>
+
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {!isOnline && (
+            <div className="flex items-center gap-1 text-xs font-medium text-destructive mr-1 whitespace-nowrap">
+              <WifiOff className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{c.offline}</span>
+            </div>
+          )}
+
+          <LanguageToggle />
+          <ThemeToggle />
+
+          {isLoading ? (
             <Skeleton className="h-9 w-24 rounded-md" />
-            <Skeleton className="h-9 w-36 rounded-md" />
-          </>
-        ) : user ? (
-            <>
-           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="flex items-center gap-2">
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src={user.photoURL ?? undefined} alt={user.displayName ?? ""} />
-                  <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
-                </Avatar>
-                <div className="flex flex-col items-start leading-none hidden sm:flex">
-                    <span className="text-sm font-medium">{user.displayName || c.user}</span>
-                    {isPro && <span className="text-[10px] text-primary font-bold">PREMIUM</span>}
+          ) : user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="flex items-center gap-2 px-2 min-h-[40px] whitespace-nowrap shrink-0"
+                >
+                  <Avatar className="h-7 w-7 sm:h-8 sm:w-8">
+                    <AvatarImage
+                      src={user.photoURL ?? undefined}
+                      alt={user.displayName ?? ""}
+                    />
+                    <AvatarFallback>{getInitials(user.displayName) || "U"}</AvatarFallback>
+                  </Avatar>
+                  <div className="hidden lg:flex flex-col items-start leading-tight text-left">
+                    <span className="text-sm font-medium max-w-[120px] truncate">
+                      {user.displayName || c.user}
+                    </span>
+                    {isPro && (
+                      <span className="text-[10px] text-primary font-semibold">
+                        Pro
+                      </span>
+                    )}
+                  </div>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>{c.myAccount}</DropdownMenuLabel>
+                <div className="px-2 py-1.5">
+                  <QuotaDisplay showUpgradeButton={!isPro} />
                 </div>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{c.myAccount}</DropdownMenuLabel>
-              <div className="px-2 py-1.5">
-                <QuotaDisplay showUpgradeButton={!isPro} />
-              </div>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => router.push('/dashboard')}>
-                <LayoutGrid className="mr-2 h-4 w-4" />
-                <span>{c.dashboard}</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push('/profile')}>
-                <UserCircle className="mr-2 h-4 w-4" />
-                <span>{c.profile}</span>
-              </DropdownMenuItem>
-              {userIsAdmin && (
-                 <DropdownMenuItem onClick={() => router.push('/admin/dashboard')}>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => router.push("/dashboard")}>
+                  <LayoutGrid className="mr-2 h-4 w-4" />
+                  <span>{c.dashboard}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push("/profile")}>
+                  <UserCircle className="mr-2 h-4 w-4" />
+                  <span>{c.profile}</span>
+                </DropdownMenuItem>
+                {userIsAdmin && (
+                  <DropdownMenuItem onClick={() => router.push("/admin/dashboard")}>
                     <Shield className="mr-2 h-4 w-4" />
                     <span>{c.admin}</span>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>{c.logout}</span>
                 </DropdownMenuItem>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout}>
-                <LogOut className="mr-2 h-4 w-4" />
-                <span>{c.logout}</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          </>
-        ) : (
-          <>
-            <Button variant="ghost" asChild className="hidden sm:inline-flex">
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <div className="flex items-center gap-1.5">
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+                className="sm:hidden min-h-[38px] px-2.5 whitespace-nowrap shrink-0"
+              >
                 <Link href="/login">
-                    <LogIn className="mr-2 h-4 w-4"/>
-                    {c.login}
+                  <LogIn className="mr-1.5 h-3.5 w-3.5" />
+                  {c.login}
                 </Link>
-            </Button>
-             <Button asChild className="hidden sm:inline-flex">
-                <Link href="/signup">
-                    <UserPlus className="mr-2 h-4 w-4"/>
-                    {c.signup}
-                </Link>
-            </Button>
-          </>
-        )}
-        <LanguageToggle />
-        <ThemeToggle />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                asChild
+                className="hidden sm:inline-flex whitespace-nowrap shrink-0"
+              >
+                <Link href="/login">{c.login}</Link>
+              </Button>
+              <Button
+                size="sm"
+                asChild
+                className="hidden sm:inline-flex whitespace-nowrap shrink-0 px-4"
+              >
+                <Link href="/signup">{c.signup}</Link>
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   )

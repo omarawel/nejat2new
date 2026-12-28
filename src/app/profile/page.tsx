@@ -10,6 +10,9 @@ import {
     Download,
     CreditCard,
     CheckCircle2,
+    Languages,
+    Smartphone,
+    Check,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -56,6 +59,14 @@ const content = {
         themeDescription: "Wähle dein bevorzugtes Farbschema für die App.",
         saveTheme: "Theme speichern",
         themeSaved: "Theme gespeichert",
+        languageSettings: "Spracheinstellungen",
+        languageDescription: "Verwende automatisch deine Gerätesprache oder lege eine feste Sprache für die App fest.",
+        useDeviceLanguage: "Gerätesprache verwenden",
+        deviceLanguageDetected: "Erkannte Gerätesprache",
+        deviceLanguageFallback: "Nicht unterstützt – Standard",
+        languageSaved: "Sprache aktualisiert",
+        languageSavedSystem: "Die App folgt jetzt automatisch deiner Gerätesprache.",
+        languageSavedManual: "Feste App-Sprache gespeichert.",
         themes: {
             light: "Hell",
             dark: "Dunkel",
@@ -121,6 +132,14 @@ const content = {
         themeDescription: "Choose your preferred color scheme for the app.",
         saveTheme: "Save Theme",
         themeSaved: "Theme Saved",
+        languageSettings: "Language Settings",
+        languageDescription: "Automatically follow your device language or choose a fixed language for the app.",
+        useDeviceLanguage: "Use device language",
+        deviceLanguageDetected: "Detected device language",
+        deviceLanguageFallback: "Unsupported – fallback",
+        languageSaved: "Language Updated",
+        languageSavedSystem: "The app now automatically follows your device language.",
+        languageSavedManual: "Fixed app language saved.",
         themes: {
             light: "Light",
             dark: "Dark",
@@ -163,7 +182,14 @@ const content = {
 };
 
 function ProfilePageContent() {
-    const { language } = useLanguage();
+    const {
+        language,
+        preference: languagePreference,
+        deviceLanguage,
+        rawDeviceLanguage,
+        isDeviceLanguageSupported,
+        setLanguagePreference,
+    } = useLanguage();
     const c = content[language];
     const { toast } = useToast();
     const router = useRouter();
@@ -567,6 +593,75 @@ function ProfilePageContent() {
                                 {c.update}
                             </Button>
                         </form>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Languages className="h-5 w-5 text-primary" />
+                            {c.languageSettings}
+                        </CardTitle>
+                        <CardDescription>{c.languageDescription}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <Button
+                                type="button"
+                                variant={languagePreference === 'system' ? 'default' : 'outline'}
+                                className="h-auto py-3 px-4 flex flex-col items-start gap-1 text-left justify-between"
+                                onClick={() => {
+                                    setLanguagePreference('system');
+                                    toast({ title: c.languageSaved, description: c.languageSavedSystem });
+                                }}
+                            >
+                                <span className="flex items-center justify-between w-full font-medium">
+                                    <span className="flex items-center gap-2">
+                                        <Smartphone className="h-4 w-4 shrink-0" />
+                                        {c.useDeviceLanguage}
+                                    </span>
+                                    {languagePreference === 'system' && <Check className="h-4 w-4 shrink-0" />}
+                                </span>
+                                <span
+                                    className={cn(
+                                        'text-xs font-normal',
+                                        languagePreference === 'system'
+                                            ? 'text-primary-foreground/80'
+                                            : 'text-muted-foreground'
+                                    )}
+                                >
+                                    {isDeviceLanguageSupported
+                                        ? `${c.deviceLanguageDetected}: ${deviceLanguage === 'de' ? 'Deutsch' : 'English'} (${rawDeviceLanguage})`
+                                        : `${c.deviceLanguageFallback}: ${deviceLanguage === 'de' ? 'Deutsch' : 'English'} (${rawDeviceLanguage})`}
+                                </span>
+                            </Button>
+
+                            <Button
+                                type="button"
+                                variant={languagePreference === 'de' ? 'default' : 'outline'}
+                                className="h-auto py-3 px-4 flex items-center justify-between"
+                                onClick={() => {
+                                    setLanguagePreference('de');
+                                    toast({ title: c.languageSaved, description: c.languageSavedManual });
+                                }}
+                            >
+                                <span className="font-medium">Deutsch</span>
+                                {languagePreference === 'de' && <Check className="h-4 w-4 shrink-0" />}
+                            </Button>
+
+                            <Button
+                                type="button"
+                                variant={languagePreference === 'en' ? 'default' : 'outline'}
+                                className="h-auto py-3 px-4 flex items-center justify-between"
+                                onClick={() => {
+                                    setLanguagePreference('en');
+                                    toast({ title: c.languageSaved, description: c.languageSavedManual });
+                                }}
+                            >
+                                <span className="font-medium">English</span>
+                                {languagePreference === 'en' && <Check className="h-4 w-4 shrink-0" />}
+                            </Button>
+                        </div>
                     </CardContent>
                 </Card>
 

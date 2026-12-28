@@ -1,108 +1,206 @@
 "use client"
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Star, LayoutDashboard, BookOpen, ShieldCheck, Globe, Heart, ArrowRight } from "lucide-react";
-import Link from "next/link";
-import { useLanguage } from "@/components/language-provider";
-import { useMemo, useState, useEffect } from "react";
-import { allTools } from "@/lib/tools";
-import { AdBanner } from "@/components/ad-banner";
-import { cn, transformDropboxUrl } from "@/lib/utils";
-import { HadithOfTheDayCard } from "@/components/hadith-of-the-day-card";
-import { useTheme } from "@/components/theme-provider";
-import { useAuthState } from "react-firebase-hooks/auth";
-import { auth, db } from "@/lib/firebase";
-import { HomePrayerTimes } from "@/components/home-prayer-times";
-import { doc, onSnapshot } from "firebase/firestore";
-import { PageContent } from "@/lib/content";
-import { CURATED_BLOG_POSTS } from "@/lib/default-blog-posts";
-import Image from "next/image";
-import { SeoKnowledgeBlock, type BilingualFactItem, type BilingualQaItem } from "@/components/seo-knowledge-block";
-import { buildFaqPageSchema } from "@/lib/seo";
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import {
+  Star,
+  LayoutDashboard,
+  BookOpen,
+  ShieldCheck,
+  Globe,
+  Heart,
+  Search,
+  X,
+  Compass,
+  Clock,
+  Mic,
+  Sparkles,
+} from "lucide-react"
+import Link from "next/link"
+import { useLanguage } from "@/components/language-provider"
+import { useMemo, useState, useEffect } from "react"
+import { allTools } from "@/lib/tools"
+import { AdBanner } from "@/components/ad-banner"
+import { cn, transformDropboxUrl } from "@/lib/utils"
+import { HadithOfTheDayCard } from "@/components/hadith-of-the-day-card"
+import { useAuthState } from "react-firebase-hooks/auth"
+import { auth, db } from "@/lib/firebase"
+import { HomePrayerTimes } from "@/components/home-prayer-times"
+import { HomeEditorialFeed } from "@/components/home-editorial-feed"
+import { doc, onSnapshot } from "firebase/firestore"
+import { PageContent } from "@/lib/content"
+import Image from "next/image"
+import {
+  SeoKnowledgeBlock,
+  type BilingualFactItem,
+  type BilingualQaItem,
+} from "@/components/seo-knowledge-block"
+import { buildFaqPageSchema } from "@/lib/seo"
 
-const FeatureCard = ({ icon, name, toolKey }: { icon: string, name: string, toolKey: string }) => {
-  const { theme } = useTheme();
+const FeatureCard = ({
+  icon,
+  name,
+  toolKey,
+  isPro,
+}: {
+  icon: string
+  name: string
+  toolKey: string
+  isPro?: boolean
+}) => {
   return (
-    <div className={cn(
-        "flex flex-col justify-center items-center p-2 border border-border rounded-lg bg-card text-card-foreground hover:bg-accent/90 cursor-pointer transition-colors h-24",
-        (theme === 'dark' || theme === 'black') && "bg-black text-white"
-      )}>
-      <div className={cn("text-3xl", toolKey === 'ar_qibla' && 'text-primary', toolKey === 'hatim' && 'text-xl')}>{icon}</div>
-      <div className="mt-2 text-[11px] text-center font-medium leading-tight break-words">{name}</div>
+    <div
+      className={cn(
+        "relative flex flex-col justify-center items-center p-2.5 border border-border/80 rounded-xl bg-card text-card-foreground hover:border-primary/45 hover:bg-accent/60 cursor-pointer transition-colors duration-150 min-h-[96px] h-full"
+      )}
+    >
+      {isPro && (
+        <span className="absolute top-1.5 right-2 text-[10px] font-semibold tracking-tight text-primary/80">
+          Pro
+        </span>
+      )}
+      <div
+        className={cn(
+          "text-2xl sm:text-3xl leading-none",
+          toolKey === "ar_qibla" && "text-primary",
+          toolKey === "hatim" && "text-xl"
+        )}
+      >
+        {icon}
+      </div>
+      <div className="mt-2 text-[11px] sm:text-xs text-center font-medium leading-tight break-words line-clamp-2">
+        {name}
+      </div>
     </div>
-  );
-};
+  )
+}
 
 const content = {
   de: {
     title: "Dein digitaler Begleiter für den islamischen Alltag",
-    description: "Erlebe Spiritualität neu mit Nejat Pro. Wir bieten eine umfassende zweisprachige Plattform für Koran-Studium, authentische Hadithe, Gebetszeiten, Zakat-Berechnung und vertiefende Wissensartikel.",
-    button: "Kostenlos Registrieren",
-    dashboardButton: "Zum Dashboard",
-    learnMore: "Mehr erfahren",
-    sectionTitle: "Werkzeuge für deinen Iman",
-    hadithTitle: "Wissen aus der Sunnah",
-    hadithButton: "Alle Hadithe ansehen",
+    description:
+      "Koran-Studium, authentische Hadithe, genaue Gebetszeiten, Zakat-Berechnung und vertiefende Wissensartikel — zweisprachig auf Deutsch und Englisch.",
+    button: "Kostenlos starten",
+    loginButton: "Anmelden",
+    dashboardButton: "Mein Dashboard",
+    dailyLabel: "Tägliche Routinen",
+    dailyActions: [
+      { href: "/quran", label: "Koran lesen", sub: "114 Suren & Audio", icon: BookOpen },
+      { href: "/dhikr", label: "Morgen- & Abend-Dhikr", sub: "Tägliche Adhkar", icon: Sparkles },
+      { href: "/compass", label: "Qibla-Kompass", sub: "Richtung Mekka", icon: Compass },
+      { href: "/khutbah-of-the-week", label: "Khutbah der Woche", sub: "Freitagsansprache", icon: Mic },
+    ],
+    sectionTitle: "Alle Werkzeuge für deinen Iman",
+    searchPlaceholder: "Werkzeuge schnell durchsuchen (z. B. Koran, Zakat, Qibla, Hadith)...",
+    clearSearch: "Suche löschen",
+    toolsCount: (shown: number, total: number) =>
+      shown === total ? `${total} Werkzeuge` : `${shown} von ${total} Treffern`,
+    noToolsFound: "Kein Werkzeug passt zu deiner Suche.",
+    resetSearch: "Suche zurücksetzen",
     premiumTitle: "Nejat Pro: Mehr als nur eine App",
-    premiumDescription: "Schalte erweiterte Werkzeuge frei, genieße eine werbefreie Erfahrung und unterstütze ein Projekt, das Technologie und Spiritualität verbindet.",
+    premiumDescription:
+      "Schalte erweiterte Werkzeuge frei, genieße eine werbefreie Erfahrung und unterstütze ein Projekt, das Technologie und Spiritualität verbindet.",
     premiumButton: "Mitglied werden",
     visionTitle: "Unsere Mission",
-    visionText: "Nejat Pro wurde entwickelt, um authentisches islamisches Wissen auf Deutsch und Englisch strukturiert, respektvoll und modern zugänglich zu machen. Wir glauben daran, dass Wissen der Schlüssel zur Erlösung (Nejat) ist.",
+    visionText:
+      "Nejat Pro wurde entwickelt, um authentisches islamisches Wissen auf Deutsch und Englisch strukturiert, respektvoll und modern zugänglich zu machen. Wir glauben daran, dass Wissen der Schlüssel zur Erlösung (Nejat) ist.",
     values: [
-        { icon: BookOpen, title: "Authentizität", desc: "Unsere Inhalte basieren auf vertrauenswürdigen Quellen von Koran und Sunnah und werden redaktionell gepflegt." },
-        { icon: Globe, title: "Zweisprachig & Global", desc: "Ein Begleiter für die Ummah – vollständig auf Deutsch und Englisch für Alltag, Familie und Studium." },
-        { icon: ShieldCheck, title: "Praktische Werkzeuge", desc: "Von Gebetszeiten und Qibla-Kompass bis zum Zakat-Rechner und Lernpfaden an einem Ort." }
+      {
+        icon: BookOpen,
+        title: "Authentizität",
+        desc: "Unsere Inhalte basieren auf vertrauenswürdigen Quellen von Koran und Sunnah und werden redaktionell gepflegt.",
+      },
+      {
+        icon: Globe,
+        title: "Zweisprachig & Global",
+        desc: "Ein Begleiter für die Ummah – vollständig auf Deutsch und Englisch für Alltag, Familie und Studium.",
+      },
+      {
+        icon: ShieldCheck,
+        title: "Praktische Werkzeuge",
+        desc: "Von Gebetszeiten und Qibla-Kompass bis zum Zakat-Rechner und Lernpfaden an einem Ort.",
+      },
     ],
-    editorialTitle: "Aktuelles aus dem Nejat Wissensmagazin",
-    editorialSubtitle: "Ausgewählte Artikel zu Glaube, Charakter und Alltagspraxis.",
-    editorialAll: "Alle Artikel lesen",
-    readArticle: "Lesen",
   },
   en: {
     title: "Your Digital Companion for Islamic Life",
-    description: "Experience spiritual depth with Nejat Pro. A comprehensive bilingual platform for Quran studies, authentic Hadith, prayer times, Zakat calculation, and in-depth Islamic articles.",
-    button: "Sign Up Free",
-    dashboardButton: "Go to Dashboard",
-    learnMore: "Learn More",
-    sectionTitle: "Tools for Your Iman",
-    hadithTitle: "Knowledge from the Sunnah",
-    hadithButton: "View all Hadiths",
+    description:
+      "Quran study, authentic Hadiths, accurate prayer times, Zakat calculation, and editorial knowledge — fully bilingual in English and German.",
+    button: "Start Free",
+    loginButton: "Sign in",
+    dashboardButton: "My Dashboard",
+    dailyLabel: "Daily Essentials",
+    dailyActions: [
+      { href: "/quran", label: "Read Quran", sub: "114 Surahs & Audio", icon: BookOpen },
+      { href: "/dhikr", label: "Morning & Evening Dhikr", sub: "Daily Adhkar", icon: Sparkles },
+      { href: "/compass", label: "Qibla Compass", sub: "Mecca bearing", icon: Compass },
+      { href: "/khutbah-of-the-week", label: "Khutbah of the Week", sub: "Friday sermon", icon: Mic },
+    ],
+    sectionTitle: "All Tools for Your Iman",
+    searchPlaceholder: "Quickly search tools (e.g. Quran, Zakat, Qibla, Hadith)...",
+    clearSearch: "Clear search",
+    toolsCount: (shown: number, total: number) =>
+      shown === total ? `${total} tools` : `${shown} of ${total} matches`,
+    noToolsFound: "No tools match your search.",
+    resetSearch: "Reset search",
     premiumTitle: "Nejat Pro: More Than Just an App",
-    premiumDescription: "Unlock expanded tools, enjoy an ad-free experience, and support a project that bridges technology and spirituality.",
+    premiumDescription:
+      "Unlock expanded tools, enjoy an ad-free experience, and support a project that bridges technology and spirituality.",
     premiumButton: "Become a Member",
     visionTitle: "Our Mission",
-    visionText: "Nejat Pro was built to make authentic Islamic knowledge accessible in both English and German with clarity, care, and modern usability. We believe beneficial knowledge is a path toward salvation (Nejat).",
+    visionText:
+      "Nejat Pro was built to make authentic Islamic knowledge accessible in both English and German with clarity, care, and modern usability. We believe beneficial knowledge is a path toward salvation (Nejat).",
     values: [
-        { icon: BookOpen, title: "Authenticity", desc: "We ground our content in trusted Quranic and Prophetic sources with thoughtful editorial curation." },
-        { icon: Globe, title: "Bilingual & Accessible", desc: "A practical companion for the Ummah—available across every section in both German and English." },
-        { icon: ShieldCheck, title: "Everyday Utility", desc: "Prayer times, Qibla compass, Zakat calculator, and structured study guides unified in one platform." }
+      {
+        icon: BookOpen,
+        title: "Authenticity",
+        desc: "We ground our content in trusted Quranic and Prophetic sources with thoughtful editorial curation.",
+      },
+      {
+        icon: Globe,
+        title: "Bilingual & Accessible",
+        desc: "A practical companion for the Ummah—available across every section in both German and English.",
+      },
+      {
+        icon: ShieldCheck,
+        title: "Everyday Utility",
+        desc: "Prayer times, Qibla compass, Zakat calculator, and structured study guides unified in one platform.",
+      },
     ],
-    editorialTitle: "Featured from the Nejat Knowledge Journal",
-    editorialSubtitle: "Curated articles on faith, character, and mindful daily practice.",
-    editorialAll: "Browse All Articles",
-    readArticle: "Read",
   },
 }
 
 const HOME_AEO_FACTS: BilingualFactItem[] = [
   {
     label: { de: "Plattform", en: "Platform" },
-    value: { de: "Nejat Pro (nejatpro.com) – Web & PWA", en: "Nejat Pro (nejatpro.com) – Web & PWA" },
+    value: {
+      de: "Nejat Pro (nejatpro.com) – Web & PWA",
+      en: "Nejat Pro (nejatpro.com) – Web & PWA",
+    },
   },
   {
     label: { de: "Sprachen", en: "Languages" },
-    value: { de: "Vollständig Deutsch & Englisch", en: "Fully Bilingual German & English" },
+    value: {
+      de: "Vollständig Deutsch & Englisch",
+      en: "Fully Bilingual German & English",
+    },
   },
   {
     label: { de: "Kernfunktionen", en: "Core Features" },
-    value: { de: "Koran, Hadith, Gebetszeiten, Azan, Qibla, Zakat", en: "Quran, Hadith, Prayer Times, Adhan, Qibla, Zakat" },
+    value: {
+      de: "Koran, Hadith, Gebetszeiten, Azan, Qibla, Zakat",
+      en: "Quran, Hadith, Prayer Times, Adhan, Qibla, Zakat",
+    },
   },
   {
     label: { de: "Zugang", en: "Access" },
-    value: { de: "Kostenlose Basis-Tools, optionales Pro-Abo", en: "Free core tools with optional Pro tier" },
+    value: {
+      de: "Kostenlose Basis-Tools, optionales Pro-Abo",
+      en: "Free core tools with optional Pro tier",
+    },
   },
-];
+]
 
 const HOME_AEO_QUESTIONS: BilingualQaItem[] = [
   {
@@ -145,37 +243,46 @@ const HOME_AEO_QUESTIONS: BilingualQaItem[] = [
       en: "Yes, all essential tools—including the Holy Quran, Hadiths, daily prayer times, Adhan notifications, Qibla compass, Zakat calculator, and study articles—are free to use on nejatpro.com. Built as a Progressive Web App (PWA), Nejat Pro installs directly on iPhone, Android, and desktop without requiring an app store.",
     },
   },
-];
+]
 
 export default function Home() {
-  const { language } = useLanguage();
-  const c = content[language as keyof typeof content] || content.de;
-  const [user, loading] = useAuthState(auth);
-  const [homepageData, setHomepageData] = useState<PageContent | null>(null);
+  const { language } = useLanguage()
+  const c = content[language as keyof typeof content] || content.de
+  const [user, loading] = useAuthState(auth)
+  const [homepageData, setHomepageData] = useState<PageContent | null>(null)
+  const [toolSearch, setToolSearch] = useState("")
 
   useEffect(() => {
     const unsub = onSnapshot(
       doc(db, "siteContent", "homepage"),
       (snap) => {
         if (snap.exists()) {
-          setHomepageData(snap.data() as PageContent);
+          setHomepageData(snap.data() as PageContent)
         }
       },
       () => {
         // Ignore transient Firestore listener errors on homepage
       }
-    );
-    return () => unsub();
-  }, []);
+    )
+    return () => unsub()
+  }, [])
 
   const localizedTools = useMemo(() => {
     return allTools
-      .filter(tool => tool.key !== '30juz_quran')
-      .map(tool => ({ ...tool, name: tool[language as keyof typeof tool] || tool.en }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [language]);
+      .filter((tool) => tool.key !== "30juz_quran")
+      .map((tool) => ({
+        ...tool,
+        name: (language === "de" ? tool.de : tool.en) || tool.en,
+        searchBlob: `${tool.de} ${tool.en} ${tool.key.replace(/_/g, " ")}`.toLowerCase(),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+  }, [language])
 
-  const featuredArticles = useMemo(() => CURATED_BLOG_POSTS.slice(0, 3), []);
+  const filteredTools = useMemo(() => {
+    const q = toolSearch.trim().toLowerCase()
+    if (!q) return localizedTools
+    return localizedTools.filter((tool) => tool.searchBlob.includes(q))
+  }, [localizedTools, toolSearch])
 
   const faqSchema = useMemo(
     () =>
@@ -186,152 +293,237 @@ export default function Home() {
         }))
       ),
     []
-  );
+  )
 
   return (
-    <div className="flex flex-col items-center justify-center text-center flex-grow py-12 px-4">
+    <div className="flex flex-col items-center flex-grow py-8 sm:py-12 px-4 space-y-14 sm:space-y-20">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-       <section className="w-full max-w-4xl mx-auto mb-12">
-        <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-primary">
-          {c.title}
-        </h1>
-        <p className="mt-6 text-lg md:text-xl max-w-3xl mx-auto text-muted-foreground leading-relaxed">
-          {c.description}
-        </p>
-        <div className="mt-10 flex flex-wrap justify-center gap-4">
+
+      {/* Focused Daily Hero + Prayer Times Anchor */}
+      <section className="w-full max-w-6xl mx-auto space-y-8">
+        <div className="max-w-3xl mx-auto text-center">
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-primary [text-wrap:balance] leading-[1.12]">
+            {c.title}
+          </h1>
+          <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+            {c.description}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             {!loading && user ? (
-                 <Button size="lg" asChild className="rounded-full px-8">
-                    <Link href="/dashboard">
-                       <LayoutDashboard className="mr-2 h-4 w-5"/>
-                       {c.dashboardButton}
-                    </Link>
-                </Button>
-            ) : (
-                <Button size="lg" asChild className="rounded-full px-8 shadow-lg">
-                    <Link href="/signup">
-                        {c.button}
-                    </Link>
-                </Button>
-            )}
-            <Button size="lg" variant="outline" asChild className="rounded-full px-8">
-                <Link href="/about">
-                    {c.learnMore}
+              <Button size="lg" asChild className="px-6 min-h-[44px]">
+                <Link href="/dashboard">
+                  <LayoutDashboard className="mr-2 h-4 w-4" />
+                  {c.dashboardButton}
                 </Link>
-            </Button>
-        </div>
-      </section>
-
-      <section className="w-full max-w-3xl mx-auto mb-16 sm:mb-20 px-0 sm:px-2">
-        <HomePrayerTimes />
-      </section>
-
-      <section id="features" className="w-full max-w-6xl mx-auto mt-16">
-        <h2 className="text-3xl sm:text-4xl font-bold">{c.sectionTitle}</h2>
-        <div className="mt-12 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8 gap-4">
-          {localizedTools.map((tool) => {
-            const card = <FeatureCard icon={tool.icon} name={tool.name} toolKey={tool.key} />;
-            if (tool.href) {
-                return <Link key={tool.key} href={tool.href}>{card}</Link>
-            }
-            return <div key={tool.key} className="opacity-50 cursor-not-allowed">{card}</div>;
-          })}
-        </div>
-      </section>
-
-      <section className="w-full max-w-6xl mx-auto mt-24 text-left">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div>
-            <h2 className="text-3xl font-bold text-primary">{c.editorialTitle}</h2>
-            <p className="text-muted-foreground mt-2">{c.editorialSubtitle}</p>
-          </div>
-          <Button asChild variant="outline">
-            <Link href="/blog">
-              {c.editorialAll}
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {featuredArticles.map((article) => (
-            <Card key={article.id} className="flex flex-col">
-              <CardHeader>
-                <CardTitle className="text-lg leading-snug">
-                  <Link href={`/blog/${article.slug}`} className="hover:text-primary transition-colors">
-                    {article.title[language] || article.title.de}
-                  </Link>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex-grow">
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {article.excerpt[language] || article.excerpt.de}
-                </p>
-              </CardContent>
-              <CardFooter>
-                <Button asChild variant="ghost" size="sm" className="px-0 text-primary">
-                  <Link href={`/blog/${article.slug}`}>
-                    {c.readArticle}
-                    <ArrowRight className="ml-1.5 h-4 w-4" />
-                  </Link>
+              </Button>
+            ) : (
+              <>
+                <Button size="lg" asChild className="px-6 min-h-[44px]">
+                  <Link href="/signup">{c.button}</Link>
                 </Button>
-              </CardFooter>
-            </Card>
-          ))}
+                <Button
+                  size="lg"
+                  variant="outline"
+                  asChild
+                  className="px-6 min-h-[44px]"
+                >
+                  <Link href="/login">{c.loginButton}</Link>
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Daily Prayer Times Countdown */}
+        <div className="max-w-4xl mx-auto">
+          <HomePrayerTimes />
+        </div>
+
+        {/* Daily Habit Quick-Jump Strip */}
+        <div className="max-w-4xl mx-auto">
+          <p className="text-xs font-medium text-muted-foreground mb-2.5 px-1">
+            {c.dailyLabel}
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {c.dailyActions.map((action) => {
+              const Icon = action.icon
+              return (
+                <Link
+                  key={action.href}
+                  href={action.href}
+                  className="flex items-center gap-3 rounded-xl border border-border/80 bg-card p-3.5 text-left transition-colors duration-150 hover:border-primary/45 hover:bg-accent/50 min-h-[60px]"
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-foreground truncate">
+                      {action.label}
+                    </div>
+                    <div className="text-xs text-muted-foreground truncate">
+                      {action.sub}
+                    </div>
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
         </div>
       </section>
 
-      <section className="w-full max-w-6xl mx-auto mt-24 text-left grid grid-cols-1 lg:grid-cols-2 gap-16 items-center px-4">
-        <div>
-            <h2 className="text-3xl font-bold text-primary mb-6">{c.visionTitle}</h2>
-            <p className="text-lg text-muted-foreground leading-relaxed mb-8">
-                {c.visionText}
+      {/* Full Tool Grid + Quick Search Bar */}
+      <section id="features" className="w-full max-w-6xl mx-auto text-left">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+              {c.sectionTitle}
+            </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1 tabular-nums">
+              {c.toolsCount(filteredTools.length, localizedTools.length)}
             </p>
-            <div className="space-y-6">
-                {c.values.map((val, idx) => (
-                    <div key={idx} className="flex gap-4">
-                        <div className="bg-primary/10 p-3 rounded-full h-fit">
-                            <val.icon className="h-6 w-6 text-primary" />
-                        </div>
-                        <div>
-                            <h3 className="font-bold text-xl">{val.title}</h3>
-                            <p className="text-muted-foreground">{val.desc}</p>
-                        </div>
-                    </div>
-                ))}
-            </div>
+          </div>
+
+          <div className="relative w-full md:max-w-md">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={toolSearch}
+              onChange={(e) => setToolSearch(e.target.value)}
+              placeholder={c.searchPlaceholder}
+              aria-label={c.searchPlaceholder}
+              className="pl-9 pr-9 h-11 rounded-xl bg-card border-border/80"
+            />
+            {toolSearch && (
+              <button
+                type="button"
+                onClick={() => setToolSearch("")}
+                aria-label={c.clearSearch}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         </div>
-        <div className="relative aspect-video rounded-2xl overflow-hidden shadow-2xl bg-muted border border-border">
-             {homepageData?.heroMediaUrl ? (
-                homepageData.heroMediaType === 'video' ? (
-                    <video 
-                        src={transformDropboxUrl(homepageData.heroMediaUrl)} 
-                        autoPlay loop muted playsInline
-                        className="absolute inset-0 w-full h-full object-cover"
-                    />
-                ) : (
-                    <div className="absolute inset-0">
-                         <Image 
-                            src={transformDropboxUrl(homepageData.heroMediaUrl)} 
-                            alt="Nejat Pro Mission" 
-                            fill 
-                            className="object-cover"
-                        />
-                    </div>
+
+        {filteredTools.length === 0 ? (
+          <div className="rounded-2xl border border-border/70 bg-muted/20 p-8 text-center">
+            <p className="text-sm text-muted-foreground mb-4">{c.noToolsFound}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setToolSearch("")}
+            >
+              {c.resetSearch}
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8 gap-3">
+            {filteredTools.map((tool) => {
+              const card = (
+                <FeatureCard
+                  icon={tool.icon}
+                  name={tool.name}
+                  toolKey={tool.key}
+                  isPro={tool.type === "pro"}
+                />
+              )
+              if (tool.href) {
+                return (
+                  <Link
+                    key={tool.key}
+                    href={tool.href}
+                    className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {card}
+                  </Link>
                 )
-             ) : (
-                <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/20 to-accent/20">
-                    <Heart className="h-32 w-32 text-primary opacity-20" />
+              }
+              return (
+                <div key={tool.key} className="opacity-50 cursor-not-allowed">
+                  {card}
                 </div>
-             )}
-        </div>
+              )
+            })}
+          </div>
+        )}
       </section>
 
-      <section className="mt-24 w-full max-w-4xl mx-auto">
+      {/* Live Firestore Editorial Feed (Blog, News & Khutbah) */}
+      <HomeEditorialFeed />
+
+      {/* Daily Hadith of the Day */}
+      <section className="w-full max-w-4xl mx-auto">
         <HadithOfTheDayCard />
       </section>
 
+      {/* Mission Section */}
+      <section className="w-full max-w-6xl mx-auto text-left grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary mb-4">
+            {c.visionTitle}
+          </h2>
+          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed mb-8">
+            {c.visionText}
+          </p>
+          <div className="space-y-5">
+            {c.values.map((val, idx) => (
+              <div key={idx} className="flex gap-4 items-start">
+                <div className="bg-primary/10 p-2.5 rounded-xl shrink-0">
+                  <val.icon className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-base sm:text-lg">{val.title}</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                    {val.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative aspect-video rounded-2xl overflow-hidden border border-border/80 bg-muted shadow-sm">
+          {homepageData?.heroMediaUrl ? (
+            homepageData.heroMediaType === "video" ? (
+              <video
+                src={transformDropboxUrl(homepageData.heroMediaUrl)}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            ) : (
+              <div className="absolute inset-0">
+                <Image
+                  src={transformDropboxUrl(homepageData.heroMediaUrl)}
+                  alt="Nejat Pro Mission"
+                  fill
+                  className="object-cover"
+                />
+              </div>
+            )
+          ) : (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-primary/15 via-muted/40 to-accent/20 p-6 text-center">
+              <Heart className="h-14 w-14 text-primary/40" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <Clock className="h-3.5 w-3.5 text-primary" />
+                <span>Nejat Pro · DE &amp; EN</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* AEO & Platform FAQ Knowledge Block */}
       <SeoKnowledgeBlock
         id="platform-overview-faq"
         heading={{
@@ -357,29 +549,30 @@ export default function Home() {
           { href: "/zakat-calculator", label: { de: "Zakat-Rechner", en: "Zakat Calculator" } },
         ]}
       />
-      
-       <section className="mt-24 w-full max-w-4xl mx-auto">
-        <Card className="bg-gradient-to-b from-primary/5 to-accent/5 border-2 border-primary/20 shadow-2xl rounded-3xl overflow-hidden">
-          <CardHeader className="items-center text-center p-12">
-            <div className="relative inline-block mb-4">
-                <h2 className="text-4xl md:text-5xl font-bold text-primary">{c.premiumTitle}</h2>
-            </div>
-              <CardDescription className="text-xl text-muted-foreground max-w-lg mx-auto">
-                {c.premiumDescription}
-              </CardDescription>
+
+      {/* Pro Membership CTA */}
+      <section className="w-full max-w-4xl mx-auto">
+        <Card className="border border-primary/25 bg-card shadow-sm rounded-2xl overflow-hidden">
+          <CardHeader className="items-center text-center px-6 sm:px-12 pt-10 pb-6">
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-primary [text-wrap:balance]">
+              {c.premiumTitle}
+            </h2>
+            <CardDescription className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto mt-3">
+              {c.premiumDescription}
+            </CardDescription>
           </CardHeader>
-          <CardContent className="flex justify-center pb-12">
-              <Button size="lg" asChild className="rounded-full px-12 h-14 text-lg">
-                <Link href="/subscribe">
-                    <Star className="mr-2 h-6 w-6 fill-current" />
-                    {c.premiumButton}
-                </Link>
-              </Button>
+          <CardContent className="flex justify-center pb-10">
+            <Button size="lg" asChild className="px-8 min-h-[48px] text-base">
+              <Link href="/subscribe">
+                <Star className="mr-2 h-5 w-5 fill-current" />
+                {c.premiumButton}
+              </Link>
+            </Button>
           </CardContent>
         </Card>
       </section>
 
-      <AdBanner slotId="homepage-bottom" className="mt-24 w-full max-w-4xl mx-auto" />
+      <AdBanner slotId="homepage-bottom" className="w-full max-w-4xl mx-auto" />
     </div>
-  );
+  )
 }

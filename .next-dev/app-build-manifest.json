@@ -21,20 +21,20 @@
       "static/chunks/main-app.js",
       "static/chunks/app/blog/page.js"
     ],
-    "/admin/api-keys/page": [
+    "/prayer-times/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/admin/api-keys/page.js"
+      "static/chunks/app/prayer-times/page.js"
     ],
-    "/admin/blog/page": [
+    "/profile/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/admin/blog/page.js"
+      "static/chunks/app/profile/page.js"
     ],
-    "/admin/system-settings/page": [
+    "/khutbah-of-the-week/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/admin/system-settings/page.js"
+      "static/chunks/app/khutbah-of-the-week/page.js"
     ]
   }
 }

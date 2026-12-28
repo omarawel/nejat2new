@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { NextRequest } from 'next/server';
-import { getAdminStorageBucket } from '@/lib/firebase-admin';
+import { getAdminStorageBucket } from '@/lib/firebase-admin-storage';
 import {
   apiError,
   apiJson,
