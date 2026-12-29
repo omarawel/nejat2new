@@ -15,6 +15,7 @@ import { PrayerNotificationManager } from '@/components/prayer-notification-mana
 import { AdSenseLoader, FeatureGoogleAd } from '@/components/adsense-loader';
 import { buildGlobalGraphSchema, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
 import { INITIAL_LANGUAGE_HEAD_SCRIPT } from '@/lib/language-detection';
+import { ContactSettingsProvider } from '@/components/contact-settings-provider';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
@@ -140,21 +141,23 @@ export default function RootLayout({
       <body className={`${inter.variable} font-sans antialiased`}>
         <ThemeProvider>
           <LanguageProvider>
-            <div className="flex flex-col min-h-screen pb-16 md:pb-0">
-              <AppHeader />
-              <main className="flex-grow">
-                  <Suspense>
-                    {children}
-                  </Suspense>
-                  <FeatureGoogleAd />
-              </main>
-              <Footer />
-            </div>
-            <MobileBottomNav />
-            <AdSenseLoader />
-            <PrayerNotificationManager />
-            <Toaster />
-            <CookieBanner />
+            <ContactSettingsProvider>
+              <div className="flex flex-col min-h-screen pb-16 md:pb-0">
+                <AppHeader />
+                <main className="flex-grow">
+                    <Suspense>
+                      {children}
+                    </Suspense>
+                    <FeatureGoogleAd />
+                </main>
+                <Footer />
+              </div>
+              <MobileBottomNav />
+              <AdSenseLoader />
+              <PrayerNotificationManager />
+              <Toaster />
+              <CookieBanner />
+            </ContactSettingsProvider>
           </LanguageProvider>
         </ThemeProvider>
       </body>

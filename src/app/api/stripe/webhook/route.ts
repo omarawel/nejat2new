@@ -4,8 +4,15 @@ import {
   getStripeClient,
   getStripeSecretKey,
   getStripeWebhookSecret,
+  getSubscriptionPeriodEndUnix,
   syncSubscriptionToFirestore,
 } from '@/lib/stripe-server';
+import {
+  lookupUserEmailProfile,
+  sendPaymentFailedEmails,
+  sendSubscriptionActivatedEmails,
+  sendSubscriptionCanceledEmails,
+} from '@/lib/email-service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -107,7 +114,26 @@ export async function POST(req: NextRequest) {
               .catch(() => {});
           }
 
-          await syncSubscriptionToFirestore(userId, subscription, planId);
+          const synced = await syncSubscriptionToFirestore(userId, subscription, planId);
+          if (synced.status === 'active' || synced.status === 'trialing') {
+            try {
+              const profile = await lookupUserEmailProfile(userId);
+              const targetEmail = profile.email || session.customer_details?.email || null;
+              if (targetEmail) {
+                const periodKey = `${subscription.id}_${getSubscriptionPeriodEndUnix(subscription)}`;
+                await sendSubscriptionActivatedEmails({
+                  userId,
+                  email: targetEmail,
+                  name: profile.displayName || session.customer_details?.name || null,
+                  planId: synced.planId,
+                  interval: synced.interval,
+                  periodKey,
+                });
+              }
+            } catch (mailErr) {
+              console.warn('Stripe checkout email trigger skipped:', mailErr);
+            }
+          }
         }
         break;
       }
@@ -118,7 +144,46 @@ export async function POST(req: NextRequest) {
         const subscription = event.data.object as Stripe.Subscription;
         const userId = await resolveUserIdForSubscription(stripe, subscription);
         if (userId) {
-          await syncSubscriptionToFirestore(userId, subscription);
+          const synced = await syncSubscriptionToFirestore(userId, subscription);
+          try {
+            const profile = await lookupUserEmailProfile(userId);
+            if (profile.email) {
+              const periodKey = `${subscription.id}_${getSubscriptionPeriodEndUnix(subscription)}`;
+              if (event.type === 'customer.subscription.deleted' || synced.status === 'canceled') {
+                await sendSubscriptionCanceledEmails({
+                  userId,
+                  email: profile.email,
+                  name: profile.displayName,
+                  planId: synced.planId,
+                  periodKey: `${periodKey}_ended`,
+                  immediate: true,
+                });
+              } else if (synced.cancelAtPeriodEnd) {
+                await sendSubscriptionCanceledEmails({
+                  userId,
+                  email: profile.email,
+                  name: profile.displayName,
+                  planId: synced.planId,
+                  periodKey: `${periodKey}_scheduled`,
+                  immediate: false,
+                });
+              } else if (
+                event.type === 'customer.subscription.created' &&
+                (synced.status === 'active' || synced.status === 'trialing')
+              ) {
+                await sendSubscriptionActivatedEmails({
+                  userId,
+                  email: profile.email,
+                  name: profile.displayName,
+                  planId: synced.planId,
+                  interval: synced.interval,
+                  periodKey,
+                });
+              }
+            }
+          } catch (mailErr) {
+            console.warn('Stripe subscription email trigger skipped:', mailErr);
+          }
         }
         break;
       }
@@ -137,7 +202,24 @@ export async function POST(req: NextRequest) {
           const subscription = await stripe.subscriptions.retrieve(subscriptionId);
           const userId = await resolveUserIdForSubscription(stripe, subscription);
           if (userId) {
-            await syncSubscriptionToFirestore(userId, subscription);
+            const synced = await syncSubscriptionToFirestore(userId, subscription);
+            if (event.type === 'invoice.payment_failed') {
+              try {
+                const profile = await lookupUserEmailProfile(userId);
+                const targetEmail = profile.email || invoice.customer_email || null;
+                if (targetEmail) {
+                  await sendPaymentFailedEmails({
+                    userId,
+                    email: targetEmail,
+                    name: profile.displayName || invoice.customer_name || null,
+                    planId: synced.planId,
+                    invoiceId: invoice.id || `${subscription.id}_${Date.now()}`,
+                  });
+                }
+              } catch (mailErr) {
+                console.warn('Stripe payment failed email trigger skipped:', mailErr);
+              }
+            }
           }
         }
         break;

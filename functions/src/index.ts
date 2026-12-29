@@ -10,6 +10,7 @@ export { onSubscriptionChange } from './notify-on-sub-change';
 export { 
   onUserSignupEmail, 
   onContactSubmissionEmail, 
+  onAmbassadorApplicationEmail,
   onSubscriptionActivatedEmail 
 } from './email-triggers';
 export { checkPrayerTimes, checkScheduledReminders } from './prayer-notifications';

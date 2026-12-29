@@ -169,12 +169,29 @@ export default function AmbassadorClientPage() {
     const onSubmit = async (data: z.infer<typeof formSchema>) => {
         if (!user) return;
         try {
-            await addDoc(collection(db, "ambassadorApplications"), {
+            const docRef = await addDoc(collection(db, "ambassadorApplications"), {
                 userId: user.uid,
                 status: 'pending',
                 ...data,
                 createdAt: new Date(),
             });
+            try {
+                const idToken = await user.getIdToken();
+                void fetch('/api/mail/trigger', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${idToken}`,
+                    },
+                    body: JSON.stringify({
+                        event: 'ambassador_application',
+                        applicationId: docRef.id,
+                        language: language === 'de' ? 'de' : 'en',
+                    }),
+                }).catch(() => {});
+            } catch {
+                // Best-effort notification
+            }
             toast({
                 title: c.applicationSent,
                 description: c.applicationSentDesc,

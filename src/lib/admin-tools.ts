@@ -86,6 +86,12 @@ export const allAdminTools: AdminTool[] = [
         href: "/admin/contact"
     },
     {
+        key: "contact_settings",
+        name: "Contact Address & Social Media",
+        description: "Edit German business address, email, phone, and 10 social media channels.",
+        href: "/admin/contact-settings"
+    },
+    {
         key: "footer_management",
         name: "Footer Management",
         description: "Edit footer links and social media.",

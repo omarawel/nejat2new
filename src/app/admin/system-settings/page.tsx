@@ -6,7 +6,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Loader2, Globe } from 'lucide-react';
+import { Loader2, Globe, MapPin } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/admin';
@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ApiKeysForm } from '@/components/admin/api-keys-form';
 import { GeneralSettingsForm } from '@/components/admin/general-settings-form';
 import { ContentApiKeysManager } from '@/components/admin/content-api-keys-manager';
+import { ContactSettingsForm } from '@/components/admin/contact-settings-form';
 
 const content = {
     de: {
@@ -28,6 +29,7 @@ const content = {
         apiKeys: "API Schlüssel",
         contentApiKeys: "Content API Keys",
         siteSettings: "Website-Einstellungen",
+        contactSocial: "Kontakt & Social Media",
     },
     en: {
         title: "System Settings",
@@ -40,6 +42,7 @@ const content = {
         apiKeys: "API Keys",
         contentApiKeys: "Content API Keys",
         siteSettings: "Site Settings",
+        contactSocial: "Contact & Social Media",
     }
 };
 
@@ -114,6 +117,10 @@ export default function SystemSettingsPage() {
                         <Globe className="h-4 w-4" />
                         {c.siteSettings}
                     </TabsTrigger>
+                    <TabsTrigger value="contact_social" className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4" />
+                        {c.contactSocial}
+                    </TabsTrigger>
                 </TabsList>
                 <TabsContent value="content_api_keys" className="mt-6">
                    <ContentApiKeysManager />
@@ -123,6 +130,9 @@ export default function SystemSettingsPage() {
                 </TabsContent>
                 <TabsContent value="site_settings" className="mt-6">
                     <GeneralSettingsForm />
+                </TabsContent>
+                <TabsContent value="contact_social" className="mt-6">
+                    <ContactSettingsForm />
                 </TabsContent>
             </Tabs>
         </div>

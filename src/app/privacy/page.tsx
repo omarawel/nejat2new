@@ -1,6 +1,8 @@
 "use client"
 
 import { useLanguage } from "@/components/language-provider";
+import { useContactSettings } from "@/components/contact-settings-provider";
+import { formatGermanAddressInline } from "@/lib/contact-settings";
 import Link from "next/link";
 
 interface PrivacyPoint {
@@ -155,7 +157,25 @@ const content: Record<"de" | "en", { title: string; back: string; lastUpdated: s
 
 export default function PrivacyPage() {
   const { language } = useLanguage();
-  const c = content[language] || content.de;
+  const { settings } = useContactSettings();
+  const lang = language === "de" ? "de" : "en";
+  const c = content[lang];
+  const info = settings.contactInfo;
+  const addressInline = formatGermanAddressInline(info, lang);
+  const liveControllerBlock =
+    lang === "de"
+      ? `${info.companyName}\n${addressInline}\nE-Mail: ${info.email}${info.phone ? `\nTelefon: ${info.phone}` : ""}`
+      : `${info.companyName}\n${addressInline}\nEmail: ${info.email}${info.phone ? `\nPhone: ${info.phone}` : ""}`;
+  const liveContactBlock =
+    lang === "de"
+      ? `Bei Fragen zum Datenschutz oder zur Ausübung Ihrer Rechte wenden Sie sich bitte jederzeit per E-Mail an ${info.email}.`
+      : `If you have any questions about privacy or wish to exercise your rights, please contact us at ${info.email}.`;
+
+  const resolvedSections = c.sections.map((section, idx) => {
+    if (idx === 1) return { ...section, content: liveControllerBlock };
+    if (idx === c.sections.length - 1) return { ...section, content: liveContactBlock };
+    return section;
+  });
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
@@ -166,7 +186,7 @@ export default function PrivacyPage() {
       </header>
 
       <div className="max-w-none mx-auto space-y-8 text-foreground/90 leading-relaxed">
-        {c.sections.map((section, index) => (
+        {resolvedSections.map((section, index) => (
           <section key={index} className="space-y-3">
             <h2 className="text-2xl font-semibold text-foreground">{section.title}</h2>
             {section.content && (

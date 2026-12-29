@@ -41,6 +41,7 @@ interface ContactFormProps {
 }
 
 export function ContactForm({ c }: ContactFormProps) {
+  const { language } = useLanguage();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -56,12 +57,23 @@ export function ContactForm({ c }: ContactFormProps) {
   async function onSubmit(values: ContactFormValues) {
     setIsLoading(true);
     try {
-        await addContactSubmission({
+        const docRef = await addContactSubmission({
             name: values.name,
             email: values.email,
             message: values.message,
             subject: `Contact Form: ${values.name}`,
         });
+        if (docRef?.id) {
+            void fetch('/api/mail/trigger', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    event: 'contact_submission',
+                    submissionId: docRef.id,
+                    language: language === 'de' ? 'de' : 'en',
+                }),
+            }).catch(() => {});
+        }
         toast({
             title: c.toastSuccessTitle,
             description: c.toastSuccessDesc,

@@ -8,11 +8,12 @@ import { auth } from '@/lib/firebase';
 import { getUserDashboard, type DashboardConfig } from '@/lib/dashboard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, Settings, LayoutGrid, Shield } from 'lucide-react';
+import { Loader2, Settings, MapPin } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import Link from 'next/link';
 import { allAdminTools } from '@/lib/admin-tools';
 import { isAdmin } from '@/lib/admin';
+import { TriggerEmailTestPanel } from '@/components/admin/trigger-email-test-panel';
 
 const content = {
     de: {
@@ -24,6 +25,7 @@ const content = {
         goHome: "Zur Startseite",
         noSelection: "Dein Admin-Dashboard ist noch leer.",
         customize: "Dashboard anpassen",
+        contactSettings: "Kontakt & Social Media",
     },
     en: {
         title: "Admin Dashboard",
@@ -34,6 +36,7 @@ const content = {
         goHome: "Go to Homepage",
         noSelection: "Your admin dashboard is empty.",
         customize: "Customize Dashboard",
+        contactSettings: "Contact & Social Media",
     }
 };
 
@@ -129,13 +132,25 @@ export default function AdminDashboardPage() {
                     </h1>
                     <p className="text-muted-foreground mt-2 text-lg max-w-2xl">{c.description}</p>
                 </div>
-                <Button asChild variant="outline">
-                    <Link href="/admin/dashboard/customize">
-                        <Settings className="mr-2 h-4 w-4" />
-                        {c.customize}
-                    </Link>
-                </Button>
+                <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2">
+                    <Button asChild variant="default">
+                        <Link href="/admin/contact-settings">
+                            <MapPin className="mr-2 h-4 w-4" />
+                            {c.contactSettings}
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                        <Link href="/admin/dashboard/customize">
+                            <Settings className="mr-2 h-4 w-4" />
+                            {c.customize}
+                        </Link>
+                    </Button>
+                </div>
             </header>
+
+            <section className="mb-10">
+                <TriggerEmailTestPanel compact />
+            </section>
 
             {displayedTools.length === 0 ? (
                 <div className="text-center">

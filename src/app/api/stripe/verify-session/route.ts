@@ -7,6 +7,7 @@ import {
   getSubscriptionPeriodEndUnix,
   syncSubscriptionToFirestore,
 } from '@/lib/stripe-server';
+import { sendSubscriptionActivatedEmails } from '@/lib/email-service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -69,8 +70,22 @@ export async function POST(req: NextRequest) {
 
     let syncedToFirestore = false;
     try {
-      await syncSubscriptionToFirestore(decodedToken.uid, subscription, fallbackPlanId);
+      const synced = await syncSubscriptionToFirestore(decodedToken.uid, subscription, fallbackPlanId);
       syncedToFirestore = true;
+      if ((subscription.status === 'active' || subscription.status === 'trialing') && decodedToken.email) {
+        try {
+          await sendSubscriptionActivatedEmails({
+            userId: decodedToken.uid,
+            email: decodedToken.email,
+            name: typeof decodedToken.name === 'string' ? decodedToken.name : null,
+            planId: synced.planId,
+            interval: synced.interval,
+            periodKey: `${subscription.id}_${periodEndUnix}`,
+          });
+        } catch (mailErr) {
+          console.warn('verify-session email trigger skipped:', mailErr);
+        }
+      }
     } catch (syncErr) {
       console.warn(
         'Could not write subscription from verify-session (webhook will handle sync):',

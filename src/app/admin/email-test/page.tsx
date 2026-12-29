@@ -1,190 +1,98 @@
+"use client";
 
-"use client"
+import { useEffect, useState } from "react";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import { auth } from "@/lib/firebase";
+import { isAdmin } from "@/lib/admin";
+import { useLanguage } from "@/components/language-provider";
+import { TriggerEmailTestPanel } from "@/components/admin/trigger-email-test-panel";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-import { useState, useEffect } from 'react';
-import { useAuthState } from 'react-firebase-hooks/auth';
-import { useRouter } from 'next/navigation';
-import { auth, db } from '@/lib/firebase';
-import { isAdmin } from '@/lib/admin';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Send, AlertCircle, CheckCircle2, ShieldAlert, ShieldCheck, Terminal } from 'lucide-react';
-import { collection, addDoc, Timestamp } from 'firebase/firestore';
-import { useToast } from '@/hooks/use-toast';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
+const copy = {
+  de: {
+    back: "Zurück zum Admin Dashboard",
+    title: "Trigger Email from Firestore Test",
+    subtitle: "Vollständige Diagnose und Versandprüfung über contact@nejatpro.com.",
+    accessDenied: "Zugriff verweigert",
+    noAccess: "Du hast keine Berechtigung, auf diese Seite zuzugreifen.",
+    goHome: "Zur Startseite",
+  },
+  en: {
+    back: "Back to Admin Dashboard",
+    title: "Trigger Email from Firestore Test",
+    subtitle: "Full diagnostic and delivery check via contact@nejatpro.com.",
+    accessDenied: "Access Denied",
+    noAccess: "You do not have permission to access this page.",
+    goHome: "Go to Homepage",
+  },
+};
 
 export default function EmailTestPage() {
-    const router = useRouter();
-    const { toast } = useToast();
-    const [user, loadingAuth] = useAuthState(auth);
-    const [userIsAdmin, setUserIsAdmin] = useState<boolean | null>(null);
-    
-    const [to, setTo] = useState('');
-    const [subject, setSubject] = useState('Nejat Pro Test E-Mail');
-    const [message, setMessage] = useState('Dies ist eine Test-E-Mail vom Nejat Pro Admin-Panel.');
-    const [isSending, setIsSending] = useState(false);
-    const [lastDocId, setLastDocId] = useState<string | null>(null);
-    const [errorDetails, setErrorDetails] = useState<string | null>(null);
+  const router = useRouter();
+  const { language } = useLanguage();
+  const c = copy[language === "de" ? "de" : "en"];
+  const [user, loadingAuth] = useAuthState(auth);
+  const [userIsAdmin, setUserIsAdmin] = useState<boolean | null>(null);
 
-    useEffect(() => {
-        if (loadingAuth) return;
-        if (!user) {
-            router.push('/login');
-            return;
-        }
-        isAdmin(user.uid).then(setUserIsAdmin);
-    }, [user, loadingAuth, router]);
-
-    const handleSendTest = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!to || !subject || !message) return;
-
-        setIsSending(true);
-        setLastDocId(null);
-        setErrorDetails(null);
-
-        try {
-            // Wir schreiben in die 'mail' Collection. 
-            const docRef = await addDoc(collection(db, 'mail'), {
-                to: to,
-                message: {
-                    subject: subject,
-                    text: message,
-                    html: `<div style="font-family: sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-                            <h2 style="color: #f97316;">Nejat Pro System-Test</h2>
-                            <p>${message}</p>
-                            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
-                            <p style="font-size: 12px; color: #666;">Gesendet am: ${new Date().toLocaleString()}</p>
-                           </div>`,
-                },
-                createdAt: Timestamp.now(),
-            });
-
-            setLastDocId(docRef.id);
-            toast({
-                title: "Dokument erstellt",
-                description: `E-Mail Auftrag wurde in 'mail/${docRef.id}' gespeichert.`,
-            });
-        } catch (error: any) {
-            console.error("Fehler beim Erstellen des E-Mail Dokuments:", error);
-            setErrorDetails(error.message || String(error));
-            toast({
-                variant: 'destructive',
-                title: "was soll das¿",
-                description: "Fehler beim Schreiben! " + (error.message || ""),
-            });
-        } finally {
-            setIsSending(false);
-        }
+  useEffect(() => {
+    if (loadingAuth) return;
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    let cancelled = false;
+    isAdmin(user.uid).then((ok) => {
+      if (!cancelled) setUserIsAdmin(ok);
+    });
+    return () => {
+      cancelled = true;
     };
+  }, [user, loadingAuth, router]);
 
-    if (loadingAuth) return <div className="flex items-center justify-center min-h-screen"><Loader2 className="animate-spin" /></div>;
-
+  if (loadingAuth || userIsAdmin === null) {
     return (
-        <div className="container mx-auto px-4 py-8 max-w-2xl">
-            <header className="mb-8 flex flex-col gap-4">
-                <div className="flex justify-between items-center">
-                    <div className="flex gap-2">
-                        {userIsAdmin ? (
-                            <Badge className="bg-green-500 hover:bg-green-600"><ShieldCheck className="w-3 h-3 mr-1"/> Admin</Badge>
-                        ) : (
-                            <Badge variant="destructive"><ShieldAlert className="w-3 h-3 mr-1"/> Kein Admin</Badge>
-                        )}
-                    </div>
-                </div>
-                <div>
-                    <h1 className="text-3xl font-bold">E-Mail Test-Tool</h1>
-                    <p className="text-muted-foreground text-sm">Prüfe den Versand über die Firestore &apos;mail&apos; Collection.</p>
-                </div>
-            </header>
-
-            <div className="space-y-6">
-                <Alert className="bg-blue-500/10 border-blue-500/20 text-blue-500 dark:text-blue-400">
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>Diagnose</AlertTitle>
-                    <AlertDescription className="text-xs space-y-1 mt-2">
-                        <p><strong>Status:</strong> {user ? 'Eingeloggt' : 'Nicht eingeloggt'}</p>
-                        <p><strong>UID:</strong> <code className="bg-muted px-1">{user?.uid}</code></p>
-                        <p><strong>Admin-Status:</strong> {userIsAdmin === true ? 'Ja' : 'Nein'}</p>
-                    </AlertDescription>
-                </Alert>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Test-Mail versenden</CardTitle>
-                        <CardDescription>Sende eine manuelle Nachricht an eine beliebige Adresse.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={handleSendTest} className="space-y-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="to">Empfänger E-Mail</Label>
-                                <Input 
-                                    id="to" 
-                                    type="email" 
-                                    placeholder="beispiel@domain.de" 
-                                    value={to}
-                                    onChange={(e) => setTo(e.target.value)}
-                                    required
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="subject">Betreff</Label>
-                                <Input 
-                                    id="subject" 
-                                    value={subject}
-                                    onChange={(e) => setSubject(e.target.value)}
-                                    required
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="message">Nachricht</Label>
-                                <Textarea 
-                                    id="message" 
-                                    rows={4}
-                                    value={message}
-                                    onChange={(e) => setMessage(e.target.value)}
-                                    required
-                                />
-                            </div>
-                            <Button type="submit" className="w-full" disabled={isSending}>
-                                {isSending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-                                Test-Dokument senden
-                            </Button>
-                        </form>
-                    </CardContent>
-                    
-                    {errorDetails && (
-                        <div className="px-6 pb-6">
-                            <Alert variant="destructive">
-                                <Terminal className="h-4 w-4" />
-                                <AlertTitle>was soll das¿</AlertTitle>
-                                <AlertDescription className="text-xs font-mono mt-2 break-all">
-                                    {errorDetails}
-                                </AlertDescription>
-                                <p className="text-[10px] mt-2 opacity-70 italic">
-                                    Firestore verweigert den Zugriff. Bitte stelle sicher, dass du eingeloggt bist.
-                                </p>
-                            </Alert>
-                        </div>
-                    )}
-
-                    {lastDocId && (
-                        <CardFooter className="bg-green-500/5 border-t border-green-500/10 py-4 flex flex-col items-start gap-2">
-                            <div className="flex items-start gap-3 text-green-600 dark:text-green-400">
-                                <CheckCircle2 className="h-5 w-5 mt-0.5" />
-                                <div>
-                                    <p className="font-bold">Erfolg!</p>
-                                    <p className="text-sm">Dokument <strong>{lastDocId}</strong> wurde erstellt.</p>
-                                </div>
-                            </div>
-                        </CardFooter>
-                    )}
-                </Card>
-            </div>
-        </div>
+      <div className="flex-grow flex items-center justify-center p-4 min-h-[50vh]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
     );
+  }
+
+  if (!userIsAdmin) {
+    return (
+      <div className="flex-grow flex items-center justify-center p-4 text-center">
+        <Card className="max-w-md">
+          <CardHeader>
+            <CardTitle>{c.accessDenied}</CardTitle>
+            <CardDescription>{c.noAccess}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild>
+              <Link href="/">{c.goHome}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8 max-w-4xl space-y-6">
+      <div>
+        <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2">
+          <Link href="/admin/dashboard">
+            <ArrowLeft className="h-4 w-4 mr-1.5" />
+            {c.back}
+          </Link>
+        </Button>
+        <h1 className="text-3xl font-bold tracking-tight text-primary">{c.title}</h1>
+        <p className="text-muted-foreground mt-1">{c.subtitle}</p>
+      </div>
+
+      <TriggerEmailTestPanel />
+    </div>
+  );
 }

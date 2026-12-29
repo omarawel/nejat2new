@@ -1,8 +1,15 @@
 "use client"
 
 import { useLanguage } from "@/components/language-provider";
+import { useContactSettings } from "@/components/contact-settings-provider";
+import { SocialLinksRow } from "@/components/social-icons";
+import {
+  formatGermanAddressInline,
+  getActiveSocialLinks,
+  normalizePhoneHref,
+} from "@/lib/contact-settings";
 import { Button } from "@/components/ui/button";
-import { Mail } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -85,7 +92,13 @@ const content = {
 
 export default function SupportPage() {
   const { language } = useLanguage();
-  const c = content[language] || content.de;
+  const { settings } = useContactSettings();
+  const lang = language === "de" ? "de" : "en";
+  const c = content[lang];
+  const info = settings.contactInfo;
+  const addressInline = formatGermanAddressInline(info, lang);
+  const phoneHref = normalizePhoneHref(info.phone);
+  const activeSocials = getActiveSocialLinks(settings.socialLinks);
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
@@ -103,16 +116,36 @@ export default function SupportPage() {
             <p className="text-muted-foreground">{c.helpAndSupportText}</p>
             <div className="flex flex-wrap items-center gap-4">
               <a
-                href={`mailto:${c.supportEmail}`}
+                href={`mailto:${info.email}`}
                 className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
               >
                 <Mail className="h-4 w-4" />
-                {c.supportEmail}
+                {info.email}
               </a>
+              {info.phone && phoneHref && (
+                <a
+                  href={phoneHref}
+                  className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors text-sm"
+                >
+                  <Phone className="h-4 w-4" />
+                  {info.phone}
+                </a>
+              )}
               <Button asChild variant="outline" size="sm">
                 <Link href="/contact">{c.contactPageText}</Link>
               </Button>
             </div>
+            <div className="flex items-start gap-2 text-xs text-muted-foreground pt-1">
+              <MapPin className="h-3.5 w-3.5 mt-0.5 shrink-0 text-primary" />
+              <span>
+                {info.companyName} · {addressInline}
+              </span>
+            </div>
+            {activeSocials.length > 0 && (
+              <div className="pt-3 border-t">
+                <SocialLinksRow socialLinks={settings.socialLinks} variant="pill" showLabels />
+              </div>
+            )}
           </CardContent>
         </Card>
 

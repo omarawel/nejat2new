@@ -123,9 +123,37 @@ export default function AdminAmbassadorsPage() {
         };
     }, [user, loadingAuth, router]);
 
+    const notifyDecision = async (
+        applicationId: string,
+        status: 'approved' | 'rejected',
+        referralCode?: string | null
+    ) => {
+        if (!user) return;
+        try {
+            const idToken = await user.getIdToken();
+            void fetch('/api/mail/trigger', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${idToken}`,
+                },
+                body: JSON.stringify({
+                    event: 'ambassador_decision',
+                    applicationId,
+                    status,
+                    referralCode: referralCode ?? null,
+                    language: language === 'de' ? 'de' : 'en',
+                }),
+            }).catch(() => {});
+        } catch {
+            // Best-effort notification
+        }
+    };
+
     const handleApprove = async (app: AmbassadorApplication) => {
         try {
-            await approveAmbassador(app.id, app.userId);
+            const res = await approveAmbassador(app.id, app.userId);
+            void notifyDecision(app.id, 'approved', res?.referralCode ?? null);
             toast({ title: c.approvedSuccess });
         } catch(e) {
             console.error(e);
@@ -136,6 +164,7 @@ export default function AdminAmbassadorsPage() {
     const handleReject = async (app: AmbassadorApplication) => {
         try {
             await rejectAmbassador(app.id);
+            void notifyDecision(app.id, 'rejected', null);
             toast({ title: c.rejectedSuccess });
         } catch(e) {
             console.error(e);

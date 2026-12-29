@@ -1,7 +1,9 @@
 {
-  "/page": "app/page.js",
-  "/prayer-times/page": "app/prayer-times/page.js",
-  "/profile/page": "app/profile/page.js",
-  "/blog/page": "app/blog/page.js",
-  "/khutbah-of-the-week/page": "app/khutbah-of-the-week/page.js"
+  "/admin/contact-settings/page": "app/admin/contact-settings/page.js",
+  "/admin/dashboard/page": "app/admin/dashboard/page.js",
+  "/admin/system-settings/page": "app/admin/system-settings/page.js",
+  "/contact/page": "app/contact/page.js",
+  "/imprint/page": "app/imprint/page.js",
+  "/privacy/page": "app/privacy/page.js",
+  "/support/page": "app/support/page.js"
 }

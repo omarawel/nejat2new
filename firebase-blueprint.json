@@ -318,22 +318,29 @@
     },
     "SiteConfig": {
       "title": "SiteConfig",
-      "description": "Platform configuration settings and API keys.",
+      "description": "Platform configuration settings, contact address, social channels, and API keys.",
       "type": "object",
       "properties": {
         "faviconUrl": { "type": "string", "maxLength": 2000 },
         "siteTitle": { "type": "string", "maxLength": 200 },
         "adsEnabled": { "type": "boolean" },
-        "vapidPublicKey": { "type": "string", "maxLength": 500 }
+        "vapidPublicKey": { "type": "string", "maxLength": 500 },
+        "contactInfo": { "type": "object" },
+        "socialLinks": { "type": "object" }
       }
     },
     "MailMessage": {
       "title": "MailMessage",
-      "description": "Outbound email job queued via Firestore.",
+      "description": "Outbound email job queued via Firestore Trigger Email extension.",
       "type": "object",
       "properties": {
-        "to": { "type": "string", "maxLength": 254 },
+        "to": { "description": "Recipient email string or array of email strings." },
+        "from": { "type": "string", "maxLength": 254 },
+        "replyTo": { "type": "string", "maxLength": 254 },
+        "eventType": { "type": "string", "maxLength": 60 },
         "message": { "type": "object" },
+        "meta": { "type": "object" },
+        "delivery": { "type": "object" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["to", "message"]

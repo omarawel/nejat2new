@@ -143,20 +143,42 @@ const content: Record<string, Content> = {
     }
 };
 
-const handleUserCreation = async (userCred: UserCredential, extraData: { name?: string, country?: string }) => {
+const handleUserCreation = async (
+    userCred: UserCredential,
+    extraData: { name?: string; country?: string; provider?: string; language?: string }
+) => {
     const user = userCred.user;
     const userDocRef = doc(db, "users", user.uid);
     const userDoc = await getDoc(userDocRef);
 
     if (!userDoc.exists()) {
+        const provider = extraData.provider || userCred.providerId || "password";
         await setDoc(userDocRef, {
             email: user.email,
             displayName: extraData.name || user.displayName,
             country: extraData.country || null,
+            provider,
             createdAt: new Date(),
         });
         if (extraData.name && user.displayName !== extraData.name) {
             await updateProfile(user, { displayName: extraData.name });
+        }
+        // Best-effort server-side trigger for welcome + admin signup email
+        try {
+            const idToken = await user.getIdToken();
+            void fetch('/api/mail/trigger', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${idToken}`,
+                },
+                body: JSON.stringify({
+                    event: 'signup_welcome',
+                    language: extraData.language === 'de' ? 'de' : 'en',
+                }),
+            }).catch(() => {});
+        } catch {
+            // Do not block signup if email trigger fails
         }
     }
 };
@@ -196,7 +218,12 @@ export default function SignupPage() {
         values.password
       );
       
-      await handleUserCreation(userCredential, { name: values.name, country: values.country });
+      await handleUserCreation(userCredential, {
+        name: values.name,
+        country: values.country,
+        provider: "password",
+        language,
+      });
       
       if (values.country !== 'ET') { // Do not send for Ethiopia
           await sendEmailVerification(userCredential.user);
@@ -253,7 +280,11 @@ export default function SignupPage() {
     const provider = new GoogleAuthProvider();
     try {
       const userCredential = await signInWithPopup(auth, provider);
-      await handleUserCreation(userCredential, { country: form.getValues('country') });
+      await handleUserCreation(userCredential, {
+        country: form.getValues('country'),
+        provider: "google.com",
+        language,
+      });
        toast({
         title: c.accountCreated,
         description: c.signedUpSuccess,

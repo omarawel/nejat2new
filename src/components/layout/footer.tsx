@@ -3,13 +3,20 @@
 
 import Link from "next/link";
 import { useLanguage } from "../language-provider";
-import { FacebookIcon, InstagramIcon, TwitterIcon, YouTubeIcon, XIcon, TikTokIcon, LinkedInIcon } from "../icons";
+import { useContactSettings } from "../contact-settings-provider";
+import { SocialBrandIcon, SocialLinksRow } from "../social-icons";
+import {
+  formatGermanAddressLines,
+  getActiveSocialLinks,
+  isSafeHttpUrl,
+  normalizePhoneHref,
+  resolvePlatformIdFromLegacyIcon,
+} from "@/lib/contact-settings";
 import { useEffect, useState, useRef } from "react";
-import { getFooterContentOnce, type FooterContent, type SocialLink } from "@/lib/footer";
-import { Skeleton } from "../ui/skeleton";
+import { getFooterContentOnce, type FooterContent } from "@/lib/footer";
 import { Button } from "../ui/button";
 import { NejatLogo } from "@/components/nejat-logo";
-import { Share2, Download } from "lucide-react";
+import { Share2, Download, MapPin, Mail, Phone } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -66,15 +73,7 @@ const staticContent = {
     }
 }
 
-const iconMap: { [key: string]: React.ComponentType<React.SVGProps<SVGSVGElement>> } = {
-    FacebookIcon,
-    TwitterIcon,
-    InstagramIcon,
-    YouTubeIcon,
-    XIcon,
-    TikTokIcon,
-    LinkedInIcon
-};
+// Icon resolution handled by SocialBrandIcon & resolvePlatformIdFromLegacyIcon
 
 const ShareDialog = ({ c }: { c: typeof staticContent['de'] }) => {
     const [currentUrl, setCurrentUrl] = useState("");
@@ -154,6 +153,7 @@ const ShareDialog = ({ c }: { c: typeof staticContent['de'] }) => {
 
 export function Footer() {
     const { language } = useLanguage();
+    const { settings } = useContactSettings();
     const [dynamicContent, setDynamicContent] = useState<FooterContent | null>(null);
     const [loading, setLoading] = useState(true);
     const [isMounted, setIsMounted] = useState(false);
@@ -173,18 +173,50 @@ export function Footer() {
     
     const c = dynamicContent?.[language] || staticContent[language];
     const s = staticContent[language];
-    const socialLinks = dynamicContent?.socialLinks || [];
+    const info = settings.contactInfo;
+    const addressLines = formatGermanAddressLines(info, language === 'de' ? 'de' : 'en');
+    const phoneHref = normalizePhoneHref(info.phone);
+    const activeSocialLinks = getActiveSocialLinks(settings.socialLinks);
+    const legacySocialLinks = (dynamicContent?.socialLinks || []).filter((item) => isSafeHttpUrl(item.href));
+    const hasSocialLinks = activeSocialLinks.length > 0 || legacySocialLinks.length > 0;
     
     return (
         <footer className="bg-card text-card-foreground border-t">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
-                    <div className="md:col-span-2 lg:col-span-2">
-                         <Link href="/" className="inline-flex items-center mb-3" aria-label="Nejat Pro">
-                            <NejatLogo size="lg" />
-                        </Link>
-                        <p className="text-muted-foreground max-w-md">{c.description}</p>
-                        <p className="text-xs text-muted-foreground mt-4">{s.copyright}</p>
+                    <div className="md:col-span-2 lg:col-span-2 space-y-4">
+                        <div>
+                            <Link href="/" className="inline-flex items-center mb-3" aria-label="Nejat Pro">
+                                <NejatLogo size="lg" />
+                            </Link>
+                            <p className="text-muted-foreground max-w-md text-sm leading-relaxed">{c.description}</p>
+                        </div>
+
+                        <div className="space-y-1.5 text-sm text-muted-foreground pt-1">
+                            <div className="flex items-start gap-2">
+                                <MapPin className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
+                                <div>
+                                    <span className="font-medium text-foreground">{info.companyName}</span>
+                                    <div className="leading-snug">
+                                        {addressLines.join(", ")}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                <a href={`mailto:${info.email}`} className="inline-flex items-center gap-1.5 hover:text-primary transition-colors">
+                                    <Mail className="h-3.5 w-3.5 shrink-0 text-primary" />
+                                    {info.email}
+                                </a>
+                                {info.phone && phoneHref && (
+                                    <a href={phoneHref} className="inline-flex items-center gap-1.5 hover:text-primary transition-colors">
+                                        <Phone className="h-3.5 w-3.5 shrink-0 text-primary" />
+                                        {info.phone}
+                                    </a>
+                                )}
+                            </div>
+                        </div>
+
+                        <p className="text-xs text-muted-foreground">{s.copyright}</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-8 md:col-span-1 lg:col-span-2">
@@ -213,19 +245,35 @@ export function Footer() {
                     <Link href="https://www.majesty-developers.com/" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-primary order-2 sm:order-1">
                         powered by Majesty Developers
                     </Link>
-                    <div className="flex items-center gap-4 order-1 sm:order-2">
+                    <div className="flex flex-wrap items-center justify-center gap-4 order-1 sm:order-2">
                         {isMounted && <ShareDialog c={s} />}
-                        {socialLinks.length > 0 && <p className="text-sm font-semibold">{c.followUs}:</p>}
-                        <div className="flex items-center gap-3">
-                           {!loading && socialLinks.map(social => {
-                            const Icon = iconMap[social.icon] || 'div';
-                            return (
-                             <Link key={social.name} href={social.href} className="text-muted-foreground hover:text-primary" target="_blank" rel="noopener noreferrer">
-                               <Icon className="h-5 w-5" />
-                               <span className="sr-only">{social.name}</span>
-                             </Link>
-                           )})}
-                        </div>
+                        {hasSocialLinks && <p className="text-sm font-semibold">{c.followUs}:</p>}
+                        {activeSocialLinks.length > 0 ? (
+                            <SocialLinksRow socialLinks={settings.socialLinks} iconClassName="h-5 w-5" />
+                        ) : (
+                            !loading && legacySocialLinks.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-3">
+                                    {legacySocialLinks.map((social) => {
+                                        const platformId = resolvePlatformIdFromLegacyIcon(social.icon);
+                                        if (!platformId) return null;
+                                        return (
+                                            <Link
+                                                key={`${social.name}-${social.href}`}
+                                                href={social.href}
+                                                className="text-muted-foreground hover:text-primary transition-colors"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                aria-label={social.name}
+                                                title={social.name}
+                                            >
+                                                <SocialBrandIcon platform={platformId} className="h-5 w-5" />
+                                                <span className="sr-only">{social.name}</span>
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            )
+                        )}
                     </div>
                 </div>
             </div>

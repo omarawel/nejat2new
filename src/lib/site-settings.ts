@@ -1,12 +1,15 @@
 
 import { db, isFirebaseConfigured } from './firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
+import type { ContactAddressInfo, SocialLinksMap } from './contact-settings';
 
 export interface SiteSettings {
     faviconUrl?: string;
     siteTitle?: string;
     adsEnabled?: boolean;
     adsenseSlotId?: string;
+    contactInfo?: Partial<ContactAddressInfo>;
+    socialLinks?: SocialLinksMap;
 }
 
 const SETTINGS_DOC_PATH = 'config/siteSettings';
