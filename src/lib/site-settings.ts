@@ -8,6 +8,7 @@ export interface SiteSettings {
     siteTitle?: string;
     adsEnabled?: boolean;
     adsenseSlotId?: string;
+    adsenseBlogSlotId?: string;
     contactInfo?: Partial<ContactAddressInfo>;
     socialLinks?: SocialLinksMap;
 }

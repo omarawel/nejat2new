@@ -11,6 +11,7 @@ import { Calendar, User, Loader2, Clock, BookOpen, Languages } from 'lucide-reac
 import { format } from 'date-fns';
 import { de as deLocale, enUS } from 'date-fns/locale';
 import { useState, useEffect } from 'react';
+import { BlogArticleGoogleAd } from '@/components/adsense-loader';
 
 export interface ServerRenderedPostDTO {
   id: string;
@@ -173,6 +174,8 @@ export default function BlogPostClientPage({
             dangerouslySetInnerHTML={{ __html: serverPost.safeHtml }}
           />
 
+          <BlogArticleGoogleAd />
+
           {serverPost.tags.length > 0 && (
             <div className="mt-8 flex flex-wrap gap-2">
               {serverPost.tags.map((tag) => (
@@ -259,9 +262,13 @@ export default function BlogPostClientPage({
 
           <div className="space-y-5 text-base md:text-lg leading-relaxed text-foreground/90">
             {paragraphs.map((para, idx) => (
-              <p key={idx} dir="auto" className="whitespace-pre-line">{para}</p>
+              <div key={idx}>
+                <p dir="auto" className="whitespace-pre-line">{para}</p>
+                {paragraphs.length >= 4 && idx === 1 && <BlogArticleGoogleAd />}
+              </div>
             ))}
           </div>
+          {paragraphs.length < 4 && <BlogArticleGoogleAd />}
 
           {Array.isArray(clientPost.sources) && clientPost.sources.length > 0 && (
             <section className="mt-10 rounded-xl border border-border/80 bg-muted/30 p-5">
@@ -318,16 +325,20 @@ export default function BlogPostClientPage({
 
         <div className="space-y-8 text-base md:text-lg leading-relaxed text-foreground/90">
           {sections.map((section, sIdx) => (
-            <section key={sIdx} className="space-y-4">
-              {section.heading && (
-                <h2 className="text-2xl font-bold text-foreground pt-2">{section.heading}</h2>
-              )}
-              {section.paragraphs.map((paragraph, pIdx) => (
-                <p key={pIdx}>{paragraph}</p>
-              ))}
-            </section>
+            <div key={sIdx}>
+              <section className="space-y-4">
+                {section.heading && (
+                  <h2 className="text-2xl font-bold text-foreground pt-2">{section.heading}</h2>
+                )}
+                {section.paragraphs.map((paragraph, pIdx) => (
+                  <p key={pIdx}>{paragraph}</p>
+                ))}
+              </section>
+              {sections.length > 1 && sIdx === 0 && <BlogArticleGoogleAd />}
+            </div>
           ))}
         </div>
+        {sections.length <= 1 && <BlogArticleGoogleAd />}
 
         <aside className="mt-12 pt-8 border-t">
           <p className="font-semibold mb-4">{c.exploreMore}</p>

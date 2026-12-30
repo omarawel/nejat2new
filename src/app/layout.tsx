@@ -9,14 +9,18 @@ import { Toaster } from '@/components/ui/toaster';
 import { Suspense } from 'react';
 import { Footer } from '@/components/layout/footer';
 import { Inter } from 'next/font/google';
-import { CookieBanner } from '@/components/cookie-banner';
 import { getSiteSettings } from '@/lib/site-settings';
 import { PrayerNotificationManager } from '@/components/prayer-notification-manager';
 import { AdSenseLoader, FeatureGoogleAd } from '@/components/adsense-loader';
 import { buildGlobalGraphSchema, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
 import { INITIAL_LANGUAGE_HEAD_SCRIPT } from '@/lib/language-detection';
 import { ContactSettingsProvider } from '@/components/contact-settings-provider';
-import { ADSENSE_CLIENT_ID, INITIAL_ADSENSE_HEAD_SCRIPT } from '@/lib/adsense-policy';
+import {
+  ADSENSE_CLIENT_ID,
+  ADSENSE_SCRIPT_ID,
+  ADSENSE_SCRIPT_SRC,
+  INITIAL_ADSENSE_HEAD_SCRIPT,
+} from '@/lib/adsense-policy';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
@@ -126,10 +130,16 @@ export default function RootLayout({
   return (
     <html lang="de" suppressHydrationWarning>
       <head>
-          {/* Google AdSense ownership verification meta tag + route-aware loader (active on all features except /quran) */}
+          {/* Google AdSense ownership verification + official head tag (Google GDPR CMP handles consent; /quran pauses ad requests) */}
           <meta name="google-adsense-account" content={ADSENSE_CLIENT_ID} />
           <script
             dangerouslySetInnerHTML={{ __html: INITIAL_ADSENSE_HEAD_SCRIPT }}
+          />
+          <script
+            id={ADSENSE_SCRIPT_ID}
+            async
+            src={ADSENSE_SCRIPT_SRC}
+            crossOrigin="anonymous"
           />
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -160,7 +170,6 @@ export default function RootLayout({
               <AdSenseLoader />
               <PrayerNotificationManager />
               <Toaster />
-              <CookieBanner />
             </ContactSettingsProvider>
           </LanguageProvider>
         </ThemeProvider>

@@ -3,6 +3,8 @@ export const ADSENSE_CLIENT_ID =
 
 export const ADSENSE_SCRIPT_ID = "nejat-adsense-script";
 
+export const ADSENSE_SCRIPT_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`;
+
 /**
  * Route prefixes where ALL Google AdSense ads and internal AdBanner units are strictly forbidden.
  * Every other route across the platform (all 65+ feature pages, Azan, Tasbih, Blog, etc.)
@@ -44,15 +46,13 @@ export function isAllowedAdSensePath(pathname: string | null | undefined): boole
 }
 
 /**
- * Synchronous inline <head> script that:
- * 1. Immediately sets `data-ads-blocked="true"` on excluded routes (including /quran) before paint.
- * 2. Immediately injects the official Google AdSense Auto Ads script on all allowed live routes
- *    so crawlers and visitors on every feature page (Azan, Tasbih, etc.) load ads without delay.
+ * Lightweight synchronous <head> guard placed immediately BEFORE the static
+ * <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5395834416812530" crossorigin="anonymous">.
+ *
+ * - Never gates AdSense or Google's published GDPR CMP behind any custom cookie banner.
+ * - On /quran and excluded routes, sets data-ads-blocked="true" and pauses ad requests before paint.
+ * - On all eligible routes, ensures ad requests are unpaused immediately.
  */
-export const INITIAL_ADSENSE_HEAD_SCRIPT = `(function(){try{var p=location.pathname||"/";if(p.length>1)p=p.replace(/\\/+$/,"");var h=(location.hostname||"").toLowerCase();var isPreview=h==="localhost"||h==="127.0.0.1"||h.endsWith(".run.app")||h.endsWith(".local");var ex=${JSON.stringify(
+export const INITIAL_ADSENSE_HEAD_SCRIPT = `(function(){try{var p=location.pathname||"/";if(p.length>1)p=p.replace(/\\/+$/,"");var ex=${JSON.stringify(
   EXCLUDED_ADSENSE_PREFIXES
-)};var blocked=ex.some(function(x){return p===x||p.indexOf(x+"/")===0;});if(blocked||isPreview){document.documentElement.dataset.adsBlocked="true";return;}document.documentElement.dataset.adsBlocked="false";if(!document.getElementById(${JSON.stringify(
-  ADSENSE_SCRIPT_ID
-)})){var s=document.createElement("script");s.id=${JSON.stringify(
-  ADSENSE_SCRIPT_ID
-)};s.async=true;s.crossOrigin="anonymous";s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}";s.onload=function(){s.dataset.loaded="true";};document.head.appendChild(s);}}catch(e){}})();`;
+)};var blocked=ex.some(function(x){return p===x||p.indexOf(x+"/")===0;});window.adsbygoogle=window.adsbygoogle||[];if(blocked){document.documentElement.dataset.adsBlocked="true";window.adsbygoogle.pauseAdRequests=1;}else{document.documentElement.dataset.adsBlocked="false";window.adsbygoogle.pauseAdRequests=0;}}catch(e){}})();`;

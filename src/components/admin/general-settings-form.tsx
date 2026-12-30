@@ -30,16 +30,19 @@ const copy = {
     adsTxtLabel: "ads.txt Status",
     excludedLabel: "Ausgeschlossen",
     excludedValue: "/quran (/quran/*), /admin, /login, /signup, /subscribe, /profile, Rechtliches",
-    slotLabel: "Google AdSense Display-Slot-ID (data-ad-slot, optional)",
+    slotLabel: "Google AdSense Display-Slot-ID (data-ad-slot, alle Feature-Seiten)",
     slotDesc:
-      "Google Auto Ads ist automatisch auf allen freigegebenen Seiten aktiv. Trage hier optional eine numerische Anzeigenblock-ID ein, um zusätzlich am Ende jeder Feature-Seite (außer Koran) einen festen responsiven Google-Ad-Block anzuzeigen.",
+      "Google Auto Ads & Google GDPR CMP laufen automatisch im <head>. Trage hier eine numerische Display-Anzeigenblock-ID (AdSense → Anzeigen → Nach Anzeigenblock → Displayanzeigen) ein, um auf allen Feature-Seiten (und als Fallback in Blog-Artikeln) einen festen responsiven Block anzuzeigen.",
+    blogSlotLabel: "Blog In-Article-Slot-ID (data-ad-slot, empfohlen für Blog-Artikel)",
+    blogSlotDesc:
+      "Erstelle in AdSense unter „Nach Anzeigenblock → In-Article-Anzeigen“ einen Block und trage die numerische data-ad-slot-ID hier ein. Sie wird direkt in jedem Blog-Artikel (/blog/...) ausgespielt (Fallback: Display-Slot-ID oben).",
     slotPlaceholder: "z. B. 1234567890",
     save: "Speichern",
     invalidSlotTitle: "Ungültige Slot-ID",
     invalidSlotDesc: "Bitte gib eine numerische Google AdSense Slot-ID ein (6–20 Ziffern).",
-    slotSavedTitle: "AdSense Slot gespeichert",
-    slotSavedOn: "Feste Google-Ad-Blöcke sind jetzt auf allen Feature-Seiten (außer /quran) aktiv.",
-    slotSavedOff: "Manueller Slot entfernt – Google Auto Ads bleibt auf allen Seiten (außer /quran) aktiv.",
+    slotSavedTitle: "AdSense Slots gespeichert",
+    slotSavedOn: "Manuelle Google-Ad-Blöcke sind jetzt in Blog-Artikeln und Feature-Seiten (außer /quran) aktiv.",
+    slotSavedOff: "Manuelle Slots entfernt – Google Auto Ads bleibt auf allen Seiten (außer /quran) aktiv.",
     toggleTitle: "Werbeeinstellungen aktualisiert",
     toggleOn: "Werbung ist nun global aktiviert (außer /quran).",
     toggleOff: "Werbung wurde global deaktiviert.",
@@ -66,16 +69,19 @@ const copy = {
     adsTxtLabel: "ads.txt Status",
     excludedLabel: "Excluded Routes",
     excludedValue: "/quran (/quran/*), /admin, /login, /signup, /subscribe, /profile, Legal",
-    slotLabel: "Google AdSense Display Slot ID (data-ad-slot, optional)",
+    slotLabel: "Google AdSense Display Slot ID (data-ad-slot, all feature pages)",
     slotDesc:
-      "Google Auto Ads is automatically active on every eligible page. Optionally enter a numeric ad-unit slot ID to also render a responsive fixed Google Ad block at the bottom of every feature page (except Quran).",
+      "Google Auto Ads & Google GDPR CMP load automatically in <head>. Enter a numeric Display Ad unit slot ID (AdSense → Ads → By ad unit → Display ads) to render a responsive manual ad block on feature pages (and as fallback in blog articles).",
+    blogSlotLabel: "Blog In-Article Slot ID (data-ad-slot, recommended for blog articles)",
+    blogSlotDesc:
+      "Create an In-article ad unit in AdSense (Ads → By ad unit → In-article ads) and paste its numeric data-ad-slot ID here. It renders inside every blog article (/blog/...) and falls back to the Display Slot ID above if empty.",
     slotPlaceholder: "e.g. 1234567890",
     save: "Save",
     invalidSlotTitle: "Invalid Slot ID",
     invalidSlotDesc: "Please enter a numeric Google AdSense slot ID (6–20 digits).",
-    slotSavedTitle: "AdSense Slot Saved",
-    slotSavedOn: "Fixed Google Ad blocks are now active across all feature pages (except /quran).",
-    slotSavedOff: "Manual slot removed — Google Auto Ads remains active on all pages (except /quran).",
+    slotSavedTitle: "AdSense Slots Saved",
+    slotSavedOn: "Manual Google Ad units are now active in blog articles and feature pages (except /quran).",
+    slotSavedOff: "Manual slots removed — Google Auto Ads remains active on all pages (except /quran).",
     toggleTitle: "Ad Settings Updated",
     toggleOn: "Ads are now globally enabled (except /quran).",
     toggleOff: "Ads have been globally disabled.",
@@ -99,6 +105,7 @@ export function GeneralSettingsForm() {
   const [uploading, setUploading] = useState(false);
   const [savingSlot, setSavingSlot] = useState(false);
   const [adsenseSlotId, setAdsenseSlotId] = useState("");
+  const [adsenseBlogSlotId, setAdsenseBlogSlotId] = useState("");
   const [currentSettings, setCurrentSettings] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -112,6 +119,9 @@ export function GeneralSettingsForm() {
           const data = snap.data();
           setCurrentSettings(data);
           setAdsenseSlotId(typeof data.adsenseSlotId === "string" ? data.adsenseSlotId : "");
+          setAdsenseBlogSlotId(
+            typeof data.adsenseBlogSlotId === "string" ? data.adsenseBlogSlotId : ""
+          );
         }
         setLoading(false);
       },
@@ -158,17 +168,25 @@ export function GeneralSettingsForm() {
 
   const handleSaveAdsenseSlot = async () => {
     const trimmed = adsenseSlotId.trim();
-    if (trimmed && !/^\d{6,20}$/.test(trimmed)) {
+    const trimmedBlog = adsenseBlogSlotId.trim();
+    if (
+      (trimmed && !/^\d{6,20}$/.test(trimmed)) ||
+      (trimmedBlog && !/^\d{6,20}$/.test(trimmedBlog))
+    ) {
       toast({ variant: "destructive", title: c.invalidSlotTitle, description: c.invalidSlotDesc });
       return;
     }
     setSavingSlot(true);
     try {
       const docRef = doc(db, "config", "siteSettings");
-      await setDoc(docRef, { adsenseSlotId: trimmed }, { merge: true });
+      await setDoc(
+        docRef,
+        { adsenseSlotId: trimmed, adsenseBlogSlotId: trimmedBlog },
+        { merge: true }
+      );
       toast({
         title: c.slotSavedTitle,
-        description: trimmed ? c.slotSavedOn : c.slotSavedOff,
+        description: trimmed || trimmedBlog ? c.slotSavedOn : c.slotSavedOff,
       });
     } catch (error) {
       console.error(error);
@@ -235,27 +253,42 @@ export function GeneralSettingsForm() {
             <Switch checked={adsEnabled} onCheckedChange={toggleAds} />
           </div>
 
-          <div className="p-4 border rounded-lg space-y-2">
-            <Label htmlFor="adsense-slot-id" className="text-sm font-medium">
-              {c.slotLabel}
-            </Label>
-            <p className="text-xs text-muted-foreground">{c.slotDesc}</p>
-            <div className="flex gap-2">
+          <div className="p-4 border rounded-lg space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="adsense-blog-slot-id" className="text-sm font-medium">
+                {c.blogSlotLabel}
+              </Label>
+              <p className="text-xs text-muted-foreground">{c.blogSlotDesc}</p>
               <Input
-                id="adsense-slot-id"
-                value={adsenseSlotId}
-                onChange={(e) => setAdsenseSlotId(e.target.value)}
+                id="adsense-blog-slot-id"
+                value={adsenseBlogSlotId}
+                onChange={(e) => setAdsenseBlogSlotId(e.target.value)}
                 placeholder={c.slotPlaceholder}
               />
-              <Button
-                type="button"
-                onClick={handleSaveAdsenseSlot}
-                disabled={savingSlot}
-                className="shrink-0"
-              >
-                {savingSlot ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                {c.save}
-              </Button>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="adsense-slot-id" className="text-sm font-medium">
+                {c.slotLabel}
+              </Label>
+              <p className="text-xs text-muted-foreground">{c.slotDesc}</p>
+              <div className="flex gap-2">
+                <Input
+                  id="adsense-slot-id"
+                  value={adsenseSlotId}
+                  onChange={(e) => setAdsenseSlotId(e.target.value)}
+                  placeholder={c.slotPlaceholder}
+                />
+                <Button
+                  type="button"
+                  onClick={handleSaveAdsenseSlot}
+                  disabled={savingSlot}
+                  className="shrink-0"
+                >
+                  {savingSlot ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  {c.save}
+                </Button>
+              </div>
             </div>
           </div>
         </CardContent>
