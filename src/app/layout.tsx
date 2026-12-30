@@ -16,6 +16,7 @@ import { AdSenseLoader, FeatureGoogleAd } from '@/components/adsense-loader';
 import { buildGlobalGraphSchema, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
 import { INITIAL_LANGUAGE_HEAD_SCRIPT } from '@/lib/language-detection';
 import { ContactSettingsProvider } from '@/components/contact-settings-provider';
+import { ADSENSE_CLIENT_ID, INITIAL_ADSENSE_HEAD_SCRIPT } from '@/lib/adsense-policy';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
@@ -125,8 +126,11 @@ export default function RootLayout({
   return (
     <html lang="de" suppressHydrationWarning>
       <head>
-          {/* Google AdSense ownership verification meta tag (ads script loads conditionally only on publisher-content pages via AdSenseLoader) */}
-          <meta name="google-adsense-account" content="ca-pub-5395834416812530" />
+          {/* Google AdSense ownership verification meta tag + route-aware loader (active on all features except /quran) */}
+          <meta name="google-adsense-account" content={ADSENSE_CLIENT_ID} />
+          <script
+            dangerouslySetInnerHTML={{ __html: INITIAL_ADSENSE_HEAD_SCRIPT }}
+          />
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
           <meta name="apple-mobile-web-app-title" content="Nejat Pro" />

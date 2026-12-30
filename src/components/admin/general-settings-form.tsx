@@ -1,172 +1,306 @@
+"use client";
 
-"use client"
+import { useState, useEffect } from "react";
+import { storage, db } from "@/lib/firebase";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { doc, setDoc, onSnapshot } from "firebase/firestore";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Loader2, Upload, Image as ImageIcon, ShieldCheck, ExternalLink } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { Switch } from "@/components/ui/switch";
+import { useLanguage } from "@/components/language-provider";
+import { ADSENSE_CLIENT_ID } from "@/lib/adsense-policy";
+import Image from "next/image";
 
-import { useState, useEffect } from 'react';
-import { storage, db } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { doc, setDoc, onSnapshot } from 'firebase/firestore';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, Upload, Image as ImageIcon } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { Switch } from '@/components/ui/switch';
-import Image from 'next/image';
+const copy = {
+  de: {
+    adsTitle: "Google AdSense & Werbeeinstellungen",
+    adsDesc:
+      "Google AdSense läuft auf allen Feature-Seiten (z. B. Gebetszeiten, Azan, Tasbih, Hadith, Dhikr, Blog usw.) – ausschließlich die Koran-Seite (/quran) bleibt vollständig werbefrei.",
+    activeBadge: "Alle Seiten aktiv (außer /quran)",
+    disabledBadge: "Global pausiert",
+    enableLabel: "Werbung global aktivieren",
+    enableDesc:
+      "Steuert Google AdSense und interne Banner. Pro-/Patron-Nutzer, Admins und /quran bleiben automatisch werbefrei.",
+    publisherLabel: "Publisher-ID (ca-pub)",
+    adsTxtLabel: "ads.txt Status",
+    excludedLabel: "Ausgeschlossen",
+    excludedValue: "/quran (/quran/*), /admin, /login, /signup, /subscribe, /profile, Rechtliches",
+    slotLabel: "Google AdSense Display-Slot-ID (data-ad-slot, optional)",
+    slotDesc:
+      "Google Auto Ads ist automatisch auf allen freigegebenen Seiten aktiv. Trage hier optional eine numerische Anzeigenblock-ID ein, um zusätzlich am Ende jeder Feature-Seite (außer Koran) einen festen responsiven Google-Ad-Block anzuzeigen.",
+    slotPlaceholder: "z. B. 1234567890",
+    save: "Speichern",
+    invalidSlotTitle: "Ungültige Slot-ID",
+    invalidSlotDesc: "Bitte gib eine numerische Google AdSense Slot-ID ein (6–20 Ziffern).",
+    slotSavedTitle: "AdSense Slot gespeichert",
+    slotSavedOn: "Feste Google-Ad-Blöcke sind jetzt auf allen Feature-Seiten (außer /quran) aktiv.",
+    slotSavedOff: "Manueller Slot entfernt – Google Auto Ads bleibt auf allen Seiten (außer /quran) aktiv.",
+    toggleTitle: "Werbeeinstellungen aktualisiert",
+    toggleOn: "Werbung ist nun global aktiviert (außer /quran).",
+    toggleOff: "Werbung wurde global deaktiviert.",
+    errorTitle: "Fehler",
+    saveError: "Einstellung konnte nicht gespeichert werden.",
+    faviconTitle: "Website Icon (Favicon)",
+    faviconDesc: "Lade ein Icon hoch, das im Browser-Tab angezeigt wird (PNG empfohlen).",
+    chooseFile: "Datei auswählen",
+    uploadBtn: "Icon hochladen",
+    faviconSuccessTitle: "Favicon aktualisiert",
+    faviconSuccessDesc: "Das Website-Icon wurde erfolgreich hochgeladen.",
+    uploadError: "Upload fehlgeschlagen.",
+  },
+  en: {
+    adsTitle: "Google AdSense & Ad Settings",
+    adsDesc:
+      "Google AdSense runs across every feature page (Prayer Times, Adhan, Tasbih, Hadith, Dhikr, Blog, etc.) — only the Holy Quran page (/quran) stays completely ad-free.",
+    activeBadge: "Active on all pages (except /quran)",
+    disabledBadge: "Globally paused",
+    enableLabel: "Enable Ads Globally",
+    enableDesc:
+      "Controls Google AdSense and internal banners. Pro/Patron members, Admins, and /quran stay automatically ad-free.",
+    publisherLabel: "Publisher ID (ca-pub)",
+    adsTxtLabel: "ads.txt Status",
+    excludedLabel: "Excluded Routes",
+    excludedValue: "/quran (/quran/*), /admin, /login, /signup, /subscribe, /profile, Legal",
+    slotLabel: "Google AdSense Display Slot ID (data-ad-slot, optional)",
+    slotDesc:
+      "Google Auto Ads is automatically active on every eligible page. Optionally enter a numeric ad-unit slot ID to also render a responsive fixed Google Ad block at the bottom of every feature page (except Quran).",
+    slotPlaceholder: "e.g. 1234567890",
+    save: "Save",
+    invalidSlotTitle: "Invalid Slot ID",
+    invalidSlotDesc: "Please enter a numeric Google AdSense slot ID (6–20 digits).",
+    slotSavedTitle: "AdSense Slot Saved",
+    slotSavedOn: "Fixed Google Ad blocks are now active across all feature pages (except /quran).",
+    slotSavedOff: "Manual slot removed — Google Auto Ads remains active on all pages (except /quran).",
+    toggleTitle: "Ad Settings Updated",
+    toggleOn: "Ads are now globally enabled (except /quran).",
+    toggleOff: "Ads have been globally disabled.",
+    errorTitle: "Error",
+    saveError: "Setting could not be saved.",
+    faviconTitle: "Website Icon (Favicon)",
+    faviconDesc: "Upload an icon shown in browser tabs (PNG recommended).",
+    chooseFile: "Choose File",
+    uploadBtn: "Upload Icon",
+    faviconSuccessTitle: "Favicon Updated",
+    faviconSuccessDesc: "The website icon was uploaded successfully.",
+    uploadError: "Upload failed.",
+  },
+};
 
 export function GeneralSettingsForm() {
-    const [file, setFile] = useState<File | null>(null);
-    const [uploading, setUploading] = useState(false);
-    const [savingSlot, setSavingSlot] = useState(false);
-    const [adsenseSlotId, setAdsenseSlotId] = useState('');
-    const [currentSettings, setCurrentSettings] = useState<any>(null);
-    const [loading, setLoading] = useState(true);
-    const { toast } = useToast();
+  const { language } = useLanguage();
+  const c = copy[language === "de" ? "de" : "en"];
 
-    useEffect(() => {
-        const docRef = doc(db, 'config', 'siteSettings');
-        const unsub = onSnapshot(docRef, (snap) => {
-            if (snap.exists()) {
-                const data = snap.data();
-                setCurrentSettings(data);
-                setAdsenseSlotId(typeof data.adsenseSlotId === 'string' ? data.adsenseSlotId : '');
-            }
-            setLoading(false);
-        }, (error) => {
-            console.error("Error loading site settings:", error);
-            setLoading(false);
-        });
-        return () => unsub();
-    }, []);
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [savingSlot, setSavingSlot] = useState(false);
+  const [adsenseSlotId, setAdsenseSlotId] = useState("");
+  const [currentSettings, setCurrentSettings] = useState<Record<string, unknown> | null>(null);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
-    const handleUpload = async () => {
-        if (!file) return;
-        setUploading(true);
-        try {
-            const storageRef = ref(storage, `site/favicon-${Date.now()}.png`);
-            await uploadBytes(storageRef, file);
-            const url = await getDownloadURL(storageRef);
-            
-            const docRef = doc(db, 'config', 'siteSettings');
-            await setDoc(docRef, { faviconUrl: url }, { merge: true });
-            
-            toast({ title: "Favicon aktualisiert", description: "Das Website-Icon wurde erfolgreich hochgeladen." });
-        } catch (error) {
-            console.error(error);
-            toast({ variant: "destructive", title: "Fehler", description: "Upload fehlgeschlagen." });
-        } finally {
-            setUploading(false);
+  useEffect(() => {
+    const docRef = doc(db, "config", "siteSettings");
+    const unsub = onSnapshot(
+      docRef,
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          setCurrentSettings(data);
+          setAdsenseSlotId(typeof data.adsenseSlotId === "string" ? data.adsenseSlotId : "");
         }
-    };
-
-    const toggleAds = async (checked: boolean) => {
-        try {
-            const docRef = doc(db, 'config', 'siteSettings');
-            await setDoc(docRef, { adsEnabled: checked }, { merge: true });
-            toast({ title: "Werbeeinstellungen aktualisiert", description: checked ? "Werbung ist nun global aktiviert." : "Werbung wurde global deaktiviert." });
-        } catch (error) {
-            console.error(error);
-            toast({ variant: "destructive", title: "Fehler", description: "Einstellung konnte nicht gespeichert werden." });
-        }
-    };
-
-    const handleSaveAdsenseSlot = async () => {
-        const trimmed = adsenseSlotId.trim();
-        if (trimmed && !/^\d{6,20}$/.test(trimmed)) {
-            toast({ variant: "destructive", title: "Ungültige Slot-ID", description: "Bitte gib eine gültige numerische Google AdSense Slot-ID ein (z. B. 1234567890)." });
-            return;
-        }
-        setSavingSlot(true);
-        try {
-            const docRef = doc(db, 'config', 'siteSettings');
-            await setDoc(docRef, { adsenseSlotId: trimmed }, { merge: true });
-            toast({
-                title: "AdSense Slot gespeichert",
-                description: trimmed
-                    ? "Google AdSense Display-Anzeigen sind jetzt in allen 66 Funktionen aktiv."
-                    : "Manueller Slot entfernt – Google Auto Ads bleibt für alle 66 Funktionen aktiv.",
-            });
-        } catch (error) {
-            console.error(error);
-            toast({ variant: "destructive", title: "Fehler", description: "Slot-ID konnte nicht gespeichert werden." });
-        } finally {
-            setSavingSlot(false);
-        }
-    };
-
-    if (loading) return <div className="flex justify-center p-8"><Loader2 className="animate-spin" /></div>;
-
-    return (
-        <div className="space-y-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Werbeeinstellungen</CardTitle>
-                    <CardDescription>Hier kannst du steuern, ob Google AdSense & Werbebanner in allen 66 Funktionen angezeigt werden sollen.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
-                        <div className="space-y-0.5">
-                            <Label className="text-base">Werbung global aktivieren</Label>
-                            <p className="text-sm text-muted-foreground">Steuert Google AdSense (in allen 66 Funktionen) sowie interne Banner. Pro-/Patron-Nutzer bleiben werbefrei.</p>
-                        </div>
-                        <Switch 
-                            checked={currentSettings?.adsEnabled !== false} 
-                            onCheckedChange={toggleAds}
-                        />
-                    </div>
-                    <div className="p-4 border rounded-lg space-y-2">
-                        <Label htmlFor="adsense-slot-id" className="text-sm font-medium">
-                            Google AdSense Anzeigenblock-ID (data-ad-slot, optional)
-                        </Label>
-                        <p className="text-xs text-muted-foreground">
-                            Google Auto Ads (ca-pub-5395834416812530) ist automatisch in allen 66 Funktionen aktiv. Trage hier optional eine Display-Slot-ID ein, um zusätzlich am Ende jeder Funktion einen festen responsiven Google-Ad-Block anzuzeigen.
-                        </p>
-                        <div className="flex gap-2">
-                            <Input
-                                id="adsense-slot-id"
-                                value={adsenseSlotId}
-                                onChange={(e) => setAdsenseSlotId(e.target.value)}
-                                placeholder="z. B. 1234567890"
-                            />
-                            <Button type="button" onClick={handleSaveAdsenseSlot} disabled={savingSlot} className="shrink-0">
-                                {savingSlot ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                                Speichern
-                            </Button>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Website Icon (Favicon)</CardTitle>
-                    <CardDescription>Lade ein Icon hoch, das im Browser-Tab angezeigt wird (PNG empfohlen).</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="flex items-center gap-6">
-                        <div className="h-16 w-16 border rounded-lg flex items-center justify-center bg-muted overflow-hidden relative">
-                            {currentSettings?.faviconUrl ? (
-                                <Image src={currentSettings.faviconUrl} alt="Favicon" fill className="object-contain" unoptimized />
-                            ) : (
-                                <ImageIcon className="h-8 w-8 text-muted-foreground" />
-                            )}
-                        </div>
-                        <div className="flex-1 space-y-2">
-                            <Label htmlFor="favicon-input">Datei auswählen</Label>
-                            <Input 
-                                id="favicon-input" 
-                                type="file" 
-                                accept="image/*" 
-                                onChange={(e) => setFile(e.target.files?.[0] || null)} 
-                            />
-                        </div>
-                    </div>
-                    <Button onClick={handleUpload} disabled={!file || uploading} className="w-full">
-                        {uploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
-                        Icon hochladen
-                    </Button>
-                </CardContent>
-            </Card>
-        </div>
+        setLoading(false);
+      },
+      (error) => {
+        console.error("Error loading site settings:", error);
+        setLoading(false);
+      }
     );
+    return () => unsub();
+  }, []);
+
+  const adsEnabled = currentSettings?.adsEnabled !== false;
+
+  const handleUpload = async () => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const storageRef = ref(storage, `site/favicon-${Date.now()}.png`);
+      await uploadBytes(storageRef, file);
+      const url = await getDownloadURL(storageRef);
+
+      const docRef = doc(db, "config", "siteSettings");
+      await setDoc(docRef, { faviconUrl: url }, { merge: true });
+
+      toast({ title: c.faviconSuccessTitle, description: c.faviconSuccessDesc });
+    } catch (error) {
+      console.error(error);
+      toast({ variant: "destructive", title: c.errorTitle, description: c.uploadError });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const toggleAds = async (checked: boolean) => {
+    try {
+      const docRef = doc(db, "config", "siteSettings");
+      await setDoc(docRef, { adsEnabled: checked }, { merge: true });
+      toast({ title: c.toggleTitle, description: checked ? c.toggleOn : c.toggleOff });
+    } catch (error) {
+      console.error(error);
+      toast({ variant: "destructive", title: c.errorTitle, description: c.saveError });
+    }
+  };
+
+  const handleSaveAdsenseSlot = async () => {
+    const trimmed = adsenseSlotId.trim();
+    if (trimmed && !/^\d{6,20}$/.test(trimmed)) {
+      toast({ variant: "destructive", title: c.invalidSlotTitle, description: c.invalidSlotDesc });
+      return;
+    }
+    setSavingSlot(true);
+    try {
+      const docRef = doc(db, "config", "siteSettings");
+      await setDoc(docRef, { adsenseSlotId: trimmed }, { merge: true });
+      toast({
+        title: c.slotSavedTitle,
+        description: trimmed ? c.slotSavedOn : c.slotSavedOff,
+      });
+    } catch (error) {
+      console.error(error);
+      toast({ variant: "destructive", title: c.errorTitle, description: c.saveError });
+    } finally {
+      setSavingSlot(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center p-8">
+        <Loader2 className="animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle>{c.adsTitle}</CardTitle>
+            <Badge
+              variant={adsEnabled ? "default" : "secondary"}
+              className={adsEnabled ? "bg-emerald-700 hover:bg-emerald-800 text-white gap-1" : ""}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {adsEnabled ? c.activeBadge : c.disabledBadge}
+            </Badge>
+          </div>
+          <CardDescription>{c.adsDesc}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs rounded-lg border bg-muted/30 p-3.5">
+            <div>
+              <span className="font-semibold text-foreground">{c.publisherLabel}:</span>
+              <p className="font-mono text-muted-foreground mt-0.5">{ADSENSE_CLIENT_ID}</p>
+            </div>
+            <div>
+              <span className="font-semibold text-foreground">{c.adsTxtLabel}:</span>
+              <div className="mt-0.5">
+                <a
+                  href="/ads.txt"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-mono text-primary hover:underline"
+                >
+                  /ads.txt <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </div>
+            <div>
+              <span className="font-semibold text-foreground">{c.excludedLabel}:</span>
+              <p className="text-muted-foreground mt-0.5">{c.excludedValue}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30 gap-4">
+            <div className="space-y-0.5">
+              <Label className="text-base">{c.enableLabel}</Label>
+              <p className="text-sm text-muted-foreground">{c.enableDesc}</p>
+            </div>
+            <Switch checked={adsEnabled} onCheckedChange={toggleAds} />
+          </div>
+
+          <div className="p-4 border rounded-lg space-y-2">
+            <Label htmlFor="adsense-slot-id" className="text-sm font-medium">
+              {c.slotLabel}
+            </Label>
+            <p className="text-xs text-muted-foreground">{c.slotDesc}</p>
+            <div className="flex gap-2">
+              <Input
+                id="adsense-slot-id"
+                value={adsenseSlotId}
+                onChange={(e) => setAdsenseSlotId(e.target.value)}
+                placeholder={c.slotPlaceholder}
+              />
+              <Button
+                type="button"
+                onClick={handleSaveAdsenseSlot}
+                disabled={savingSlot}
+                className="shrink-0"
+              >
+                {savingSlot ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                {c.save}
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{c.faviconTitle}</CardTitle>
+          <CardDescription>{c.faviconDesc}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="flex items-center gap-6">
+            <div className="h-16 w-16 border rounded-lg flex items-center justify-center bg-muted overflow-hidden relative">
+              {typeof currentSettings?.faviconUrl === "string" && currentSettings.faviconUrl ? (
+                <Image
+                  src={currentSettings.faviconUrl}
+                  alt="Favicon"
+                  fill
+                  className="object-contain"
+                  unoptimized
+                />
+              ) : (
+                <ImageIcon className="h-8 w-8 text-muted-foreground" />
+              )}
+            </div>
+            <div className="flex-1 space-y-2">
+              <Label htmlFor="favicon-input">{c.chooseFile}</Label>
+              <Input
+                id="favicon-input"
+                type="file"
+                accept="image/*"
+                onChange={(e) => setFile(e.target.files?.[0] || null)}
+              />
+            </div>
+          </div>
+          <Button onClick={handleUpload} disabled={!file || uploading} className="w-full">
+            {uploading ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Upload className="mr-2 h-4 w-4" />
+            )}
+            {c.uploadBtn}
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }

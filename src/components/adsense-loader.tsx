@@ -7,12 +7,14 @@ import { doc, onSnapshot } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { isAdmin } from "@/lib/admin";
 import { getUserSubscription } from "@/lib/user-usage";
-import { allTools } from "@/lib/tools";
+import {
+  ADSENSE_CLIENT_ID,
+  ADSENSE_SCRIPT_ID,
+  isAllowedAdSensePath,
+  isExcludedAdSensePath,
+} from "@/lib/adsense-policy";
 
-const ADSENSE_CLIENT_ID =
-  process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID?.trim() || "ca-pub-5395834416812530";
 const ENV_ADSENSE_SLOT_ID = process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID?.trim() || "";
-const ADSENSE_SCRIPT_ID = "nejat-adsense-script";
 
 declare global {
   interface Window {
@@ -20,54 +22,10 @@ declare global {
   }
 }
 
-/**
- * All 66 feature routes from src/lib/tools.ts plus additional content/tool pages.
- * Non-content utility routes (auth, admin, checkout, profile, offline) remain excluded.
- */
-const EXTRA_ALLOWED_PATHS = [
-  "/",
-  "/blog",
-  "/quran/30juz",
-  "/compass",
-  "/qibla",
-  "/hijri-calendar",
-  "/islamic-art",
-  "/islamic-library",
-  "/islamic-miracles",
-  "/ladies-special",
-  "/learning-path",
-  "/missed-fasts",
-  "/mosque-finder",
-  "/dreams-in-islam",
-];
-
-const ALL_FEATURE_PREFIXES = Array.from(
-  new Set([
-    ...allTools.map((tool) => tool.href.replace(/\/+$/, "")),
-    ...EXTRA_ALLOWED_PATHS.filter((p) => p !== "/"),
-  ])
-);
-
-const ADSENSE_ALLOWED_EXACT_PATHS = new Set<string>(["/", ...ALL_FEATURE_PREFIXES]);
-
-function normalizePath(pathname: string | null): string {
-  if (!pathname) return "";
-  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-}
-
-export function isAllowedAdSensePath(pathname: string | null): boolean {
-  const normalized = normalizePath(pathname);
-  if (!normalized) return false;
-  if (ADSENSE_ALLOWED_EXACT_PATHS.has(normalized)) return true;
-
-  // Allow sub-routes under any of the 66 features or /blog (e.g. /blog/<slug>, /quran/<id>, /hadith/<book>)
-  return ALL_FEATURE_PREFIXES.some((prefix) => normalized.startsWith(`${prefix}/`));
-}
+export { isAllowedAdSensePath, isExcludedAdSensePath };
 
 export function isFeatureAdPath(pathname: string | null): boolean {
-  const normalized = normalizePath(pathname);
-  if (!normalized || normalized === "/") return false;
-  return isAllowedAdSensePath(normalized);
+  return isAllowedAdSensePath(pathname);
 }
 
 function isPreviewHostname(): boolean {
@@ -84,7 +42,19 @@ function isPreviewHostname(): boolean {
 function cleanupInjectedAds() {
   if (typeof document === "undefined") return;
   document
-    .querySelectorAll(".google-auto-placed, ins.adsbygoogle, [data-ad-status]")
+    .querySelectorAll(
+      [
+        ".google-auto-placed",
+        "ins.adsbygoogle",
+        ".adsbygoogle-noablate",
+        "[data-ad-status]",
+        "[data-google-query-id]",
+        'iframe[id^="aswift_"]',
+        'iframe[id^="google_ads_iframe"]',
+        'iframe[src*="googlesyndication.com"]',
+        'iframe[src*="doubleclick.net"]',
+      ].join(",")
+    )
     .forEach((node) => node.remove());
 }
 
@@ -196,10 +166,14 @@ export function AdSenseLoader() {
   const { ready, canShowAds } = useAdEligibility();
 
   useEffect(() => {
-    if (typeof window === "undefined" || !ready) return;
+    if (typeof window === "undefined") return;
 
     const allowedRoute = isAllowedAdSensePath(pathname);
-    if (!allowedRoute || !canShowAds || isPreviewHostname()) {
+    const preview = isPreviewHostname();
+
+    // Immediately lock down /quran and other excluded routes on client-side navigation
+    if (!allowedRoute || preview) {
+      document.documentElement.dataset.adsBlocked = "true";
       cleanupInjectedAds();
       const observer = new MutationObserver(() => {
         cleanupInjectedAds();
@@ -208,34 +182,40 @@ export function AdSenseLoader() {
       return () => observer.disconnect();
     }
 
-    let cancelled = false;
-    const timerId = setTimeout(() => {
-      if (cancelled) return;
-      const mainEl = document.querySelector("main");
-      const isNotFound =
-        mainEl?.getAttribute("data-page-type") === "not-found" ||
-        Boolean(mainEl?.querySelector('[data-page-type="not-found"]'));
+    if (!ready) return;
 
-      if (isNotFound) {
+    if (!canShowAds) {
+      document.documentElement.dataset.adsBlocked = "true";
+      cleanupInjectedAds();
+      const observer = new MutationObserver(() => {
         cleanupInjectedAds();
-        return;
-      }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      return () => observer.disconnect();
+    }
 
-      void ensureAdSenseScript();
-    }, 250);
+    const mainEl = document.querySelector("main");
+    const isNotFound =
+      mainEl?.getAttribute("data-page-type") === "not-found" ||
+      Boolean(mainEl?.querySelector('[data-page-type="not-found"]'));
 
-    return () => {
-      cancelled = true;
-      clearTimeout(timerId);
-    };
+    if (isNotFound) {
+      document.documentElement.dataset.adsBlocked = "true";
+      cleanupInjectedAds();
+      return;
+    }
+
+    document.documentElement.dataset.adsBlocked = "false";
+    void ensureAdSenseScript();
   }, [pathname, ready, canShowAds]);
 
   return null;
 }
 
 /**
- * Renders a responsive Google AdSense display unit at the bottom of all 66 feature pages
- * whenever an AdSense Display Slot ID is configured (via Admin Settings or NEXT_PUBLIC_ADSENSE_SLOT_ID).
+ * Renders a responsive Google AdSense display unit at the bottom of every non-excluded
+ * page (all 65+ features, Azan, Tasbih, Blog, Homepage, etc. — strictly excluded on /quran)
+ * whenever an AdSense Display Slot ID is configured via Admin Settings or NEXT_PUBLIC_ADSENSE_SLOT_ID.
  */
 export function FeatureGoogleAd() {
   const pathname = usePathname();
@@ -247,7 +227,7 @@ export function FeatureGoogleAd() {
     ready &&
     canShowAds &&
     isValidSlot &&
-    isFeatureAdPath(pathname) &&
+    isAllowedAdSensePath(pathname) &&
     !isPreviewHostname();
 
   useEffect(() => {

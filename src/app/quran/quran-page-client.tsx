@@ -37,7 +37,6 @@ import { auth } from "@/lib/firebase"
 import { useToast, toast } from "@/hooks/use-toast"
 import { addFavorite } from "@/lib/favorites"
 import { canAccessFeature } from "@/lib/user-usage"
-import { AdBanner } from "@/components/ad-banner"
 import { setLastRead } from "@/lib/progress";
 import { Badge } from "@/components/ui/badge";
 
@@ -643,10 +642,6 @@ export default function QuranPageClient() {
                 </Card>
             </div>
             
-             <div className="max-w-5xl mx-auto my-8">
-                <AdBanner slotId="quran-page-bottom" />
-            </div>
-
             {searchError && (
                  <div className="max-w-3xl mx-auto mb-8">
                      <Alert variant="destructive">

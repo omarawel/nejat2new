@@ -2,7 +2,9 @@
 "use client"
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { getAdBySlot, type Ad } from '@/lib/ads';
+import { isExcludedAdSensePath } from '@/lib/adsense-policy';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
@@ -20,6 +22,8 @@ interface AdBannerProps {
 }
 
 export function AdBanner({ slotId, className }: AdBannerProps) {
+  const pathname = usePathname();
+  const excludedPath = isExcludedAdSensePath(pathname);
   const [user, loadingAuth] = useAuthState(auth);
   const [ad, setAd] = useState<Ad | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -90,9 +94,9 @@ export function AdBanner({ slotId, className }: AdBannerProps) {
     checkAndFetchAd();
   }, [slotId, user, loadingAuth, globalAdsEnabled]);
 
-  // WICHTIG: Wenn Werbung deaktiviert ist oder keine Anzeige vorhanden ist, gib NULL zurück.
+  // WICHTIG: Wenn auf /quran (oder ausgeschlossener Seite), Werbung deaktiviert oder keine Anzeige vorhanden ist, gib NULL zurück.
   // Dadurch entstehen keine leeren Boxen oder Layout-Lücken.
-  if (globalAdsEnabled === false || globalAdsEnabled === null || isLoading || !ad) return null;
+  if (excludedPath || globalAdsEnabled === false || globalAdsEnabled === null || isLoading || !ad) return null;
 
   const mediaUrl = ad.type === 'video' ? ad.videoUrl : ad.imageUrl;
   const transformedUrl = transformDropboxUrl(mediaUrl || undefined);

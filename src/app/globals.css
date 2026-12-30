@@ -224,3 +224,21 @@ body {
 .font-quranic {
     font-family: 'Times New Roman', Times, serif;
 }
+
+/* Strictly suppress any Google Auto Ads containers/anchor iframes on /quran and excluded routes */
+html[data-ads-blocked="true"] .google-auto-placed,
+html[data-ads-blocked="true"] ins.adsbygoogle,
+html[data-ads-blocked="true"] .adsbygoogle-noablate,
+html[data-ads-blocked="true"] [data-ad-status],
+html[data-ads-blocked="true"] iframe[id^="aswift_"],
+html[data-ads-blocked="true"] iframe[id^="google_ads_iframe"] {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+}
