@@ -60,6 +60,7 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import {
+  ArrowLeft,
   Play,
   Pause,
   SkipBack,
@@ -71,7 +72,6 @@ import {
   ChevronRight,
   List,
   Search,
-  Volume2,
   Loader2,
   Trash2,
   Copy,
@@ -79,8 +79,7 @@ import {
   Sun,
   Moon,
   ScrollText,
-  Maximize2,
-  Minimize2,
+  SlidersHorizontal,
   X,
   RotateCcw,
   Heart,
@@ -88,786 +87,808 @@ import {
   PinOff,
   Languages,
   BellPlus,
+  Check,
+  Minus,
+  Plus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type IndexTab = "juz" | "surahs" | "bookmarks";
+type ViewMode = "library" | "reader";
+type IndexTab = "surahs" | "juz" | "bookmarks";
 type BookmarkFilter = "all" | "pinned" | "favorites";
 
-// Gentle user zoom multipliers (auto-clamped so lines NEVER overflow horizontally on mobile!)
 const FONT_ZOOM_FACTORS = [0.88, 0.94, 1.0, 1.06, 1.12];
 
 const copy = {
   de: {
-    pageTitle: "Mushaf – Madani Koran (604 Seiten)",
+    title: "Mushaf",
     surahPrefix: "Sure",
     juzPrefix: "Juz'",
-    pageLabel: "Seite",
-    ofPages: "von 604",
-    prevPage: "Zurück",
-    nextPage: "Weiter",
-    indexButton: "30 Juz & Suren",
-    tabJuz: "30 Juz",
+    pageShort: "S.",
     tabSurahs: "114 Suren",
-    tabBookmarks: "Gespeichert",
-    searchSurah: "Sure suchen (z. B. Al-Kahf, 18, يس)...",
-    ayahsCount: "Verse",
-    reciterLabel: "Rezitator (Qari)",
-    playPage: "Vorlesen",
-    playFromAyah: "Ab hier anhören",
+    tabJuz: "30 Juz",
+    tabSaved: "Gespeichert",
+    searchSurah: "Sure suchen...",
+    searchLang: "Sprache suchen...",
+    resume: "Weiterlesen",
+    startNew: "Neu starten",
+    lastRead: "Zuletzt gelesen",
+    verses: "Verse",
+    pinned: "Angepinnt",
+    all: "Alle",
+    favorites: "Favoriten",
+    savedEmpty: "Noch nichts gespeichert.",
+    play: "Anhören",
     pause: "Pause",
-    resumeLastRead: "Weiterlesen",
-    lastReadTitle: "Zuletzt gelesen",
-    saveCurrentPage: "Aktuelle Seite speichern",
-    bookmarkAyah: "Speichern",
-    bookmarkedAyah: "Gespeichert",
-    removeBookmark: "Entfernen",
-    copyArabic: "Kopieren",
-    bookmarksEmpty:
-      "Noch keine gespeicherten Stellen. Tippe im Mushaf auf einen beliebigen Vers, um ihn zu sichern, zu favorisieren oder anzupinnen.",
-    savedPageToast: "Lesezeichen gespeichert.",
-    removedBookmarkToast: "Lesezeichen entfernt.",
-    copiedToast: "Vers kopiert.",
-    audioErrorToast: "Audio konnte nicht geladen werden. Bitte prüfe deine Verbindung.",
+    save: "Merken",
+    saved: "Gemerkt",
+    fav: "Favorit",
+    pin: "Pin",
+    copy: "Kopieren",
+    alarm: "Wecker",
+    notePlaceholder: "Notiz...",
+    settings: "Optionen",
+    languages: "Übersetzung",
+    index: "Index",
     paperCream: "Mushaf",
     paperWhite: "Weiß",
     paperNight: "Nacht",
-    focusOn: "Fokus",
-    focusOff: "Index",
-    ayahWord: "Vers",
-    repeatOff: "1×",
-    repeat3: "3×",
-    repeatInf: "∞",
-    studyViewLink: "Studienansicht",
-    tapHint: "Tippe auf einen Vers für Übersetzung (15 Sprachen), Audio, Favorit & Pin",
-    loadingPage: "Madani-Mushaf Seite wird geladen...",
+    fontSize: "Größe",
+    goToPage: "Seite",
+    go: "Los",
+    reciter: "Qari",
+    speed: "Tempo",
+    repeat: "Wiederh.",
+    studyView: "Studienansicht",
+    reminder: "Erinnerung",
+    loadingTranslation: "Lädt...",
+    errorTranslation: "Nicht verfügbar.",
     errorPage: "Seite konnte nicht geladen werden.",
-    retry: "Erneut laden",
-    notePlaceholder: "Kurze Notiz (optional, z. B. Freitagslesung)...",
-    saveNoteBtn: "Sichern",
-    pinnedSurahsHeading: "Angepinnte Suren",
-    allSurahsHeading: "Alle Suren",
-    pinSurah: "Sure oben anpinnen",
-    unpinSurah: "Pin entfernen",
-    surahPinnedToast: "Sure oben angepinnt.",
-    surahUnpinnedToast: "Sure gelöst.",
-    translationLabel: "Übersetzung",
-    translationLoading: "Übersetzung wird geladen...",
-    translationError: "Übersetzung konnte nicht geladen werden.",
-    favoriteAyah: "Favorit",
-    favoritedAyah: "Favorisiert",
-    favoriteAddedToast: "Vers zu Favoriten hinzugefügt.",
-    favoriteRemovedToast: "Aus Favoriten entfernt.",
-    pinAyah: "Anpinnen",
-    pinnedAyah: "Angepinnt",
-    ayahPinnedToast: "Vers oben angepinnt.",
-    ayahUnpinnedToast: "Vers-Pin entfernt.",
-    filterAll: "Alle",
-    filterPinned: "Angepinnt",
-    filterFavorites: "Favoriten",
-    filterEmpty: "Keine Einträge in diesem Filter.",
-    scheduleReminder: "Erinnerung",
+    retry: "Erneut",
+    savedToast: "Gespeichert.",
+    removedToast: "Entfernt.",
+    copiedToast: "Kopiert.",
+    favAddedToast: "Favorisiert.",
+    favRemovedToast: "Entfernt.",
+    pinAddedToast: "Angepinnt.",
+    pinRemovedToast: "Gelöst.",
+    audioErrorToast: "Audio nicht verfügbar.",
   },
   en: {
-    pageTitle: "Mushaf – Madani Quran (604 Pages)",
+    title: "Mushaf",
     surahPrefix: "Surah",
     juzPrefix: "Juz'",
-    pageLabel: "Page",
-    ofPages: "of 604",
-    prevPage: "Prev",
-    nextPage: "Next",
-    indexButton: "30 Juz & Surahs",
-    tabJuz: "30 Juz",
+    pageShort: "P.",
     tabSurahs: "114 Surahs",
-    tabBookmarks: "Saved",
-    searchSurah: "Search Surah (e.g. Al-Kahf, 18, يس)...",
-    ayahsCount: "Ayahs",
-    reciterLabel: "Reciter (Qari)",
-    playPage: "Recite",
-    playFromAyah: "Listen from here",
+    tabJuz: "30 Juz",
+    tabSaved: "Saved",
+    searchSurah: "Search Surah...",
+    searchLang: "Search language...",
+    resume: "Resume",
+    startNew: "Start New",
+    lastRead: "Last Read",
+    verses: "Ayahs",
+    pinned: "Pinned",
+    all: "All",
+    favorites: "Favorites",
+    savedEmpty: "Nothing saved yet.",
+    play: "Play",
     pause: "Pause",
-    resumeLastRead: "Continue",
-    lastReadTitle: "Last Read",
-    saveCurrentPage: "Save Current Page",
-    bookmarkAyah: "Save",
-    bookmarkedAyah: "Saved",
-    removeBookmark: "Remove",
-    copyArabic: "Copy",
-    bookmarksEmpty:
-      "No saved positions yet. Tap any Ayah on the Mushaf page to view translations, save, favorite, or pin it.",
-    savedPageToast: "Reading position saved.",
-    removedBookmarkToast: "Bookmark removed.",
-    copiedToast: "Ayah copied.",
-    audioErrorToast: "Unable to load recitation audio. Please check your connection.",
+    save: "Save",
+    saved: "Saved",
+    fav: "Fav",
+    pin: "Pin",
+    copy: "Copy",
+    alarm: "Alarm",
+    notePlaceholder: "Note...",
+    settings: "Options",
+    languages: "Translation",
+    index: "Index",
     paperCream: "Mushaf",
     paperWhite: "White",
     paperNight: "Night",
-    focusOn: "Focus",
-    focusOff: "Index",
-    ayahWord: "Ayah",
-    repeatOff: "1×",
-    repeat3: "3×",
-    repeatInf: "∞",
-    studyViewLink: "Study View",
-    tapHint: "Tap any Ayah for 15-language translation, Qari audio, favorite & pin",
-    loadingPage: "Loading authentic Madani Mushaf page...",
-    errorPage: "Could not load this Mushaf page.",
+    fontSize: "Size",
+    goToPage: "Page",
+    go: "Go",
+    reciter: "Qari",
+    speed: "Speed",
+    repeat: "Repeat",
+    studyView: "Study View",
+    reminder: "Reminder",
+    loadingTranslation: "Loading...",
+    errorTranslation: "Unavailable.",
+    errorPage: "Could not load page.",
     retry: "Retry",
-    notePlaceholder: "Short note (optional, e.g. Friday Al-Kahf)...",
-    saveNoteBtn: "Save",
-    pinnedSurahsHeading: "Pinned Surahs",
-    allSurahsHeading: "All Surahs",
-    pinSurah: "Pin Surah to top",
-    unpinSurah: "Unpin Surah",
-    surahPinnedToast: "Surah pinned to top.",
-    surahUnpinnedToast: "Surah unpinned.",
-    translationLabel: "Translation",
-    translationLoading: "Loading translation...",
-    translationError: "Could not load translation.",
-    favoriteAyah: "Favorite",
-    favoritedAyah: "Favorited",
-    favoriteAddedToast: "Ayah added to favorites.",
-    favoriteRemovedToast: "Removed from favorites.",
-    pinAyah: "Pin Ayah",
-    pinnedAyah: "Pinned",
-    ayahPinnedToast: "Ayah pinned to top.",
-    ayahUnpinnedToast: "Ayah unpinned.",
-    filterAll: "All",
-    filterPinned: "Pinned",
-    filterFavorites: "Favorites",
-    filterEmpty: "No saved Ayahs match this filter.",
-    scheduleReminder: "Remind Me",
+    savedToast: "Saved.",
+    removedToast: "Removed.",
+    copiedToast: "Copied.",
+    favAddedToast: "Favorited.",
+    favRemovedToast: "Removed.",
+    pinAddedToast: "Pinned.",
+    pinRemovedToast: "Unpinned.",
+    audioErrorToast: "Audio unavailable.",
   },
-};
+} as const;
 
-/**
- * Authentic Madani Mushaf ornamental Surah cartouche header scaled to fit 1 printed line slot cleanly.
- */
-function MadaniSurahHeader({
-  surahNameArabic,
-  revelationType,
-  numberOfAyahs,
+function SurahOrnamentBanner({
+  arabicName,
   isNight,
 }: {
-  surahNameArabic: string;
-  revelationType: string;
-  numberOfAyahs: number;
+  arabicName: string;
   isNight: boolean;
 }) {
-  const revArabic = revelationType === "Meccan" ? "مكية" : "مدنية";
   return (
     <div
-      dir="rtl"
       className={cn(
-        "my-1 sm:my-1.5 w-full rounded-lg border px-3 py-1 sm:py-1.5 text-center relative overflow-hidden",
+        "relative flex items-center justify-center rounded-md border px-3 py-1 my-0.5 select-none overflow-hidden",
         isNight
-          ? "border-amber-400/35 bg-amber-500/[0.08] text-[#F5ECD9]"
-          : "border-[#C4AC7B] bg-[#F3EAD6]/90 text-[#1F1A12]"
+          ? "border-[#544A34] bg-[#221F18]/90 text-[#F3EBD8]"
+          : "border-[#CBB88A] bg-[#F2E9D2]/80 text-[#1F1B15]"
       )}
     >
       <div
         className={cn(
-          "pointer-events-none absolute inset-[2px] rounded-[6px] border",
-          isNight ? "border-amber-400/20" : "border-[#D7C49B]/85"
+          "pointer-events-none absolute inset-[2px] rounded-[4px] border",
+          isNight ? "border-[#544A34]/45" : "border-[#CBB88A]/55"
         )}
       />
-      <div className="relative flex items-center justify-between gap-2 px-1">
-        <span
-          className={cn(
-            "text-[10px] sm:text-xs font-medium opacity-75 shrink-0",
-            isNight ? "text-amber-200/80" : "text-[#5C4C30]"
-          )}
-        >
-          {revArabic}
-        </span>
-        <span
-          className="text-base sm:text-xl font-bold leading-snug truncate"
-          style={{ fontFamily: "var(--font-mushaf), serif" }}
-        >
-          {surahNameArabic}
-        </span>
-        <span
-          className={cn(
-            "text-[10px] sm:text-xs font-medium opacity-75 shrink-0",
-            isNight ? "text-amber-200/80" : "text-[#5C4C30]"
-          )}
-        >
-          آياتها {toArabicIndicDigits(numberOfAyahs)}
-        </span>
-      </div>
+      <span
+        dir="rtl"
+        className="relative z-10 text-center leading-tight"
+        style={{
+          fontFamily: "var(--font-mushaf), 'Amiri', serif",
+          fontSize: "clamp(1rem, 3.6vw, 1.45rem)",
+        }}
+      >
+        {arabicName}
+      </span>
     </div>
   );
 }
 
-/**
- * Fallback rosette used ONLY if QCF V1 WOFF2 font is completely blocked by a firewall.
- */
-function FallbackAyahNumber({
-  numberInSurah,
-  isNight,
-}: {
-  numberInSurah: number;
-  isNight: boolean;
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center justify-center rounded-full border text-[0.65em] leading-none px-1.5 py-0.5 mx-1 align-middle",
-        isNight
-          ? "border-amber-300/45 text-amber-100"
-          : "border-[#7C6D51]/60 text-[#2B251B]"
-      )}
-      style={{ fontFamily: "var(--font-mushaf), serif" }}
-    >
-      {toArabicIndicDigits(numberInSurah)}
-    </span>
-  );
+function clampPage(n: number): number {
+  return Math.min(TOTAL_MUSHAF_PAGES, Math.max(1, Math.floor(n)));
 }
 
 export function MushafReader() {
   const { language } = useLanguage();
-  const langKey = language === "en" ? "en" : "de";
-  const c = copy[langKey];
-  const { toast } = useToast();
+  const t = language === "de" ? copy.de : copy.en;
   const searchParams = useSearchParams();
+  const { toast } = useToast();
 
+  const hasExplicitRouteTarget = Boolean(
+    searchParams.get("page") ||
+      searchParams.get("surah") ||
+      searchParams.get("juz")
+  );
+
+  // View mode: default to 114-Surah Library unless URL directly specifies a page/surah/juz
+  const [viewMode, setViewMode] = useState<ViewMode>(
+    hasExplicitRouteTarget ? "reader" : "library"
+  );
+  const [hudOpen, setHudOpen] = useState<boolean>(false);
+
+  // Page & font state
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [pageInput, setPageInput] = useState<string>("1");
   const [pageData, setPageData] = useState<MushafPageData | null>(null);
-  const [pageFontFamily, setPageFontFamily] = useState<string | null>(null);
-  const [loadingPage, setLoadingPage] = useState<boolean>(true);
-  const [pageError, setPageError] = useState<string | null>(null);
+  const [loadingPage, setLoadingPage] = useState<boolean>(false);
+  const [pageError, setPageError] = useState<boolean>(false);
+  const [loadedFontFamily, setLoadedFontFamily] = useState<string | null>(null);
+  const [pageJumpInput, setPageJumpInput] = useState<string>("1");
 
+  // Smooth swipe physics state
+  const [dragX, setDragX] = useState<number>(0);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [turnAnimClass, setTurnAnimClass] = useState<string>("");
+  const swipeRef = useRef<{
+    active: boolean;
+    lockedAxis: "x" | "y" | null;
+    startX: number;
+    startY: number;
+    lastX: number;
+    startTime: number;
+  } | null>(null);
+  const suppressNextClickRef = useRef<boolean>(false);
+
+  // Preferences & persistence
   const [prefs, setPrefs] = useState<MushafPrefs>(DEFAULT_MUSHAF_PREFS);
   const [bookmarks, setBookmarks] = useState<MushafBookmark[]>([]);
   const [pinnedSurahs, setPinnedSurahs] = useState<number[]>([]);
   const [lastRead, setLastRead] = useState<MushafLastRead | null>(null);
   const [hydrated, setHydrated] = useState<boolean>(false);
 
-  // Navigation & layout state
-  const [indexTab, setIndexTab] = useState<IndexTab>("juz");
+  // Library / drawer / sheet UI state
+  const [indexTab, setIndexTab] = useState<IndexTab>("surahs");
   const [bookmarkFilter, setBookmarkFilter] = useState<BookmarkFilter>("all");
-  const [surahSearch, setSurahSearch] = useState<string>("");
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
-  const [focusMode, setFocusMode] = useState<boolean>(false);
+  const [surahQuery, setSurahQuery] = useState<string>("");
+  const [langQuery, setLangQuery] = useState<string>("");
+  const [indexDrawerOpen, setIndexDrawerOpen] = useState<boolean>(false);
+  const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
+  const [langPickerOpen, setLangPickerOpen] = useState<boolean>(false);
 
-  // Exact responsive container-width auto-fitting so 15 Madani lines NEVER overflow on mobile
-  const mushafLinesBoxRef = useRef<HTMLDivElement | null>(null);
-  const [boxWidth, setBoxWidth] = useState<number>(0);
-  const [fittedFontPx, setFittedFontPx] = useState<number>(22);
-
-  // Ayah selection + on-demand 15-language translation
+  // Selected Ayah Bottom Sheet
   const [selectedAyah, setSelectedAyah] = useState<MushafAyah | null>(null);
-  const [bookmarkNoteDraft, setBookmarkNoteDraft] = useState<string>("");
-  const [ayahTranslation, setAyahTranslation] = useState<string | null>(null);
+  const [ayahNoteDraft, setAyahNoteDraft] = useState<string>("");
+  const [ayahTranslation, setAyahTranslation] = useState<string>("");
   const [translationLoading, setTranslationLoading] = useState<boolean>(false);
   const [translationError, setTranslationError] = useState<boolean>(false);
-  const [translationReloadKey, setTranslationReloadKey] = useState<number>(0);
 
-  // Continuous Qari Audio State
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [audioLoading, setAudioLoading] = useState<boolean>(false);
-  const [activeGlobalAyah, setActiveGlobalAyah] = useState<number | null>(null);
-
+  // Audio playback state
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const preloadAudioRef = useRef<HTMLAudioElement | null>(null);
-  const pageDataRef = useRef<MushafPageData | null>(null);
-  const prefsRef = useRef<MushafPrefs>(prefs);
-  const isPlayingRef = useRef<boolean>(false);
-  const repeatCounterRef = useRef<number>(0);
-  const pendingAutoPlayNextPageRef = useRef<boolean>(false);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isAudioLoading, setIsAudioLoading] = useState<boolean>(false);
+  const [activeGlobalAyah, setActiveGlobalAyah] = useState<number | null>(null);
+  const repeatRemainingRef = useRef<number>(1);
+  const pendingAutoPlayFirstRef = useRef<boolean>(false);
 
-  useEffect(() => {
-    pageDataRef.current = pageData;
-  }, [pageData]);
+  // Dynamic dual-axis 15-line font fitting refs
+  const viewportBoxRef = useRef<HTMLDivElement | null>(null);
+  const measureLineRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const [fittedFontPx, setFittedFontPx] = useState<number>(22);
 
-  useEffect(() => {
-    prefsRef.current = prefs;
-  }, [prefs]);
+  const activeReciter = useMemo(
+    () => getReciterById(prefs.reciterId),
+    [prefs.reciterId]
+  );
+  const activeTranslationEdition = useMemo(
+    () => getTranslationEditionById(prefs.translationEdition),
+    [prefs.translationEdition]
+  );
+  const zoomFactor = FONT_ZOOM_FACTORS[prefs.fontStep] ?? 1.0;
+  const isNight = prefs.paperTheme === "night";
 
-  useEffect(() => {
-    isPlayingRef.current = isPlaying;
-  }, [isPlaying]);
-
-  // Measure the Mushaf inner text column width cleanly on every resize/orientation change
-  useEffect(() => {
-    const el = mushafLinesBoxRef.current;
-    if (!el) return;
-    const updateWidth = () => {
-      const w = el.clientWidth;
-      if (w > 0) setBoxWidth(w);
-    };
-    updateWidth();
-    if (typeof ResizeObserver === "undefined") {
-      window.addEventListener("resize", updateWidth);
-      return () => window.removeEventListener("resize", updateWidth);
-    }
-    const ro = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (entry && entry.contentRect.width > 0) {
-        setBoxWidth(Math.floor(entry.contentRect.width));
-      }
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [loadingPage, focusMode]);
-
-  // Hydrate saved preferences, bookmarks, pinned Surahs, and URL query params / last-read position
+  // Hydrate saved preferences, bookmarks, pins, lastRead & query params
   useEffect(() => {
     const savedPrefs = loadMushafPrefs();
     const savedBookmarks = loadMushafBookmarks();
-    const savedPinnedSurahs = loadPinnedSurahs();
-    const savedLastRead = loadMushafLastRead();
+    const savedPinned = loadPinnedSurahs();
+    const savedLast = loadMushafLastRead();
+
+    if (!localStorage.getItem("nejat_mushaf_prefs_v1")) {
+      savedPrefs.translationEdition =
+        language === "en" ? "en.sahih" : "de.bubenheim";
+    }
 
     setPrefs(savedPrefs);
     setBookmarks(savedBookmarks);
-    setPinnedSurahs(savedPinnedSurahs);
-    setLastRead(savedLastRead);
+    setPinnedSurahs(savedPinned);
+    setLastRead(savedLast);
 
-    const qpPage = Number(searchParams.get("page"));
-    const qpJuz = Number(searchParams.get("juz"));
-    const qpSurah = Number(searchParams.get("surah"));
+    const qPage = Number(searchParams.get("page"));
+    const qSurah = Number(searchParams.get("surah"));
+    const qJuz = Number(searchParams.get("juz"));
 
-    let initialPage = savedLastRead?.page || 1;
-    if (!Number.isNaN(qpPage) && qpPage >= 1 && qpPage <= TOTAL_MUSHAF_PAGES) {
-      initialPage = Math.floor(qpPage);
-    } else if (!Number.isNaN(qpJuz) && qpJuz >= 1 && qpJuz <= 30) {
-      initialPage = MUSHAF_JUZ_LIST[Math.floor(qpJuz) - 1]?.startPage || 1;
-    } else if (!Number.isNaN(qpSurah) && qpSurah >= 1 && qpSurah <= 114) {
-      initialPage = MUSHAF_SURAHS[Math.floor(qpSurah) - 1]?.startPage || 1;
+    let initialPage = savedLast?.page || 1;
+    let shouldOpenReader = false;
+
+    if (qPage >= 1 && qPage <= TOTAL_MUSHAF_PAGES) {
+      initialPage = Math.floor(qPage);
+      shouldOpenReader = true;
+    } else if (qSurah >= 1 && qSurah <= 114) {
+      initialPage = MUSHAF_SURAHS[qSurah - 1]?.startPage || 1;
+      shouldOpenReader = true;
+    } else if (qJuz >= 1 && qJuz <= 30) {
+      initialPage = MUSHAF_JUZ_LIST[qJuz - 1]?.startPage || 1;
+      shouldOpenReader = true;
     }
 
     setCurrentPage(initialPage);
-    setPageInput(String(initialPage));
+    setPageJumpInput(String(initialPage));
+    setViewMode(shouldOpenReader ? "reader" : "library");
     setHydrated(true);
-  }, [searchParams]);
 
-  // Fetch on-demand translation whenever user taps an Ayah or switches translation language
-  useEffect(() => {
-    if (!selectedAyah) {
-      setAyahTranslation(null);
-      setTranslationLoading(false);
-      setTranslationError(false);
-      return;
-    }
-    let cancelled = false;
-    setTranslationLoading(true);
-    setTranslationError(false);
-    setAyahTranslation(null);
-
-    fetchAyahTranslation(selectedAyah.number, prefs.translationEdition)
-      .then((text) => {
-        if (cancelled) return;
-        setAyahTranslation(text);
-        setTranslationLoading(false);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setTranslationError(true);
-        setTranslationLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedAyah, prefs.translationEdition, translationReloadKey]);
+    // Warm the likely next page (last read or page 1) immediately in background
+    void fetchMushafPage(initialPage).catch(() => {});
+    void loadMushafPageFont(initialPage).catch(() => {});
+    prefetchAdjacentMushafPages(initialPage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const updatePrefs = useCallback((patch: Partial<MushafPrefs>) => {
     setPrefs((prev) => {
       const next = { ...prev, ...patch };
-      prefsRef.current = next;
       saveMushafPrefs(next);
-      if (audioRef.current && patch.playbackRate) {
-        audioRef.current.playbackRate = patch.playbackRate;
-      }
       return next;
     });
   }, []);
 
-  const stopAudio = useCallback(() => {
-    pendingAutoPlayNextPageRef.current = false;
-    isPlayingRef.current = false;
-    setIsPlaying(false);
-    setAudioLoading(false);
-    if (audioRef.current) {
-      audioRef.current.onended = null;
-      audioRef.current.onerror = null;
-      audioRef.current.pause();
-      audioRef.current.src = "";
+  const loadPage = useCallback(async (pageNum: number) => {
+    const safePage = clampPage(pageNum);
+    setLoadingPage(true);
+    setPageError(false);
+    try {
+      const [data, fontFamily] = await Promise.all([
+        fetchMushafPage(safePage),
+        loadMushafPageFont(safePage),
+      ]);
+      setPageData(data);
+      setLoadedFontFamily(fontFamily);
+      setPageJumpInput(String(safePage));
+      prefetchAdjacentMushafPages(safePage);
+
+      const newLast: MushafLastRead = {
+        page: safePage,
+        juz: data.juz,
+        surahNumber: data.primarySurah.number,
+        surahLatin: data.primarySurah.englishName,
+        surahArabic: data.primarySurah.name,
+        updatedAtIso: new Date().toISOString(),
+      };
+      setLastRead(newLast);
+      saveMushafLastRead(newLast);
+    } catch {
+      setPageError(true);
+    } finally {
+      setLoadingPage(false);
     }
   }, []);
 
-  const playAyahOnCurrentPage = useCallback(
-    (ayah: MushafAyah, useFallback = false) => {
-      const reciter = getReciterById(prefsRef.current.reciterId);
-      const url = useFallback
-        ? getFallbackAyahAudioUrl(ayah.number)
-        : getAyahAudioUrl(reciter, ayah.number, ayah.surah.number, ayah.numberInSurah);
-
-      if (!audioRef.current) {
-        audioRef.current = new Audio();
-      }
-      const audio = audioRef.current;
-      audio.onended = null;
-      audio.onerror = null;
-      audio.pause();
-
-      setActiveGlobalAyah(ayah.number);
-      setAudioLoading(true);
-      isPlayingRef.current = true;
-      setIsPlaying(true);
-
-      const lr: MushafLastRead = {
-        page: ayah.page,
-        juz: ayah.juz,
-        surahNumber: ayah.surah.number,
-        surahLatin: ayah.surah.englishName,
-        surahArabic: ayah.surah.name,
-        ayahNumberInSurah: ayah.numberInSurah,
-        updatedAtIso: new Date().toISOString(),
-      };
-      setLastRead(lr);
-      saveMushafLastRead(lr);
-
-      const currentAyahs = pageDataRef.current?.ayahs || [];
-      const currentIdx = currentAyahs.findIndex((a) => a.number === ayah.number);
-      const nextAyah = currentIdx >= 0 ? currentAyahs[currentIdx + 1] : undefined;
-      if (nextAyah) {
-        const nextUrl = getAyahAudioUrl(
-          reciter,
-          nextAyah.number,
-          nextAyah.surah.number,
-          nextAyah.numberInSurah
-        );
-        if (!preloadAudioRef.current) {
-          preloadAudioRef.current = new Audio();
-        }
-        preloadAudioRef.current.preload = "auto";
-        preloadAudioRef.current.src = nextUrl;
-      }
-
-      audio.src = url;
-      audio.playbackRate = prefsRef.current.playbackRate;
-
-      audio.oncanplay = () => {
-        setAudioLoading(false);
-      };
-
-      audio.onended = () => {
-        if (!isPlayingRef.current) return;
-
-        const repeatTarget = prefsRef.current.repeatCount;
-        if (repeatTarget === 0) {
-          audio.currentTime = 0;
-          void audio.play().catch(() => {});
-          return;
-        }
-        if (repeatTarget > 1 && repeatCounterRef.current + 1 < repeatTarget) {
-          repeatCounterRef.current += 1;
-          audio.currentTime = 0;
-          void audio.play().catch(() => {});
-          return;
-        }
-        repeatCounterRef.current = 0;
-
-        const ayahs = pageDataRef.current?.ayahs || [];
-        const idx = ayahs.findIndex((a) => a.number === ayah.number);
-        if (idx >= 0 && idx + 1 < ayahs.length) {
-          playAyahOnCurrentPage(ayahs[idx + 1]);
-          return;
-        }
-
-        const curPageNum = pageDataRef.current?.pageNumber || 1;
-        if (curPageNum < TOTAL_MUSHAF_PAGES) {
-          pendingAutoPlayNextPageRef.current = true;
-          setCurrentPage(curPageNum + 1);
-          setPageInput(String(curPageNum + 1));
-        } else {
-          stopAudio();
-          setActiveGlobalAyah(null);
-        }
-      };
-
-      audio.onerror = () => {
-        if (!useFallback && reciter.id !== "alafasy") {
-          playAyahOnCurrentPage(ayah, true);
-          return;
-        }
-        setAudioLoading(false);
-        isPlayingRef.current = false;
-        setIsPlaying(false);
-        toast({ variant: "destructive", description: c.audioErrorToast });
-      };
-
-      void audio.play().catch(() => {
-        setAudioLoading(false);
-        isPlayingRef.current = false;
-        setIsPlaying(false);
-      });
-    },
-    [c.audioErrorToast, stopAudio, toast]
-  );
-
-  // Load current authentic 15-line Mushaf page AND its exact KFGQPC QCF V1 WOFF2 font in parallel
+  // Load page whenever entering reader or changing currentPage
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || viewMode !== "reader") return;
+    void loadPage(currentPage);
+  }, [hydrated, viewMode, currentPage, loadPage]);
+
+  // Lock body scroll in full-screen reader mode
+  useEffect(() => {
+    if (viewMode !== "reader") return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [viewMode]);
+
+  // Dual-axis exact 15-line auto-fitting (fits BOTH width AND full mobile viewport height with zero overflow!)
+  const recomputeLineFit = useCallback(() => {
+    const box = viewportBoxRef.current;
+    if (!box || !pageData || !pageData.hasQcfLayout) return;
+
+    const boxWidth = box.clientWidth;
+    const boxHeight = box.clientHeight;
+    if (boxWidth <= 0 || boxHeight <= 0) return;
+
+    const rowCount = Math.max(pageData.rows.length, 1);
+    const hasSurahBanner = pageData.rows.some((r) => r.kind === "surah_header");
+    const isShortOpening = pageData.pageNumber <= 2;
+
+    // 1. Vertical height budget: reserve small space for surah banners, divide rest evenly across text lines
+    const bannerCount = pageData.rows.filter(
+      (r) => r.kind === "surah_header"
+    ).length;
+    const bismillahCount = pageData.rows.filter(
+      (r) => r.kind === "bismillah"
+    ).length;
+    const textLinesCount = Math.max(
+      1,
+      pageData.rows.filter((r) => r.kind === "text_line").length
+    );
+
+    const reservedForBanners = bannerCount * 42 + bismillahCount * 32;
+    const availableHeightForText = Math.max(160, boxHeight - reservedForBanners);
+    const lineHeightFactor = isShortOpening ? 1.85 : 1.56;
+    const maxPxByHeight =
+      availableHeightForText / (textLinesCount * lineHeightFactor);
+
+    // 2. Horizontal width budget: measure actual scrollWidth of every QCF line
+    const refPx = 30;
+    let maxNaturalWidth = 0;
+    for (const el of measureLineRefs.current) {
+      if (!el) continue;
+      const w = el.scrollWidth;
+      if (w > maxNaturalWidth) maxNaturalWidth = w;
+    }
+
+    const maxPxByWidth =
+      maxNaturalWidth > 0
+        ? (boxWidth / maxNaturalWidth) * refPx * 0.985
+        : Math.min(34, boxWidth / 15);
+
+    const basePx = Math.min(maxPxByWidth, maxPxByHeight);
+    const targetPx = basePx * zoomFactor;
+    // Clamp so user zoom never overflows either axis
+    const hardCap = Math.min(
+      maxPxByWidth * 1.01,
+      maxPxByHeight * 1.04,
+      isShortOpening ? 38 : hasSurahBanner ? 34 : 36
+    );
+    const clamped = Math.max(13, Math.min(hardCap, targetPx));
+    setFittedFontPx(Math.round(clamped * 10) / 10);
+  }, [pageData, zoomFactor]);
+
+  useLayoutEffect(() => {
+    if (viewMode !== "reader") return;
+    recomputeLineFit();
+    const raf = window.requestAnimationFrame(() => recomputeLineFit());
+    const box = viewportBoxRef.current;
+    if (!box || typeof ResizeObserver === "undefined") {
+      return () => window.cancelAnimationFrame(raf);
+    }
+    const observer = new ResizeObserver(() => recomputeLineFit());
+    observer.observe(box);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, [viewMode, recomputeLineFit, loadedFontFamily, pageData]);
+
+  // Fetch on-demand translation when an Ayah is selected or language changes
+  useEffect(() => {
+    if (!selectedAyah) return;
     let cancelled = false;
-    setLoadingPage(true);
-    setPageError(null);
-    setSelectedAyah(null);
+    setTranslationLoading(true);
+    setTranslationError(false);
 
-    Promise.all([fetchMushafPage(currentPage), loadMushafPageFont(currentPage)])
-      .then(([data, loadedFamily]) => {
-        if (cancelled) return;
-        setPageData(data);
-        pageDataRef.current = data;
-        setPageFontFamily(loadedFamily);
-        setLoadingPage(false);
-        prefetchAdjacentMushafPages(currentPage);
-
-        const lr: MushafLastRead = {
-          page: data.pageNumber,
-          juz: data.juz,
-          surahNumber: data.primarySurah.number,
-          surahLatin: data.primarySurah.englishName,
-          surahArabic: data.primarySurah.name,
-          ayahNumberInSurah: data.ayahs[0]?.numberInSurah,
-          updatedAtIso: new Date().toISOString(),
-        };
-        setLastRead(lr);
-        saveMushafLastRead(lr);
-
-        if (pendingAutoPlayNextPageRef.current && data.ayahs.length > 0) {
-          pendingAutoPlayNextPageRef.current = false;
-          repeatCounterRef.current = 0;
-          playAyahOnCurrentPage(data.ayahs[0]);
-        }
+    fetchAyahTranslation(selectedAyah.number, prefs.translationEdition)
+      .then((text) => {
+        if (!cancelled) setAyahTranslation(text);
       })
       .catch(() => {
-        if (cancelled) return;
-        setPageError(c.errorPage);
-        setLoadingPage(false);
+        if (!cancelled) {
+          setAyahTranslation("");
+          setTranslationError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setTranslationLoading(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [hydrated, currentPage, c.errorPage, playAyahOnCurrentPage]);
+  }, [selectedAyah, prefs.translationEdition]);
 
-  // Compute exact fitted font size so ALL 15 printed Madani lines fit cleanly inside the Mushaf width with ZERO horizontal overflow
-  useLayoutEffect(() => {
-    const box = mushafLinesBoxRef.current;
-    if (!box || boxWidth <= 0 || !pageData || loadingPage) return;
-
-    const zoom = FONT_ZOOM_FACTORS[prefs.fontStep] ?? 1.0;
-    const isOpeningPage = pageData.pageNumber <= 2;
-    const baseRatio = isOpeningPage ? 12.6 : 14.5;
-    const targetPx = Math.min(34, Math.max(15, (boxWidth / baseRatio) * zoom));
-
-    // Apply candidate size directly to measure true rendered line widths against boxWidth
-    box.style.fontSize = `${targetPx}px`;
-
-    const lineNodes = box.querySelectorAll<HTMLElement>("[data-mushaf-line='true']");
-    let maxNaturalWidth = 0;
-    lineNodes.forEach((node) => {
-      // Measure sum of children widths (accurate even when flex justify-between stretches gaps)
-      let childrenSum = 0;
-      const children = node.children;
-      for (let i = 0; i < children.length; i += 1) {
-        childrenSum += (children[i] as HTMLElement).getBoundingClientRect().width;
-      }
-      // Account for minimal breathing space between words
-      const needed = childrenSum + Math.max(0, children.length - 1) * 1.5;
-      if (needed > maxNaturalWidth) {
-        maxNaturalWidth = needed;
-      }
-    });
-
-    let finalPx = targetPx;
-    if (maxNaturalWidth > boxWidth - 2) {
-      finalPx = Math.max(12.5, targetPx * ((boxWidth - 3) / maxNaturalWidth));
+  // Audio Playback Engine
+  const stopAudio = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
     }
+    setIsPlaying(false);
+    setIsAudioLoading(false);
+    setActiveGlobalAyah(null);
+    pendingAutoPlayFirstRef.current = false;
+  }, []);
 
-    const rounded = Math.floor(finalPx * 10) / 10;
-    box.style.fontSize = `${rounded}px`;
-    setFittedFontPx(rounded);
-  }, [boxWidth, pageData, pageFontFamily, prefs.fontStep, loadingPage]);
+  const playAyahByGlobalNumber = useCallback(
+    (ayah: MushafAyah, resetRepeat = true) => {
+      if (!audioRef.current) {
+        audioRef.current = new Audio();
+      }
+      const audio = audioRef.current;
+      audio.pause();
 
-  // Cleanup audio on unmount
+      if (resetRepeat) {
+        repeatRemainingRef.current =
+          prefs.repeatCount === 0 ? 9999 : prefs.repeatCount;
+      }
+
+      const primaryUrl = getAyahAudioUrl(
+        activeReciter,
+        ayah.number,
+        ayah.surah.number,
+        ayah.numberInSurah
+      );
+      const fallbackUrl = getFallbackAyahAudioUrl(ayah.number);
+
+      setActiveGlobalAyah(ayah.number);
+      setIsAudioLoading(true);
+      audio.src = primaryUrl;
+      audio.playbackRate = prefs.playbackRate;
+
+      let triedFallback = false;
+      audio.onerror = () => {
+        if (!triedFallback && primaryUrl !== fallbackUrl) {
+          triedFallback = true;
+          audio.src = fallbackUrl;
+          audio.playbackRate = prefs.playbackRate;
+          void audio.play().catch(() => {
+            setIsAudioLoading(false);
+            setIsPlaying(false);
+            toast({ title: t.audioErrorToast, variant: "destructive" });
+          });
+        } else {
+          setIsAudioLoading(false);
+          setIsPlaying(false);
+          toast({ title: t.audioErrorToast, variant: "destructive" });
+        }
+      };
+
+      audio.oncanplay = () => setIsAudioLoading(false);
+      audio.onplaying = () => {
+        setIsAudioLoading(false);
+        setIsPlaying(true);
+      };
+
+      audio
+        .play()
+        .then(() => {
+          setIsPlaying(true);
+          setIsAudioLoading(false);
+        })
+        .catch(() => {
+          setIsPlaying(false);
+          setIsAudioLoading(false);
+        });
+    },
+    [activeReciter, prefs.playbackRate, prefs.repeatCount, t.audioErrorToast, toast]
+  );
+
+  // Auto-advance to next Ayah and automatically flip page when needed
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const handleEnded = () => {
+      if (!pageData || activeGlobalAyah === null) {
+        setIsPlaying(false);
+        return;
+      }
+      const idx = pageData.ayahs.findIndex((a) => a.number === activeGlobalAyah);
+      if (idx === -1) {
+        setIsPlaying(false);
+        return;
+      }
+      if (prefs.repeatCount === 0) {
+        playAyahByGlobalNumber(pageData.ayahs[idx], false);
+        return;
+      }
+      if (repeatRemainingRef.current > 1) {
+        repeatRemainingRef.current -= 1;
+        playAyahByGlobalNumber(pageData.ayahs[idx], false);
+        return;
+      }
+      if (idx + 1 < pageData.ayahs.length) {
+        playAyahByGlobalNumber(pageData.ayahs[idx + 1], true);
+      } else if (currentPage < TOTAL_MUSHAF_PAGES) {
+        pendingAutoPlayFirstRef.current = true;
+        setCurrentPage((p) => clampPage(p + 1));
+      } else {
+        setIsPlaying(false);
+        setActiveGlobalAyah(null);
+      }
+    };
+
+    audio.addEventListener("ended", handleEnded);
+    return () => audio.removeEventListener("ended", handleEnded);
+  }, [
+    pageData,
+    activeGlobalAyah,
+    currentPage,
+    prefs.repeatCount,
+    playAyahByGlobalNumber,
+  ]);
+
+  useEffect(() => {
+    if (
+      pendingAutoPlayFirstRef.current &&
+      pageData &&
+      pageData.pageNumber === currentPage &&
+      pageData.ayahs.length > 0
+    ) {
+      pendingAutoPlayFirstRef.current = false;
+      playAyahByGlobalNumber(pageData.ayahs[0], true);
+    }
+  }, [pageData, currentPage, playAyahByGlobalNumber]);
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = prefs.playbackRate;
+    }
+  }, [prefs.playbackRate]);
+
   useEffect(() => {
     return () => {
       if (audioRef.current) {
         audioRef.current.pause();
-        audioRef.current.src = "";
+        audioRef.current = null;
       }
     };
   }, []);
 
+  const togglePlayPause = useCallback(() => {
+    if (!pageData || pageData.ayahs.length === 0) return;
+    if (isPlaying && audioRef.current) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+      return;
+    }
+    if (activeGlobalAyah !== null && audioRef.current?.src) {
+      audioRef.current
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {
+          const found =
+            pageData.ayahs.find((a) => a.number === activeGlobalAyah) ||
+            pageData.ayahs[0];
+          playAyahByGlobalNumber(found, true);
+        });
+      return;
+    }
+    playAyahByGlobalNumber(pageData.ayahs[0], true);
+  }, [pageData, isPlaying, activeGlobalAyah, playAyahByGlobalNumber]);
+
+  const stepAyah = useCallback(
+    (delta: -1 | 1) => {
+      if (!pageData || pageData.ayahs.length === 0) return;
+      const idx =
+        activeGlobalAyah !== null
+          ? pageData.ayahs.findIndex((a) => a.number === activeGlobalAyah)
+          : 0;
+      const nextIdx = Math.max(
+        0,
+        Math.min(pageData.ayahs.length - 1, (idx === -1 ? 0 : idx) + delta)
+      );
+      playAyahByGlobalNumber(pageData.ayahs[nextIdx], true);
+    },
+    [pageData, activeGlobalAyah, playAyahByGlobalNumber]
+  );
+
+  // Smooth directional page change
   const goToPage = useCallback(
-    (target: number, keepAudio = false) => {
-      const clamped = Math.min(TOTAL_MUSHAF_PAGES, Math.max(1, Math.floor(target)));
-      if (!keepAudio) {
-        stopAudio();
-        setActiveGlobalAyah(null);
+    (targetPage: number, direction?: "next" | "prev") => {
+      const clamped = clampPage(targetPage);
+      if (clamped === currentPage && viewMode === "reader") return;
+      stopAudio();
+      setSelectedAyah(null);
+      if (direction) {
+        setTurnAnimClass(
+          direction === "next"
+            ? "animate-in fade-in-0 slide-in-from-left-4 duration-200"
+            : "animate-in fade-in-0 slide-in-from-right-4 duration-200"
+        );
+      } else {
+        setTurnAnimClass("");
       }
       setCurrentPage(clamped);
-      setPageInput(String(clamped));
-      setMobileDrawerOpen(false);
-      if (typeof window !== "undefined") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
+      setViewMode("reader");
+      setIndexDrawerOpen(false);
+    },
+    [currentPage, viewMode, stopAudio]
+  );
+
+  const openFromLibrary = useCallback(
+    (page: number) => {
+      stopAudio();
+      setSelectedAyah(null);
+      setHudOpen(false);
+      setTurnAnimClass("");
+      setCurrentPage(clampPage(page));
+      setViewMode("reader");
     },
     [stopAudio]
   );
 
-  // Keyboard arrow navigation (Arabic RTL book direction)
+  // Keyboard navigation in reader mode
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
+    if (viewMode !== "reader") return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.key === "ArrowLeft") {
-        if (currentPage < TOTAL_MUSHAF_PAGES) goToPage(currentPage + 1);
+        e.preventDefault();
+        if (currentPage < TOTAL_MUSHAF_PAGES) goToPage(currentPage + 1, "next");
       } else if (e.key === "ArrowRight") {
-        if (currentPage > 1) goToPage(currentPage - 1);
+        e.preventDefault();
+        if (currentPage > 1) goToPage(currentPage - 1, "prev");
+      } else if (e.key === "Escape") {
+        if (selectedAyah) {
+          setSelectedAyah(null);
+        } else if (hudOpen) {
+          setHudOpen(false);
+        } else {
+          stopAudio();
+          setViewMode("library");
+        }
+      } else if (e.key === " ") {
+        e.preventDefault();
+        togglePlayPause();
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [currentPage, goToPage]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [viewMode, currentPage, selectedAyah, hudOpen, goToPage, stopAudio, togglePlayPause]);
 
-  // Touch swipe page turning (natural RTL Arabic Mushaf flip)
-  const handleTouchStart = (e: React.TouchEvent) => {
-    const t = e.touches[0];
-    if (!t) return;
-    touchStartRef.current = { x: t.clientX, y: t.clientY };
+  // Real-time finger-following touch + pointer swipe handlers (RTL Madani book: swipe RIGHT -> Next page, swipe LEFT -> Prev page)
+  const beginSwipe = (clientX: number, clientY: number) => {
+    if (selectedAyah || settingsOpen || indexDrawerOpen || langPickerOpen) return;
+    swipeRef.current = {
+      active: true,
+      lockedAxis: null,
+      startX: clientX,
+      startY: clientY,
+      lastX: clientX,
+      startTime: Date.now(),
+    };
+    setIsDragging(false);
+    setDragX(0);
   };
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    const start = touchStartRef.current;
-    touchStartRef.current = null;
-    const t = e.changedTouches[0];
-    if (!start || !t) return;
-    const dx = t.clientX - start.x;
-    const dy = t.clientY - start.y;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    if (dx > 0 && currentPage < TOTAL_MUSHAF_PAGES) {
-      goToPage(currentPage + 1);
-    } else if (dx < 0 && currentPage > 1) {
-      goToPage(currentPage - 1);
-    }
-  };
+  const moveSwipe = (clientX: number, clientY: number) => {
+    const s = swipeRef.current;
+    if (!s || !s.active) return;
 
-  const handleTogglePlayPause = () => {
-    if (!pageData || pageData.ayahs.length === 0) return;
+    const dx = clientX - s.startX;
+    const dy = clientY - s.startY;
 
-    if (isPlaying && audioRef.current) {
-      audioRef.current.pause();
-      isPlayingRef.current = false;
-      setIsPlaying(false);
-      return;
+    if (!s.lockedAxis) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        s.lockedAxis = "x";
+        setIsDragging(true);
+      } else if (Math.abs(dy) > 14) {
+        s.lockedAxis = "y";
+        return;
+      } else {
+        return;
+      }
     }
 
-    if (
-      audioRef.current &&
-      audioRef.current.src &&
-      activeGlobalAyah !== null &&
-      pageData.ayahs.some((a) => a.number === activeGlobalAyah)
-    ) {
-      isPlayingRef.current = true;
-      setIsPlaying(true);
-      void audioRef.current.play().catch(() => {});
-      return;
-    }
-
-    const startAyah = selectedAyah || pageData.ayahs[0];
-    repeatCounterRef.current = 0;
-    playAyahOnCurrentPage(startAyah);
-  };
-
-  const handleStepAyah = (delta: -1 | 1) => {
-    if (!pageData || pageData.ayahs.length === 0) return;
-    const idx = pageData.ayahs.findIndex((a) => a.number === activeGlobalAyah);
-    if (idx === -1) {
-      playAyahOnCurrentPage(pageData.ayahs[0]);
-      return;
-    }
-    const nextIdx = idx + delta;
-    if (nextIdx >= 0 && nextIdx < pageData.ayahs.length) {
-      repeatCounterRef.current = 0;
-      playAyahOnCurrentPage(pageData.ayahs[nextIdx]);
-    } else if (delta === 1 && currentPage < TOTAL_MUSHAF_PAGES) {
-      pendingAutoPlayNextPageRef.current = true;
-      setCurrentPage(currentPage + 1);
-      setPageInput(String(currentPage + 1));
-    } else if (delta === -1 && currentPage > 1) {
-      pendingAutoPlayNextPageRef.current = true;
-      setCurrentPage(currentPage - 1);
-      setPageInput(String(currentPage - 1));
+    if (s.lockedAxis === "x") {
+      s.lastX = clientX;
+      // Add gentle rubber-band resistance at pages 1 and 604
+      const atBoundary =
+        (dx > 0 && currentPage >= TOTAL_MUSHAF_PAGES) ||
+        (dx < 0 && currentPage <= 1);
+      const effectiveDx = atBoundary ? dx * 0.25 : dx;
+      setDragX(Math.max(-160, Math.min(160, effectiveDx)));
     }
   };
 
-  const handleReciterChange = (nextReciterId: string) => {
-    updatePrefs({ reciterId: nextReciterId });
-    if (isPlaying && activeGlobalAyah !== null && pageData) {
-      const currentAyah = pageData.ayahs.find((a) => a.number === activeGlobalAyah);
-      if (currentAyah) {
-        setTimeout(() => playAyahOnCurrentPage(currentAyah), 0);
+  const endSwipe = () => {
+    const s = swipeRef.current;
+    swipeRef.current = null;
+    if (!s) return;
+
+    const dx = s.lastX - s.startX;
+    const dt = Math.max(1, Date.now() - s.startTime);
+    const velocity = Math.abs(dx) / dt; // px/ms
+
+    const triggered =
+      s.lockedAxis === "x" &&
+      (Math.abs(dx) >= 38 || (Math.abs(dx) >= 18 && velocity >= 0.35));
+
+    setIsDragging(false);
+    setDragX(0);
+
+    if (s.lockedAxis === "x" && Math.abs(dx) > 10) {
+      suppressNextClickRef.current = true;
+      window.setTimeout(() => {
+        suppressNextClickRef.current = false;
+      }, 60);
+    }
+
+    if (triggered) {
+      if (dx > 0 && currentPage < TOTAL_MUSHAF_PAGES) {
+        goToPage(currentPage + 1, "next");
+      } else if (dx < 0 && currentPage > 1) {
+        goToPage(currentPage - 1, "prev");
       }
     }
   };
 
-  // Lookup maps for Ayahs, Bookmarks, Favorites, and Pinned Surahs
-  const ayahByGlobalMap = useMemo(() => {
-    const map = new Map<number, MushafAyah>();
-    for (const a of pageData?.ayahs || []) {
-      map.set(a.number, a);
-    }
-    return map;
-  }, [pageData]);
+  // Bookmark, Favorite, Pin Ayah & Pin Surah helpers
+  const buildBookmarkId = (surahNum: number, ayahNum: number) =>
+    `${surahNum}:${ayahNum}`;
 
-  const bookmarkByGlobalMap = useMemo(() => {
-    const map = new Map<number, MushafBookmark>();
-    for (const b of bookmarks) {
-      map.set(b.globalAyahNumber, b);
-    }
-    return map;
-  }, [bookmarks]);
+  const getBookmarkForAyah = useCallback(
+    (ayah: MushafAyah) =>
+      bookmarks.find(
+        (b) => b.id === buildBookmarkId(ayah.surah.number, ayah.numberInSurah)
+      ),
+    [bookmarks]
+  );
 
   const isCurrentPageBookmarked = useMemo(
     () => bookmarks.some((b) => b.page === currentPage),
     [bookmarks, currentPage]
   );
 
-  const pinnedSurahSet = useMemo(() => new Set(pinnedSurahs), [pinnedSurahs]);
-
-  const pinnedSurahObjects = useMemo(() => {
-    return pinnedSurahs
-      .map((num) => MUSHAF_SURAHS[num - 1])
-      .filter((s): s is (typeof MUSHAF_SURAHS)[number] => Boolean(s));
-  }, [pinnedSurahs]);
-
-  const togglePinSurah = (surahNumber: number) => {
-    const alreadyPinned = pinnedSurahs.includes(surahNumber);
-    const next = alreadyPinned
-      ? pinnedSurahs.filter((n) => n !== surahNumber)
-      : [surahNumber, ...pinnedSurahs];
-    setPinnedSurahs(next);
-    savePinnedSurahs(next);
-    toast({
-      description: alreadyPinned ? c.surahUnpinnedToast : c.surahPinnedToast,
-    });
-  };
-
-  const buildBookmarkEntry = (
-    ayah: MushafAyah,
-    existing: MushafBookmark | undefined,
-    overrides: Partial<MushafBookmark> = {}
-  ): MushafBookmark => {
-    const includeCurrentTranslation =
-      selectedAyah?.number === ayah.number && Boolean(ayahTranslation);
-    return {
-      id: existing?.id || `bm_${ayah.number}`,
+  const createBookmarkRecord = useCallback(
+    (
+      ayah: MushafAyah,
+      overrides?: Partial<MushafBookmark>
+    ): MushafBookmark => ({
+      id: buildBookmarkId(ayah.surah.number, ayah.numberInSurah),
       page: ayah.page,
       juz: ayah.juz,
       surahNumber: ayah.surah.number,
@@ -875,202 +896,220 @@ export function MushafReader() {
       surahLatin: ayah.surah.englishName,
       ayahNumberInSurah: ayah.numberInSurah,
       globalAyahNumber: ayah.number,
-      snippetArabic: ayah.text.slice(0, 68),
-      note: existing?.note || "",
-      createdAtIso: existing?.createdAtIso || new Date().toISOString(),
-      isFavorite: existing?.isFavorite ?? false,
-      isPinned: existing?.isPinned ?? false,
-      savedTranslationText: includeCurrentTranslation
-        ? ayahTranslation || existing?.savedTranslationText
-        : existing?.savedTranslationText,
-      savedTranslationEdition: includeCurrentTranslation
-        ? prefs.translationEdition
-        : existing?.savedTranslationEdition,
-      ...overrides,
-    };
-  };
-
-  const toggleBookmarkForAyah = (ayah: MushafAyah, customNote = "") => {
-    const existing = bookmarkByGlobalMap.get(ayah.number);
-    if (existing && !customNote.trim()) {
-      const next = bookmarks.filter((b) => b.globalAyahNumber !== ayah.number);
-      setBookmarks(next);
-      saveMushafBookmarks(next);
-      toast({ description: c.removedBookmarkToast });
-      return;
-    }
-
-    const entry = buildBookmarkEntry(ayah, existing, {
-      note: customNote.trim() || existing?.note || "",
+      snippetArabic: ayah.text.slice(0, 90),
+      note: "",
       createdAtIso: new Date().toISOString(),
-    });
-
-    const next = [entry, ...bookmarks.filter((b) => b.globalAyahNumber !== ayah.number)];
-    setBookmarks(next);
-    saveMushafBookmarks(next);
-    setBookmarkNoteDraft("");
-    toast({ description: c.savedPageToast });
-  };
-
-  const toggleFavoriteForAyah = (ayah: MushafAyah) => {
-    const existing = bookmarkByGlobalMap.get(ayah.number);
-    const nextFav = !(existing?.isFavorite ?? false);
-    const entry = buildBookmarkEntry(ayah, existing, {
-      isFavorite: nextFav,
-      createdAtIso: existing?.createdAtIso || new Date().toISOString(),
-    });
-    const next = [entry, ...bookmarks.filter((b) => b.globalAyahNumber !== ayah.number)];
-    setBookmarks(next);
-    saveMushafBookmarks(next);
-    toast({ description: nextFav ? c.favoriteAddedToast : c.favoriteRemovedToast });
-  };
-
-  const togglePinForAyah = (ayah: MushafAyah) => {
-    const existing = bookmarkByGlobalMap.get(ayah.number);
-    const nextPin = !(existing?.isPinned ?? false);
-    const entry = buildBookmarkEntry(ayah, existing, {
-      isPinned: nextPin,
-      createdAtIso: existing?.createdAtIso || new Date().toISOString(),
-    });
-    const next = [entry, ...bookmarks.filter((b) => b.globalAyahNumber !== ayah.number)];
-    setBookmarks(next);
-    saveMushafBookmarks(next);
-    toast({ description: nextPin ? c.ayahPinnedToast : c.ayahUnpinnedToast });
-  };
-
-  const toggleSavedBookmarkFlag = (id: string, flag: "isFavorite" | "isPinned") => {
-    const next = bookmarks.map((b) =>
-      b.id === id ? { ...b, [flag]: !b[flag] } : b
-    );
-    setBookmarks(next);
-    saveMushafBookmarks(next);
-  };
-
-  const handleBookmarkCurrentPage = () => {
-    if (!pageData || pageData.ayahs.length === 0) return;
-    const targetAyah = selectedAyah || pageData.ayahs[0];
-    toggleBookmarkForAyah(targetAyah);
-  };
-
-  const handleDeleteBookmark = (id: string) => {
-    const next = bookmarks.filter((b) => b.id !== id);
-    setBookmarks(next);
-    saveMushafBookmarks(next);
-    toast({ description: c.removedBookmarkToast });
-  };
-
-  const handleCopyAyah = async (ayah: MushafAyah) => {
-    try {
-      const arabicLine = `${ayah.text} ﴿${toArabicIndicDigits(ayah.numberInSurah)}﴾ — ${ayah.surah.name} (${ayah.surah.englishName} ${ayah.surah.number}:${ayah.numberInSurah})`;
-      const fullText =
-        selectedAyah?.number === ayah.number && ayahTranslation
-          ? `${arabicLine}\n\n${ayahTranslation}`
-          : arabicLine;
-      await navigator.clipboard.writeText(fullText);
-      toast({ description: c.copiedToast });
-    } catch {
-      // Ignore clipboard errors
-    }
-  };
-
-  const handlePageJumpSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const num = Number(pageInput);
-    if (!Number.isNaN(num) && num >= 1 && num <= TOTAL_MUSHAF_PAGES) {
-      goToPage(num);
-    } else {
-      setPageInput(String(currentPage));
-    }
-  };
-
-  // Fallback Surah runs ONLY used if Quran.com API is offline and AlQuran Cloud fallback is active
-  const fallbackSurahRuns = useMemo(() => {
-    if (!pageData || pageData.rows.length > 0) return [];
-    const runs: {
-      surah: MushafAyah["surah"];
-      startsOnPage: boolean;
-      ayahs: MushafAyah[];
-    }[] = [];
-    for (const ayah of pageData.ayahs) {
-      const last = runs[runs.length - 1];
-      if (!last || last.surah.number !== ayah.surah.number) {
-        runs.push({
-          surah: ayah.surah,
-          startsOnPage: ayah.numberInSurah === 1,
-          ayahs: [ayah],
-        });
-      } else {
-        last.ayahs.push(ayah);
-      }
-    }
-    return runs;
-  }, [pageData]);
-
-  const { pinnedFilteredSurahs, otherFilteredSurahs } = useMemo(() => {
-    const q = surahSearch.trim().toLowerCase();
-    const matches = !q
-      ? MUSHAF_SURAHS
-      : MUSHAF_SURAHS.filter(
-          (s) =>
-            s.latinName.toLowerCase().includes(q) ||
-            s.arabicName.includes(q) ||
-            String(s.number) === q
-        );
-    const pinnedList = pinnedSurahs
-      .map((num) => matches.find((s) => s.number === num))
-      .filter((s): s is (typeof MUSHAF_SURAHS)[number] => Boolean(s));
-    const others = matches.filter((s) => !pinnedSurahSet.has(s.number));
-    return { pinnedFilteredSurahs: pinnedList, otherFilteredSurahs: others };
-  }, [surahSearch, pinnedSurahs, pinnedSurahSet]);
-
-  const filteredSortedBookmarks = useMemo(() => {
-    const filtered = bookmarks.filter((bm) => {
-      if (bookmarkFilter === "pinned") return Boolean(bm.isPinned);
-      if (bookmarkFilter === "favorites") return Boolean(bm.isFavorite);
-      return true;
-    });
-    return [...filtered].sort((a, b) => {
-      const pinDiff = Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned));
-      if (pinDiff !== 0) return pinDiff;
-      const favDiff = Number(Boolean(b.isFavorite)) - Number(Boolean(a.isFavorite));
-      if (favDiff !== 0) return favDiff;
-      return b.createdAtIso.localeCompare(a.createdAtIso);
-    });
-  }, [bookmarks, bookmarkFilter]);
-
-  const selectedTranslationEdition = useMemo(
-    () => getTranslationEditionById(prefs.translationEdition),
-    [prefs.translationEdition]
+      isFavorite: false,
+      isPinned: false,
+      ...overrides,
+    }),
+    []
   );
 
-  const activeAyahObj = useMemo(() => {
-    if (!pageData || activeGlobalAyah === null) return null;
-    return pageData.ayahs.find((a) => a.number === activeGlobalAyah) || null;
-  }, [pageData, activeGlobalAyah]);
+  const upsertAyahBookmark = useCallback(
+    (
+      ayah: MushafAyah,
+      patch: Partial<MushafBookmark>,
+      toastMsg?: string
+    ) => {
+      const id = buildBookmarkId(ayah.surah.number, ayah.numberInSurah);
+      setBookmarks((prev) => {
+        const existing = prev.find((b) => b.id === id);
+        let next: MushafBookmark[];
+        if (existing) {
+          next = prev.map((b) => (b.id === id ? { ...b, ...patch } : b));
+        } else {
+          next = [createBookmarkRecord(ayah, patch), ...prev];
+        }
+        saveMushafBookmarks(next);
+        return next;
+      });
+      if (toastMsg) toast({ title: toastMsg });
+    },
+    [createBookmarkRecord, toast]
+  );
 
-  const isNight = prefs.paperTheme === "night";
-  const isCream = prefs.paperTheme === "cream";
-  const isEvenPage = currentPage % 2 === 0;
-  const useQcfGlyphs = Boolean(pageData?.hasQcfLayout && pageFontFamily);
+  const removeBookmark = useCallback(
+    (id: string) => {
+      setBookmarks((prev) => {
+        const next = prev.filter((b) => b.id !== id);
+        saveMushafBookmarks(next);
+        return next;
+      });
+      toast({ title: t.removedToast });
+    },
+    [t.removedToast, toast]
+  );
 
-  // Shared Navigation & Bookmarks Index Content (desktop sidebar + mobile Sheet)
-  const renderIndexPanelContent = () => (
-    <div className="flex flex-col h-full min-h-0 w-full overflow-x-hidden">
-      {/* 3-Tab Segmented Switcher */}
-      <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-muted/80 mb-3 shrink-0">
+  const toggleSaveCurrentPage = useCallback(() => {
+    if (!pageData || pageData.ayahs.length === 0) return;
+    const existing = bookmarks.find((b) => b.page === currentPage);
+    if (existing) {
+      removeBookmark(existing.id);
+    } else {
+      upsertAyahBookmark(pageData.ayahs[0], {}, t.savedToast);
+    }
+  }, [pageData, bookmarks, currentPage, removeBookmark, upsertAyahBookmark, t.savedToast]);
+
+  const toggleFavoriteAyah = useCallback(
+    (ayah: MushafAyah) => {
+      const existing = getBookmarkForAyah(ayah);
+      const nextFav = !existing?.isFavorite;
+      upsertAyahBookmark(
+        ayah,
+        {
+          isFavorite: nextFav,
+          ...(ayahTranslation
+            ? {
+                savedTranslationText: ayahTranslation,
+                savedTranslationEdition: prefs.translationEdition,
+              }
+            : {}),
+        },
+        nextFav ? t.favAddedToast : t.favRemovedToast
+      );
+    },
+    [
+      getBookmarkForAyah,
+      upsertAyahBookmark,
+      ayahTranslation,
+      prefs.translationEdition,
+      t.favAddedToast,
+      t.favRemovedToast,
+    ]
+  );
+
+  const togglePinAyah = useCallback(
+    (ayah: MushafAyah) => {
+      const existing = getBookmarkForAyah(ayah);
+      const nextPin = !existing?.isPinned;
+      upsertAyahBookmark(
+        ayah,
+        { isPinned: nextPin },
+        nextPin ? t.pinAddedToast : t.pinRemovedToast
+      );
+    },
+    [getBookmarkForAyah, upsertAyahBookmark, t.pinAddedToast, t.pinRemovedToast]
+  );
+
+  const togglePinSurah = useCallback(
+    (surahNumber: number, e?: React.MouseEvent) => {
+      if (e) e.stopPropagation();
+      setPinnedSurahs((prev) => {
+        const exists = prev.includes(surahNumber);
+        const next = exists
+          ? prev.filter((n) => n !== surahNumber)
+          : [surahNumber, ...prev];
+        savePinnedSurahs(next);
+        toast({ title: exists ? t.pinRemovedToast : t.pinAddedToast });
+        return next;
+      });
+    },
+    [t.pinAddedToast, t.pinRemovedToast, toast]
+  );
+
+  const openAyahSheet = useCallback(
+    (ayah: MushafAyah, e?: React.MouseEvent) => {
+      if (e) e.stopPropagation();
+      if (suppressNextClickRef.current) return;
+      setSelectedAyah(ayah);
+      const existing = getBookmarkForAyah(ayah);
+      setAyahNoteDraft(existing?.note || "");
+    },
+    [getBookmarkForAyah]
+  );
+
+  const handleCopyAyah = useCallback(
+    (ayah: MushafAyah) => {
+      const parts = [
+        ayah.text,
+        ayahTranslation ? `\n\n${ayahTranslation}` : "",
+        `\n— ${ayah.surah.englishName} (${ayah.surah.number}:${ayah.numberInSurah})`,
+      ];
+      void navigator.clipboard
+        ?.writeText(parts.join(""))
+        .then(() => toast({ title: t.copiedToast }))
+        .catch(() => {});
+    },
+    [ayahTranslation, t.copiedToast, toast]
+  );
+
+  // Filtered lists
+  const filteredSurahs = useMemo(() => {
+    const q = surahQuery.trim().toLowerCase();
+    if (!q) return MUSHAF_SURAHS;
+    return MUSHAF_SURAHS.filter(
+      (s) =>
+        s.latinName.toLowerCase().includes(q) ||
+        s.arabicName.includes(q) ||
+        String(s.number) === q
+    );
+  }, [surahQuery]);
+
+  const pinnedSurahObjects = useMemo(
+    () =>
+      pinnedSurahs
+        .map((n) => MUSHAF_SURAHS[n - 1])
+        .filter((s): s is (typeof MUSHAF_SURAHS)[number] => Boolean(s)),
+    [pinnedSurahs]
+  );
+
+  const filteredBookmarks = useMemo(() => {
+    const sorted = [...bookmarks].sort((a, b) => {
+      if (Boolean(a.isPinned) !== Boolean(b.isPinned)) {
+        return a.isPinned ? -1 : 1;
+      }
+      return b.createdAtIso.localeCompare(a.createdAtIso);
+    });
+    if (bookmarkFilter === "pinned") return sorted.filter((b) => b.isPinned);
+    if (bookmarkFilter === "favorites") return sorted.filter((b) => b.isFavorite);
+    return sorted;
+  }, [bookmarks, bookmarkFilter]);
+
+  const filteredLanguages = useMemo(() => {
+    const q = langQuery.trim().toLowerCase();
+    if (!q) return MUSHAF_TRANSLATION_EDITIONS;
+    return MUSHAF_TRANSLATION_EDITIONS.filter(
+      (ed) =>
+        ed.labelDe.toLowerCase().includes(q) ||
+        ed.labelEn.toLowerCase().includes(q) ||
+        ed.languageNative.toLowerCase().includes(q) ||
+        ed.languageCode.toLowerCase().includes(q)
+    );
+  }, [langQuery]);
+
+  // Ayah lookup map for fast O(1) click resolution
+  const ayahsByGlobal = useMemo(() => {
+    const map = new Map<number, MushafAyah>();
+    if (pageData) {
+      for (const a of pageData.ayahs) map.set(a.number, a);
+    }
+    return map;
+  }, [pageData]);
+
+  const activePlayingAyah = useMemo(
+    () => (activeGlobalAyah !== null ? ayahsByGlobal.get(activeGlobalAyah) : null),
+    [activeGlobalAyah, ayahsByGlobal]
+  );
+
+  // Reusable Index List Content (used in both Library Home AND Reader Drawer)
+  const renderIndexTabs = (onSelectPage: (page: number) => void) => (
+    <div className="flex flex-col h-full min-h-0">
+      {/* Compact 3-tab segmented switcher */}
+      <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted/70 p-1 shrink-0">
         {(
           [
-            { id: "juz", label: c.tabJuz },
-            { id: "surahs", label: c.tabSurahs },
-            { id: "bookmarks", label: `${c.tabBookmarks} (${bookmarks.length})` },
-          ] as { id: IndexTab; label: string }[]
+            { id: "surahs", label: t.tabSurahs },
+            { id: "juz", label: t.tabJuz },
+            { id: "bookmarks", label: `${t.tabSaved} (${bookmarks.length})` },
+          ] as const
         ).map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setIndexTab(tab.id)}
             className={cn(
-              "min-h-[38px] px-1.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap truncate",
+              "min-h-[38px] rounded-lg px-2 py-1.5 text-xs font-medium transition-colors truncate",
               indexTab === tab.id
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -1081,42 +1120,192 @@ export function MushafReader() {
         ))}
       </div>
 
-      {/* Tab 1: All 30 Juz */}
+      {/* 114 SURAHS */}
+      {indexTab === "surahs" && (
+        <div className="mt-3 flex flex-col flex-1 min-h-0">
+          <div className="relative mb-2.5 shrink-0">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              value={surahQuery}
+              onChange={(e) => setSurahQuery(e.target.value)}
+              placeholder={t.searchSurah}
+              className="pl-9 h-10 rounded-xl text-sm"
+            />
+            {surahQuery && (
+              <button
+                type="button"
+                onClick={() => setSurahQuery("")}
+                aria-label="Clear"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex-1 overflow-y-auto space-y-1 pr-0.5 pb-6">
+            {!surahQuery && pinnedSurahObjects.length > 0 && (
+              <div className="mb-3">
+                <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {t.pinned}
+                </p>
+                <div className="space-y-1">
+                  {pinnedSurahObjects.map((s) => (
+                    <div
+                      key={`pin-${s.number}`}
+                      onClick={() => onSelectPage(s.startPage)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          onSelectPage(s.startPage);
+                        }
+                      }}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2.5 cursor-pointer hover:bg-amber-500/10 active:scale-[0.99] transition"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-xs font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
+                          {s.number}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold truncate">
+                            {s.latinName}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground tabular-nums">
+                            {s.ayahCount} {t.verses} · {t.pageShort} {s.startPage}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          dir="rtl"
+                          className="text-base leading-none text-foreground/90"
+                          style={{
+                            fontFamily: "var(--font-mushaf), 'Amiri', serif",
+                          }}
+                        >
+                          {s.arabicName.replace(/^سُورَةُ\s*/u, "")}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => togglePinSurah(s.number, e)}
+                          aria-label={t.pin}
+                          className="p-2 rounded-lg text-amber-600 dark:text-amber-400 hover:bg-amber-500/15"
+                        >
+                          <PinOff className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {filteredSurahs.map((s) => {
+              const isPinned = pinnedSurahs.includes(s.number);
+              const isCurrent =
+                viewMode === "reader" && pageData?.primarySurah.number === s.number;
+              return (
+                <div
+                  key={s.number}
+                  onClick={() => onSelectPage(s.startPage)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectPage(s.startPage);
+                    }
+                  }}
+                  className={cn(
+                    "flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 cursor-pointer active:scale-[0.99] transition border",
+                    isCurrent
+                      ? "border-primary/40 bg-primary/8"
+                      : "border-transparent hover:bg-muted/60"
+                  )}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold text-foreground/80 tabular-nums">
+                      {s.number}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium truncate">
+                        {s.latinName}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground tabular-nums">
+                        {s.ayahCount} {t.verses} · {t.pageShort} {s.startPage}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span
+                      dir="rtl"
+                      className="text-base leading-none text-foreground/90"
+                      style={{
+                        fontFamily: "var(--font-mushaf), 'Amiri', serif",
+                      }}
+                    >
+                      {s.arabicName.replace(/^سُورَةُ\s*/u, "")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => togglePinSurah(s.number, e)}
+                      aria-label={t.pin}
+                      className={cn(
+                        "p-2 rounded-lg transition-colors",
+                        isPinned
+                          ? "text-amber-600 dark:text-amber-400"
+                          : "text-muted-foreground/50 hover:text-foreground"
+                      )}
+                    >
+                      <Pin className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* 30 JUZ */}
       {indexTab === "juz" && (
-        <div className="flex-1 overflow-y-auto overflow-x-hidden pr-0.5 space-y-1.5">
-          {MUSHAF_JUZ_LIST.map((item) => {
-            const isCurrentJuz = pageData?.juz === item.juz;
+        <div className="mt-3 flex-1 overflow-y-auto space-y-1 pr-0.5 pb-6">
+          {MUSHAF_JUZ_LIST.map((j) => {
+            const isCurrent = viewMode === "reader" && pageData?.juz === j.juz;
             return (
               <button
-                key={item.juz}
+                key={j.juz}
                 type="button"
-                onClick={() => goToPage(item.startPage)}
+                onClick={() => onSelectPage(j.startPage)}
                 className={cn(
-                  "w-full text-left rounded-xl border px-3 py-2.5 transition-colors flex items-center justify-between gap-2 min-h-[54px] overflow-hidden",
-                  isCurrentJuz
-                    ? "border-primary bg-primary/10"
-                    : "border-border/70 bg-card hover:border-primary/45 hover:bg-muted/40"
+                  "w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left transition border active:scale-[0.99]",
+                  isCurrent
+                    ? "border-primary/40 bg-primary/8"
+                    : "border-transparent hover:bg-muted/60"
                 )}
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-primary tabular-nums shrink-0">
-                      {c.juzPrefix} {item.juz}
-                    </span>
-                    <span className="text-xs text-muted-foreground tabular-nums truncate">
-                      · {c.pageLabel} {item.startPage}
-                    </span>
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold tabular-nums">
+                    {j.juz}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium truncate">
+                      {t.juzPrefix} {j.juz} · {j.name}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground truncate tabular-nums">
+                      {language === "de" ? j.rangeDe : j.rangeEn} · {t.pageShort}{" "}
+                      {j.startPage}
+                    </p>
                   </div>
-                  <p className="text-xs text-muted-foreground truncate mt-0.5">
-                    {langKey === "de" ? item.rangeDe : item.rangeEn}
-                  </p>
                 </div>
                 <span
                   dir="rtl"
-                  className="text-base sm:text-lg font-semibold text-foreground shrink-0 max-w-[96px] truncate"
-                  style={{ fontFamily: "var(--font-mushaf), serif" }}
+                  className="text-base shrink-0 text-foreground/90"
+                  style={{ fontFamily: "var(--font-mushaf), 'Amiri', serif" }}
                 >
-                  {item.arabic}
+                  {j.arabic}
                 </span>
               </button>
             );
@@ -1124,1239 +1313,1135 @@ export function MushafReader() {
         </div>
       )}
 
-      {/* Tab 2: All 114 Surahs with Pinned-on-Top & Search */}
-      {indexTab === "surahs" && (
-        <div className="flex-1 flex flex-col min-h-0 overflow-x-hidden">
-          <div className="relative mb-2.5 shrink-0">
-            <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <Input
-              value={surahSearch}
-              onChange={(e) => setSurahSearch(e.target.value)}
-              placeholder={c.searchSurah}
-              className="pl-9 h-10 text-sm w-full"
-            />
-          </div>
-          <div className="flex-1 overflow-y-auto overflow-x-hidden pr-0.5 space-y-2">
-            {pinnedFilteredSurahs.length > 0 && (
-              <div className="space-y-1.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-primary px-1 flex items-center gap-1.5">
-                  <Pin className="h-3 w-3 shrink-0" />
-                  <span className="truncate">{c.pinnedSurahsHeading}</span>
-                </p>
-                {pinnedFilteredSurahs.map((s) => {
-                  const isActiveSurah = pageData?.surahsOnPage.some((sp) => sp.number === s.number);
-                  return (
-                    <div
-                      key={`pinned-${s.number}`}
-                      className={cn(
-                        "w-full rounded-xl border transition-colors flex items-center gap-1 pr-1 min-h-[54px] overflow-hidden",
-                        isActiveSurah
-                          ? "border-primary bg-primary/10"
-                          : "border-primary/40 bg-primary/[0.05] hover:border-primary/60"
-                      )}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => goToPage(s.startPage)}
-                        className="flex-1 min-w-0 text-left px-2.5 py-2 flex items-center justify-between gap-2 overflow-hidden"
-                      >
-                        <div className="flex items-center gap-2 min-w-0 flex-1">
-                          <span className="w-7 h-7 rounded-lg bg-primary/15 text-primary text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
-                            {s.number}
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-foreground truncate">
-                              {s.latinName}
-                            </p>
-                            <p className="text-[11px] text-muted-foreground tabular-nums truncate">
-                              {s.ayahCount} {c.ayahsCount} · S.{s.startPage}
-                            </p>
-                          </div>
-                        </div>
-                        <span
-                          dir="rtl"
-                          className="text-sm sm:text-base text-foreground shrink-0 max-w-[78px] truncate"
-                          style={{ fontFamily: "var(--font-mushaf), serif" }}
-                        >
-                          {s.arabicName.replace(/^سُورَةُ\s+/, "")}
-                        </span>
-                      </button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => togglePinSurah(s.number)}
-                        aria-label={c.unpinSurah}
-                        title={c.unpinSurah}
-                        className="h-9 w-9 shrink-0 text-primary hover:bg-primary/15"
-                      >
-                        <PinOff className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  );
-                })}
-                {otherFilteredSurahs.length > 0 && (
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1 pt-2">
-                    {c.allSurahsHeading}
-                  </p>
-                )}
-              </div>
-            )}
-
-            <div className="space-y-1.5">
-              {otherFilteredSurahs.map((s) => {
-                const isActiveSurah = pageData?.surahsOnPage.some((sp) => sp.number === s.number);
-                return (
-                  <div
-                    key={s.number}
-                    className={cn(
-                      "w-full rounded-xl border transition-colors flex items-center gap-1 pr-1 min-h-[54px] overflow-hidden",
-                      isActiveSurah
-                        ? "border-primary bg-primary/10"
-                        : "border-border/70 bg-card hover:border-primary/45 hover:bg-muted/40"
-                    )}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => goToPage(s.startPage)}
-                      className="flex-1 min-w-0 text-left px-2.5 py-2 flex items-center justify-between gap-2 overflow-hidden"
-                    >
-                      <div className="flex items-center gap-2 min-w-0 flex-1">
-                        <span className="w-7 h-7 rounded-lg bg-primary/12 text-primary text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
-                          {s.number}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-foreground truncate">
-                            {s.latinName}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground tabular-nums truncate">
-                            {s.ayahCount} {c.ayahsCount} · S.{s.startPage}
-                          </p>
-                        </div>
-                      </div>
-                      <span
-                        dir="rtl"
-                        className="text-sm sm:text-base text-foreground shrink-0 max-w-[78px] truncate"
-                        style={{ fontFamily: "var(--font-mushaf), serif" }}
-                      >
-                        {s.arabicName.replace(/^سُورَةُ\s+/, "")}
-                      </span>
-                    </button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => togglePinSurah(s.number)}
-                      aria-label={c.pinSurah}
-                      title={c.pinSurah}
-                      className="h-9 w-9 shrink-0 text-muted-foreground hover:text-primary"
-                    >
-                      <Pin className="h-4 w-4" />
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Tab 3: Saved Reading Positions, Pinned Ayahs & Favorites */}
+      {/* SAVED / BOOKMARKS */}
       {indexTab === "bookmarks" && (
-        <div className="flex-1 overflow-y-auto overflow-x-hidden pr-0.5 space-y-3">
-          {lastRead && (
-            <div className="rounded-xl border border-primary/40 bg-primary/10 p-3 space-y-2 overflow-hidden">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-primary truncate">
-                  {c.lastReadTitle}
-                </span>
-                <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-                  {c.juzPrefix} {lastRead.juz} · {c.pageLabel} {lastRead.page}
-                </span>
+        <div className="mt-3 flex flex-col flex-1 min-h-0">
+          <div className="flex items-center gap-1.5 mb-2.5 shrink-0">
+            {(
+              [
+                { id: "all", label: t.all },
+                { id: "pinned", label: t.pinned },
+                { id: "favorites", label: t.favorites },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setBookmarkFilter(f.id)}
+                className={cn(
+                  "px-3 py-1.5 rounded-lg text-xs font-medium transition-colors",
+                  bookmarkFilter === f.id
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex-1 overflow-y-auto space-y-2 pr-0.5 pb-6">
+            {filteredBookmarks.length === 0 ? (
+              <div className="rounded-xl border border-dashed py-10 px-4 text-center text-sm text-muted-foreground">
+                {t.savedEmpty}
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-foreground truncate min-w-0">
-                  {c.surahPrefix} {lastRead.surahLatin}
-                  {lastRead.ayahNumberInSurah
-                    ? ` · ${c.ayahWord} ${lastRead.ayahNumberInSurah}`
-                    : ""}
-                </p>
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => goToPage(lastRead.page)}
-                  className="h-8 px-2.5 text-xs shrink-0"
-                >
-                  {c.resumeLastRead}
-                </Button>
-              </div>
-            </div>
-          )}
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleBookmarkCurrentPage}
-            disabled={!pageData}
-            className="w-full h-10 gap-2 text-xs font-semibold border-primary/40"
-          >
-            <Bookmark className="h-4 w-4 text-primary shrink-0" />
-            <span className="truncate">
-              {c.saveCurrentPage} ({c.pageLabel} {currentPage})
-            </span>
-          </Button>
-
-          {bookmarks.length > 0 && (
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-muted/70">
-              {(
-                [
-                  { id: "all", label: c.filterAll },
-                  { id: "pinned", label: c.filterPinned },
-                  { id: "favorites", label: c.filterFavorites },
-                ] as { id: BookmarkFilter; label: string }[]
-              ).map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setBookmarkFilter(f.id)}
-                  className={cn(
-                    "min-h-[32px] px-1.5 rounded-md text-[11px] font-semibold transition-colors truncate",
-                    bookmarkFilter === f.id
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {bookmarks.length === 0 ? (
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed px-1 py-4 text-center">
-              {c.bookmarksEmpty}
-            </p>
-          ) : filteredSortedBookmarks.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-4 text-center">
-              {c.filterEmpty}
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {filteredSortedBookmarks.map((bm) => (
+            ) : (
+              filteredBookmarks.map((b) => (
                 <div
-                  key={bm.id}
-                  className={cn(
-                    "rounded-xl border bg-card p-3 space-y-2 overflow-hidden",
-                    bm.isPinned ? "border-primary/50" : "border-border/75"
-                  )}
+                  key={b.id}
+                  onClick={() => onSelectPage(b.page)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectPage(b.page);
+                    }
+                  }}
+                  className="rounded-xl border bg-card p-3 cursor-pointer hover:bg-muted/40 transition"
                 >
-                  <div className="flex items-start justify-between gap-1">
-                    <button
-                      type="button"
-                      onClick={() => goToPage(bm.page)}
-                      className="text-left min-w-0 flex-1 group"
-                    >
-                      <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
-                        {c.surahPrefix} {bm.surahLatin} · {bm.ayahNumberInSurah}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground tabular-nums mt-0.5 truncate">
-                        {c.juzPrefix} {bm.juz} · {c.pageLabel} {bm.page}
-                      </p>
-                    </button>
-                    <div className="flex items-center shrink-0">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => toggleSavedBookmarkFlag(bm.id, "isPinned")}
-                        aria-label={bm.isPinned ? c.pinnedAyah : c.pinAyah}
-                        className={cn(
-                          "h-8 w-8",
-                          bm.isPinned
-                            ? "text-primary"
-                            : "text-muted-foreground hover:text-primary"
-                        )}
-                      >
-                        <Pin className={cn("h-3.5 w-3.5", bm.isPinned && "fill-current")} />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => toggleSavedBookmarkFlag(bm.id, "isFavorite")}
-                        aria-label={bm.isFavorite ? c.favoritedAyah : c.favoriteAyah}
-                        className={cn(
-                          "h-8 w-8",
-                          bm.isFavorite
-                            ? "text-rose-500"
-                            : "text-muted-foreground hover:text-rose-500"
-                        )}
-                      >
-                        <Heart className={cn("h-3.5 w-3.5", bm.isFavorite && "fill-current")} />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDeleteBookmark(bm.id)}
-                        aria-label={c.removeBookmark}
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      {b.isPinned && (
+                        <Pin className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                      )}
+                      {b.isFavorite && (
+                        <Heart className="h-3.5 w-3.5 text-rose-500 fill-rose-500 shrink-0" />
+                      )}
+                      <span className="text-sm font-semibold truncate">
+                        {b.surahLatin} {b.surahNumber}:{b.ayahNumberInSurah}
+                      </span>
+                      <span className="text-xs text-muted-foreground tabular-nums shrink-0">
+                        · {t.pageShort} {b.page}
+                      </span>
                     </div>
-                  </div>
-                  {bm.snippetArabic && (
                     <button
                       type="button"
-                      onClick={() => goToPage(bm.page)}
-                      dir="rtl"
-                      className="block w-full text-right text-base text-foreground/85 truncate"
-                      style={{ fontFamily: "var(--font-mushaf), serif" }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeBookmark(b.id);
+                      }}
+                      aria-label="Delete"
+                      className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive"
                     >
-                      {bm.snippetArabic}...
+                      <Trash2 className="h-3.5 w-3.5" />
                     </button>
-                  )}
-                  {bm.savedTranslationText && (
-                    <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3 break-words">
-                      {bm.savedTranslationText}
+                  </div>
+                  {b.snippetArabic && (
+                    <p
+                      dir="rtl"
+                      className="mt-1.5 text-base leading-relaxed line-clamp-1 text-foreground/90"
+                      style={{ fontFamily: "var(--font-mushaf), 'Amiri', serif" }}
+                    >
+                      {b.snippetArabic}
                     </p>
                   )}
-                  {bm.note && (
-                    <p className="text-xs text-primary/90 italic break-words">{bm.note}</p>
+                  {b.note && (
+                    <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+                      {b.note}
+                    </p>
                   )}
                 </div>
-              ))}
-            </div>
-          )}
+              ))
+            )}
+          </div>
         </div>
       )}
     </div>
   );
 
-  return (
-    <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 md:px-6 pt-2.5 sm:pt-4 pb-24 sm:pb-12 overflow-x-clip">
-      {/* Compact Zero-Overflow Top Controls Bar */}
-      <div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-        {/* Row 1 on mobile: Index Drawer + Direct Page Jump + Bookmark */}
-        <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setMobileDrawerOpen(true)}
-              className="lg:hidden min-h-[40px] px-2.5 gap-1.5 font-semibold shrink-0 text-xs"
-            >
-              <List className="h-4 w-4 text-primary shrink-0" />
-              <span className="whitespace-nowrap">{c.indexButton}</span>
-            </Button>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setFocusMode((v) => !v)}
-              className="hidden lg:inline-flex h-10 px-3 gap-1.5 shrink-0"
-            >
-              {focusMode ? (
-                <Minimize2 className="h-4 w-4 text-primary" />
-              ) : (
-                <Maximize2 className="h-4 w-4 text-primary" />
-              )}
-              <span className="whitespace-nowrap">
-                {focusMode ? c.focusOff : c.focusOn}
-              </span>
-            </Button>
-
-            <form onSubmit={handlePageJumpSubmit} className="flex items-center gap-1.5 shrink-0">
-              <Input
-                type="number"
-                min={1}
-                max={TOTAL_MUSHAF_PAGES}
-                value={pageInput}
-                onChange={(e) => setPageInput(e.target.value)}
-                aria-label={c.pageLabel}
-                className="w-16 h-10 text-center font-mono tabular-nums text-sm px-1.5"
-              />
-              <span className="text-xs text-muted-foreground whitespace-nowrap tabular-nums">
-                / {TOTAL_MUSHAF_PAGES}
-              </span>
-            </form>
+  // =========================================================================
+  // VIEW 1: CLEAN MOBILE-FIRST 114-SURAH QURAN LIBRARY (DEFAULT ENTRY)
+  // =========================================================================
+  if (viewMode === "library") {
+    return (
+      <div className="mx-auto flex min-h-[calc(100dvh-64px)] max-w-2xl flex-col px-4 py-4 sm:py-6">
+        {/* Compact Library Header */}
+        <div className="flex items-center justify-between gap-2 pb-3">
+          <div className="flex items-center gap-2.5">
+            <BookOpen className="h-5 w-5 text-primary" />
+            <h1 className="text-xl font-bold tracking-tight">{t.title}</h1>
           </div>
-
-          {/* Mobile-right quick bookmark button */}
-          <Button
-            type="button"
-            variant={isCurrentPageBookmarked ? "default" : "outline"}
-            size="icon"
-            onClick={handleBookmarkCurrentPage}
-            aria-label={c.saveCurrentPage}
-            title={c.saveCurrentPage}
-            className="sm:hidden h-10 w-10 shrink-0"
-          >
-            {isCurrentPageBookmarked ? (
-              <BookmarkCheck className="h-4 w-4" />
-            ) : (
-              <Bookmark className="h-4 w-4 text-primary" />
-            )}
-          </Button>
-        </div>
-
-        {/* Row 2 on mobile (inline right on sm+): Paper Mode + Font Scale + Study View */}
-        <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 min-w-0">
-          {/* 3 Authentic Mushaf Paper Modes */}
-          <div className="inline-flex items-center rounded-lg border border-border bg-card p-0.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => updatePrefs({ paperTheme: "cream" })}
-              title={c.paperCream}
-              aria-label={c.paperCream}
-              className={cn(
-                "min-h-[34px] px-2 sm:px-2.5 rounded-md text-xs font-medium flex items-center gap-1 transition-colors",
-                prefs.paperTheme === "cream"
-                  ? "bg-[#F3E7CC] text-[#2A2215] shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <ScrollText className="h-3.5 w-3.5 shrink-0" />
-              <span>{c.paperCream}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => updatePrefs({ paperTheme: "white" })}
-              title={c.paperWhite}
-              aria-label={c.paperWhite}
-              className={cn(
-                "min-h-[34px] px-2 sm:px-2.5 rounded-md text-xs font-medium flex items-center gap-1 transition-colors",
-                prefs.paperTheme === "white"
-                  ? "bg-white text-neutral-900 shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Sun className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden xs:inline sm:inline">{c.paperWhite}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => updatePrefs({ paperTheme: "night" })}
-              title={c.paperNight}
-              aria-label={c.paperNight}
-              className={cn(
-                "min-h-[34px] px-2 sm:px-2.5 rounded-md text-xs font-medium flex items-center gap-1 transition-colors",
-                prefs.paperTheme === "night"
-                  ? "bg-neutral-900 text-amber-200 shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Moon className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden xs:inline sm:inline">{c.paperNight}</span>
-            </button>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            {/* Subtle Zoom Scale (auto-clamped to screen width!) */}
-            <div className="inline-flex items-center rounded-lg border border-border bg-card overflow-hidden">
-              <button
-                type="button"
-                onClick={() =>
-                  updatePrefs({ fontStep: Math.max(0, prefs.fontStep - 1) })
-                }
-                aria-label="Smaller Arabic font"
-                className="min-h-[36px] min-w-[34px] px-2 text-xs font-semibold hover:bg-muted transition-colors"
-              >
-                A-
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  updatePrefs({ fontStep: Math.min(4, prefs.fontStep + 1) })
-                }
-                aria-label="Larger Arabic font"
-                className="min-h-[36px] min-w-[34px] px-2 text-xs font-semibold border-l border-border hover:bg-muted transition-colors"
-              >
-                A+
-              </button>
-            </div>
-
-            {/* Desktop bookmark icon */}
-            <Button
-              type="button"
-              variant={isCurrentPageBookmarked ? "default" : "outline"}
-              size="icon"
-              onClick={handleBookmarkCurrentPage}
-              aria-label={c.saveCurrentPage}
-              title={c.saveCurrentPage}
-              className="hidden sm:inline-flex h-10 w-10 shrink-0"
-            >
-              {isCurrentPageBookmarked ? (
-                <BookmarkCheck className="h-4 w-4" />
-              ) : (
-                <Bookmark className="h-4 w-4 text-primary" />
-              )}
-            </Button>
-
-            {/* Switch to Study View */}
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="hidden md:inline-flex h-10 px-2.5 gap-1.5 text-muted-foreground hover:text-foreground shrink-0"
-            >
+          <div className="flex items-center gap-1.5">
+            <Button variant="outline" size="sm" className="h-9 rounded-xl text-xs" asChild>
               <Link href="/quran">
-                <BookOpen className="h-4 w-4" />
-                <span className="whitespace-nowrap">{c.studyViewLink}</span>
+                <ScrollText className="h-3.5 w-3.5 mr-1.5" />
+                {t.studyView}
               </Link>
             </Button>
           </div>
         </div>
-      </div>
 
-      {/* Main 2-Column Reading Studio (Desktop Sidebar + Authentic Printed Madani Mushaf) */}
+        {/* Last Read Resume / Start New Card */}
+        {lastRead && (
+          <div className="mb-4 rounded-2xl border border-amber-600/25 bg-[#FAF6EB] dark:bg-amber-950/25 p-3.5 sm:p-4 shadow-sm">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-800/75 dark:text-amber-300/80">
+                  {t.lastRead}
+                </p>
+                <p className="text-base font-bold text-[#1D1A14] dark:text-[#F4EFE4] truncate">
+                  {t.surahPrefix} {lastRead.surahLatin}
+                </p>
+                <p className="text-xs text-[#5C5649] dark:text-[#C5BCA8] tabular-nums">
+                  {t.pageShort} {lastRead.page} · {t.juzPrefix} {lastRead.juz}
+                </p>
+              </div>
+              <span
+                dir="rtl"
+                className="text-xl text-[#1D1A14] dark:text-[#F4EFE4] shrink-0"
+                style={{ fontFamily: "var(--font-mushaf), 'Amiri', serif" }}
+              >
+                {lastRead.surahArabic.replace(/^سُورَةُ\s*/u, "")}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                onClick={() => openFromLibrary(lastRead.page)}
+                className="h-10 rounded-xl font-semibold"
+              >
+                <BookOpen className="h-4 w-4 mr-1.5" />
+                {t.resume}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => openFromLibrary(1)}
+                className="h-10 rounded-xl bg-background/80 font-medium"
+              >
+                <RotateCcw className="h-4 w-4 mr-1.5" />
+                {t.startNew}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Default 114-Surah / 30-Juz / Saved Index */}
+        <div className="flex-1 min-h-0 flex flex-col">
+          {renderIndexTabs(openFromLibrary)}
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // VIEW 2: 100% FULL-SCREEN IMMERSIVE MADANI MUSHAF READER
+  // =========================================================================
+  const paperSurfaceClass =
+    prefs.paperTheme === "night"
+      ? "bg-[#141311] text-[#EFE9DC]"
+      : prefs.paperTheme === "white"
+        ? "bg-[#FFFFFF] text-[#14120F]"
+        : "bg-[#FAF6EB] text-[#1D1A14]";
+
+  const quietMetaClass =
+    prefs.paperTheme === "night"
+      ? "text-[#B6AC98]"
+      : prefs.paperTheme === "white"
+        ? "text-[#57534E]"
+        : "text-[#5C5649]";
+
+  const isEvenPage = currentPage % 2 === 0;
+  const activeQcfFont =
+    pageData?.hasQcfLayout && loadedFontFamily
+      ? `"${loadedFontFamily}", var(--font-mushaf), 'Amiri', serif`
+      : "var(--font-mushaf), 'Amiri', serif";
+
+  const showBottomPlayer = hudOpen || isPlaying || isAudioLoading;
+
+  const selectedBookmark = selectedAyah
+    ? getBookmarkForAyah(selectedAyah)
+    : undefined;
+
+  return (
+    <div
+      className={cn(
+        "fixed inset-0 z-50 h-[100dvh] w-screen overflow-hidden select-none touch-pan-y",
+        paperSurfaceClass
+      )}
+      onTouchStart={(e) => {
+        if (e.touches.length === 1) {
+          beginSwipe(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }}
+      onTouchMove={(e) => {
+        if (e.touches.length === 1) {
+          moveSwipe(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }}
+      onTouchEnd={endSwipe}
+      onTouchCancel={endSwipe}
+      onPointerDown={(e) => {
+        if (e.pointerType === "mouse" && e.button === 0) {
+          beginSwipe(e.clientX, e.clientY);
+        }
+      }}
+      onPointerMove={(e) => {
+        if (e.pointerType === "mouse") {
+          moveSwipe(e.clientX, e.clientY);
+        }
+      }}
+      onPointerUp={(e) => {
+        if (e.pointerType === "mouse") endSwipe();
+      }}
+      onPointerCancel={(e) => {
+        if (e.pointerType === "mouse") endSwipe();
+      }}
+    >
+      {/* Realistic Layered Book-Page Edge Stack (Left on even pages like screenshot p.294, Right on odd pages) */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none fixed inset-y-0 z-10 w-[11px]",
+          isEvenPage ? "left-0" : "right-0"
+        )}
+        style={{
+          backgroundImage: isNight
+            ? "repeating-linear-gradient(to right, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 1px, transparent 1px, transparent 3px)"
+            : "repeating-linear-gradient(to right, rgba(58,48,34,0.16) 0px, rgba(58,48,34,0.16) 1px, rgba(250,246,235,0.85) 1px, rgba(250,246,235,0.85) 3px)",
+          boxShadow: isEvenPage
+            ? isNight
+              ? "inset -2px 0 6px rgba(0,0,0,0.65)"
+              : "inset -2px 0 5px rgba(45,38,26,0.12)"
+            : isNight
+              ? "inset 2px 0 6px rgba(0,0,0,0.65)"
+              : "inset 2px 0 5px rgba(45,38,26,0.12)",
+        }}
+      />
+
+      {/* Subtle Inner Binding Spine Shadow on the opposite edge */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none fixed inset-y-0 z-10 w-6",
+          isEvenPage ? "right-0" : "left-0"
+        )}
+        style={{
+          background: isEvenPage
+            ? isNight
+              ? "linear-gradient(to left, rgba(0,0,0,0.5), transparent)"
+              : "linear-gradient(to left, rgba(64,53,36,0.10), transparent)"
+            : isNight
+              ? "linear-gradient(to right, rgba(0,0,0,0.5), transparent)"
+              : "linear-gradient(to right, rgba(64,53,36,0.10), transparent)",
+        }}
+      />
+
+      {/* ================================================================= */}
+      {/* FLOATING TOP HUD (Hidden by default — revealed on header/bg tap!) */}
+      {/* ================================================================= */}
       <div
         className={cn(
-          "grid gap-5 items-start w-full min-w-0",
-          focusMode
-            ? "grid-cols-1 max-w-[660px] mx-auto"
-            : "grid-cols-1 lg:grid-cols-12"
+          "fixed top-0 inset-x-0 z-30 transition-all duration-200 ease-out",
+          hudOpen
+            ? "translate-y-0 opacity-100 pointer-events-auto"
+            : "-translate-y-full opacity-0 pointer-events-none"
         )}
       >
-        {/* Desktop Persistent 30 Juz / 114 Surahs / Bookmarks Sidebar */}
-        {!focusMode && (
-          <aside className="hidden lg:flex lg:col-span-4 xl:col-span-3 flex-col rounded-2xl border border-border bg-card p-3.5 h-[calc(100vh-140px)] sticky top-20 shadow-sm min-w-0 overflow-hidden">
-            {renderIndexPanelContent()}
-          </aside>
-        )}
-
-        {/* Dominant Authentic 15-Line Madani Mushaf Page + Controls */}
-        <section
+        <div
           className={cn(
-            "flex flex-col items-center w-full min-w-0",
-            focusMode ? "col-span-1" : "lg:col-span-8 xl:col-span-9"
+            "flex items-center justify-between gap-1 px-2 sm:px-4 pt-[max(env(safe-area-inset-top),8px)] pb-2 border-b backdrop-blur-md shadow-sm",
+            isNight
+              ? "bg-[#1A1815]/92 border-white/10 text-[#F3EDE0]"
+              : "bg-[#FAF6EB]/94 border-black/10 text-[#1D1A14]"
           )}
         >
-          {/* Pinned Surahs Quick-Jump Strip */}
-          {pinnedSurahObjects.length > 0 && (
-            <div className="w-full max-w-[620px] mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-primary flex items-center gap-1 shrink-0">
-                <Pin className="h-3.5 w-3.5" />
+          {/* Back to 114-Surah Library */}
+          <button
+            type="button"
+            onClick={() => {
+              stopAudio();
+              setHudOpen(false);
+              setViewMode("library");
+            }}
+            aria-label={t.tabSurahs}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+
+          {/* Compact Surah + Page Pill (taps open Index) */}
+          <button
+            type="button"
+            onClick={() => setIndexDrawerOpen(true)}
+            className="flex min-w-0 items-center gap-1.5 rounded-xl px-2.5 py-2 hover:bg-black/5 dark:hover:bg-white/10 transition"
+          >
+            <span className="text-sm font-semibold truncate">
+              {pageData?.primarySurah.englishName || t.title}
+            </span>
+            <span className={cn("text-xs tabular-nums shrink-0", quietMetaClass)}>
+              · {currentPage}
+            </span>
+          </button>
+
+          {/* 4 Minimal Icon Controls */}
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleSaveCurrentPage}
+              aria-label={t.save}
+              className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition"
+            >
+              {isCurrentPageBookmarked ? (
+                <BookmarkCheck className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+              ) : (
+                <Bookmark className="h-5 w-5" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setLangPickerOpen(true)}
+              aria-label={t.languages}
+              className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition"
+            >
+              <Languages className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              aria-label={t.settings}
+              className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition"
+            >
+              <SlidersHorizontal className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIndexDrawerOpen(true)}
+              aria-label={t.index}
+              className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition"
+            >
+              <List className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ================================================================= */}
+      {/* PURE FULL-SCREEN MADANI MUSHAF PAGE (EXACT SCREENSHOT AESTHETIC)  */}
+      {/* ================================================================= */}
+      <div
+        className={cn(
+          "relative mx-auto flex h-full w-full max-w-[680px] flex-col justify-between px-4 sm:px-8",
+          !isDragging && turnAnimClass
+        )}
+        style={{
+          transform: `translate3d(${dragX}px, 0, 0)`,
+          opacity: isDragging ? Math.max(0.75, 1 - Math.abs(dragX) / 420) : 1,
+          transition: isDragging
+            ? "none"
+            : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease",
+        }}
+        onClick={() => {
+          if (suppressNextClickRef.current) return;
+          setHudOpen((prev) => !prev);
+        }}
+      >
+        {/* Quiet Inside-Page Top Header (Tap to reveal HUD!) */}
+        <div
+          className={cn(
+            "flex items-center justify-between pt-[max(env(safe-area-inset-top),10px)] pb-1 shrink-0 cursor-pointer",
+            quietMetaClass
+          )}
+        >
+          <span className="text-[13px] sm:text-sm font-normal tracking-normal truncate">
+            {pageData
+              ? `${t.surahPrefix} ${pageData.primarySurah.englishName}`
+              : ""}
+          </span>
+          <span className="text-[13px] sm:text-sm font-normal tabular-nums shrink-0">
+            {pageData ? `${t.juzPrefix} ${pageData.juz}` : ""}
+          </span>
+        </div>
+
+        {/* Exact 15-Line Mushaf Canvas (Fills full screen cleanly with zero scroll) */}
+        <div
+          ref={viewportBoxRef}
+          className="relative flex-1 min-h-0 flex flex-col justify-center overflow-hidden py-1"
+        >
+          {pageError && !pageData ? (
+            <div
+              className="flex flex-col items-center justify-center gap-3 text-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <p className="text-sm opacity-75">{t.errorPage}</p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void loadPage(currentPage)}
+              >
+                {t.retry}
+              </Button>
+            </div>
+          ) : !pageData ? (
+            <div className="flex items-center justify-center">
+              <Loader2 className="h-6 w-6 animate-spin opacity-50" />
+            </div>
+          ) : pageData.hasQcfLayout ? (
+            <>
+              {/* Hidden offscreen measurer for crisp horizontal line fitting */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none invisible fixed -left-[9999px] top-0 whitespace-nowrap"
+                dir="rtl"
+                style={{ fontFamily: activeQcfFont, fontSize: "30px" }}
+              >
+                {pageData.rows.map((row, rIdx) =>
+                  row.kind === "text_line" ? (
+                    <div
+                      key={`m-${row.key}`}
+                      ref={(el) => {
+                        measureLineRefs.current[rIdx] = el;
+                      }}
+                      className="inline-block whitespace-nowrap"
+                    >
+                      {row.words.map((w) => (
+                        <span key={w.id}>{w.codeV1}</span>
+                      ))}
+                    </div>
+                  ) : null
+                )}
+              </div>
+
+              {/* Visible Exact 15-Line King Fahd Complex Madani Page */}
+              <div
+                dir="rtl"
+                className={cn(
+                  "flex flex-col w-full",
+                  pageData.pageNumber <= 2
+                    ? "justify-center gap-2"
+                    : "justify-between h-full max-h-[96%]"
+                )}
+              >
+                {pageData.rows.map((row) => {
+                  if (row.kind === "surah_header") {
+                    return (
+                      <SurahOrnamentBanner
+                        key={row.key}
+                        arabicName={row.surah.name}
+                        isNight={isNight}
+                      />
+                    );
+                  }
+
+                  if (row.kind === "bismillah") {
+                    return (
+                      <div
+                        key={row.key}
+                        className="text-center leading-tight py-0.5 select-none"
+                        style={{
+                          fontFamily: "var(--font-mushaf), 'Amiri', serif",
+                          fontSize: `${Math.max(16, Math.min(26, fittedFontPx * 0.92))}px`,
+                        }}
+                      >
+                        {BISMILLAH_UTHMANI}
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={row.key}
+                      className={cn(
+                        "flex items-center whitespace-nowrap leading-none",
+                        row.centered ? "justify-center gap-[0.04em]" : "justify-between"
+                      )}
+                      style={{
+                        fontFamily: activeQcfFont,
+                        fontSize: `${fittedFontPx}px`,
+                        lineHeight: pageData.pageNumber <= 2 ? 1.7 : 1.48,
+                      }}
+                    >
+                      {row.words.map((w) => {
+                        const isPlayingWord =
+                          activeGlobalAyah === w.globalAyahNumber;
+                        const isSelectedWord =
+                          selectedAyah?.number === w.globalAyahNumber;
+                        const ayahObj = ayahsByGlobal.get(w.globalAyahNumber);
+
+                        return (
+                          <span
+                            key={w.id}
+                            onClick={(e) => {
+                              if (ayahObj) openAyahSheet(ayahObj, e);
+                            }}
+                            className={cn(
+                              "cursor-pointer rounded-[3px] transition-colors",
+                              isPlayingWord &&
+                                (isNight
+                                  ? "bg-amber-400/25 text-amber-200"
+                                  : "bg-amber-400/35 text-black"),
+                              !isPlayingWord &&
+                                isSelectedWord &&
+                                (isNight
+                                  ? "bg-emerald-400/20"
+                                  : "bg-emerald-600/15")
+                            )}
+                          >
+                            {loadedFontFamily ? w.codeV1 : `${w.textUthmani} `}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            /* Fallback Uthmani Rendering if QCF unavailable */
+            <div
+              dir="rtl"
+              className="overflow-y-auto text-justify leading-[2.1] px-1"
+              style={{
+                fontFamily: "var(--font-mushaf), 'Amiri', serif",
+                fontSize: `${Math.round(22 * zoomFactor)}px`,
+              }}
+            >
+              {pageData.ayahs.map((ayah) => (
+                <span
+                  key={ayah.number}
+                  onClick={(e) => openAyahSheet(ayah, e)}
+                  className={cn(
+                    "cursor-pointer rounded px-0.5 transition-colors",
+                    activeGlobalAyah === ayah.number &&
+                      (isNight ? "bg-amber-400/25" : "bg-amber-400/35")
+                  )}
+                >
+                  {ayah.text}{" "}
+                  <span className="inline-block text-[0.75em] opacity-80">
+                    ﴿{toArabicIndicDigits(ayah.numberInSurah)}﴾{" "}
+                  </span>
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Subtle corner loader only while an uncached page is fetched */}
+          {loadingPage && pageData && (
+            <div className="pointer-events-none absolute top-2 right-2">
+              <Loader2 className="h-4 w-4 animate-spin opacity-40" />
+            </div>
+          )}
+        </div>
+
+        {/* Quiet Centered Bottom Page Number (Tap toggles HUD) */}
+        <div
+          className={cn(
+            "pb-[max(env(safe-area-inset-bottom),10px)] pt-1 text-center text-[13px] tabular-nums shrink-0 cursor-pointer",
+            quietMetaClass
+          )}
+        >
+          {currentPage}
+        </div>
+      </div>
+
+      {/* ================================================================= */}
+      {/* MINIMAL FLOATING BOTTOM MINI-BAR (Revealed on HUD tap or Audio)   */}
+      {/* ================================================================= */}
+      <div
+        className={cn(
+          "fixed bottom-[max(env(safe-area-inset-bottom),12px)] inset-x-0 z-30 flex justify-center px-4 transition-all duration-200 ease-out pointer-events-none",
+          showBottomPlayer
+            ? "translate-y-0 opacity-100"
+            : "translate-y-16 opacity-0"
+        )}
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className={cn(
+            "pointer-events-auto flex items-center gap-1 rounded-2xl border px-2 py-1.5 backdrop-blur-md shadow-lg",
+            isNight
+              ? "bg-[#1C1A16]/94 border-white/12 text-[#F3EDE0]"
+              : "bg-[#FAF6EB]/95 border-black/12 text-[#1D1A14]"
+          )}
+        >
+          {/* Next Page (Left arrow for RTL book) */}
+          <button
+            type="button"
+            disabled={currentPage >= TOTAL_MUSHAF_PAGES}
+            onClick={() => goToPage(currentPage + 1, "next")}
+            aria-label="Next page"
+            className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30 transition"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+
+          {/* Prev Ayah */}
+          <button
+            type="button"
+            onClick={() => stepAyah(-1)}
+            aria-label="Previous Ayah"
+            className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition"
+          >
+            <SkipBack className="h-4 w-4" />
+          </button>
+
+          {/* Play / Pause Primary Button */}
+          <button
+            type="button"
+            onClick={togglePlayPause}
+            aria-label={isPlaying ? t.pause : t.play}
+            className="flex h-10 min-w-[44px] items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-primary-foreground shadow-sm active:scale-95 transition"
+          >
+            {isAudioLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : isPlaying ? (
+              <Pause className="h-4 w-4" />
+            ) : (
+              <Play className="h-4 w-4 ml-0.5" />
+            )}
+            {activePlayingAyah && (
+              <span className="text-xs font-semibold tabular-nums">
+                {activePlayingAyah.surah.number}:{activePlayingAyah.numberInSurah}
               </span>
-              {pinnedSurahObjects.map((s) => {
-                const isActive = pageData?.surahsOnPage.some((sp) => sp.number === s.number);
+            )}
+          </button>
+
+          {/* Next Ayah */}
+          <button
+            type="button"
+            onClick={() => stepAyah(1)}
+            aria-label="Next Ayah"
+            className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition"
+          >
+            <SkipForward className="h-4 w-4" />
+          </button>
+
+          {/* Prev Page (Right arrow for RTL book) */}
+          <button
+            type="button"
+            disabled={currentPage <= 1}
+            onClick={() => goToPage(currentPage - 1, "prev")}
+            aria-label="Previous page"
+            className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30 transition"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </div>
+      </div>
+
+      {/* ================================================================= */}
+      {/* COMPACT AYAH BOTTOM SHEET (Tap any Ayah for 32-Lang Translation)  */}
+      {/* ================================================================= */}
+      <Sheet
+        open={Boolean(selectedAyah)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedAyah(null);
+        }}
+      >
+        <SheetContent
+          side="bottom"
+          className="rounded-t-3xl max-h-[82dvh] overflow-y-auto px-4 pt-3 pb-[max(env(safe-area-inset-bottom),16px)]"
+        >
+          {selectedAyah && (
+            <div className="mx-auto max-w-xl space-y-3">
+              {/* Mobile drag handle */}
+              <div className="mx-auto h-1 w-10 rounded-full bg-muted-foreground/30" />
+
+              <SheetHeader className="text-left space-y-0.5">
+                <SheetTitle className="text-base font-bold flex items-center justify-between gap-2 pr-6">
+                  <span>
+                    {selectedAyah.surah.englishName} {selectedAyah.surah.number}:
+                    {selectedAyah.numberInSurah}
+                  </span>
+                  <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                    {t.pageShort} {selectedAyah.page} · {t.juzPrefix}{" "}
+                    {selectedAyah.juz}
+                  </span>
+                </SheetTitle>
+                <SheetDescription className="sr-only">
+                  {t.languages}
+                </SheetDescription>
+              </SheetHeader>
+
+              {/* 32-Language Selector */}
+              <Select
+                value={prefs.translationEdition}
+                onValueChange={(val) => updatePrefs({ translationEdition: val })}
+              >
+                <SelectTrigger className="h-10 rounded-xl text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="max-h-72">
+                  {MUSHAF_TRANSLATION_EDITIONS.map((ed) => (
+                    <SelectItem key={ed.id} value={ed.id}>
+                      {language === "de" ? ed.labelDe : ed.labelEn}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {/* Translation Text */}
+              <div className="rounded-2xl bg-muted/50 p-3.5 text-sm leading-relaxed">
+                {translationLoading ? (
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>{t.loadingTranslation}</span>
+                  </div>
+                ) : translationError ? (
+                  <p className="text-muted-foreground">{t.errorTranslation}</p>
+                ) : (
+                  <p dir={activeTranslationEdition.rtl ? "rtl" : "ltr"}>
+                    {ayahTranslation}
+                  </p>
+                )}
+              </div>
+
+              {/* Crisp 6-Action Row (1-word labels, ≥44px tap targets) */}
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                <Button
+                  variant="secondary"
+                  className="h-11 rounded-xl flex-col gap-0.5 text-[11px] px-1"
+                  onClick={() => {
+                    if (isPlaying && activeGlobalAyah === selectedAyah.number) {
+                      togglePlayPause();
+                    } else {
+                      playAyahByGlobalNumber(selectedAyah, true);
+                    }
+                  }}
+                >
+                  {isPlaying && activeGlobalAyah === selectedAyah.number ? (
+                    <Pause className="h-4 w-4" />
+                  ) : (
+                    <Play className="h-4 w-4" />
+                  )}
+                  <span>
+                    {isPlaying && activeGlobalAyah === selectedAyah.number
+                      ? t.pause
+                      : t.play}
+                  </span>
+                </Button>
+
+                <Button
+                  variant={selectedBookmark ? "default" : "secondary"}
+                  className="h-11 rounded-xl flex-col gap-0.5 text-[11px] px-1"
+                  onClick={() => {
+                    if (selectedBookmark) {
+                      removeBookmark(selectedBookmark.id);
+                    } else {
+                      upsertAyahBookmark(
+                        selectedAyah,
+                        {
+                          note: ayahNoteDraft.trim(),
+                          savedTranslationText: ayahTranslation,
+                          savedTranslationEdition: prefs.translationEdition,
+                        },
+                        t.savedToast
+                      );
+                    }
+                  }}
+                >
+                  {selectedBookmark ? (
+                    <BookmarkCheck className="h-4 w-4" />
+                  ) : (
+                    <Bookmark className="h-4 w-4" />
+                  )}
+                  <span>{selectedBookmark ? t.saved : t.save}</span>
+                </Button>
+
+                <Button
+                  variant={selectedBookmark?.isFavorite ? "default" : "secondary"}
+                  className="h-11 rounded-xl flex-col gap-0.5 text-[11px] px-1"
+                  onClick={() => toggleFavoriteAyah(selectedAyah)}
+                >
+                  <Heart
+                    className={cn(
+                      "h-4 w-4",
+                      selectedBookmark?.isFavorite && "fill-current"
+                    )}
+                  />
+                  <span>{t.fav}</span>
+                </Button>
+
+                <Button
+                  variant={selectedBookmark?.isPinned ? "default" : "secondary"}
+                  className="h-11 rounded-xl flex-col gap-0.5 text-[11px] px-1"
+                  onClick={() => togglePinAyah(selectedAyah)}
+                >
+                  <Pin className="h-4 w-4" />
+                  <span>{t.pin}</span>
+                </Button>
+
+                <Button
+                  variant="secondary"
+                  className="h-11 rounded-xl flex-col gap-0.5 text-[11px] px-1"
+                  onClick={() => handleCopyAyah(selectedAyah)}
+                >
+                  <Copy className="h-4 w-4" />
+                  <span>{t.copy}</span>
+                </Button>
+
+                <Button
+                  variant="secondary"
+                  className="h-11 rounded-xl flex-col gap-0.5 text-[11px] px-1"
+                  asChild
+                >
+                  <Link href="/profile?reminderPreset=quran">
+                    <BellPlus className="h-4 w-4" />
+                    <span>{t.alarm}</span>
+                  </Link>
+                </Button>
+              </div>
+
+              {/* Compact 1-Line Optional Note */}
+              <div className="flex items-center gap-2">
+                <Input
+                  value={ayahNoteDraft}
+                  onChange={(e) => setAyahNoteDraft(e.target.value)}
+                  placeholder={t.notePlaceholder}
+                  className="h-10 rounded-xl text-sm"
+                />
+                <Button
+                  size="icon"
+                  className="h-10 w-10 rounded-xl shrink-0"
+                  aria-label={t.save}
+                  onClick={() =>
+                    upsertAyahBookmark(
+                      selectedAyah,
+                      {
+                        note: ayahNoteDraft.trim(),
+                        savedTranslationText: ayahTranslation,
+                        savedTranslationEdition: prefs.translationEdition,
+                      },
+                      t.savedToast
+                    )
+                  }
+                >
+                  <Check className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
+
+      {/* ================================================================= */}
+      {/* QUICK 32-LANGUAGE PICKER SHEET                                    */}
+      {/* ================================================================= */}
+      <Sheet open={langPickerOpen} onOpenChange={setLangPickerOpen}>
+        <SheetContent
+          side="bottom"
+          className="rounded-t-3xl h-[72dvh] flex flex-col px-4 pt-3 pb-[max(env(safe-area-inset-bottom),16px)]"
+        >
+          <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-muted-foreground/30 shrink-0" />
+          <SheetHeader className="text-left pb-2 shrink-0">
+            <SheetTitle className="text-base">{t.languages}</SheetTitle>
+            <SheetDescription className="sr-only">{t.languages}</SheetDescription>
+          </SheetHeader>
+          <div className="relative mb-2.5 shrink-0">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              value={langQuery}
+              onChange={(e) => setLangQuery(e.target.value)}
+              placeholder={t.searchLang}
+              className="pl-9 h-10 rounded-xl text-sm"
+            />
+          </div>
+          <div className="flex-1 overflow-y-auto space-y-1 pb-4">
+            {filteredLanguages.map((ed) => {
+              const active = ed.id === prefs.translationEdition;
+              return (
+                <button
+                  key={ed.id}
+                  type="button"
+                  onClick={() => {
+                    updatePrefs({ translationEdition: ed.id });
+                    setLangPickerOpen(false);
+                  }}
+                  className={cn(
+                    "w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left transition",
+                    active ? "bg-primary/10 text-primary" : "hover:bg-muted/60"
+                  )}
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium truncate">
+                      {language === "de" ? ed.labelDe : ed.labelEn}
+                    </p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {ed.languageNative}
+                    </p>
+                  </div>
+                  {active && <Check className="h-4 w-4 shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* ================================================================= */}
+      {/* COMPACT SETTINGS BOTTOM SHEET (Theme, Font, Page, Qari, Speed)    */}
+      {/* ================================================================= */}
+      <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
+        <SheetContent
+          side="bottom"
+          className="rounded-t-3xl max-h-[82dvh] overflow-y-auto px-4 pt-3 pb-[max(env(safe-area-inset-bottom),16px)]"
+        >
+          <div className="mx-auto max-w-xl space-y-4">
+            <div className="mx-auto h-1 w-10 rounded-full bg-muted-foreground/30" />
+            <SheetHeader className="text-left">
+              <SheetTitle className="text-base">{t.settings}</SheetTitle>
+              <SheetDescription className="sr-only">{t.settings}</SheetDescription>
+            </SheetHeader>
+
+            {/* Paper Theme */}
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  { id: "cream", label: t.paperCream, icon: ScrollText },
+                  { id: "white", label: t.paperWhite, icon: Sun },
+                  { id: "night", label: t.paperNight, icon: Moon },
+                ] as const
+              ).map((item) => {
+                const Icon = item.icon;
+                const active = prefs.paperTheme === item.id;
                 return (
-                  <Button
-                    key={`quick-pin-${s.number}`}
+                  <button
+                    key={item.id}
                     type="button"
-                    size="sm"
-                    variant={isActive ? "default" : "outline"}
-                    onClick={() => goToPage(s.startPage)}
-                    className="h-8 px-2.5 text-xs shrink-0 gap-1"
+                    onClick={() => updatePrefs({ paperTheme: item.id })}
+                    className={cn(
+                      "flex h-11 items-center justify-center gap-1.5 rounded-xl border text-xs font-medium transition",
+                      active
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border hover:bg-muted/60"
+                    )}
                   >
-                    <span className="font-mono text-[11px] opacity-75">{s.number}.</span>
-                    <span>{s.latinName}</span>
-                  </Button>
+                    <Icon className="h-4 w-4" />
+                    <span>{item.label}</span>
+                  </button>
                 );
               })}
             </div>
-          )}
 
-          {/* THE AUTHENTIC 15-LINE KING FAHD COMPLEX MADANI MUSHAF SHEET */}
-          <article
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-            className={cn(
-              "relative w-full max-w-[620px] rounded-xl sm:rounded-2xl overflow-hidden transition-colors duration-200 border",
-              isCream &&
-                "bg-[#FAF6EB] text-[#171512] border-[#DED5BF] shadow-[0_12px_36px_rgba(30,22,8,0.11)]",
-              prefs.paperTheme === "white" &&
-                "bg-white text-[#141414] border-neutral-200 shadow-[0_10px_30px_rgba(0,0,0,0.08)]",
-              isNight &&
-                "bg-[#141311] text-[#F2E9D8] border-[#2C2822] shadow-[0_14px_40px_rgba(0,0,0,0.45)]"
-            )}
-          >
-            {/* Realistic Layered Book-Edge Stacked Pages (exact look from user screenshot!) */}
-            <div
-              aria-hidden="true"
-              className={cn(
-                "pointer-events-none absolute top-0 bottom-0 w-3 sm:w-5 z-10",
-                isEvenPage ? "left-0" : "right-0"
-              )}
-              style={{
-                background: isNight
-                  ? isEvenPage
-                    ? "linear-gradient(to right, rgba(0,0,0,0.62) 0%, rgba(255,245,220,0.06) 24%, rgba(0,0,0,0.34) 45%, rgba(255,245,220,0.04) 64%, transparent 100%)"
-                    : "linear-gradient(to left, rgba(0,0,0,0.62) 0%, rgba(255,245,220,0.06) 24%, rgba(0,0,0,0.34) 45%, rgba(255,245,220,0.04) 64%, transparent 100%)"
-                  : isEvenPage
-                  ? "linear-gradient(to right, rgba(72,78,88,0.34) 0%, rgba(255,253,248,0.92) 15%, rgba(72,78,88,0.22) 28%, rgba(255,253,248,0.86) 44%, rgba(72,78,88,0.14) 58%, rgba(255,253,248,0.65) 75%, transparent 100%)"
-                  : "linear-gradient(to left, rgba(72,78,88,0.34) 0%, rgba(255,253,248,0.92) 15%, rgba(72,78,88,0.22) 28%, rgba(255,253,248,0.86) 44%, rgba(72,78,88,0.14) 58%, rgba(255,253,248,0.65) 75%, transparent 100%)",
-              }}
-            />
-
-            {/* Soft Inner Binding Spine Gradient on Opposite Side (exact printed book depth!) */}
-            <div
-              aria-hidden="true"
-              className={cn(
-                "pointer-events-none absolute top-0 bottom-0 w-10 sm:w-16 z-0",
-                isEvenPage ? "right-0" : "left-0"
-              )}
-              style={{
-                background: isNight
-                  ? isEvenPage
-                    ? "linear-gradient(to left, rgba(0,0,0,0.45), transparent)"
-                    : "linear-gradient(to right, rgba(0,0,0,0.45), transparent)"
-                  : isEvenPage
-                  ? "linear-gradient(to left, rgba(138,118,82,0.14), rgba(138,118,82,0.04) 45%, transparent)"
-                  : "linear-gradient(to right, rgba(138,118,82,0.14), rgba(138,118,82,0.04) 45%, transparent)",
-              }}
-            />
-
-            {/* Bookmark Ribbon Visual Indicator when current page has a saved Ayah */}
-            {isCurrentPageBookmarked && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 right-8 sm:right-12 w-4 sm:w-5 h-8 sm:h-9 bg-amber-500/90 shadow-sm z-20"
-                style={{
-                  clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%)",
-                }}
-              />
-            )}
-
-            {/* Top Page Header (Exact Screenshot Style: Sure Al-Kahf left · Juz' 15 right) */}
-            <header
-              className={cn(
-                "relative z-10 flex items-center justify-between gap-2 pt-3.5 sm:pt-5 pb-2 text-[13px] sm:text-[15px] font-normal tracking-tight",
-                isEvenPage ? "pl-5 pr-4 sm:pl-9 sm:pr-8" : "pl-4 pr-5 sm:pl-8 sm:pr-9",
-                isNight ? "text-[#B6AA95]" : "text-[#5C584F]"
-              )}
-            >
-              <span className="truncate">
-                {pageData
-                  ? `${c.surahPrefix} ${pageData.primarySurah.englishName}`
-                  : "—"}
-              </span>
-              <span className="shrink-0 tabular-nums">
-                {c.juzPrefix} {pageData?.juz ?? "—"}
-              </span>
-            </header>
-
-            {/* Pure 15-Line Printed Madani Mushaf Body */}
-            <div
-              className={cn(
-                "relative z-10 pt-2 pb-3 sm:pt-4 sm:pb-5 flex flex-col justify-between",
-                isEvenPage ? "pl-5 pr-3.5 sm:pl-9 sm:pr-8" : "pl-3.5 pr-5 sm:pl-8 sm:pr-9"
-              )}
-            >
-              {loadingPage ? (
-                <div className="min-h-[460px] sm:min-h-[620px] flex flex-col items-center justify-center gap-3 py-20">
-                  <Loader2 className="h-7 w-7 animate-spin text-primary" />
-                  <p className="text-xs sm:text-sm opacity-70">{c.loadingPage}</p>
-                </div>
-              ) : pageError || !pageData ? (
-                <div className="min-h-[460px] sm:min-h-[620px] flex flex-col items-center justify-center gap-3 py-20 text-center">
-                  <p className="text-sm opacity-80">{pageError || c.errorPage}</p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => goToPage(currentPage)}
-                    className="gap-2"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                    <span>{c.retry}</span>
-                  </Button>
-                </div>
-              ) : pageData.rows.length > 0 ? (
-                /* EXACT 15-LINE KING FAHD MADANI MUSHAF RENDERER */
-                <div
-                  className={cn(
-                    "w-full min-h-[460px] sm:min-h-[630px] flex flex-col",
-                    currentPage <= 2
-                      ? cn(
-                          "justify-center my-3 sm:my-5 rounded-xl border p-3 sm:p-6",
-                          isNight
-                            ? "border-amber-400/35 bg-amber-500/[0.03]"
-                            : "border-[#C7B082] bg-[#F6EFE0]/55"
-                        )
-                      : "justify-between py-1 sm:py-2"
-                  )}
-                >
-                  <div
-                    ref={mushafLinesBoxRef}
-                    className="w-full flex flex-col justify-between gap-[2px] sm:gap-1 overflow-hidden"
-                    style={{
-                      fontSize: `${fittedFontPx}px`,
-                      lineHeight: currentPage <= 2 ? 2.0 : 1.78,
-                    }}
-                  >
-                    {pageData.rows.map((row) => {
-                      if (row.kind === "surah_header") {
-                        return (
-                          <MadaniSurahHeader
-                            key={row.key}
-                            surahNameArabic={row.surah.name}
-                            revelationType={row.surah.revelationType}
-                            numberOfAyahs={row.surah.numberOfAyahs}
-                            isNight={isNight}
-                          />
-                        );
-                      }
-
-                      if (row.kind === "bismillah") {
-                        return (
-                          <p
-                            key={row.key}
-                            dir="rtl"
-                            lang="ar"
-                            className={cn(
-                              "w-full text-center my-0.5 sm:my-1 leading-relaxed select-none",
-                              isNight ? "text-[#F2E9D8]" : "text-[#171512]"
-                            )}
-                            style={{
-                              fontFamily: "var(--font-mushaf), serif",
-                              fontSize: `${Math.max(15, Math.round(fittedFontPx * 0.92))}px`,
-                            }}
-                          >
-                            {BISMILLAH_UTHMANI}
-                          </p>
-                        );
-                      }
-
-                      return (
-                        <div
-                          key={row.key}
-                          dir="rtl"
-                          lang="ar"
-                          data-mushaf-line="true"
-                          className={cn(
-                            "w-full flex flex-row items-center whitespace-nowrap select-none",
-                            row.centered
-                              ? "justify-center gap-[0.18em]"
-                              : "justify-between"
-                          )}
-                          style={{
-                            fontFamily: useQcfGlyphs
-                              ? `"${pageFontFamily}", var(--font-mushaf), serif`
-                              : "var(--font-mushaf), serif",
-                          }}
-                        >
-                          {row.words.map((word) => {
-                            const parentAyah = ayahByGlobalMap.get(word.globalAyahNumber);
-                            const isReciting = activeGlobalAyah === word.globalAyahNumber;
-                            const isSelected = selectedAyah?.number === word.globalAyahNumber;
-                            const savedEntry = bookmarkByGlobalMap.get(word.globalAyahNumber);
-                            const isEndGlyph = word.charType === "end";
-
-                            return (
-                              <span
-                                key={`${row.key}-${word.id}`}
-                                role="button"
-                                tabIndex={-1}
-                                aria-label={word.textUthmani}
-                                onClick={() => {
-                                  if (!parentAyah) return;
-                                  setSelectedAyah((prev) =>
-                                    prev?.number === parentAyah.number ? null : parentAyah
-                                  );
-                                  setBookmarkNoteDraft("");
-                                }}
-                                className={cn(
-                                  "relative inline-block cursor-pointer rounded-[4px] px-[1px] transition-colors duration-100",
-                                  isReciting &&
-                                    (isNight
-                                      ? "bg-amber-400/25 text-amber-100"
-                                      : "bg-[#E8CC86]/60 text-[#120E06]"),
-                                  !isReciting &&
-                                    isSelected &&
-                                    (isNight
-                                      ? "bg-amber-400/15"
-                                      : "bg-[#EAD7AA]/60"),
-                                  !isReciting &&
-                                    !isSelected &&
-                                    (isNight
-                                      ? "hover:bg-white/[0.06]"
-                                      : "hover:bg-[#E7D8B7]/45")
-                                )}
-                              >
-                                {useQcfGlyphs ? (
-                                  word.codeV1
-                                ) : isEndGlyph ? (
-                                  <FallbackAyahNumber
-                                    numberInSurah={word.ayahNumberInSurah}
-                                    isNight={isNight}
-                                  />
-                                ) : (
-                                  word.textUthmani
-                                )}
-                                {isEndGlyph && savedEntry && (
-                                  <span
-                                    aria-hidden="true"
-                                    className={cn(
-                                      "absolute top-0.5 right-0 w-1.5 h-1.5 rounded-full ring-1 ring-white dark:ring-black",
-                                      savedEntry.isFavorite ? "bg-rose-500" : "bg-amber-500"
-                                    )}
-                                  />
-                                )}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ) : (
-                /* Graceful Fallback Renderer ONLY if Quran.com API is unreachable */
-                <div className="min-h-[460px] sm:min-h-[620px] flex flex-col justify-start py-2">
-                  {fallbackSurahRuns.map((run) => (
-                    <div key={`${run.surah.number}-${run.ayahs[0]?.number}`} className="mb-3">
-                      {run.startsOnPage && (
-                        <>
-                          <MadaniSurahHeader
-                            surahNameArabic={run.surah.name}
-                            revelationType={run.surah.revelationType}
-                            numberOfAyahs={run.surah.numberOfAyahs}
-                            isNight={isNight}
-                          />
-                          {run.surah.number !== 1 && run.surah.number !== 9 && (
-                            <p
-                              dir="rtl"
-                              className="text-center my-2 text-xl sm:text-2xl"
-                              style={{ fontFamily: "var(--font-mushaf), serif" }}
-                            >
-                              {BISMILLAH_UTHMANI}
-                            </p>
-                          )}
-                        </>
-                      )}
-                      <div
-                        dir="rtl"
-                        lang="ar"
-                        className="text-justify text-xl sm:text-2xl leading-[2.35]"
-                        style={{
-                          fontFamily: "var(--font-mushaf), serif",
-                          textAlignLast: "center",
-                        }}
-                      >
-                        {run.ayahs.map((ayah) => (
-                          <span
-                            key={ayah.number}
-                            role="button"
-                            tabIndex={0}
-                            onClick={() =>
-                              setSelectedAyah((prev) =>
-                                prev?.number === ayah.number ? null : ayah
-                              )
-                            }
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                setSelectedAyah((prev) =>
-                                  prev?.number === ayah.number ? null : ayah
-                                );
-                              }
-                            }}
-                            className="cursor-pointer rounded px-0.5 hover:bg-primary/15"
-                          >
-                            {ayah.text}
-                            <FallbackAyahNumber
-                              numberInSurah={ayah.numberInSurah}
-                              isNight={isNight}
-                            />{" "}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Bottom Centered Mushaf Page Number (Exact Screenshot Style: 294) */}
-              <footer
-                className={cn(
-                  "pt-4 sm:pt-5 pb-0.5 text-center text-[13px] sm:text-[15px] tabular-nums select-none",
-                  isNight ? "text-[#B6AA95]" : "text-[#5C584F]"
-                )}
-              >
-                <span>{currentPage}</span>
-              </footer>
-            </div>
-          </article>
-
-          {/* Subtle Tap Instruction Caption */}
-          <p className="text-[11px] sm:text-xs text-muted-foreground mt-2 text-center px-2 max-w-[620px]">
-            {c.tapHint}
-          </p>
-
-          {/* Contextual Tapped Ayah Action Card (15-Language Translation, Qari Audio, Save, Favorite, Pin & Reminder) */}
-          {selectedAyah && (() => {
-            const selectedSaved = bookmarkByGlobalMap.get(selectedAyah.number);
-            const isSelectedSaved = Boolean(selectedSaved);
-            const isSelectedFav = Boolean(selectedSaved?.isFavorite);
-            const isSelectedPinned = Boolean(selectedSaved?.isPinned);
-            const reminderHref = `/reminders?category=quran&title=${encodeURIComponent(
-              `${c.surahPrefix} ${selectedAyah.surah.englishName} (${selectedAyah.surah.number}:${selectedAyah.numberInSurah})`
-            )}&path=${encodeURIComponent(`/quran/mushaf?page=${selectedAyah.page}`)}`;
-
-            return (
-              <div className="w-full max-w-[620px] mt-3 rounded-2xl border border-primary/40 bg-card p-3.5 sm:p-5 shadow-md space-y-3 overflow-hidden">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm sm:text-base font-semibold text-foreground truncate">
-                      {c.surahPrefix} {selectedAyah.surah.englishName} · {c.ayahWord}{" "}
-                      {selectedAyah.numberInSurah}
-                    </p>
-                    <p className="text-xs text-muted-foreground tabular-nums">
-                      {c.juzPrefix} {selectedAyah.juz} · {c.pageLabel} {selectedAyah.page}
-                    </p>
-                  </div>
+            {/* Font Size + Page Jump */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex items-center justify-between rounded-xl border px-2 py-1.5">
+                <span className="text-xs text-muted-foreground pl-1">
+                  {t.fontSize}
+                </span>
+                <div className="flex items-center gap-1">
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
-                    onClick={() => setSelectedAyah(null)}
-                    aria-label="Close"
-                    className="h-9 w-9 shrink-0"
+                    className="h-8 w-8 rounded-lg"
+                    disabled={prefs.fontStep <= 0}
+                    onClick={() =>
+                      updatePrefs({ fontStep: Math.max(0, prefs.fontStep - 1) })
+                    }
                   >
-                    <X className="h-4 w-4" />
+                    <Minus className="h-4 w-4" />
                   </Button>
-                </div>
-
-                {/* On-Demand Multi-Language Ayah Translation Box */}
-                <div className="rounded-xl border border-border/80 bg-background/70 p-3 space-y-2.5 overflow-hidden">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-primary flex items-center gap-1.5 shrink-0">
-                      <Languages className="h-3.5 w-3.5" />
-                      <span>{c.translationLabel}</span>
-                    </span>
-                    <Select
-                      value={prefs.translationEdition}
-                      onValueChange={(val) => updatePrefs({ translationEdition: val })}
-                    >
-                      <SelectTrigger
-                        aria-label={c.translationLabel}
-                        className="h-9 text-xs w-full sm:w-[240px] min-w-0"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="max-h-72">
-                        {MUSHAF_TRANSLATION_EDITIONS.map((ed) => (
-                          <SelectItem key={ed.id} value={ed.id}>
-                            {langKey === "de" ? ed.labelDe : ed.labelEn}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {translationLoading ? (
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground py-1">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-primary shrink-0" />
-                      <span>{c.translationLoading}</span>
-                    </div>
-                  ) : translationError ? (
-                    <div className="flex items-center justify-between gap-2 py-1">
-                      <span className="text-xs text-destructive">{c.translationError}</span>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setTranslationReloadKey((k) => k + 1)}
-                        className="h-7 px-2.5 text-xs gap-1 shrink-0"
-                      >
-                        <RotateCcw className="h-3 w-3" />
-                        <span>{c.retry}</span>
-                      </Button>
-                    </div>
-                  ) : (
-                    <p
-                      dir={selectedTranslationEdition.rtl ? "rtl" : "ltr"}
-                      className={cn(
-                        "text-sm sm:text-[15px] text-foreground leading-relaxed break-words",
-                        selectedTranslationEdition.rtl &&
-                          "text-right font-quranic text-base sm:text-lg"
-                      )}
-                    >
-                      {ayahTranslation}
-                    </p>
-                  )}
-                </div>
-
-                {/* Clean Zero-Overflow Mobile 2-Column / Desktop Flex Action Grid */}
-                <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
                   <Button
                     type="button"
-                    size="sm"
-                    onClick={() => {
-                      repeatCounterRef.current = 0;
-                      playAyahOnCurrentPage(selectedAyah);
-                    }}
-                    className="min-h-[40px] px-2.5 gap-1.5 text-xs font-semibold col-span-2 sm:col-span-1"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 rounded-lg"
+                    disabled={prefs.fontStep >= 4}
+                    onClick={() =>
+                      updatePrefs({ fontStep: Math.min(4, prefs.fontStep + 1) })
+                    }
                   >
-                    <Play className="h-3.5 w-3.5 fill-current shrink-0" />
-                    <span className="truncate">{c.playFromAyah}</span>
+                    <Plus className="h-4 w-4" />
                   </Button>
+                </div>
+              </div>
 
-                  <Button
+              <form
+                className="flex items-center gap-1.5"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const parsed = Number(pageJumpInput);
+                  if (parsed >= 1 && parsed <= TOTAL_MUSHAF_PAGES) {
+                    goToPage(parsed);
+                    setSettingsOpen(false);
+                  }
+                }}
+              >
+                <Input
+                  type="number"
+                  min={1}
+                  max={TOTAL_MUSHAF_PAGES}
+                  value={pageJumpInput}
+                  onChange={(e) => setPageJumpInput(e.target.value)}
+                  placeholder="1-604"
+                  className="h-11 rounded-xl text-sm tabular-nums"
+                />
+                <Button type="submit" className="h-11 rounded-xl px-3 text-xs">
+                  {t.go}
+                </Button>
+              </form>
+            </div>
+
+            {/* Qari Reciter Selector */}
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-muted-foreground">
+                {t.reciter}
+              </p>
+              <Select
+                value={prefs.reciterId}
+                onValueChange={(val) => updatePrefs({ reciterId: val })}
+              >
+                <SelectTrigger className="h-11 rounded-xl text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="max-h-64">
+                  {MUSHAF_RECITERS.map((r) => (
+                    <SelectItem key={r.id} value={r.id}>
+                      {r.nameLatin}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Playback Speed & Repeat */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex items-center justify-between rounded-xl border p-1">
+                {([0.75, 1, 1.25] as const).map((rate) => (
+                  <button
+                    key={rate}
                     type="button"
-                    size="sm"
-                    variant={isSelectedSaved ? "secondary" : "outline"}
-                    onClick={() => toggleBookmarkForAyah(selectedAyah, bookmarkNoteDraft)}
-                    className="min-h-[40px] px-2.5 gap-1.5 text-xs"
-                  >
-                    {isSelectedSaved ? (
-                      <BookmarkCheck className="h-3.5 w-3.5 text-primary shrink-0" />
-                    ) : (
-                      <Bookmark className="h-3.5 w-3.5 text-primary shrink-0" />
+                    onClick={() => updatePrefs({ playbackRate: rate })}
+                    className={cn(
+                      "flex-1 h-9 rounded-lg text-xs font-medium tabular-nums transition",
+                      prefs.playbackRate === rate
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground"
                     )}
-                    <span className="truncate">
-                      {isSelectedSaved ? c.bookmarkedAyah : c.bookmarkAyah}
-                    </span>
-                  </Button>
-
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={isSelectedFav ? "secondary" : "outline"}
-                    onClick={() => toggleFavoriteForAyah(selectedAyah)}
-                    className="min-h-[40px] px-2.5 gap-1.5 text-xs"
                   >
-                    <Heart
-                      className={cn(
-                        "h-3.5 w-3.5 shrink-0",
-                        isSelectedFav ? "text-rose-500 fill-current" : "text-rose-500"
-                      )}
-                    />
-                    <span className="truncate">
-                      {isSelectedFav ? c.favoritedAyah : c.favoriteAyah}
-                    </span>
-                  </Button>
-
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={isSelectedPinned ? "secondary" : "outline"}
-                    onClick={() => togglePinForAyah(selectedAyah)}
-                    className="min-h-[40px] px-2.5 gap-1.5 text-xs"
-                  >
-                    <Pin
-                      className={cn(
-                        "h-3.5 w-3.5 text-primary shrink-0",
-                        isSelectedPinned && "fill-current"
-                      )}
-                    />
-                    <span className="truncate">
-                      {isSelectedPinned ? c.pinnedAyah : c.pinAyah}
-                    </span>
-                  </Button>
-
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleCopyAyah(selectedAyah)}
-                    className="min-h-[40px] px-2.5 gap-1.5 text-xs"
-                  >
-                    <Copy className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate">{c.copyArabic}</span>
-                  </Button>
-
-                  <Button
-                    asChild
-                    size="sm"
-                    variant="outline"
-                    className="min-h-[40px] px-2.5 gap-1.5 text-xs"
-                  >
-                    <Link href={reminderHref}>
-                      <BellPlus className="h-3.5 w-3.5 text-primary shrink-0" />
-                      <span className="truncate">{c.scheduleReminder}</span>
-                    </Link>
-                  </Button>
-                </div>
-
-                {/* Optional Personal Bookmark Note Input */}
-                <div className="flex items-center gap-2 min-w-0">
-                  <Input
-                    value={bookmarkNoteDraft}
-                    onChange={(e) => setBookmarkNoteDraft(e.target.value)}
-                    placeholder={c.notePlaceholder}
-                    className="h-9 text-xs min-w-0 flex-1"
-                  />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={!bookmarkNoteDraft.trim()}
-                    onClick={() => toggleBookmarkForAyah(selectedAyah, bookmarkNoteDraft)}
-                    className="h-9 px-3 text-xs shrink-0"
-                  >
-                    {c.saveNoteBtn}
-                  </Button>
-                </div>
-              </div>
-            );
-          })()}
-
-          {/* Integrated Qari Audio Player & Page-Turn Control Deck (100% Zero Mobile Overflow) */}
-          <div className="w-full max-w-[620px] mt-3.5 rounded-2xl border border-border bg-card p-3 sm:p-4 shadow-sm space-y-3 overflow-hidden">
-            {/* Row 1: Beloved Qari Reciter Selector + Repeat + Speed */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
-              <div className="flex items-center gap-2 flex-1 min-w-0">
-                <Volume2 className="h-4 w-4 text-primary shrink-0" />
-                <Select value={prefs.reciterId} onValueChange={handleReciterChange}>
-                  <SelectTrigger
-                    aria-label={c.reciterLabel}
-                    className="h-10 text-xs sm:text-sm flex-1 min-w-0"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-72">
-                    {MUSHAF_RECITERS.map((r) => (
-                      <SelectItem key={r.id} value={r.id}>
-                        {r.nameLatin} — {r.nameArabic}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                    {rate}×
+                  </button>
+                ))}
               </div>
 
-              <div className="flex items-center justify-end gap-1.5 shrink-0">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    const order = [0.75, 1, 1.25];
-                    const next =
-                      order[(order.indexOf(prefs.playbackRate) + 1) % order.length];
-                    updatePrefs({ playbackRate: next });
-                  }}
-                  className="h-9 sm:h-10 px-2.5 text-xs font-mono tabular-nums"
-                  title="Playback speed"
-                >
-                  {prefs.playbackRate}×
-                </Button>
-
-                <Button
-                  type="button"
-                  variant={prefs.repeatCount === 1 ? "outline" : "secondary"}
-                  size="sm"
-                  onClick={() => {
-                    const order: Array<1 | 3 | 0> = [1, 3, 0];
-                    const next =
-                      order[(order.indexOf(prefs.repeatCount) + 1) % order.length];
-                    repeatCounterRef.current = 0;
-                    updatePrefs({ repeatCount: next });
-                  }}
-                  className="h-9 sm:h-10 px-2.5 text-xs gap-1 font-mono"
-                  title="Repeat Ayah"
-                >
-                  <Repeat className="h-3.5 w-3.5 text-primary shrink-0" />
-                  <span>
-                    {prefs.repeatCount === 1
-                      ? c.repeatOff
-                      : prefs.repeatCount === 3
-                      ? c.repeat3
-                      : c.repeatInf}
-                  </span>
-                </Button>
+              <div className="flex items-center justify-between rounded-xl border p-1">
+                {(
+                  [
+                    { val: 1, label: "1×" },
+                    { val: 3, label: "3×" },
+                    { val: 0, label: "∞" },
+                  ] as const
+                ).map((rep) => (
+                  <button
+                    key={rep.val}
+                    type="button"
+                    onClick={() => updatePrefs({ repeatCount: rep.val })}
+                    className={cn(
+                      "flex-1 h-9 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition",
+                      prefs.repeatCount === rep.val
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    <Repeat className="h-3 w-3" />
+                    <span>{rep.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* Row 2: Page Turn (Next/Prev) + Center Audio Transport (Always fits 320px+ screens!) */}
-            <div className="grid grid-cols-[auto_1fr_auto] items-center gap-1.5 sm:gap-2 pt-2.5 border-t border-border/60">
-              {/* Next Page (Left side — authentic Arabic RTL Mushaf page flow) */}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => goToPage(currentPage + 1)}
-                disabled={currentPage >= TOTAL_MUSHAF_PAGES}
-                className="min-h-[42px] px-2 sm:px-3.5 gap-1 text-xs sm:text-sm"
-              >
-                <ChevronLeft className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap">{c.nextPage}</span>
+            {/* Compact Quick Links: Reminder + Study View */}
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <Button variant="outline" className="h-11 rounded-xl text-xs" asChild>
+                <Link href="/profile?reminderPreset=quran">
+                  <BellPlus className="h-4 w-4 mr-1.5" />
+                  {t.reminder}
+                </Link>
               </Button>
-
-              {/* Center Audio Transport Controls */}
-              <div className="flex items-center justify-center gap-0.5 sm:gap-1.5 min-w-0">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleStepAyah(-1)}
-                  disabled={!pageData}
-                  aria-label="Previous Ayah"
-                  className="h-9 w-9 sm:h-10 sm:w-10 shrink-0"
+              <Button variant="outline" className="h-11 rounded-xl text-xs" asChild>
+                <Link
+                  href={
+                    pageData
+                      ? `/quran?surah=${pageData.primarySurah.number}`
+                      : "/quran"
+                  }
                 >
-                  <SkipBack className="h-4 w-4" />
-                </Button>
-
-                <Button
-                  type="button"
-                  onClick={handleTogglePlayPause}
-                  disabled={!pageData || loadingPage}
-                  className="min-h-[42px] px-3 sm:px-5 rounded-full font-semibold gap-1.5 min-w-0"
-                >
-                  {audioLoading ? (
-                    <Loader2 className="h-4 w-4 animate-spin shrink-0" />
-                  ) : isPlaying ? (
-                    <Pause className="h-4 w-4 fill-current shrink-0" />
-                  ) : (
-                    <Play className="h-4 w-4 fill-current shrink-0" />
-                  )}
-                  <span className="whitespace-nowrap text-xs sm:text-sm truncate">
-                    {isPlaying
-                      ? activeAyahObj
-                        ? `${activeAyahObj.surah.number}:${activeAyahObj.numberInSurah}`
-                        : c.pause
-                      : c.playPage}
-                  </span>
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleStepAyah(1)}
-                  disabled={!pageData}
-                  aria-label="Next Ayah"
-                  className="h-9 w-9 sm:h-10 sm:w-10 shrink-0"
-                >
-                  <SkipForward className="h-4 w-4" />
-                </Button>
-              </div>
-
-              {/* Previous Page (Right side — authentic Arabic RTL Mushaf page flow) */}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => goToPage(currentPage - 1)}
-                disabled={currentPage <= 1}
-                className="min-h-[42px] px-2 sm:px-3.5 gap-1 text-xs sm:text-sm"
-              >
-                <span className="whitespace-nowrap">{c.prevPage}</span>
-                <ChevronRight className="h-4 w-4 shrink-0" />
+                  <ScrollText className="h-4 w-4 mr-1.5" />
+                  {t.studyView}
+                </Link>
               </Button>
             </div>
           </div>
-        </section>
-      </div>
+        </SheetContent>
+      </Sheet>
 
-      {/* Mobile Navigation Sheet (30 Juz, 114 Surahs, Saved Bookmarks) */}
-      <Sheet open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
+      {/* ================================================================= */}
+      {/* INDEX DRAWER (114 Surahs / 30 Juz / Saved)                        */}
+      {/* ================================================================= */}
+      <Sheet open={indexDrawerOpen} onOpenChange={setIndexDrawerOpen}>
         <SheetContent
-          side="left"
-          className="w-[92vw] max-w-sm flex flex-col p-3.5 overflow-x-hidden"
+          side="right"
+          className="w-[88vw] max-w-sm flex flex-col p-4 pt-[max(env(safe-area-inset-top),16px)]"
         >
-          <SheetHeader className="text-left pb-2">
-            <SheetTitle className="text-base font-bold text-primary truncate">
-              {c.pageTitle}
-            </SheetTitle>
-            <SheetDescription className="text-xs">
-              {c.pageLabel} {currentPage} {c.ofPages}
-            </SheetDescription>
+          <SheetHeader className="text-left pb-3 shrink-0">
+            <SheetTitle className="text-base">{t.index}</SheetTitle>
+            <SheetDescription className="sr-only">{t.index}</SheetDescription>
           </SheetHeader>
-          <div className="flex-1 min-h-0 mt-1 overflow-hidden">
-            {renderIndexPanelContent()}
+          <div className="flex-1 min-h-0">
+            {renderIndexTabs((p) => {
+              setHudOpen(false);
+              goToPage(p);
+            })}
           </div>
         </SheetContent>
       </Sheet>

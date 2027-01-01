@@ -1009,13 +1009,13 @@ export async function fetchMushafPage(pageNumber: number): Promise<MushafPageDat
 }
 
 export function prefetchAdjacentMushafPages(pageNumber: number): void {
-  if (pageNumber < TOTAL_MUSHAF_PAGES) {
-    void fetchMushafPage(pageNumber + 1).catch(() => {});
-    void loadMushafPageFont(pageNumber + 1).catch(() => {});
-  }
-  if (pageNumber > 1) {
-    void fetchMushafPage(pageNumber - 1).catch(() => {});
-    void loadMushafPageFont(pageNumber - 1).catch(() => {});
+  const offsets = [1, -1, 2, -2];
+  for (const offset of offsets) {
+    const target = pageNumber + offset;
+    if (target >= 1 && target <= TOTAL_MUSHAF_PAGES) {
+      void fetchMushafPage(target).catch(() => {});
+      void loadMushafPageFont(target).catch(() => {});
+    }
   }
 }
 
