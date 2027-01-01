@@ -55,12 +55,11 @@ const content = {
         generatingButton: "Wird generiert...",
         aiError: "Fehler beim Generieren des Quiz.",
         quizResults: "Dein KI-generiertes Quiz",
-        backToTopics: "Zurück zu den Themen"
+        backToTopics: "Neues Quiz wählen"
     },
     en: {
         pageTitle: "Islamic Quiz",
         pageDescription: "Test and expand your knowledge of Islam in a fun way.",
-        backToFeatures: "Back to Features",
         chooseTopic: "Choose a category to start:",
         startQuiz: "Start Quiz",
         aiTitle: "AI Quiz Generator",
@@ -72,7 +71,7 @@ const content = {
         generatingButton: "Generating...",
         aiError: "Error generating quiz.",
         quizResults: "Your AI-Generated Quiz",
-        backToTopics: "Back to Topics"
+        backToTopics: "Choose Another Quiz"
     }
 }
 

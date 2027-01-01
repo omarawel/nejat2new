@@ -39,6 +39,8 @@ const content = {
         generateButton: "Bittgebet erstellen",
         generatingButton: "Wird erstellt...",
         resultTitle: "Dein persönliches Bittgebet",
+        emptyPlaceholder: "Dein Bittgebet erscheint hier.",
+        topicMinError: "Das Thema muss mindestens 3 Zeichen lang sein.",
         copy: "Kopieren",
         copied: "Kopiert!",
         error: "Fehler beim Erstellen des Bittgebets."
@@ -58,17 +60,19 @@ const content = {
         generateButton: "Generate Dua",
         generatingButton: "Generating...",
         resultTitle: "Your Personalized Dua",
+        emptyPlaceholder: "Your Dua will appear here.",
+        topicMinError: "Topic must be at least 3 characters.",
         copy: "Copy",
         copied: "Copied!",
         error: "Failed to generate dua. Please try again."
     }
 };
 
-const FormSchema = z.object({
-    topic: z.string().min(3, { message: "Topic must be at least 3 characters." }),
-    length: z.enum(["short", "medium", "long"]),
-    language: z.enum(["de", "en", "ar"]),
-});
+type DuaFormValues = {
+    topic: string;
+    length: "short" | "medium" | "long";
+    language: "de" | "en" | "ar";
+};
 
 function DuaGeneratorComponent() {
     const { language } = useLanguage();
@@ -88,17 +92,23 @@ function DuaGeneratorComponent() {
         }
     }, [user]);
 
-    const form = useForm<z.infer<typeof FormSchema>>({
-        resolver: zodResolver(FormSchema),
+    const formSchema = z.object({
+        topic: z.string().trim().min(3, { message: c.topicMinError }),
+        length: z.enum(["short", "medium", "long"]),
+        language: z.enum(["de", "en", "ar"]),
+    });
+
+    const form = useForm<DuaFormValues>({
+        resolver: zodResolver(formSchema),
         defaultValues: {
             topic: "",
             length: "medium",
-            language: language as "de" | "en" | "ar",
+            language: (language === "en" ? "en" : "de") as "de" | "en" | "ar",
         },
     });
 
 
-    async function onSubmit(data: z.infer<typeof FormSchema>) {
+    async function onSubmit(data: DuaFormValues) {
         setIsLoading(true);
         setError(null);
         setGeneratedDua("");
@@ -128,10 +138,14 @@ function DuaGeneratorComponent() {
         }
     }
     
-    const handleCopy = () => {
-        navigator.clipboard.writeText(generatedDua);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+    const handleCopy = async () => {
+        try {
+            await navigator.clipboard.writeText(generatedDua);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch (err) {
+            console.error("Failed to copy dua:", err);
+        }
     };
 
     const canSubmit = quota ? quota.remaining > 0 : true;
@@ -243,6 +257,7 @@ function DuaGeneratorComponent() {
                         {generatedDua && (
                             <div className="flex-grow flex flex-col justify-between">
                                 <Textarea
+                                    dir="auto"
                                     readOnly
                                     value={generatedDua}
                                     className="flex-grow text-base leading-relaxed resize-none"
@@ -256,7 +271,7 @@ function DuaGeneratorComponent() {
                         )}
                          {!isLoading && !generatedDua && !error && (
                             <div className="flex-grow flex items-center justify-center text-muted-foreground">
-                                <p>Your Dua will appear here.</p>
+                                <p>{c.emptyPlaceholder}</p>
                             </div>
                          )}
                     </CardContent>

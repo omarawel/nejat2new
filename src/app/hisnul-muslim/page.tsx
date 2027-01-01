@@ -11,7 +11,7 @@ import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { useLanguage } from '@/components/language-provider';
 import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
-import { Star, BrainCircuit, Loader2 } from 'lucide-react';
+import { Star, BrainCircuit, Loader2, Copy, Check, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useAuthState } from 'react-firebase-hooks/auth';
@@ -161,7 +161,7 @@ const hisnulMuslimData = {
         { id: 128, 'title': 'Gebet für das Gute im Dies- und Jenseits', 'duas': [{'arabic': 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', 'transliteration': 'Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan waqina `adhaban-nar.', 'translation': 'Unser Herr, gib uns im Diesseits Gutes und im Jenseits Gutes und bewahre uns vor der Strafe des Feuers.'}]},
         { id: 129, 'title': 'Gebet um Standhaftigkeit im Glauben', 'duas': [{'arabic': 'يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ', 'transliteration': 'Ya muqallibal-qulub, thabbit qalbi `ala dinik.', 'translation': 'O Turner der Herzen, mache mein Herz firm auf Deiner Religion.'}]},
         { id: 130, 'title': 'Schutz vor dem Übel der eigenen Seele', 'duas': [{'arabic': 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ كُلِّ دَابَّةٍ أَنْتَ آخِذٌ بِنَاصِيَتِهَا', 'transliteration': 'Allahumma inni a`udhu bika min sharri nafsi, wa min sharri kulli dabbatin anta akhidhun bi-nasiyatiha.', 'translation': 'O Allah, ich suche Zuflucht bei Dir vor dem Übel meiner eigenen Seele und vor dem Übel jedes Geschöpfes, das Du an der Stirnlocke hältst.'}]},
-        { id: 131, 'title': 'Meister der Vergebung (Sayyid al-Istighfar)', 'duas': [{'arabic': 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ... (vollständiges Dua)', 'transliteration': 'Allahumma anta rabbi la ilaha illa ant, khalaqtani wa ana `abduk...', 'translation': 'O Allah, Du bist mein Herr, es gibt keine Gottheit außer Dir, Du hast mich erschaffen und ich bin Dein Diener...'}]},
+        { id: 131, 'title': 'Meister der Vergebung (Sayyid al-Istighfar)', 'duas': [{'arabic': 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ', 'transliteration': 'Allahumma anta rabbi la ilaha illa ant, khalaqtani wa ana `abduk, wa ana `ala `ahdika wa wa`dika mastata`t, a`udhu bika min sharri ma sana`t, abu`u laka bi-ni`matika `alayy, wa abu`u bi-dhanbi faghfir li fa-innahu la yaghfirudh-dhunuba illa ant.', 'translation': 'O Allah, Du bist mein Herr, es gibt keine Gottheit außer Dir. Du hast mich erschaffen und ich bin Dein Diener, und ich halte an Deinem Bund und Deinem Versprechen fest, so gut ich vermag. Ich suche Zuflucht bei Dir vor dem Übel dessen, was ich getan habe. Ich erkenne Deine Gnade mir gegenüber an und gestehe meine Sünde. So vergib mir, denn wahrlich, niemand vergibt Sünden außer Dir.'}]},
         { id: 132, 'title': 'Die Vorzüge von Alhamdulillah', 'duas': [{'arabic': 'الْحَمْدُ لِلَّهِ تَمْلَأُ الْمِيزَانَ', 'transliteration': 'Al-hamdu lillah tamla`ul-mizan.', 'translation': 'Alhamdulillah füllt die Waage.'}]},
         { id: 133, 'title': 'Dankbarkeit gegenüber den Menschen', 'duas': [{'arabic': 'لَا يَشْكُرُ اللَّهَ مَنْ لَا يَشْكُرُ النَّاسَ', 'transliteration': 'La yashkurul-laha man la yashkurun-nas.', 'translation': 'Wer den Menschen nicht dankt, dankt auch Allah nicht.'}]},
         { id: 134, 'title': 'Die Wichtigkeit des Wissens', 'duas': [{'arabic': 'طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ', 'transliteration': 'Talabul-`ilmi faridatun `ala kulli muslim.', 'translation': 'Das Streben nach Wissen ist eine Pflicht für jeden Muslim.'}]},
@@ -260,7 +260,7 @@ const hisnulMuslimData = {
         { id: 227, 'title': 'Wenn man einen neuen Ort betritt', 'duas': [{'arabic': 'اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا وَخَيْرَ أَهْلِهَا، وَأَعُوذُ بِكَ مِنْ شَرِّهَا وَشَرِّ أَهْلِهَا', 'transliteration': 'Allahumma inni as\'aluka khayraha wa khayra ahliha, wa a\'udhu bika min sharriha wa sharri ahliha.', 'translation': 'O Allah, ich bitte Dich um das Gute dieses Ortes und das Gute seiner Bewohner, und ich suche Zuflucht bei Dir vor seinem Übel und dem Übel seiner Bewohner.'}]},
         { id: 228, 'title': 'Wenn man Angst vor Einsamkeit hat', 'duas': [{'arabic': 'اللَّهُمَّ آنِسْ وَحْشَتِي فِي قَبْرِي', 'transliteration': 'Allahumma anis wahshati fi qabri.', 'translation': 'O Allah, lindere meine Einsamkeit in meinem Grab.'}]},
         { id: 229, 'title': 'Wenn man eine gute Tat vollbringt', 'duas': [{'arabic': 'اللَّهُمَّ تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ', 'transliteration': 'Allahumma taqabbal minna, innaka antas-sami`ul-`alim.', 'translation': 'O Allah, nimm von uns an. Wahrlich, Du bist der Allhörende, der Allwissende.'}]},
-        { id: 230, 'title': 'Gebet des Istikhara (Bitte um Führung)', 'duas': [{'arabic': 'اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ... (vollständiges Dua)', 'transliteration': 'Allahumma inni astakhiruka bi\'ilmik, wa astaqdiruka bi-qudratik...', 'translation': 'O Allah, ich bitte Dich um Führung durch Dein Wissen und um Kraft durch Deine Macht... (vollständiges Dua)'}]},
+        { id: 230, 'title': 'Gebet des Istikhara (Bitte um Führung)', 'duas': [{'arabic': 'اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ', 'transliteration': 'Allahumma inni astakhiruka bi-`ilmika, wa astaqdiruka bi-qudratika, wa as`aluka min fadlikal-`azim, fa-innaka taqdiru wa la aqdir, wa ta`lamu wa la a`lam, wa anta `allamul-ghuyub. Allahumma in kunta ta`lamu anna hadhal-amra khayrun li fi dini wa ma`ashi wa `aqibati amri faqdurhu li wa yassirhu li thumma barik li fih, wa in kunta ta`lamu anna hadhal-amra sharrun li fi dini wa ma`ashi wa `aqibati amri fasrifhu `anni wasrifni `anhu waqdur liyal-khayra haythu kana thumma ardini bih.', 'translation': 'O Allah, ich bitte Dich um die richtige Entscheidung durch Dein Wissen und um Kraft durch Deine Macht, und ich bitte Dich um Deine gewaltige Huld. Denn Du hast Macht und ich habe keine Macht, Du weißt und ich weiß nicht, und Du bist der Allwissende des Verborgenen. O Allah, wenn Du weißt, dass diese Angelegenheit gut für mich ist in meiner Religion, meinem Lebensunterhalt und dem Ausgang meiner Angelegenheit, dann bestimme sie für mich, erleichtere sie mir und segne sie mir. Und wenn Du weißt, dass sie schlecht für mich ist in meiner Religion, meinem Lebensunterhalt und dem Ausgang meiner Angelegenheit, dann wende sie von mir ab und mich von ihr ab, bestimme mir das Gute, wo immer es sei, und mache mich dann damit zufrieden.'}]},
         { id: 231, 'title': 'Beim Erwachen am Morgen', 'duas': [{'arabic': 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ', 'transliteration': 'Asbahna wa asbahal-mulku lillah, wal-hamdu lillah.', 'translation': 'Wir sind in den Morgen eingetreten und das Königreich gehört Allah, und alles Lob gebührt Allah.'}]},
         { id: 232, 'title': 'Beim Eintreten in den Abend', 'duas': [{'arabic': 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ', 'transliteration': 'Amsayna wa amsal-mulku lillah, wal-hamdu lillah.', 'translation': 'Wir sind in den Abend eingetreten und das Königreich gehört Allah, und alles Lob gebührt Allah.'}]},
         { id: 233, 'title': 'Was man sagt, bevor man isst', 'duas': [{'arabic': 'اللَّهُمَّ بَارِكْ لَنَا فِيمَا رَزَقْتَنَا، وَقِنَا عَذَابَ النَّارِ، بِسْمِ اللهِ', 'transliteration': 'Allahumma barik lana fima razaqtana, waqina \'adhaban-nar, bismillah.', 'translation': 'O Allah, segne uns in dem, was Du uns gegeben hast, und schütze uns vor der Strafe des Feuers. Im Namen Allahs.'}]},
@@ -290,7 +290,7 @@ const hisnulMuslimData = {
         { id: 257, title: 'Gebet des Bewohners für den Reisenden', duas: [{ arabic: 'أَسْتَوْدِعُ اللَّهَ دِينَكَ، وَأَمَانَتَكَ، وَخَوَاتِيمَ عَمَلِكَ', transliteration: 'Astawdi`ul-laha dinaka, wa amanataka, wa khawatima `amalik.', 'translation': 'Ich vertraue Allah deine Religion, deine Vertrauenswürdigkeit und den Abschluss deiner Taten an.' }] },
         { id: 258, title: 'Gebet des Reisenden für die Bewohner', duas: [{ arabic: 'أَسْتَوْدِعُكُمُ اللَّهَ الَّذِي لاَ تَضِيعُ وَدَائِعُهُ', 'transliteration': 'Astawdi`ukumul-laha-lladhi la tadi`u wada`i`uh.', 'translation': 'Ich vertraue euch Allah an, Dessen anvertraute Güter nicht verloren gehen.' }] },
         { id: 259, title: 'Lobpreisung Allahs beim Auf- und Absteigen', duas: [{ arabic: 'كَانَ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ وَأَصْحَابُهُ إِذَا عَلَوُا الثَّنَايَا كَبَّرُوا، وَإِذَا هَبَطُوا سَبَّحُوا', transliteration: 'Der Prophet ﷺ und seine Gefährten sagten "Allahu Akbar", wenn sie aufstiegen, und "Subhanallah", wenn sie abstiegen.', translation: 'Der Prophet ﷺ und seine Gefährten sagten "Allahu Akbar", wenn sie eine Anhöhe hinaufstiegen, und "Subhanallah", wenn sie hinabstiegen.' }] },
-        { id: 260, 'title': 'Gebet des Reisenden bei Einbruch der Dämmerung', 'duas': [{'arabic': 'أَمْسَى وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ...', 'transliteration': 'Amsa wa amsal-mulku lillahi rabbil-\'alamin...', 'translation': 'Wir haben den Abend erreicht und das Königreich gehört Allah, dem Herrn der Welten...' }] },
+        { id: 260, 'title': 'Gebet des Reisenden bei Einbruch der Dämmerung', 'duas': [{'arabic': 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ فَتْحَهَا وَنَصْرَهَا وَنُورَهَا وَبَرَكَتَهَا وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا', 'transliteration': 'Amsayna wa amsal-mulku lillahi rabbil-`alamin. Allahumma inni as`aluka khayra hadhihil-laylati fathaha wa nasraha wa nuraha wa barakataha wa hudaha, wa a`udhu bika min sharri ma fiha wa sharri ma ba`daha.', 'translation': 'Wir haben den Abend erreicht und die Herrschaft gehört Allah, dem Herrn der Welten. O Allah, ich bitte Dich um das Gute dieser Nacht – ihren Erfolg, ihren Beistand, ihr Licht, ihren Segen und ihre Rechtleitung – und ich suche Zuflucht bei Dir vor dem Übel in ihr und dem Übel nach ihr.' }] },
         { id: 261, 'title': 'Beim Absteigen an einem Ort', 'duas': [{'arabic': 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', 'transliteration': 'A`udhu bikalimatil-lahit-tammati min sharri ma khalaq.', 'translation': 'Ich suche Zuflucht bei den vollkommenen Worten Allahs vor dem Übel dessen, was Er erschaffen hat.' }] },
         { id: 262, 'title': 'Beim Betreten des Marktes', 'duas': [{'arabic': 'لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ وَهُوَ حَيٌّ لاَ يَمُوتُ، بِيَدِهِ الْخَيْرُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', 'transliteration': 'La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, yuhyi wa yumit, wa huwa hayyun la yamut, bi-yadihil-khayr, wa huwa \'ala kulli shay\'in qadir.', 'translation': 'Es gibt keine Gottheit außer Allah allein, ohne Partner. Ihm gehört die Herrschaft und Ihm gehört alles Lob. Er gibt Leben und lässt sterben, und Er ist lebendig und stirbt nicht. In Seiner Hand ist alles Gute, und Er hat Macht über alle Dinge.' }] },
         { id: 263, 'title': 'Gebet gegen einen schlechten Vorboten', 'duas': [{'arabic': 'اللَّهُمَّ لاَ طَيْرَ إِلاَّ طَيْرُكَ، وَلاَ خَيْرَ إِلاَّ خَيْرُكَ، وَلاَ إِلَهَ غَيْرُكَ', 'transliteration': 'Allahumma la tayra illa tayruk, wa la khayra illa khayruk, wa la ilaha ghayruk.', 'translation': 'O Allah, es gibt kein Omen außer Deinem Omen, kein Gutes außer Deinem Guten und keine Gottheit außer Dir.' }] },
@@ -305,20 +305,63 @@ const hisnulMuslimData = {
   }
 };
 
+const uiStrings = {
+    de: {
+        title: "Hisnul Muslim",
+        description: "Eine Festung für den Muslim – eine Sammlung authentischer Bittgebete aus dem Koran und der Sunnah.",
+        searchPlaceholder: "Suche nach einem Bittgebet (Titel, Arabisch, Übersetzung)...",
+        toastFavoriteSaved: "Favorit gespeichert!",
+        toastErrorSaving: "Fehler beim Speichern.",
+        loginToSave: "Anmelden zum Speichern",
+        login: "Anmelden",
+        viewFavorites: "Favoriten ansehen",
+        memorize: "Lernen",
+        favorite: "Favorit",
+        copy: "Kopieren",
+        copied: "Kopiert!",
+        noResults: "Keine passenden Bittgebete gefunden.",
+        chaptersCount: "Kapitel",
+        languageHint: null as string | null,
+    },
+    en: {
+        title: "Hisnul Muslim (Fortress of the Muslim)",
+        description: "An authentic collection of 270 prophetic supplications from the Quran and Sunnah with Arabic text and transliteration.",
+        searchPlaceholder: "Search by topic, Arabic, or transliteration...",
+        toastFavoriteSaved: "Favorite saved!",
+        toastErrorSaving: "Error saving favorite.",
+        loginToSave: "Login to save",
+        login: "Login",
+        viewFavorites: "View Favorites",
+        memorize: "Memorize",
+        favorite: "Favorite",
+        copy: "Copy",
+        copied: "Copied!",
+        noResults: "No matching supplications found.",
+        chaptersCount: "chapters",
+        languageHint: "Arabic original text and transliteration are included for every chapter; translations below are currently shown in German.",
+    }
+};
+
 export default function HisnulMuslimPage() {
     const { language } = useLanguage();
-    const c = hisnulMuslimData[language as keyof typeof hisnulMuslimData] || hisnulMuslimData.de;
+    const ui = uiStrings[language as keyof typeof uiStrings] || uiStrings.de;
+    const chapters = hisnulMuslimData.de.chapters;
     const { toast } = useToast();
 
     const [user] = useAuthState(auth);
     const [searchTerm, setSearchTerm] = useState('');
-    const [filteredChapters, setFilteredChapters] = useState(c.chapters);
-    const [isLoading, setIsLoading] = useState(false);
+    const [filteredChapters, setFilteredChapters] = useState(chapters);
+    const [savingKey, setSavingKey] = useState<string | null>(null);
+    const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
     useEffect(() => {
-        const results = c.chapters.filter(chapter => {
-            const searchTermLower = searchTerm.toLowerCase();
-            const titleMatch = chapter.title.toLowerCase().includes(searchTermLower);
+        const searchTermLower = searchTerm.trim().toLowerCase();
+        if (!searchTermLower) {
+            setFilteredChapters(chapters);
+            return;
+        }
+        const results = chapters.filter(chapter => {
+            const titleMatch = chapter.title.toLowerCase().includes(searchTermLower) || chapter.id.toString() === searchTermLower;
             const duaMatch = chapter.duas.some(dua => 
                 dua.arabic.toLowerCase().includes(searchTermLower) ||
                 dua.transliteration.toLowerCase().includes(searchTermLower) ||
@@ -327,48 +370,58 @@ export default function HisnulMuslimPage() {
             return titleMatch || duaMatch;
         });
         setFilteredChapters(results);
-    }, [searchTerm, c.chapters]);
+    }, [searchTerm, chapters]);
 
-    const handleSaveFavorite = async (textToSave: string) => {
+    const handleCopy = async (key: string, textToCopy: string) => {
+        try {
+            await navigator.clipboard.writeText(textToCopy);
+            setCopiedKey(key);
+            setTimeout(() => setCopiedKey(null), 2000);
+        } catch (err) {
+            console.error("Failed to copy dua:", err);
+        }
+    };
+
+    const handleSaveFavorite = async (key: string, textToSave: string) => {
         if (!user) {
             toast({
-                title: c.loginToSave,
+                title: ui.loginToSave,
                 variant: 'destructive',
                 description: (
                     <Button variant="secondary" size="sm" asChild className="mt-2">
-                        <Link href="/login">Login</Link>
+                        <Link href="/login">{ui.login}</Link>
                     </Button>
                 ),
             });
             return;
         }
 
-        setIsLoading(true);
+        setSavingKey(key);
         try {
             await addFavorite(user.uid, textToSave);
             toast({
-                title: c.toastFavoriteSaved,
+                title: ui.toastFavoriteSaved,
                 description: (
                      <Button variant="link" asChild className="p-0">
-                        <Link href="/favorites">View Favorites</Link>
+                        <Link href="/favorites">{ui.viewFavorites}</Link>
                     </Button>
                 )
             });
         } catch (error) {
             console.error("Error saving favorite:", error);
             toast({
-                title: c.toastErrorSaving,
+                title: ui.toastErrorSaving,
                 variant: 'destructive',
             });
         } finally {
-            setIsLoading(false);
+            setSavingKey(null);
         }
     }
 
     const handleAccordionChange = (value: string) => {
         if (value) {
             const chapterId = parseInt(value.replace('item-', ''), 10);
-            const chapter = c.chapters.find(ch => ch.id === chapterId);
+            const chapter = chapters.find(ch => ch.id === chapterId);
             if(chapter) {
                 setLastRead('hisnul_muslim', { chapterId, chapterTitle: chapter.title });
             }
@@ -378,22 +431,39 @@ export default function HisnulMuslimPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <header className="text-center mb-12">
+      <header className="text-center mb-10">
         <h1 className="text-4xl font-bold tracking-tight text-primary">
-            {c.title}
+            {ui.title}
         </h1>
-        <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
+        <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{ui.description}</p>
+        {ui.languageHint && (
+            <p className="text-xs text-muted-foreground mt-2 max-w-xl mx-auto">{ui.languageHint}</p>
+        )}
+        <div className="mt-4 flex justify-center">
+          <Button asChild variant="outline" size="sm" className="min-h-[40px] gap-1.5">
+            <Link href={`/reminders?category=hisnul-muslim&path=/hisnul-muslim&title=${encodeURIComponent(language === 'de' ? 'Hisnul Muslim Bittgebete lesen' : 'Read Hisnul Muslim Supplications')}`}>
+              <Bell className="h-4 w-4 text-primary" />
+              <span>{language === 'de' ? 'Erinnerung planen' : 'Set Reminder'}</span>
+            </Link>
+          </Button>
+        </div>
       </header>
-       <div className="max-w-3xl mx-auto mb-8">
+       <div className="max-w-3xl mx-auto mb-8 space-y-2">
             <Input 
                 type="search"
-                placeholder={c.searchPlaceholder}
+                placeholder={ui.searchPlaceholder}
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 className="w-full"
             />
+            <p className="text-xs text-muted-foreground text-right">
+                {filteredChapters.length} / {chapters.length} {ui.chaptersCount}
+            </p>
         </div>
       <div className="max-w-3xl mx-auto">
+         {filteredChapters.length === 0 ? (
+            <p className="text-center text-muted-foreground py-12">{ui.noResults}</p>
+         ) : (
          <Accordion type="single" collapsible className="w-full" onValueChange={handleAccordionChange}>
               {filteredChapters.map((chapter) => (
                 <AccordionItem key={chapter.id} value={`item-${chapter.id}`}>
@@ -404,34 +474,44 @@ export default function HisnulMuslimPage() {
                      </div>
                   </AccordionTrigger>
                   <AccordionContent className="px-2 space-y-4">
-                    {chapter.duas.map((dua, duaIndex) => (
+                    {chapter.duas.map((dua, duaIndex) => {
+                        const key = `${chapter.id}-${duaIndex}`;
+                        const fullText = `${chapter.title}\n\n${dua.arabic}\n${dua.transliteration}\n"${dua.translation}"`;
+                        const isSavingThis = savingKey === key;
+                        return (
                          <Card key={duaIndex} className="bg-muted/50">
                             <CardContent className="p-4 space-y-3">
-                                <p className="text-xl font-quranic text-right tracking-wide leading-relaxed">{dua.arabic}</p>
+                                <p dir="rtl" className="text-xl font-quranic text-right tracking-wide leading-relaxed">{dua.arabic}</p>
                                 <p className="text-muted-foreground italic text-sm">{dua.transliteration}</p>
                                 <p className="text-foreground/90">&quot;{dua.translation}&quot;</p>
-                                <div className="flex justify-end gap-2 pt-2 border-t">
+                                <div className="flex flex-wrap justify-end gap-2 pt-2 border-t">
+                                     <Button variant="ghost" size="sm" onClick={() => handleCopy(key, fullText)}>
+                                        {copiedKey === key ? <Check className="mr-2 h-4 w-4 text-primary" /> : <Copy className="mr-2 h-4 w-4" />}
+                                        {copiedKey === key ? ui.copied : ui.copy}
+                                    </Button>
                                      <Button variant="ghost" size="sm" asChild>
                                         <Link href={{
                                             pathname: '/memorization',
                                             query: { text: `${dua.arabic}\n\n${dua.translation}` }
                                         }}>
                                             <BrainCircuit className="mr-2 h-4 w-4" />
-                                            {c.memorize}
+                                            {ui.memorize}
                                         </Link>
                                     </Button>
-                                    <Button variant="ghost" size="sm" onClick={() => handleSaveFavorite(`${chapter.title}\n\n${dua.arabic}\n\n${dua.translation}`)} disabled={isLoading}>
-                                       {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Star className="mr-2 h-4 w-4" />}
-                                       Favorit
+                                    <Button variant="ghost" size="sm" onClick={() => handleSaveFavorite(key, `${chapter.title}\n\n${dua.arabic}\n\n${dua.translation}`)} disabled={isSavingThis}>
+                                       {isSavingThis ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Star className="mr-2 h-4 w-4" />}
+                                       {ui.favorite}
                                     </Button>
                                 </div>
                             </CardContent>
                         </Card>
-                    ))}
+                        );
+                    })}
                   </AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
+         )}
       </div>
     </div>
   );

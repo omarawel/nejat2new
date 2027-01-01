@@ -7,6 +7,7 @@ import { PlusCircle, Loader2 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { useLanguage } from '@/components/language-provider';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { getHatimGroups, takeJuz, releaseJuz, type HatimGroup, type Juz } from '@/lib/hatim';
 import { useAuthState } from 'react-firebase-hooks/auth';
@@ -43,6 +44,7 @@ const content = {
         loadingGroups: "Hatim-Gruppen werden geladen...",
         noGroups: "Keine Hatim-Gruppen verfügbar. Starte eine neue!",
         loginToParticipate: "Melde dich an, um teilzunehmen.",
+        signIn: "Anmelden",
         confirmReleaseTitle: "Bist du sicher?",
         confirmReleaseDesc: "Möchtest du Juz {juzId} wirklich freigeben, damit ihn jemand anderes lesen kann?",
         cancel: "Abbrechen",
@@ -65,6 +67,7 @@ const content = {
         loadingGroups: "Loading Hatim groups...",
         noGroups: "No Hatim groups available. Start a new one!",
         loginToParticipate: "Log in to participate.",
+        signIn: "Sign In",
         confirmReleaseTitle: "Are you sure?",
         confirmReleaseDesc: "Do you really want to release Juz {juzId} so someone else can read it?",
         cancel: "Cancel",
@@ -92,17 +95,21 @@ export default function HatimPage() {
     }, []);
 
 
+    const currentUserLabel = user
+        ? (user.displayName?.trim() || user.email?.split('@')[0] || user.uid.slice(0, 8))
+        : null;
+
     const handleJuzClick = async (groupId: string, juz: Juz) => {
-        if (!user) {
+        if (!user || !currentUserLabel) {
             toast({ title: c.loginToParticipate, variant: 'destructive'});
             return;
         }
 
         try {
-            if (juz.assignedTo === user.displayName) {
-                // This will be handled by the AlertDialog now
+            if (juz.assignedTo && juz.assignedTo === currentUserLabel) {
+                // Handled by AlertDialog
             } else if (!juz.assignedTo) {
-                await takeJuz(groupId, juz.id, user.displayName!);
+                await takeJuz(groupId, juz.id, currentUserLabel);
                 toast({ title: c.toastJuzTaken.replace('{juzId}', juz.id.toString()) });
             }
         } catch (e) {
@@ -137,7 +144,14 @@ export default function HatimPage() {
                             {c.createHatim}
                         </Button>
                     </DialogTrigger>
-                     {!user && !loadingAuth && <p className="text-sm text-muted-foreground mt-2">{c.loginToParticipate}</p>}
+                     {!user && !loadingAuth && (
+                        <div className="mt-3 flex items-center justify-center gap-3 text-sm text-muted-foreground">
+                            <span>{c.loginToParticipate}</span>
+                            <Button asChild size="sm" variant="outline">
+                                <Link href="/login">{c.signIn}</Link>
+                            </Button>
+                        </div>
+                     )}
                 </div>
             </header>
 
@@ -173,8 +187,10 @@ export default function HatimPage() {
                                     </div>
                                     <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-10 gap-2">
                                         {group.juzs.map(juz => {
-                                            const isTakenByCurrentUser = juz.assignedTo === user?.displayName;
-                                            const isTaken = !!juz.assignedTo;
+                                            const isTaken = Boolean(juz.assignedTo);
+                                            const isTakenByCurrentUser = Boolean(
+                                                juz.assignedTo && currentUserLabel && juz.assignedTo === currentUserLabel
+                                            );
                                             
                                             const buttonContent = (
                                                  <Button

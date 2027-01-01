@@ -202,9 +202,6 @@ export default function BlogPostClientPage({
             <p className="font-semibold mb-4">{c.exploreMore}</p>
             <div className="flex flex-wrap gap-3">
               <Button asChild variant="outline" size="sm">
-                <Link href="/blog">{c.backToBlog}</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm">
                 <Link href="/quran">{c.quranLink}</Link>
               </Button>
               <Button asChild variant="outline" size="sm">

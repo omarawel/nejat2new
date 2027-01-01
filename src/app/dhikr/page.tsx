@@ -11,6 +11,7 @@ import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
+import { Bell } from "lucide-react";
 import { DhikrTracker } from "@/components/dhikr/dhikr-tracker";
 import { PRESCRIBED_ADHKAR } from "@/lib/dhikr-tracker-service";
 
@@ -99,9 +100,9 @@ const content = {
         arabic:
           "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
         transliteration:
-          "Allahumma anta Rabbi la ilaha illa anta, khalaqtani wa ana 'abduka...",
+          "Allahumma anta Rabbi la ilaha illa anta, khalaqtani wa ana 'abduka, wa ana 'ala 'ahdika wa wa'dika ma-stata'tu, a'udhu bika min sharri ma sana'tu, abu'u laka bini'matika 'alayya, wa abu'u bidhanbi faghfir li, fa-innahu la yaghfirudh-dhunuba illa anta.",
         meaning:
-          "O Allah, Du bist mein Herr, es gibt keine Gottheit außer Dir. Du hast mich erschaffen und ich bin Dein Diener...",
+          "O Allah, Du bist mein Herr, es gibt keine Gottheit außer Dir. Du hast mich erschaffen und ich bin Dein Diener. Ich halte mich an Deinen Bund und Dein Versprechen, so gut ich kann. Ich suche Zuflucht bei Dir vor dem Übel dessen, was ich getan habe. Ich anerkenne Deine Gnade mir gegenüber und ich bekenne meine Sünde; so vergib mir, denn wahrlich niemand vergibt die Sünden außer Dir.",
         benefit:
           "Wer dies tagsüber mit festem Glauben spricht und vor dem Abend stirbt, gehört zu den Leuten des Paradieses. (Bukhari)",
       },
@@ -199,11 +200,11 @@ const content = {
       {
         title: "Sayyid al-Istighfar",
         arabic:
-          "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ...",
+          "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
         transliteration:
-          "Allahumma anta Rabbi la ilaha illa anta, khalaqtani wa ana 'abduka...",
+          "Allahumma anta Rabbi la ilaha illa anta, khalaqtani wa ana 'abduka, wa ana 'ala 'ahdika wa wa'dika ma-stata'tu, a'udhu bika min sharri ma sana'tu, abu'u laka bini'matika 'alayya, wa abu'u bidhanbi faghfir li, fa-innahu la yaghfirudh-dhunuba illa anta.",
         meaning:
-          "O Allah, You are my Lord, there is no deity but You. You created me and I am Your servant...",
+          "O Allah, You are my Lord, there is no deity except You. You created me and I am Your servant. I abide by Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favor upon me and I confess my sin, so forgive me, for none forgives sins except You.",
         benefit:
           "Whoever recites it with firm faith and passes away that day will be from the people of Paradise. (Bukhari)",
       },
@@ -299,15 +300,33 @@ export default function DhikrPage() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl space-y-10">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <Button asChild variant="outline" size="sm" className="gap-1.5">
+      <header className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">
+            {c.title}
+          </h1>
+          <p className="text-muted-foreground mt-1.5 text-sm sm:text-base max-w-2xl">
+            {c.description}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button asChild variant="outline" size="sm" className="min-h-[40px] gap-1.5">
+            <Link
+              href={`/reminders?category=dhikr&path=/dhikr&title=${encodeURIComponent(
+                isEn ? "Morning & Evening Dhikr" : "Morgen- & Abend-Dhikr"
+              )}`}
+            >
+              <Bell className="h-4 w-4 text-primary" />
+              <span>{isEn ? "Set Reminder" : "Erinnerung planen"}</span>
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="min-h-[40px] gap-1.5">
             <Link href="/tasbih-counter">
               <span>{c.openTasbih}</span>
             </Link>
           </Button>
         </div>
-      </div>
+      </header>
 
       <DhikrTracker />
 

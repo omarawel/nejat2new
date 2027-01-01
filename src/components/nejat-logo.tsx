@@ -3,21 +3,14 @@
 import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 
-type LogoTheme = "light" | "dark" | "teal" | "rose" | "blue" | "black";
+type LogoTheme = "light" | "dark";
 
 interface NejatLogoProps {
   size?: "sm" | "md" | "lg";
   className?: string;
 }
 
-const VALID_THEMES = new Set<LogoTheme>([
-  "light",
-  "dark",
-  "teal",
-  "rose",
-  "blue",
-  "black",
-]);
+const VALID_THEMES = new Set<LogoTheme>(["light", "dark"]);
 
 const SIZE_CLASSES: Record<NonNullable<NejatLogoProps["size"]>, string> = {
   sm: "h-[1.15rem] max-h-[18px] w-auto",

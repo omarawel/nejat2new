@@ -19,6 +19,7 @@ import {
   EDITORIAL_COLLECTION,
   ensureUniqueSlug,
   mapFirestoreDocToContentDTO,
+  revalidateEditorialRoutes,
   syncPublishedKhutbahToWeeklyHighlight,
 } from '@/lib/content-api-store';
 
@@ -241,6 +242,9 @@ export async function POST(req: NextRequest) {
 
     if (dto.type === 'khutbah' && dto.status === 'published') {
       await syncPublishedKhutbahToWeeklyHighlight(dto);
+    }
+    if (dto.status === 'published') {
+      revalidateEditorialRoutes(dto.type, dto.slug);
     }
 
     void writeAuditLog({

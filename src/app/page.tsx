@@ -19,8 +19,15 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { useLanguage } from "@/components/language-provider"
-import { useMemo, useState, useEffect } from "react"
+import { useMemo, useState, useEffect, useCallback } from "react"
 import { allTools } from "@/lib/tools"
+import {
+  saveStoredFavoriteTools,
+  sortToolsWithFavorites,
+  subscribeFavoriteTools,
+  syncFavoriteToolsToCloud,
+  toggleFavoriteToolKey,
+} from "@/lib/favorite-tools"
 import { AdBanner } from "@/components/ad-banner"
 import { cn, transformDropboxUrl } from "@/lib/utils"
 import { HadithOfTheDayCard } from "@/components/hadith-of-the-day-card"
@@ -43,16 +50,19 @@ const FeatureCard = ({
   name,
   toolKey,
   isPro,
+  isFavorite,
 }: {
   icon: string
   name: string
   toolKey: string
   isPro?: boolean
+  isFavorite?: boolean
 }) => {
   return (
     <div
       className={cn(
-        "relative flex flex-col justify-center items-center p-2.5 border border-border/80 rounded-xl bg-card text-card-foreground hover:border-primary/45 hover:bg-accent/60 cursor-pointer transition-colors duration-150 min-h-[96px] h-full"
+        "relative flex flex-col justify-center items-center p-2.5 pt-4 border rounded-xl bg-card text-card-foreground hover:border-primary/45 hover:bg-accent/60 cursor-pointer transition-colors duration-150 min-h-[100px] h-full",
+        isFavorite ? "border-primary/55 bg-primary/[0.06]" : "border-border/80"
       )}
     >
       {isPro && (
@@ -96,6 +106,12 @@ const content = {
     clearSearch: "Suche löschen",
     toolsCount: (shown: number, total: number) =>
       shown === total ? `${total} Werkzeuge` : `${shown} von ${total} Treffern`,
+    favoritesHint: "Tippe auf ★, um Funktionen ganz oben anzuheften",
+    favoritesPinnedCount: (count: number) =>
+      count === 1 ? "1 Favorit ganz oben" : `${count} Favoriten ganz oben`,
+    favoritesOnly: "Nur Favoriten",
+    addFavoriteLabel: (name: string) => `${name} als Favorit anheften`,
+    removeFavoriteLabel: (name: string) => `${name} aus Favoriten entfernen`,
     noToolsFound: "Kein Werkzeug passt zu deiner Suche.",
     resetSearch: "Suche zurücksetzen",
     premiumTitle: "Nejat Pro: Mehr als nur eine App",
@@ -142,6 +158,12 @@ const content = {
     clearSearch: "Clear search",
     toolsCount: (shown: number, total: number) =>
       shown === total ? `${total} tools` : `${shown} of ${total} matches`,
+    favoritesHint: "Tap ★ to pin your favorite tools to the first row",
+    favoritesPinnedCount: (count: number) =>
+      count === 1 ? "1 favorite pinned first" : `${count} favorites pinned first`,
+    favoritesOnly: "Favorites only",
+    addFavoriteLabel: (name: string) => `Pin ${name} as favorite`,
+    removeFavoriteLabel: (name: string) => `Remove ${name} from favorites`,
     noToolsFound: "No tools match your search.",
     resetSearch: "Reset search",
     premiumTitle: "Nejat Pro: More Than Just an App",
@@ -251,6 +273,8 @@ export default function Home() {
   const [user, loading] = useAuthState(auth)
   const [homepageData, setHomepageData] = useState<PageContent | null>(null)
   const [toolSearch, setToolSearch] = useState("")
+  const [favoriteToolKeys, setFavoriteToolKeys] = useState<string[]>([])
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false)
 
   useEffect(() => {
     const unsub = onSnapshot(
@@ -267,22 +291,55 @@ export default function Home() {
     return () => unsub()
   }, [])
 
+  useEffect(() => {
+    return subscribeFavoriteTools(user?.uid, (keys) => {
+      setFavoriteToolKeys(keys)
+    })
+  }, [user?.uid])
+
+  useEffect(() => {
+    if (favoriteToolKeys.length === 0 && showFavoritesOnly) {
+      setShowFavoritesOnly(false)
+    }
+  }, [favoriteToolKeys.length, showFavoritesOnly])
+
+  const handleToggleFavorite = useCallback(
+    (toolKey: string) => {
+      setFavoriteToolKeys((prev) => {
+        const next = toggleFavoriteToolKey(prev, toolKey)
+        saveStoredFavoriteTools(next)
+        if (user?.uid) {
+          syncFavoriteToolsToCloud(user.uid, next).catch(() => {
+            // Keep localStorage as fallback if offline
+          })
+        }
+        return next
+      })
+    },
+    [user?.uid]
+  )
+
+  const favoriteKeySet = useMemo(() => new Set(favoriteToolKeys), [favoriteToolKeys])
+
   const localizedTools = useMemo(() => {
-    return allTools
+    const mapped = allTools
       .filter((tool) => tool.key !== "30juz_quran")
       .map((tool) => ({
         ...tool,
         name: (language === "de" ? tool.de : tool.en) || tool.en,
         searchBlob: `${tool.de} ${tool.en} ${tool.key.replace(/_/g, " ")}`.toLowerCase(),
       }))
-      .sort((a, b) => a.name.localeCompare(b.name))
-  }, [language])
+    return sortToolsWithFavorites(mapped, favoriteToolKeys)
+  }, [language, favoriteToolKeys])
 
   const filteredTools = useMemo(() => {
     const q = toolSearch.trim().toLowerCase()
-    if (!q) return localizedTools
-    return localizedTools.filter((tool) => tool.searchBlob.includes(q))
-  }, [localizedTools, toolSearch])
+    return localizedTools.filter((tool) => {
+      if (showFavoritesOnly && !favoriteKeySet.has(tool.key)) return false
+      if (!q) return true
+      return tool.searchBlob.includes(q)
+    })
+  }, [localizedTools, toolSearch, showFavoritesOnly, favoriteKeySet])
 
   const faqSchema = useMemo(
     () =>
@@ -383,32 +440,62 @@ export default function Home() {
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1 tabular-nums">
               {c.toolsCount(filteredTools.length, localizedTools.length)}
+              {" · "}
+              <span className={favoriteToolKeys.length > 0 ? "text-primary font-medium" : ""}>
+                {favoriteToolKeys.length > 0
+                  ? c.favoritesPinnedCount(favoriteToolKeys.length)
+                  : c.favoritesHint}
+              </span>
             </p>
           </div>
 
-          <div className="relative w-full md:max-w-md">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              value={toolSearch}
-              onChange={(e) => setToolSearch(e.target.value)}
-              placeholder={c.searchPlaceholder}
-              aria-label={c.searchPlaceholder}
-              className="pl-9 pr-9 h-11 rounded-xl bg-card border-border/80"
-            />
-            {toolSearch && (
-              <button
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+            {favoriteToolKeys.length > 0 && (
+              <Button
                 type="button"
-                onClick={() => setToolSearch("")}
-                aria-label={c.clearSearch}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                variant={showFavoritesOnly ? "default" : "outline"}
+                size="sm"
+                onClick={() => setShowFavoritesOnly((prev) => !prev)}
+                className="h-11 rounded-xl gap-1.5 shrink-0 px-3.5"
+                aria-pressed={showFavoritesOnly}
               >
-                <X className="h-4 w-4" />
-              </button>
+                <Star
+                  className={cn(
+                    "h-4 w-4",
+                    showFavoritesOnly ? "fill-current" : "fill-primary text-primary"
+                  )}
+                />
+                <span>{c.favoritesOnly}</span>
+                <span className="text-xs opacity-80 tabular-nums">
+                  ({favoriteToolKeys.length})
+                </span>
+              </Button>
             )}
+
+            <div className="relative w-full md:w-80 lg:w-96">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                value={toolSearch}
+                onChange={(e) => setToolSearch(e.target.value)}
+                placeholder={c.searchPlaceholder}
+                aria-label={c.searchPlaceholder}
+                className="pl-9 pr-9 h-11 rounded-xl bg-card border-border/80"
+              />
+              {toolSearch && (
+                <button
+                  type="button"
+                  onClick={() => setToolSearch("")}
+                  aria-label={c.clearSearch}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -419,7 +506,10 @@ export default function Home() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setToolSearch("")}
+              onClick={() => {
+                setToolSearch("")
+                setShowFavoritesOnly(false)
+              }}
             >
               {c.resetSearch}
             </Button>
@@ -427,28 +517,59 @@ export default function Home() {
         ) : (
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8 gap-3">
             {filteredTools.map((tool) => {
+              const isFavorite = favoriteKeySet.has(tool.key)
               const card = (
                 <FeatureCard
                   icon={tool.icon}
                   name={tool.name}
                   toolKey={tool.key}
                   isPro={tool.type === "pro"}
+                  isFavorite={isFavorite}
                 />
               )
-              if (tool.href) {
-                return (
-                  <Link
-                    key={tool.key}
-                    href={tool.href}
-                    className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {card}
-                  </Link>
-                )
-              }
               return (
-                <div key={tool.key} className="opacity-50 cursor-not-allowed">
-                  {card}
+                <div key={tool.key} className="relative group h-full">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleFavorite(tool.key)}
+                    aria-pressed={isFavorite}
+                    aria-label={
+                      isFavorite
+                        ? c.removeFavoriteLabel(tool.name)
+                        : c.addFavoriteLabel(tool.name)
+                    }
+                    title={
+                      isFavorite
+                        ? c.removeFavoriteLabel(tool.name)
+                        : c.addFavoriteLabel(tool.name)
+                    }
+                    className={cn(
+                      "absolute top-1 left-1 z-10 flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      isFavorite
+                        ? "text-primary bg-primary/10 hover:bg-primary/20 opacity-100"
+                        : "text-muted-foreground/55 hover:text-primary hover:bg-accent/80 opacity-75 sm:opacity-45 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                    )}
+                  >
+                    <Star
+                      className={cn(
+                        "h-3.5 w-3.5 transition-transform duration-150",
+                        isFavorite && "fill-primary text-primary scale-105"
+                      )}
+                    />
+                  </button>
+
+                  {tool.href ? (
+                    <Link
+                      href={tool.href}
+                      className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {card}
+                    </Link>
+                  ) : (
+                    <div className="opacity-50 cursor-not-allowed h-full">
+                      {card}
+                    </div>
+                  )}
                 </div>
               )
             })}

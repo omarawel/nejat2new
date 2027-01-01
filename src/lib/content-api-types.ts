@@ -5,6 +5,16 @@ import sanitizeHtml from 'sanitize-html';
 export const CONTENT_TYPES = ['blog', 'news', 'faq', 'khutbah'] as const;
 export type ContentType = (typeof CONTENT_TYPES)[number];
 
+export const DAILY_CONTENT_TYPES = [
+  'hadith',
+  'verse',
+  'prophet-post',
+  'quote',
+  'ramadan-verse',
+  'ramadan-hadith',
+] as const;
+export type DailyContentApiType = (typeof DAILY_CONTENT_TYPES)[number];
+
 export const CONTENT_STATUSES = ['draft', 'published'] as const;
 export type ContentStatus = (typeof CONTENT_STATUSES)[number];
 
@@ -13,6 +23,43 @@ export type ContentLanguage = (typeof CONTENT_LANGUAGES)[number];
 
 export const BODY_FORMATS = ['markdown', 'html'] as const;
 export type BodyFormat = (typeof BODY_FORMATS)[number];
+
+export interface DailyContentItemDTO {
+  id: string;
+  type: DailyContentApiType;
+  publish_date: string;
+  publish_at: string;
+  arabic: string | null;
+  text_de: string;
+  text_en: string;
+  surah_de: string | null;
+  surah_en: string | null;
+  reference: string | null;
+  author_de: string | null;
+  author_en: string | null;
+  title_de: string | null;
+  title_en: string | null;
+  content_de: string | null;
+  content_en: string | null;
+  source_de: string | null;
+  source_en: string | null;
+  created_at: string;
+  updated_at: string;
+  public_url: string;
+}
+
+export interface WeeklyKhutbahDTO {
+  title: string;
+  speaker: string;
+  date: string;
+  summary: string;
+  points: string[];
+  video_url: string | null;
+  source_post_id: string | null;
+  source_post_slug: string | null;
+  updated_at: string | null;
+  public_url: string;
+}
 
 export interface ContentItemDTO {
   id: string;
@@ -373,3 +420,182 @@ export function sanitizeTagsOrSources(values: string[] | undefined, maxCount: nu
 export function isValidFirestoreDocId(id: string): boolean {
   return SAFE_ID_REGEX.test(id);
 }
+
+const DAILY_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+export function isValidCalendarDate(dateStr: string): boolean {
+  if (!DAILY_DATE_REGEX.test(dateStr)) return false;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
+/**
+ * Converts a YYYY-MM-DD date string (or today's UTC date if omitted) to
+ * 12:00:00 UTC on that calendar day so browser queries using local midnight
+ * ranges match reliably across European, African, Middle Eastern, and US timezones.
+ */
+export function parseDailyPublishDate(dateStr?: string | null): { date: Date; isoDate: string } {
+  if (dateStr && isValidCalendarDate(dateStr)) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return {
+      date: new Date(Date.UTC(y, m - 1, d, 12, 0, 0)),
+      isoDate: dateStr,
+    };
+  }
+  const now = new Date();
+  const isoDate = now.toISOString().slice(0, 10);
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return {
+    date: new Date(Date.UTC(y, m - 1, d, 12, 0, 0)),
+    isoDate,
+  };
+}
+
+export function sanitizePlainTextField(raw: string, maxLength = 4000): string {
+  return sanitizeHtml(raw, { allowedTags: [], allowedAttributes: {} })
+    .replace(/\r\n/g, '\n')
+    .replace(/[ \t]+\n/g, '\n')
+    .trim()
+    .slice(0, maxLength);
+}
+
+const optionalPlainField = (maxLen: number) =>
+  z.string().trim().max(maxLen).nullable().optional();
+
+export const createDailyContentSchema = z
+  .object({
+    type: z.enum(DAILY_CONTENT_TYPES),
+    publish_date: z
+      .string()
+      .trim()
+      .refine((v) => v === '' || isValidCalendarDate(v), {
+        message: 'publish_date must be a valid YYYY-MM-DD calendar date.',
+      })
+      .optional(),
+    replace_existing_for_date: z.boolean().optional().default(true),
+    arabic: optionalPlainField(6000),
+    text_de: optionalPlainField(6000),
+    text_en: optionalPlainField(6000),
+    surah_de: optionalPlainField(200),
+    surah_en: optionalPlainField(200),
+    reference: optionalPlainField(300),
+    author_de: optionalPlainField(200),
+    author_en: optionalPlainField(200),
+    title_de: optionalPlainField(300),
+    title_en: optionalPlainField(300),
+    content_de: optionalPlainField(12000),
+    content_en: optionalPlainField(12000),
+    source_de: optionalPlainField(300),
+    source_en: optionalPlainField(300),
+  })
+  .strict()
+  .superRefine((data, ctx) => {
+    if (data.type === 'prophet-post') {
+      if (!data.title_de || data.title_de.length < 2) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['title_de'],
+          message: 'title_de is required for prophet-post.',
+        });
+      }
+      if (!data.title_en || data.title_en.length < 2) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['title_en'],
+          message: 'title_en is required for prophet-post.',
+        });
+      }
+      const bodyDe = data.content_de || data.text_de;
+      const bodyEn = data.content_en || data.text_en;
+      if (!bodyDe || bodyDe.length < 5) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['content_de'],
+          message: 'content_de (or text_de) is required for prophet-post.',
+        });
+      }
+      if (!bodyEn || bodyEn.length < 5) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['content_en'],
+          message: 'content_en (or text_en) is required for prophet-post.',
+        });
+      }
+    } else {
+      if (!data.text_de || data.text_de.length < 2) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['text_de'],
+          message: `text_de is required for ${data.type}.`,
+        });
+      }
+      if (!data.text_en || data.text_en.length < 2) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['text_en'],
+          message: `text_en is required for ${data.type}.`,
+        });
+      }
+    }
+  });
+
+export const updateDailyContentSchema = z
+  .object({
+    publish_date: z
+      .string()
+      .trim()
+      .refine((v) => isValidCalendarDate(v), {
+        message: 'publish_date must be a valid YYYY-MM-DD calendar date.',
+      })
+      .optional(),
+    arabic: optionalPlainField(6000),
+    text_de: optionalPlainField(6000),
+    text_en: optionalPlainField(6000),
+    surah_de: optionalPlainField(200),
+    surah_en: optionalPlainField(200),
+    reference: optionalPlainField(300),
+    author_de: optionalPlainField(200),
+    author_en: optionalPlainField(200),
+    title_de: optionalPlainField(300),
+    title_en: optionalPlainField(300),
+    content_de: optionalPlainField(12000),
+    content_en: optionalPlainField(12000),
+    source_de: optionalPlainField(300),
+    source_en: optionalPlainField(300),
+  })
+  .strict();
+
+export const listDailyContentQuerySchema = z.object({
+  type: z.enum(DAILY_CONTENT_TYPES).optional(),
+  date: z
+    .string()
+    .trim()
+    .refine((v) => isValidCalendarDate(v), {
+      message: 'date must be YYYY-MM-DD.',
+    })
+    .optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(30),
+});
+
+export const updateWeeklyKhutbahSchema = z
+  .object({
+    title: z.string().trim().min(2).max(240),
+    speaker: z.string().trim().min(2).max(160),
+    date: z
+      .string()
+      .trim()
+      .refine((v) => isValidCalendarDate(v), {
+        message: 'date must be a valid YYYY-MM-DD calendar date.',
+      })
+      .optional(),
+    summary: z.string().trim().min(10).max(4000),
+    points: z.array(z.string().trim().min(2).max(500)).min(1).max(12),
+    video_url: optionalUrlSchema,
+  })
+  .strict();
+

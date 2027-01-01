@@ -98,18 +98,21 @@ interface AuditLogRecord {
 }
 
 const ALL_SCOPES = [
-  { id: 'content:read', labelDe: 'Inhalte lesen (GET)', labelEn: 'Read content (GET)' },
-  { id: 'content:write', labelDe: 'Inhalte erstellen/bearbeiten/löschen', labelEn: 'Create/edit/delete content' },
-  { id: 'content:publish', labelDe: 'Veröffentlichen / Zurückziehen', labelEn: 'Publish / Unpublish' },
+  { id: 'content:read', labelDe: 'Blog, News, FAQ & Khutbah lesen (GET /api/content)', labelEn: 'Read blog, news, FAQ & khutbah (GET /api/content)' },
+  { id: 'content:write', labelDe: 'Blog, News, FAQ & Khutbah erstellen/bearbeiten/löschen', labelEn: 'Create/edit/delete blog, news, FAQ & khutbah' },
+  { id: 'content:publish', labelDe: 'Veröffentlichen / Zurückziehen (+ Google Sitemap)', labelEn: 'Publish / Unpublish (+ Google Sitemap)' },
+  { id: 'daily:read', labelDe: 'Tagesbeiträge & Khutbah der Woche lesen', labelEn: 'Read daily posts & Weekly Khutbah' },
+  { id: 'daily:write', labelDe: 'Hadith/Vers/Propheten-Beitrag des Tages & Khutbah veröffentlichen', labelEn: 'Publish Hadith/Verse/Prophet Post of the Day & Weekly Khutbah' },
   { id: 'media:write', labelDe: 'Bilder hochladen (POST /api/media)', labelEn: 'Upload media (POST /api/media)' },
 ] as const;
 
 const copy = {
   de: {
     title: 'Content REST API – Schlüsselverwaltung',
-    desc: 'Erstelle zeitlich oder permanent begrenzte API-Schlüssel für Redaktions-Assistenten wie Muse. Schlüssel haben ausschließlich Zugriff auf Blog, News, FAQ, Khutbah und Medien-Upload – niemals auf Nutzerdaten, Zahlungen oder Admin-Einstellungen.',
-    baseUrlLabel: 'Basis-URL der Content API',
+    desc: 'Erstelle berechtigte API-Schlüssel für autonome Redaktions-Agenten wie Muse. Bestehende und neue Schlüssel erlauben das Veröffentlichen von Hadith/Vers/Propheten-Beitrag des Tages, Khutbah der Woche, News, FAQ, SEO-Blogartikeln und Bildern – niemals Zugriff auf Nutzerdaten, Zahlungen oder Admin-Einstellungen.',
+    baseUrlLabel: 'Basis-URL & OpenAPI für Muse',
     openApiLink: 'OpenAPI-Spezifikation öffnen',
+    museBadge: 'Muse Auto-Publishing aktiv: Hadith/Vers/Propheten-Beitrag (/api/content/daily), Khutbah (/api/content/khutbah-weekly), SEO Blog & News (/api/content)',
     tabKeys: 'API-Schlüssel',
     tabAudit: 'Audit-Log',
     createKey: 'Neuen Schlüssel erstellen',
@@ -164,9 +167,10 @@ const copy = {
   },
   en: {
     title: 'Content REST API – Key Management',
-    desc: 'Create scoped API keys for content assistants such as Muse. Keys only grant access to Blog, News, FAQ, Khutbah, and media upload endpoints — never to user accounts, billing, push settings, or admin configuration.',
-    baseUrlLabel: 'Content API Base URL',
+    desc: 'Create scoped API keys for autonomous editorial agents such as Muse. Existing and new keys grant publishing access to Hadith/Verse/Prophet Post of the Day, Weekly Khutbah, News, FAQs, SEO Blog posts, and media uploads — never user accounts, billing, push settings, or admin configuration.',
+    baseUrlLabel: 'Base URL & OpenAPI for Muse',
     openApiLink: 'Open OpenAPI Spec',
+    museBadge: 'Muse Auto-Publishing enabled: Hadith/Verse/Prophet Post (/api/content/daily), Weekly Khutbah (/api/content/khutbah-weekly), SEO Blog & News (/api/content)',
     tabKeys: 'API Keys',
     tabAudit: 'Audit Log',
     createKey: 'Create New Key',
@@ -434,23 +438,28 @@ export function ContentApiKeysManager() {
           </Button>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="rounded-lg border border-border/70 bg-muted/30 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="space-y-1 min-w-0">
-              <p className="text-xs font-medium text-muted-foreground">{c.baseUrlLabel}</p>
-              <code className="block text-sm font-mono break-all text-foreground">{apiBaseUrl}</code>
+          <div className="rounded-lg border border-border/70 bg-muted/30 p-4 space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="space-y-1 min-w-0">
+                <p className="text-xs font-medium text-muted-foreground">{c.baseUrlLabel}</p>
+                <code className="block text-sm font-mono break-all text-foreground">{apiBaseUrl}</code>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button variant="outline" size="sm" onClick={() => copyText(apiBaseUrl, 'url')}>
+                  {copiedBaseUrl ? <Check className="mr-1.5 h-3.5 w-3.5" /> : <Copy className="mr-1.5 h-3.5 w-3.5" />}
+                  {copiedBaseUrl ? c.copied : 'URL'}
+                </Button>
+                <Button variant="outline" size="sm" asChild>
+                  <a href="/api/content/openapi.json" target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
+                    {c.openApiLink}
+                  </a>
+                </Button>
+              </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <Button variant="outline" size="sm" onClick={() => copyText(apiBaseUrl, 'url')}>
-                {copiedBaseUrl ? <Check className="mr-1.5 h-3.5 w-3.5" /> : <Copy className="mr-1.5 h-3.5 w-3.5" />}
-                {copiedBaseUrl ? c.copied : 'URL'}
-              </Button>
-              <Button variant="outline" size="sm" asChild>
-                <a href="/api/content/openapi.json" target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
-                  {c.openApiLink}
-                </a>
-              </Button>
-            </div>
+            <p className="text-xs text-muted-foreground border-t border-border/50 pt-2">
+              {c.museBadge}
+            </p>
           </div>
 
           {errorBanner && (

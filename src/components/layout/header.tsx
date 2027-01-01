@@ -5,7 +5,6 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { User, onAuthStateChanged, signOut } from "firebase/auth"
 import {
-  LogIn,
   LogOut,
   UserCircle,
   LayoutGrid,
@@ -38,8 +37,6 @@ import { cn } from "@/lib/utils"
 
 const content = {
   de: {
-    login: "Anmelden",
-    signup: "Registrieren",
     myAccount: "Mein Konto",
     profile: "Profil & Sprache",
     dashboard: "Mein Dashboard",
@@ -60,8 +57,6 @@ const content = {
     },
   },
   en: {
-    login: "Sign in",
-    signup: "Sign up",
     myAccount: "My Account",
     profile: "Profile & Language",
     dashboard: "My Dashboard",
@@ -248,36 +243,7 @@ export function AppHeader() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
-            <div className="flex items-center gap-1.5">
-              <Button
-                variant="outline"
-                size="sm"
-                asChild
-                className="sm:hidden min-h-[38px] px-2.5 whitespace-nowrap shrink-0"
-              >
-                <Link href="/login">
-                  <LogIn className="mr-1.5 h-3.5 w-3.5" />
-                  {c.login}
-                </Link>
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                asChild
-                className="hidden sm:inline-flex whitespace-nowrap shrink-0"
-              >
-                <Link href="/login">{c.login}</Link>
-              </Button>
-              <Button
-                size="sm"
-                asChild
-                className="hidden sm:inline-flex whitespace-nowrap shrink-0 px-4"
-              >
-                <Link href="/signup">{c.signup}</Link>
-              </Button>
-            </div>
-          )}
+          ) : null}
         </div>
       </div>
     </header>

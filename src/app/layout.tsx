@@ -11,6 +11,7 @@ import { Footer } from '@/components/layout/footer';
 import { Inter } from 'next/font/google';
 import { getSiteSettings } from '@/lib/site-settings';
 import { PrayerNotificationManager } from '@/components/prayer-notification-manager';
+import { StudyReminderRunner } from '@/components/reminders/study-reminder-runner';
 import { AdSenseLoader, FeatureGoogleAd } from '@/components/adsense-loader';
 import { buildGlobalGraphSchema, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
 import { INITIAL_LANGUAGE_HEAD_SCRIPT } from '@/lib/language-detection';
@@ -133,6 +134,8 @@ export default function RootLayout({
           {/* Google AdSense ownership verification + official head tag (Google GDPR CMP handles consent; /quran pauses ad requests) */}
           <meta name="google-adsense-account" content={ADSENSE_CLIENT_ID} />
           <script
+            id="nejat-adsense-guard"
+            suppressHydrationWarning
             dangerouslySetInnerHTML={{ __html: INITIAL_ADSENSE_HEAD_SCRIPT }}
           />
           <script
@@ -145,10 +148,14 @@ export default function RootLayout({
           <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
           <meta name="apple-mobile-web-app-title" content="Nejat Pro" />
           <script
+            id="nejat-language-init"
+            suppressHydrationWarning
             dangerouslySetInnerHTML={{ __html: INITIAL_LANGUAGE_HEAD_SCRIPT }}
           />
           <script
+            id="nejat-global-schema"
             type="application/ld+json"
+            suppressHydrationWarning
             dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchema) }}
           />
       </head>
@@ -169,6 +176,7 @@ export default function RootLayout({
               <MobileBottomNav />
               <AdSenseLoader />
               <PrayerNotificationManager />
+              <StudyReminderRunner />
               <Toaster />
             </ContactSettingsProvider>
           </LanguageProvider>

@@ -28,13 +28,20 @@ const content = {
         inputPlaceholder: "Beginne hier mit der Eingabe...",
         startButton: "Lernen starten",
         learningZoneTitle: "Lern-Zone",
+        learningZoneReady: "Nutze die Steuerung zum Auswendiglernen.",
+        learningZoneEmptyDesc: "Dein Text erscheint hier.",
+        emptyState: "Noch kein Text zum Lernen geladen.",
         play: "Abspielen",
-        memorize: "Lernen",
+        pause: "Pause",
+        hideText: "Verstecken",
+        showText: "Anzeigen",
         saveToFavorites: "Als Favorit speichern",
         loginToSave: "Anmelden, um Favoriten zu speichern",
         favoriteSaved: "Favorit gespeichert",
         viewFavorites: "Favoriten ansehen",
+        errorTitle: "Fehler",
         errorSaving: "Fehler beim Speichern des Favoriten.",
+        errorAudio: "Die Sprachausgabe konnte nicht erstellt werden. Bitte versuche es erneut.",
     },
     en: {
         title: "Memorization Tool",
@@ -45,19 +52,26 @@ const content = {
         inputPlaceholder: "Start typing here...",
         startButton: "Start Learning",
         learningZoneTitle: "Learning Zone",
+        learningZoneReady: "Use the controls to practice and memorize.",
+        learningZoneEmptyDesc: "Your text will appear here.",
+        emptyState: "No text to learn yet.",
         play: "Play",
-        memorize: "Memorize",
+        pause: "Pause",
+        hideText: "Hide",
+        showText: "Show",
         saveToFavorites: "Save to Favorites",
         loginToSave: "Login to save favorites",
         favoriteSaved: "Favorite saved",
         viewFavorites: "View Favorites",
+        errorTitle: "Error",
         errorSaving: "Error saving favorite.",
+        errorAudio: "Could not generate audio playback. Please try again.",
     }
 }
 
 function MemorizationToolComponent() {
   const { language } = useLanguage();
-  const c = content[language as keyof typeof content];
+  const c = content[language as keyof typeof content] || content.de;
   const { toast } = useToast();
   const searchParams = useSearchParams();
   const initialRender = useRef(true);
@@ -72,10 +86,10 @@ function MemorizationToolComponent() {
   const [loadingAudio, setLoadingAudio] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const lastAutoPlayedUrlRef = useRef<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    // This effect runs only once on the client after hydration
     if (initialRender.current) {
         const textFromParams = searchParams.get('text') || '';
         setInputText(textFromParams);
@@ -85,11 +99,13 @@ function MemorizationToolComponent() {
   }, [searchParams]);
 
   const handleStartLearning = () => {
-    setLearningText(inputText);
+    audioRef.current?.pause();
+    setLearningText(inputText.trim());
     setIsHidden(false);
     setPlayingAudio(false);
     setLoadingAudio(false);
     setAudioUrl(null);
+    lastAutoPlayedUrlRef.current = null;
   };
 
   const handlePlayAudio = async () => {
@@ -99,18 +115,30 @@ function MemorizationToolComponent() {
         return;
     }
 
-    if (audioUrl) {
-        audioRef.current?.play().catch(() => setPlayingAudio(false));
-        setPlayingAudio(true);
+    if (audioUrl && audioRef.current) {
+        try {
+            await audioRef.current.play();
+            setPlayingAudio(true);
+        } catch {
+            setPlayingAudio(false);
+        }
         return;
     }
     
     setLoadingAudio(true);
     try {
       const result = await textToSpeech(learningText);
+      if (!result?.audio) {
+        throw new Error('Missing audio payload');
+      }
       setAudioUrl(result.audio);
     } catch (err) {
       console.error("Failed to get audio", err);
+      toast({
+        variant: "destructive",
+        title: c.errorTitle,
+        description: c.errorAudio,
+      });
     } finally {
       setLoadingAudio(false);
     }
@@ -132,7 +160,7 @@ function MemorizationToolComponent() {
       } catch (error) {
           toast({
               variant: "destructive",
-              title: "Error",
+              title: c.errorTitle,
               description: c.errorSaving
           })
           console.error("Error saving favorite:", error);
@@ -142,11 +170,13 @@ function MemorizationToolComponent() {
   }
 
   useEffect(() => {
-    if (audioUrl && audioRef.current && !playingAudio) {
-        audioRef.current.play().catch(() => setPlayingAudio(false));
-        setPlayingAudio(true);
+    if (audioUrl && audioRef.current && lastAutoPlayedUrlRef.current !== audioUrl) {
+        lastAutoPlayedUrlRef.current = audioUrl;
+        audioRef.current.play()
+          .then(() => setPlayingAudio(true))
+          .catch(() => setPlayingAudio(false));
     }
-  }, [audioUrl, playingAudio]);
+  }, [audioUrl]);
 
   return (
     <>
@@ -155,6 +185,8 @@ function MemorizationToolComponent() {
           ref={audioRef}
           src={audioUrl}
           onEnded={() => setPlayingAudio(false)}
+          onPause={() => setPlayingAudio(false)}
+          onPlay={() => setPlayingAudio(true)}
         />
       )}
       <header className="text-center mb-12">
@@ -172,6 +204,7 @@ function MemorizationToolComponent() {
           </CardHeader>
           <CardContent className="space-y-4">
             <Textarea 
+              dir="auto"
               placeholder={c.inputPlaceholder}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
@@ -188,7 +221,7 @@ function MemorizationToolComponent() {
             <CardHeader>
                 <CardTitle>{c.learningZoneTitle}</CardTitle>
                 <CardDescription>
-                    {learningText ? 'Use the controls to learn.' : 'Your text will appear here.'}
+                    {learningText ? c.learningZoneReady : c.learningZoneEmptyDesc}
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -196,18 +229,18 @@ function MemorizationToolComponent() {
                     <div className="space-y-4">
                         <div className={cn(
                             "p-4 border rounded-md min-h-[220px] transition-all",
-                             isHidden ? "bg-card text-card" : "bg-background"
+                             isHidden ? "bg-card text-card select-none" : "bg-background"
                         )}>
-                           <p className={cn("whitespace-pre-wrap transition-opacity", isHidden ? "opacity-0" : "opacity-100")}>{learningText}</p>
+                           <p dir="auto" className={cn("whitespace-pre-wrap transition-opacity", isHidden ? "opacity-0" : "opacity-100")}>{learningText}</p>
                         </div>
                         <div className="flex justify-center gap-4 flex-wrap">
                             <Button variant="outline" size="lg" onClick={handlePlayAudio} disabled={loadingAudio}>
                                 {loadingAudio ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : (playingAudio ? <Pause className="mr-2 h-5 w-5" /> : <Play className="mr-2 h-5 w-5" />)}
-                                {c.play}
+                                {playingAudio ? c.pause : c.play}
                             </Button>
                             <Button variant="outline" size="lg" onClick={() => setIsHidden(!isHidden)}>
-                                {isHidden ? <EyeOff className="mr-2 h-5 w-5" /> : <Eye className="mr-2 h-5 w-5" />}
-                                {c.memorize}
+                                {isHidden ? <Eye className="mr-2 h-5 w-5" /> : <EyeOff className="mr-2 h-5 w-5" />}
+                                {isHidden ? c.showText : c.hideText}
                             </Button>
                         </div>
                         {user ? (
@@ -216,15 +249,17 @@ function MemorizationToolComponent() {
                                {c.saveToFavorites}
                             </Button>
                         ): (
-                             <Button variant="outline" className="w-full" disabled>
-                               <Star className="mr-2 h-4 w-4" />
-                               {c.loginToSave}
+                             <Button variant="outline" className="w-full" asChild>
+                               <Link href="/login">
+                                 <Star className="mr-2 h-4 w-4" />
+                                 {c.loginToSave}
+                               </Link>
                             </Button>
                         )}
                     </div>
                 ) : (
                     <div className="flex items-center justify-center h-[280px] text-muted-foreground">
-                        <p>No text to learn yet.</p>
+                        <p>{c.emptyState}</p>
                     </div>
                 )}
             </CardContent>

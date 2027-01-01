@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { isAdmin } from "@/lib/admin";
 import { useLanguage } from "@/components/language-provider";
@@ -14,7 +14,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 const copy = {
   de: {
-    back: "Zurück zum Admin Dashboard",
     title: "Kontaktadresse & Social Media",
     subtitle:
       "Bearbeite Geschäftsadresse (deutsches Format), E-Mail, Telefon und alle 10 Social-Media-Kanäle zentral für die gesamte Plattform.",
@@ -23,7 +22,6 @@ const copy = {
     goHome: "Zur Startseite",
   },
   en: {
-    back: "Back to Admin Dashboard",
     title: "Contact Address & Social Media",
     subtitle:
       "Edit business address (German postal format), email, phone, and all 10 social media channels centrally for the entire platform.",
@@ -84,12 +82,6 @@ export default function AdminContactSettingsPage() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-5xl space-y-6">
       <div>
-        <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2">
-          <Link href="/admin/dashboard">
-            <ArrowLeft className="h-4 w-4 mr-1.5" />
-            {c.back}
-          </Link>
-        </Button>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-muted-foreground mt-2 text-base sm:text-lg max-w-3xl">{c.subtitle}</p>
       </div>

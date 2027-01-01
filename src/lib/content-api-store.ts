@@ -1,4 +1,5 @@
 import { Timestamp, type DocumentData, type DocumentSnapshot } from 'firebase-admin/firestore';
+import { revalidatePath } from 'next/cache';
 import { getAdminFirestore } from './firebase-admin';
 import {
   type BodyFormat,
@@ -6,6 +7,9 @@ import {
   type ContentLanguage,
   type ContentStatus,
   type ContentType,
+  type DailyContentApiType,
+  type DailyContentItemDTO,
+  type WeeklyKhutbahDTO,
   CONTENT_LANGUAGES,
   CONTENT_STATUSES,
   CONTENT_TYPES,
@@ -14,6 +18,8 @@ import {
 } from './content-api-types';
 
 export const EDITORIAL_COLLECTION = 'blogPosts';
+export const DAILY_CONTENT_COLLECTION = 'dailyContent';
+export const WEEKLY_KHUTBAH_DOC_PATH = 'siteContent/weeklyKhutbah';
 const SITE_URL = 'https://www.nejatpro.com';
 
 function timestampToIso(value: unknown): string | null {
@@ -196,3 +202,101 @@ export async function syncPublishedKhutbahToWeeklyHighlight(item: ContentItemDTO
     );
   }
 }
+
+export function getDailyPublicUrl(type: DailyContentApiType): string {
+  switch (type) {
+    case 'hadith':
+      return `${SITE_URL}/hadith-of-the-day`;
+    case 'verse':
+      return `${SITE_URL}/verse-of-the-day`;
+    case 'prophet-post':
+      return `${SITE_URL}/prophet-post-of-the-day`;
+    case 'quote':
+      return `${SITE_URL}/islamic-quotes`;
+    case 'ramadan-verse':
+    case 'ramadan-hadith':
+      return `${SITE_URL}/ramadan-fasting`;
+  }
+}
+
+export function mapDailyDocToDTO(
+  type: DailyContentApiType,
+  snap: DocumentSnapshot<DocumentData> | { id: string; data: () => DocumentData | undefined }
+): DailyContentItemDTO {
+  const data = snap.data() || {};
+  const publishIso = timestampToIso(data.publishDate) || new Date().toISOString();
+  const createdIso = timestampToIso(data.createdAt) || publishIso;
+  const updatedIso = timestampToIso(data.updatedAt) || createdIso;
+
+  const optStr = (v: unknown): string | null =>
+    typeof v === 'string' && v.trim().length > 0 ? v : null;
+
+  return {
+    id: snap.id,
+    type,
+    publish_date: publishIso.slice(0, 10),
+    publish_at: publishIso,
+    arabic: optStr(data.arabic),
+    text_de: String(data.text_de || data.content_de || ''),
+    text_en: String(data.text_en || data.content_en || ''),
+    surah_de: optStr(data.surah_de),
+    surah_en: optStr(data.surah_en),
+    reference: optStr(data.reference),
+    author_de: optStr(data.author_de),
+    author_en: optStr(data.author_en),
+    title_de: optStr(data.title_de),
+    title_en: optStr(data.title_en),
+    content_de: optStr(data.content_de),
+    content_en: optStr(data.content_en),
+    source_de: optStr(data.source_de),
+    source_en: optStr(data.source_en),
+    created_at: createdIso,
+    updated_at: updatedIso,
+    public_url: getDailyPublicUrl(type),
+  };
+}
+
+export function mapWeeklyKhutbahDocToDTO(data: DocumentData | undefined): WeeklyKhutbahDTO | null {
+  if (!data) return null;
+  return {
+    title: String(data.title || ''),
+    speaker: String(data.speaker || ''),
+    date: String(data.date || ''),
+    summary: String(data.summary || ''),
+    points: Array.isArray(data.points)
+      ? data.points.filter((p): p is string => typeof p === 'string')
+      : [],
+    video_url: typeof data.videoUrl === 'string' && data.videoUrl ? data.videoUrl : null,
+    source_post_id:
+      typeof data.sourcePostId === 'string' && data.sourcePostId ? data.sourcePostId : null,
+    source_post_slug:
+      typeof data.sourcePostSlug === 'string' && data.sourcePostSlug ? data.sourcePostSlug : null,
+    updated_at: timestampToIso(data.updatedAt),
+    public_url: `${SITE_URL}/khutbah-of-the-week`,
+  };
+}
+
+export function revalidateEditorialRoutes(type?: string, slug?: string): void {
+  const paths = new Set<string>(['/sitemap.xml']);
+  if (!type || type === 'blog' || type === 'news' || type === 'faq' || type === 'khutbah') {
+    paths.add('/blog');
+    if (slug) paths.add(`/blog/${slug}`);
+  }
+  if (type === 'khutbah' || type === 'khutbah-weekly') {
+    paths.add('/khutbah-of-the-week');
+  }
+  if (type === 'hadith') paths.add('/hadith-of-the-day');
+  if (type === 'verse') paths.add('/verse-of-the-day');
+  if (type === 'prophet-post') paths.add('/prophet-post-of-the-day');
+  if (type === 'quote') paths.add('/islamic-quotes');
+  if (type === 'ramadan-verse' || type === 'ramadan-hadith') paths.add('/ramadan-fasting');
+
+  for (const path of paths) {
+    try {
+      revalidatePath(path);
+    } catch {
+      // Safe no-op outside Next.js request lifecycle (e.g., unit tests)
+    }
+  }
+}
+

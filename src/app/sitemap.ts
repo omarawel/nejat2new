@@ -1,7 +1,33 @@
 import { MetadataRoute } from 'next';
 import { CURATED_BLOG_POSTS } from '@/lib/default-blog-posts';
+import { getAdminFirestore } from '@/lib/firebase-admin';
+import { EDITORIAL_COLLECTION } from '@/lib/content-api-store';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 300;
+
+const SAFE_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function toValidDate(value: unknown, fallback: Date): Date {
+  if (!value) return fallback;
+  if (typeof value === 'object' && value !== null && 'toDate' in value) {
+    const fn = (value as { toDate?: () => Date }).toDate;
+    if (typeof fn === 'function') {
+      try {
+        const d = fn.call(value);
+        if (!Number.isNaN(d.getTime())) return d;
+      } catch {
+        return fallback;
+      }
+    }
+  }
+  if (typeof value === 'string') {
+    const ms = Date.parse(value);
+    if (!Number.isNaN(ms)) return new Date(ms);
+  }
+  return fallback;
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://nejatpro.com';
   const now = new Date();
 
@@ -16,6 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/zakat-calculator',
     '/quran',
     '/quran/30juz',
+    '/quran/mushaf',
     '/hadith',
     '/hadith-of-the-day',
     '/verse-of-the-day',
@@ -68,21 +95,84 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/dreams-in-islam',
   ];
 
-  const highPriorityPaths = new Set(['/blog', '/quran', '/hadith', '/prayer-times', '/azan', '/compass', '/zakat-calculator']);
+  const dailyPaths = new Set([
+    '/',
+    '/blog',
+    '/prayer-times',
+    '/hadith-of-the-day',
+    '/verse-of-the-day',
+    '/prophet-post-of-the-day',
+    '/khutbah-of-the-week',
+    '/islamic-quotes',
+  ]);
+
+  const highPriorityPaths = new Set([
+    '/blog',
+    '/quran',
+    '/quran/mushaf',
+    '/hadith',
+    '/hadith-of-the-day',
+    '/verse-of-the-day',
+    '/prophet-post-of-the-day',
+    '/khutbah-of-the-week',
+    '/prayer-times',
+    '/azan',
+    '/compass',
+    '/zakat-calculator',
+  ]);
 
   const staticEntries: MetadataRoute.Sitemap = publicPaths.map((path) => ({
     url: `${baseUrl}${path}`,
     lastModified: now,
-    changeFrequency: path === '/' || path === '/blog' || path === '/prayer-times' ? 'daily' : 'weekly',
+    changeFrequency: dailyPaths.has(path) ? 'daily' : 'weekly',
     priority: path === '/' ? 1 : highPriorityPaths.has(path) ? 0.9 : 0.8,
   }));
 
-  const blogEntries: MetadataRoute.Sitemap = CURATED_BLOG_POSTS.map((post) => ({
+  const dynamicBlogEntries: MetadataRoute.Sitemap = [];
+  const seenSlugs = new Set<string>();
+
+  try {
+    const db = getAdminFirestore();
+    const snap = await db
+      .collection(EDITORIAL_COLLECTION)
+      .where('isPublished', '==', true)
+      .limit(500)
+      .get();
+
+    for (const docSnap of snap.docs) {
+      const data = docSnap.data();
+      const slug = typeof data.slug === 'string' ? data.slug.trim().toLowerCase() : '';
+      if (!slug || !SAFE_SLUG_REGEX.test(slug) || seenSlugs.has(slug)) continue;
+      seenSlugs.add(slug);
+
+      const lastModified = toValidDate(
+        data.updatedAt || data.publishedAt || data.createdAt,
+        now
+      );
+      const isNewsOrKhutbah = data.type === 'news' || data.type === 'khutbah';
+
+      dynamicBlogEntries.push({
+        url: `${baseUrl}/blog/${slug}`,
+        lastModified,
+        changeFrequency: isNewsOrKhutbah ? 'daily' : 'weekly',
+        priority: isNewsOrKhutbah ? 0.9 : 0.85,
+      });
+    }
+  } catch (err) {
+    console.warn(
+      'Dynamic sitemap blogPosts fetch skipped:',
+      err instanceof Error ? err.message : 'unknown error'
+    );
+  }
+
+  const curatedEntries: MetadataRoute.Sitemap = CURATED_BLOG_POSTS.filter(
+    (post) => !seenSlugs.has(post.slug)
+  ).map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
     lastModified: new Date(post.publishedAt),
     changeFrequency: 'monthly',
     priority: 0.85,
   }));
 
-  return [...staticEntries, ...blogEntries];
+  return [...staticEntries, ...dynamicBlogEntries, ...curatedEntries];
 }

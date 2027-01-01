@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { getAdminFirestore } from '@/lib/firebase-admin';
 import {
   API_KEYS_COLLECTION,
+  CONTENT_API_SCOPES,
   apiError,
   apiJson,
   generateApiKeyPair,
@@ -15,7 +16,7 @@ import {
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const DEFAULT_SCOPES = ['content:read', 'content:write', 'content:publish', 'media:write'];
+const DEFAULT_SCOPES = [...CONTENT_API_SCOPES];
 
 const createKeySchema = z
   .object({
@@ -29,9 +30,9 @@ const createKeySchema = z
       .nullable()
       .optional(),
     scopes: z
-      .array(z.enum(['content:read', 'content:write', 'content:publish', 'media:write']))
+      .array(z.enum(CONTENT_API_SCOPES))
       .min(1)
-      .max(4)
+      .max(CONTENT_API_SCOPES.length)
       .optional(),
   })
   .strict();

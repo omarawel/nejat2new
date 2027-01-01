@@ -11,6 +11,7 @@ import { isValidFirestoreDocId } from '@/lib/content-api-types';
 import {
   EDITORIAL_COLLECTION,
   mapFirestoreDocToContentDTO,
+  revalidateEditorialRoutes,
   syncPublishedKhutbahToWeeklyHighlight,
 } from '@/lib/content-api-store';
 
@@ -69,6 +70,7 @@ export async function POST(
     if (dto.type === 'khutbah') {
       await syncPublishedKhutbahToWeeklyHighlight(dto);
     }
+    revalidateEditorialRoutes(dto.type, dto.slug);
 
     void writeAuditLog({
       action: 'content.publish',

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { StudyCalendarScheduler } from "@/components/reminders/study-calendar-scheduler";
 import { useLanguage } from "@/components/language-provider";
 import { useToast } from "@/hooks/use-toast";
 import { Switch } from "@/components/ui/switch";
@@ -52,13 +53,14 @@ const content: Record<
     testButton: string;
     testSent: string;
     testError: string;
+    pushSectionTitle: string;
     reminders: ReminderDefinition[];
   }
 > = {
   de: {
-    title: "Islamische Erinnerungen",
+    title: "Islamische Erinnerungen & Lernkalender",
     description:
-      "Abonniere gezielte Push-Erinnerungen, die auch bei geschlossener App zuverlässig zugestellt werden.",
+      "Plane deine eigenen Koran-, Hadith- & Hisnul-Muslim-Zeiten im Kalender oder aktiviere automatische Push-Themen.",
     toastEnabled: "Erinnerung aktiviert",
     toastDisabled: "Erinnerung deaktiviert",
     toastTimeSaved: "Uhrzeit gespeichert",
@@ -80,6 +82,7 @@ const content: Record<
     testSent: "Test-Benachrichtigung gesendet!",
     testError:
       "Test-Benachrichtigung konnte nicht gesendet werden. Bitte Berechtigung prüfen.",
+    pushSectionTitle: "Automatische Push-Themen (Hintergrund)",
     reminders: [
       {
         key: "verse_of_day",
@@ -119,7 +122,7 @@ const content: Record<
         description:
           "Werde am Vorabend (Sonntag & Mittwoch) an das freiwillige Fasten erinnert.",
         defaultTime: "20:00",
-        url: "/reminders",
+        url: "/ramadan-fasting",
       },
       {
         key: "surah_kahf_friday",
@@ -143,14 +146,14 @@ const content: Record<
         description:
           "Erinnerung an Ghusl, Parfüm und den frühen Gang zur Moschee am Freitag.",
         defaultTime: "10:30",
-        url: "/prayer-times",
+        url: "/jummah",
       },
     ],
   },
   en: {
-    title: "Islamic Reminders",
+    title: "Islamic Reminders & Study Calendar",
     description:
-      "Subscribe to scheduled push reminders that are delivered even when the app is closed.",
+      "Schedule your personal Quran, Hadith & Hisnul Muslim reading times on the calendar or enable automatic background push topics.",
     toastEnabled: "Reminder enabled",
     toastDisabled: "Reminder disabled",
     toastTimeSaved: "Time saved",
@@ -172,6 +175,7 @@ const content: Record<
     testSent: "Test notification sent!",
     testError:
       "Could not send test notification. Please check browser notification permissions.",
+    pushSectionTitle: "Automatic Background Push Topics",
     reminders: [
       {
         key: "verse_of_day",
@@ -211,7 +215,7 @@ const content: Record<
         description:
           "Get reminded on Sunday & Wednesday evening about the Sunnah voluntary fast.",
         defaultTime: "20:00",
-        url: "/reminders",
+        url: "/ramadan-fasting",
       },
       {
         key: "surah_kahf_friday",
@@ -235,7 +239,7 @@ const content: Record<
         description:
           "Reminder for Ghusl, perfume, and going early to the mosque on Friday.",
         defaultTime: "10:30",
-        url: "/prayer-times",
+        url: "/jummah",
       },
     ],
   },
@@ -497,8 +501,8 @@ export default function RemindersPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <header className="text-center mb-8">
+    <div className="container mx-auto px-4 py-8 max-w-6xl space-y-12">
+      <header className="text-center">
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">
           {c.title}
         </h1>
@@ -507,7 +511,14 @@ export default function RemindersPage() {
         </p>
       </header>
 
-      <div className="max-w-2xl mx-auto space-y-4">
+      <Suspense fallback={null}>
+        <StudyCalendarScheduler />
+      </Suspense>
+
+      <section className="max-w-3xl mx-auto space-y-4 pt-6 border-t border-border/70">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+          {c.pushSectionTitle}
+        </h2>
         {!user && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
             <span>{c.loginRequiredHint}</span>
@@ -592,7 +603,11 @@ export default function RemindersPage() {
                       onCheckedChange={(checked) =>
                         void handleSubscriptionChange(reminder, checked)
                       }
-                      aria-label={`Toggle ${reminder.title} reminders`}
+                      aria-label={
+                        langKey === "de"
+                          ? `${reminder.title} umschalten`
+                          : `Toggle ${reminder.title} reminders`
+                      }
                       disabled={!user || !vapidKey || isBusy}
                     />
                   </div>
@@ -601,7 +616,7 @@ export default function RemindersPage() {
             );
           })}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

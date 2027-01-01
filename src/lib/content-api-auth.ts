@@ -11,6 +11,17 @@ export const API_AUDIT_COLLECTION = 'apiAuditLogs';
 const BOOTSTRAPPED_ADMIN_EMAIL = 'omerawel7@gmail.com';
 const WINDOW_MS = 60_000;
 
+export const CONTENT_API_SCOPES = [
+  'content:read',
+  'content:write',
+  'content:publish',
+  'daily:read',
+  'daily:write',
+  'media:write',
+] as const;
+
+export type ContentApiScope = (typeof CONTENT_API_SCOPES)[number];
+
 export interface VerifiedApiKey {
   id: string;
   name: string;
@@ -226,9 +237,29 @@ export interface ContentApiAuthFailure {
   response: NextResponse;
 }
 
+export function hasRequiredContentScope(
+  scopes: string[],
+  requiredScope: ContentApiScope
+): boolean {
+  if (scopes.includes(requiredScope)) return true;
+  // Backward compatibility: existing Content API keys with content:read / content:write + content:publish
+  // can immediately read and publish daily posts without requiring key regeneration.
+  if (requiredScope === 'daily:read' && scopes.includes('content:read')) {
+    return true;
+  }
+  if (
+    requiredScope === 'daily:write' &&
+    scopes.includes('content:write') &&
+    scopes.includes('content:publish')
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export async function authenticateContentApiRequest(
   req: NextRequest,
-  requiredScope: 'content:read' | 'content:write' | 'content:publish' | 'media:write'
+  requiredScope: ContentApiScope
 ): Promise<ContentApiAuthOutcome | ContentApiAuthFailure> {
   const path = new URL(req.url).pathname;
   const ipHash = getClientIpHash(req);
@@ -391,11 +422,11 @@ export async function authenticateContentApiRequest(
     }
   }
 
-  // 5. Scope enforcement (strictly content endpoints only)
+  // 5. Scope enforcement (strictly content & daily endpoints only)
   const scopes = Array.isArray(data.scopes)
     ? data.scopes.filter((s): s is string => typeof s === 'string')
     : [];
-  if (!scopes.includes(requiredScope)) {
+  if (!hasRequiredContentScope(scopes, requiredScope)) {
     return {
       ok: false,
       response: apiError(

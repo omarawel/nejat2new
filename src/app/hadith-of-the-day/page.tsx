@@ -21,28 +21,36 @@ const content = {
         title: "Hadith des Tages",
         subtitle: "Tägliche Weisheit aus der authentischen Sunnah des Propheten Muhammad (ﷺ).",
         backToFeatures: "Zurück zu den Funktionen",
-        newHadith: "Neuer Hadith",
+        newHadith: "Weiterer Hadith",
         narrated: "Überliefert von",
         shareError: "Teilen wird von deinem Browser nicht unterstützt.",
         hadithCopied: "Hadith-Bild in die Zwischenablage kopiert.",
+        hadithTextCopied: "Hadith als Text in die Zwischenablage kopiert.",
         favoriteSaved: "Als Favorit gespeichert!",
         loginToSave: "Anmelden, um Favoriten zu speichern.",
+        login: "Anmelden",
         errorSaving: "Fehler beim Speichern des Favoriten.",
-        copyImage: "Bild kopieren",
+        copyImage: "Kopieren",
+        share: "Teilen",
+        favorite: "Favorit",
         exploreCollection: "Zur vollständigen Hadith-Sammlung"
     },
     en: {
         title: "Hadith of the Day",
         subtitle: "Daily wisdom drawn from the authentic Sunnah of Prophet Muhammad (ﷺ).",
         backToFeatures: "Back to Features",
-        newHadith: "New Hadith",
+        newHadith: "Another Hadith",
         narrated: "Narrated by",
         shareError: "Sharing is not supported by your browser.",
         hadithCopied: "Hadith image copied to clipboard.",
+        hadithTextCopied: "Hadith text copied to clipboard.",
         favoriteSaved: "Saved to favorites!",
         loginToSave: "Login to save favorites.",
+        login: "Login",
         errorSaving: "Error saving favorite.",
-        copyImage: "Copy Image",
+        copyImage: "Copy",
+        share: "Share",
+        favorite: "Favorite",
         exploreCollection: "Explore Full Hadith Collection"
     }
 }
@@ -53,7 +61,9 @@ export default function HadithOfTheDayPage() {
     const { toast } = useToast();
     const [user] = useAuthState(auth);
 
-    const fallbackHadith = FALLBACK_DAILY_HADITHS[getDayOfYearIndex(FALLBACK_DAILY_HADITHS.length)];
+    const initialIndex = getDayOfYearIndex(FALLBACK_DAILY_HADITHS.length);
+    const [fallbackIdx, setFallbackIdx] = useState(initialIndex);
+    const fallbackHadith = FALLBACK_DAILY_HADITHS[initialIndex];
     const [hadith, setHadith] = useState<DailyContentItem | null>({
         arabic: fallbackHadith.arabic,
         text_de: fallbackHadith.text_de,
@@ -75,48 +85,86 @@ export default function HadithOfTheDayPage() {
         }).catch(() => setLoading(false));
     }, []);
 
+    const handleNextHadith = () => {
+        const nextIdx = (fallbackIdx + 1) % FALLBACK_DAILY_HADITHS.length;
+        setFallbackIdx(nextIdx);
+        const item = FALLBACK_DAILY_HADITHS[nextIdx];
+        setHadith({
+            arabic: item.arabic,
+            text_de: item.text_de,
+            text_en: item.text_en,
+            author_de: item.author_de,
+            author_en: item.author_en,
+            reference: item.reference,
+        } as DailyContentItem);
+    };
+
     const showLoginToast = () => {
         toast({
             title: c.loginToSave,
             variant: 'destructive',
-            description: <Button variant="secondary" size="sm" asChild className="mt-2"><Link href="/login">Login</Link></Button>,
+            description: <Button variant="secondary" size="sm" asChild className="mt-2"><Link href="/login">{c.login}</Link></Button>,
         });
     }
+
+    const formatHadithText = (item: DailyContentItem) =>
+        `${item.arabic}\n\n"${language === 'de' ? item.text_de : item.text_en}"\n— ${language === 'de' ? item.author_de : item.author_en} [${item.reference}]`;
+
+    const copyTextFallback = async (item: DailyContentItem) => {
+        await navigator.clipboard.writeText(formatHadithText(item));
+        toast({ description: c.hadithTextCopied });
+    };
 
     const handleShare = async () => {
         if (!postcardRef.current || !hadith) return;
         try {
             const blob = await toBlob(postcardRef.current, { pixelRatio: 2 });
-            if (!blob) return;
-
-            const file = new File([blob], `hadith-${hadith.reference}.png`, { type: 'image/png' });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({
-                    files: [file],
-                    title: c.title,
-                });
-            } else {
-                 await navigator.clipboard.write([
-                    new ClipboardItem({ 'image/png': blob })
-                ]);
-                toast({ description: c.hadithCopied });
+            if (blob) {
+                const file = new File([blob], `hadith-${hadith.reference}.png`, { type: 'image/png' });
+                if (navigator.share && navigator.canShare?.({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: c.title,
+                    });
+                    return;
+                }
             }
+            if (navigator.share) {
+                await navigator.share({
+                    title: c.title,
+                    text: formatHadithText(hadith),
+                });
+                return;
+            }
+            await copyTextFallback(hadith);
         } catch (error) {
-            console.error('Error sharing:', error);
-            toast({ variant: 'destructive', description: c.shareError });
+            if (error instanceof Error && error.name === 'AbortError') return;
+            try {
+                await copyTextFallback(hadith);
+            } catch {
+                toast({ variant: 'destructive', description: c.shareError });
+            }
         }
     };
     
     const handleCopyImage = async () => {
         if (!postcardRef.current || !hadith) return;
         try {
-            const blob = await toBlob(postcardRef.current, { pixelRatio: 2 });
-            if (!blob) return;
-            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-            toast({ description: c.hadithCopied });
-        } catch (error) {
-            console.error('Error copying image:', error);
-            toast({ variant: 'destructive', description: c.shareError });
+            if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+                const blob = await toBlob(postcardRef.current, { pixelRatio: 2 });
+                if (blob) {
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                    toast({ description: c.hadithCopied });
+                    return;
+                }
+            }
+            await copyTextFallback(hadith);
+        } catch {
+            try {
+                await copyTextFallback(hadith);
+            } catch {
+                toast({ variant: 'destructive', description: c.shareError });
+            }
         }
     };
     
@@ -142,6 +190,10 @@ export default function HadithOfTheDayPage() {
 
     return (
         <div className="container mx-auto px-4 py-8 flex flex-col items-center justify-center flex-grow">
+            <header className="text-center mb-8 max-w-2xl">
+                <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
+                <p className="text-muted-foreground mt-2">{c.subtitle}</p>
+            </header>
             <div className="w-full max-w-2xl">
                 <Card 
                     ref={postcardRef} 
@@ -156,7 +208,7 @@ export default function HadithOfTheDayPage() {
                                     <Loader2 className="h-10 w-10 animate-spin text-primary" />
                                 ) : hadith ? (
                                     <div className="space-y-4">
-                                        <p className="text-2xl md:text-3xl font-quranic text-center tracking-wide leading-relaxed">{hadith.arabic}</p>
+                                        <p dir="rtl" className="text-2xl md:text-3xl font-quranic text-center tracking-wide leading-relaxed">{hadith.arabic}</p>
                                         <p className="text-base md:text-lg leading-relaxed text-foreground/90">&quot;{language === 'de' ? hadith.text_de : hadith.text_en}&quot;</p>
                                         <p className="text-sm text-muted-foreground">{c.narrated} {language === 'de' ? hadith.author_de : hadith.author_en} [{hadith.reference}]</p>
                                     </div>
@@ -170,15 +222,22 @@ export default function HadithOfTheDayPage() {
                         </div>
                     </CardContent>
                 </Card>
-                 <div className="w-full mt-4 grid grid-cols-3 gap-2">
-                    <Button variant="outline" aria-label="Share" onClick={handleShare}>
-                        <Share2 className="h-5 w-5" />
+                 <div className="w-full mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <Button variant="outline" aria-label={c.newHadith} onClick={handleNextHadith}>
+                        <RefreshCw className="mr-2 h-4 w-4" />
+                        {c.newHadith}
                     </Button>
-                     <Button variant="outline" aria-label="Copy Image" onClick={handleCopyImage}>
-                        <Copy className="h-5 w-5" />
+                    <Button variant="outline" aria-label={c.share} onClick={handleShare}>
+                        <Share2 className="mr-2 h-4 w-4" />
+                        {c.share}
                     </Button>
-                    <Button variant="outline" aria-label="Favorite" onClick={handleSaveFavorite} disabled={isSaving}>
-                       {isSaving ? <Loader2 className="h-5 w-5 animate-spin"/> : <Heart className="h-5 w-5" />}
+                     <Button variant="outline" aria-label={c.copyImage} onClick={handleCopyImage}>
+                        <Copy className="mr-2 h-4 w-4" />
+                        {c.copyImage}
+                    </Button>
+                    <Button variant="outline" aria-label={c.favorite} onClick={handleSaveFavorite} disabled={isSaving}>
+                       {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Heart className="mr-2 h-4 w-4" />}
+                       {c.favorite}
                     </Button>
                 </div>
                 <div className="mt-6 text-center">

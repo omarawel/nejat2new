@@ -3,7 +3,9 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react"
 
-type Theme = "dark" | "light" | "rose" | "blue" | "black" | "teal";
+export type Theme = "dark" | "light";
+
+const VALID_THEMES: readonly Theme[] = ["dark", "light"];
 
 type ThemeProviderProps = {
   children: React.ReactNode
@@ -30,19 +32,21 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(defaultTheme);
-   const [isMounted, setIsMounted] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
     try {
-       const storedTheme = localStorage.getItem(storageKey) as Theme | null
-        if (storedTheme) {
-            setTheme(storedTheme)
-        }
+      const storedTheme = localStorage.getItem(storageKey);
+      if (storedTheme && VALID_THEMES.includes(storedTheme as Theme)) {
+        setTheme(storedTheme as Theme);
+      } else {
+        setTheme(defaultTheme);
+      }
     } catch {
-         // Ignore storage read failures in restricted browser contexts
+      // Ignore storage read failures in restricted browser contexts
     }
-  }, [storageKey]);
+  }, [storageKey, defaultTheme]);
 
 
   useEffect(() => {
@@ -62,7 +66,7 @@ export function ThemeProvider({
   const value = {
     theme,
     setTheme: (newTheme: Theme) => {
-      setTheme(newTheme);
+      setTheme(VALID_THEMES.includes(newTheme) ? newTheme : defaultTheme);
     }
   }
 

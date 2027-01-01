@@ -11,7 +11,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, Sparkles, Image as ImageIcon, Copy, Check, Instagram, Facebook, Linkedin, Twitter, MessageSquare } from 'lucide-react';
+import { Loader2, Sparkles, Image as ImageIcon, Copy, Check } from 'lucide-react';
+import {
+    FacebookBrandIcon,
+    InstagramBrandIcon,
+    LinkedInBrandIcon,
+    TikTokBrandIcon,
+    XBrandIcon,
+} from '@/components/social-icons';
 import { useLanguage } from '@/components/language-provider';
 import { generateMarketingContent, type MarketingOutput } from '@/ai/flows/marketing-suite-flow';
 import { generateMarketingImage } from '@/ai/flows/marketing-image-flow';
@@ -232,11 +239,11 @@ export default function MarketingSuitePage() {
                             <Tabs defaultValue="brand" className="w-full">
                                 <TabsList className="bg-[#111] border border-white/10 p-1 mb-4 h-auto flex flex-wrap gap-1">
                                     <TabsTrigger value="brand" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black">Brand Story</TabsTrigger>
-                                    <TabsTrigger value="instagram" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><Instagram className="h-4 w-4 mr-2" />Instagram</TabsTrigger>
-                                    <TabsTrigger value="tiktok" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><MessageSquare className="h-4 w-4 mr-2" />TikTok</TabsTrigger>
-                                    <TabsTrigger value="facebook" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><Facebook className="h-4 w-4 mr-2" />Facebook</TabsTrigger>
-                                    <TabsTrigger value="x" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><Twitter className="h-4 w-4 mr-2" />X</TabsTrigger>
-                                    <TabsTrigger value="linkedin" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><Linkedin className="h-4 w-4 mr-2" />LinkedIn</TabsTrigger>
+                                    <TabsTrigger value="instagram" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><InstagramBrandIcon className="h-4 w-4 mr-2" />Instagram</TabsTrigger>
+                                    <TabsTrigger value="tiktok" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><TikTokBrandIcon className="h-4 w-4 mr-2" />TikTok</TabsTrigger>
+                                    <TabsTrigger value="facebook" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><FacebookBrandIcon className="h-4 w-4 mr-2" />Facebook</TabsTrigger>
+                                    <TabsTrigger value="x" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><XBrandIcon className="h-4 w-4 mr-2" />X</TabsTrigger>
+                                    <TabsTrigger value="linkedin" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"><LinkedInBrandIcon className="h-4 w-4 mr-2" />LinkedIn</TabsTrigger>
                                 </TabsList>
 
                                 <TabsContent value="brand">

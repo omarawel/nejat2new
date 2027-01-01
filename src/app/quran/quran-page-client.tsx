@@ -25,7 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
-import { Terminal, Search, Eye, EyeOff, Play, Loader, Pause, Download, WifiOff, Star, Sparkles, Loader2 } from "lucide-react"
+import { Terminal, Search, Eye, EyeOff, Play, Loader, Pause, Download, WifiOff, Star, Sparkles, Loader2, BookOpen } from "lucide-react"
 import { useEffect, useState, useMemo, FormEvent, useRef, useCallback } from "react"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
@@ -109,20 +109,26 @@ const content = {
         searchVerse: "Suche nach Vers oder Wort",
         searchPlaceholder: "z.B. Thronvers, 2:255, Barmherzigkeit",
         searchResults: "Suchergebnisse",
+        matchSingular: "Treffer",
         matches: "Treffer",
         noResults: "Keine Ergebnisse für deine Anfrage gefunden.",
+        openSurah: "Sure öffnen",
         filterSurahs: "Filtere Suren",
         filterPlaceholder: "z.B. Al-Fatihah, 1",
         errorLoading: "Fehler beim Laden der Suren",
         errorSurahDetails: "Fehler beim Laden der Sure-Details",
         errorInvalidData: "Ungültige Daten von der API empfangen",
         errorAudio: "Fehler beim Abspielen des Audios.",
+        errorTitle: "Fehler",
         searchError: "Suchanfrage fehlgeschlagen. Bitte versuche es erneut.",
         searchErrorTitle: "Suchfehler",
         offlineAccess: "Offline-Zugriff",
         downloadQuran: "Für Offline-Nutzung herunterladen",
         downloadingQuran: "Koran wird heruntergeladen...",
         downloadComplete: "Download abgeschlossen!",
+        downloadFailedTitle: "Download fehlgeschlagen",
+        downloadFailedDescription: "Die Koran-Daten konnten nicht heruntergeladen werden.",
+        offlineCleared: "Offline-Daten gelöscht",
         clearOfflineData: "Offline-Daten löschen",
         downloadingSurah: "Lade Sure",
         downloaded: "Heruntergeladen",
@@ -149,20 +155,26 @@ const content = {
         searchVerse: "Search Verse or Word",
         searchPlaceholder: "e.g. Throne Verse, 2:255, mercy",
         searchResults: "Search Results",
-        matches: "matches",
+        matchSingular: "Match",
+        matches: "Matches",
         noResults: "No results found for your query.",
+        openSurah: "Open Surah",
         filterSurahs: "Filter Surahs",
         filterPlaceholder: "e.g. Al-Fatihah, 1",
         errorLoading: "Error Loading Surahs",
         errorSurahDetails: "Failed to fetch surah details",
         errorInvalidData: "Invalid data received from API",
         errorAudio: "Failed to play audio.",
+        errorTitle: "Error",
         searchError: "Search request failed. Please try again.",
         searchErrorTitle: "Search Error",
         offlineAccess: "Offline Access",
         downloadQuran: "Download for Offline Use",
         downloadingQuran: "Downloading Quran...",
         downloadComplete: "Download Complete!",
+        downloadFailedTitle: "Download Failed",
+        downloadFailedDescription: "Could not download Quran data.",
+        offlineCleared: "Offline Data Cleared",
         clearOfflineData: "Clear Offline Data",
         downloadingSurah: "Downloading Surah",
         downloaded: "Downloaded",
@@ -190,8 +202,18 @@ const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, langu
   const [hiddenAyahs, setHiddenAyahs] = useState<Record<number, boolean>>({});
   
   const [activeAudio, setActiveAudio] = useState<{ ayahNumber: number, audio: HTMLAudioElement } | null>(null);
+  const activeAudioRef = useRef<HTMLAudioElement | null>(null);
   const [loadingAudio, setLoadingAudio] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (activeAudioRef.current) {
+        activeAudioRef.current.pause();
+        activeAudioRef.current = null;
+      }
+    };
+  }, []);
 
   const toggleAyahVisibility = (ayahNumber: number) => {
     setHiddenAyahs(prev => ({ ...prev, [ayahNumber]: !prev[ayahNumber] }));
@@ -200,12 +222,14 @@ const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, langu
   const handlePlayAudio = async (ayahNumberGlobal: number) => {
     if (activeAudio?.ayahNumber === ayahNumberGlobal) {
         activeAudio.audio.pause();
+        activeAudioRef.current = null;
         setActiveAudio(null);
         return;
     }
 
     if (activeAudio) {
         activeAudio.audio.pause();
+        activeAudioRef.current = null;
     }
     
     setLoadingAudio(ayahNumberGlobal);
@@ -213,20 +237,26 @@ const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, langu
     try {
         const audio = new Audio(`https://cdn.islamic.network/quran/audio/128/ar.alafasy/${ayahNumberGlobal}.mp3`);
         
-        audio.onended = () => setActiveAudio(null);
+        audio.onended = () => {
+          activeAudioRef.current = null;
+          setActiveAudio(null);
+        };
         audio.onerror = () => {
              console.error("Audio play failed for URL:", audio.src);
              setError(c.errorAudio);
+             activeAudioRef.current = null;
              setActiveAudio(null);
              setLoadingAudio(null);
         }
 
         await audio.play();
+        activeAudioRef.current = audio;
         setActiveAudio({ ayahNumber: ayahNumberGlobal, audio });
 
     } catch (err) {
       console.error("Failed to play audio", err);
       setError(c.errorAudio);
+      activeAudioRef.current = null;
       setActiveAudio(null);
     } finally {
       setLoadingAudio(null);
@@ -374,7 +404,7 @@ const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, langu
         <div className="px-6 py-4">
             <Alert variant="destructive">
                 <Terminal className="h-4 w-4" />
-                <AlertTitle>Error</AlertTitle>
+                <AlertTitle>{c.errorTitle}</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
             </Alert>
         </div>
@@ -396,10 +426,12 @@ const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, langu
 
         return (
             <div key={ayahNumber} className="px-6 py-4 space-y-3 relative">
-                 {error && <Alert variant="destructive">{error}</Alert>}
-                <div className="flex justify-between items-start">
-                    <p className={cn("text-2xl font-quranic text-right tracking-wide leading-relaxed flex-1", isHidden ? "opacity-0" : "opacity-100")}>{arabicText}</p>
-                    <div className="flex items-center ml-4">
+                <div className="flex justify-between items-start gap-3">
+                    <p dir="rtl" className={cn("text-2xl font-quranic text-right tracking-wide leading-relaxed flex-1", isHidden ? "opacity-0" : "opacity-100")}>
+                        {arabicText}
+                        <span className="inline-block mr-2 text-sm text-primary font-sans">({ayah.numberInSurah})</span>
+                    </p>
+                    <div className="flex items-center shrink-0">
                         <Button variant="ghost" size="icon" onClick={() => handlePlayAudio(ayahNumber)} disabled={isLoadingAudio}>
                             {isLoadingAudio ? <Loader className="h-5 w-5 animate-spin" /> : (isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />)}
                         </Button>
@@ -412,8 +444,8 @@ const SurahDetailContent = ({ surah, languageEdition, c }: { surah: Surah, langu
                     </div>
                 </div>
                 <div className={cn("transition-opacity duration-300", isHidden ? "opacity-0 h-0 overflow-hidden" : "opacity-100")}>
-                    <p className="text-muted-foreground italic mt-2">{detail.transliteration.ayahs[index].text}</p>
-                    <p className="text-foreground/90 mt-1">{detail.translation.ayahs[index].text}</p>
+                    <p className="text-muted-foreground italic mt-2">{detail.transliteration.ayahs[index]?.text}</p>
+                    <p className="text-foreground/90 mt-1">{detail.translation.ayahs[index]?.text}</p>
                 </div>
             </div>
         )
@@ -433,6 +465,7 @@ export default function QuranPageClient() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [filter, setFilter] = useState("")
+    const [openSurah, setOpenSurah] = useState<string>("")
     const [languageEdition, setLanguageEdition] = useState<LanguageEdition>(language === 'de' ? "de.aburida" : "en.sahih")
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState<SearchResults | null>(null);
@@ -491,6 +524,22 @@ export default function QuranPageClient() {
         }
         fetchSurahList()
     }, [c.errorLoading])
+
+    useEffect(() => {
+        if (loading || surahs.length === 0 || typeof window === 'undefined') return;
+        const params = new URLSearchParams(window.location.search);
+        const surahParam = params.get('surah');
+        if (surahParam && /^\d+$/.test(surahParam)) {
+            const num = parseInt(surahParam, 10);
+            if (num >= 1 && num <= 114) {
+                setOpenSurah(String(num));
+                requestAnimationFrame(() => {
+                    const el = document.getElementById(`surah-item-${num}`);
+                    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            }
+        }
+    }, [loading, surahs.length]);
     
     const handleDownloadQuran = async () => {
         if (!user) {
@@ -529,7 +578,7 @@ export default function QuranPageClient() {
             toast({ title: c.downloadComplete });
             setIsDownloaded(true);
         } catch (error) {
-            toast({ title: "Download Failed", description: "Could not download Quran data.", variant: "destructive"});
+            toast({ title: c.downloadFailedTitle, description: c.downloadFailedDescription, variant: "destructive"});
             console.error(error);
         } finally {
             setIsDownloading(false);
@@ -539,7 +588,7 @@ export default function QuranPageClient() {
     const handleClearOfflineData = async () => {
         await clearOfflineQuranData();
         setIsDownloaded(false);
-        toast({ title: "Offline Data Cleared" });
+        toast({ title: c.offlineCleared });
     }
 
     const filteredSurahs = useMemo(() => {
@@ -550,21 +599,65 @@ export default function QuranPageClient() {
         )
     }, [surahs, filter])
 
+    const handleJumpToSurah = (surahNumber: number) => {
+        setFilter('');
+        setOpenSurah(String(surahNumber));
+        requestAnimationFrame(() => {
+            const el = document.getElementById(`surah-item-${surahNumber}`);
+            el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    };
+
     const handleSearch = async (e: FormEvent) => {
         e.preventDefault();
-        if (!searchQuery.trim()) return;
+        const trimmed = searchQuery.trim();
+        if (!trimmed) return;
 
         setSearchLoading(true);
         setSearchError(null);
         setSearchResults(null);
         
         try {
-            const response = await fetch(`https://api.alquran.cloud/v1/search/${searchQuery}/${languageEdition}`);
+            const ayahRefMatch = trimmed.match(/^(\d{1,3}):(\d{1,3})$/);
+            if (ayahRefMatch) {
+                const response = await fetch(`https://api.alquran.cloud/v1/ayah/${ayahRefMatch[1]}:${ayahRefMatch[2]}/${languageEdition}`);
+                if (!response.ok) {
+                    setSearchResults({ count: 0, matches: [] });
+                    return;
+                }
+                const data = await response.json();
+                if (data.code === 200 && data.data) {
+                    setSearchResults({
+                        count: 1,
+                        matches: [
+                            {
+                                number: data.data.number,
+                                text: data.data.text,
+                                surah: data.data.surah,
+                                numberInSurah: data.data.numberInSurah,
+                            },
+                        ],
+                    });
+                    return;
+                }
+                setSearchResults({ count: 0, matches: [] });
+                return;
+            }
+
+            const response = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(trimmed)}/all/${languageEdition}`);
+            if (response.status === 404) {
+                setSearchResults({ count: 0, matches: [] });
+                return;
+            }
             if (!response.ok) {
                 throw new Error(c.searchError);
             }
             const data = await response.json();
-             if (data.code !== 200 || !data.data) {
+            if (data.code === 404 || !data.data) {
+                setSearchResults({ count: 0, matches: [] });
+                return;
+            }
+            if (data.code !== 200) {
                 throw new Error(c.searchError);
             }
             setSearchResults(data.data);
@@ -585,6 +678,14 @@ export default function QuranPageClient() {
                     {c.title}
                 </h1>
                 <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                    <Button asChild size="lg" className="min-h-[44px] gap-2 font-semibold">
+                        <Link href="/quran/mushaf">
+                            <BookOpen className="h-4 w-4" />
+                            <span>{language === "en" ? "Mushaf Mode (Pure Arabic · 30 Juz)" : "Mushaf-Modus (Nur Arabisch · 30 Juz)"}</span>
+                        </Link>
+                    </Button>
+                </div>
             </header>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto mb-12">
@@ -653,19 +754,35 @@ export default function QuranPageClient() {
             )}
             {searchResults && (
                 <div className="max-w-3xl mx-auto mb-8">
-                    <h2 className="text-2xl font-bold mb-4">{searchResults.count} {searchResults.count === 1 ? 'Match' : c.matches}</h2>
-                    <Card>
-                        <CardContent className="p-0">
-                            <div className="divide-y divide-border">
-                                {searchResults.matches.map((ayah) => (
-                                    <div key={ayah.number} className="p-4">
-                                        <p className="font-semibold">{ayah.surah.englishName} ({ayah.surah.number}:{ayah.numberInSurah})</p>
-                                        <p className="text-muted-foreground">{ayah.text}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <h2 className="text-2xl font-bold mb-4">
+                        {searchResults.count} {searchResults.count === 1 ? c.matchSingular : c.matches}
+                    </h2>
+                    {searchResults.matches.length === 0 ? (
+                        <p className="text-muted-foreground">{c.noResults}</p>
+                    ) : (
+                        <Card>
+                            <CardContent className="p-0">
+                                <div className="divide-y divide-border">
+                                    {searchResults.matches.slice(0, 50).map((ayah) => (
+                                        <div key={`${ayah.number}-${ayah.numberInSurah}`} className="p-4 flex flex-col gap-2">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <p className="font-semibold">{ayah.surah.englishName} ({ayah.surah.number}:{ayah.numberInSurah})</p>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() => handleJumpToSurah(ayah.surah.number)}
+                                                >
+                                                    {c.openSurah}
+                                                </Button>
+                                            </div>
+                                            <p className="text-muted-foreground">{ayah.text}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )}
                 </div>
             )}
 
@@ -705,13 +822,13 @@ export default function QuranPageClient() {
                 ) : error ? (
                     <Alert variant="destructive">
                         <Terminal className="h-4 w-4" />
-                        <AlertTitle>Error</AlertTitle>
+                        <AlertTitle>{c.errorTitle}</AlertTitle>
                         <AlertDescription>{error}</AlertDescription>
                     </Alert>
                 ) : (
-                    <Accordion type="single" collapsible className="w-full">
+                    <Accordion type="single" collapsible value={openSurah} onValueChange={setOpenSurah} className="w-full">
                         {filteredSurahs.map(surah => (
-                            <AccordionItem value={surah.number.toString()} key={surah.number}>
+                            <AccordionItem id={`surah-item-${surah.number}`} value={surah.number.toString()} key={surah.number}>
                                 <AccordionTrigger className="text-lg hover:no-underline">
                                     <div className="flex items-center text-left">
                                         <span className="text-primary font-bold w-12 flex-shrink-0 text-right pr-4">{surah.number}.</span> 

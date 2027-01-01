@@ -1,9 +1,11 @@
 
 "use client"
 
+import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/components/language-provider';
-import { Clock, CheckCircle, Shield, Heart, Sparkles, Lightbulb, Users, Home, BookOpen } from 'lucide-react';
+import { Clock, CheckCircle, Shield, Heart, Sparkles, Lightbulb, Users, Home, BookOpen, Bell } from 'lucide-react';
 
 const content = {
     de: {
@@ -21,7 +23,7 @@ const content = {
                 { icon: Shield, text: "Schutz vor Sünden und Schamlosigkeit (Sure 29:45)." },
                 { icon: Heart, text: "Frieden und Ruhe für Herz und Seele." },
                 { icon: Sparkles, text: "Bringt Segen (Barakah) in die Zeit und den Alltag." },
-                { icon: Lightbulb, text: "Ist ein Licht (Nur) für den Gläubigen an Tag des Jüngsten Gerichts." },
+                { icon: Lightbulb, text: "Ist ein Licht (Nur) für den Gläubigen am Tag des Jüngsten Gerichts." },
                 { icon: Clock, text: "Strukturiert den Tag und schafft Disziplin im Leben eines Muslims." }
             ]
         },
@@ -39,7 +41,9 @@ const content = {
                 { icon: Users, text: "Suche gute Gesellschaft: Umgib dich mit Freunden, die dich ebenfalls an das Gebet erinnern, und bete, wenn möglich, in der Gemeinschaft." },
                 { icon: Heart, text: "Mache Dua: Bitte Allah um Hilfe, standhaft und pünktlich im Gebet zu sein." }
             ]
-        }
+        },
+        ctaPrayerTimes: "Heutige Gebetszeiten ansehen",
+        ctaAzan: "Azan-Erinnerungen aktivieren"
     },
     en: {
         title: "Praying on Time",
@@ -74,7 +78,9 @@ const content = {
                 { icon: Users, text: "Seek Good Company: Surround yourself with friends who also remind you of prayer, and pray in congregation whenever possible." },
                 { icon: Heart, text: "Make Dua: Ask Allah for help to be steadfast and punctual in your prayers." }
             ]
-        }
+        },
+        ctaPrayerTimes: "View Today's Prayer Times",
+        ctaAzan: "Enable Adhan Reminders"
     }
 };
 
@@ -141,6 +147,21 @@ export default function PrayerOnTimePage() {
                         <p className="text-destructive/90">{c.consequences.content}</p>
                     </CardContent>
                 </Card>
+
+                <div className="flex flex-wrap justify-center gap-3 pt-2">
+                    <Button asChild size="lg">
+                        <Link href="/prayer-times">
+                            <Clock className="mr-2 h-4 w-4" />
+                            {c.ctaPrayerTimes}
+                        </Link>
+                    </Button>
+                    <Button asChild size="lg" variant="outline">
+                        <Link href="/azan">
+                            <Bell className="mr-2 h-4 w-4" />
+                            {c.ctaAzan}
+                        </Link>
+                    </Button>
+                </div>
             </div>
         </div>
     );

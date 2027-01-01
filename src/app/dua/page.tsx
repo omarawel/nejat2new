@@ -1,12 +1,16 @@
 
 "use client"
 
+import { useState } from 'react';
+import Link from 'next/link';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import { Copy, Check, BookOpen, Wand2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { AdBanner } from '@/components/ad-banner';
 
@@ -189,13 +193,39 @@ const duaData = {
 
 export default function DuaPage() {
   const { language } = useLanguage();
+  const isEn = language === 'en';
   const content = duaData[language as keyof typeof duaData] || duaData.de;
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const handleCopy = async (key: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 2000);
+    } catch (err) {
+      console.error('Failed to copy dua:', err);
+    }
+  };
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <header className="text-center mb-12">
+      <header className="text-center mb-8">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{content.title}</h1>
         <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{content.description}</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <Button asChild variant="outline" size="sm">
+            <Link href="/hisnul-muslim">
+              <BookOpen className="mr-2 h-4 w-4" />
+              {isEn ? 'Full Hisnul Muslim (270 Duas)' : 'Vollständiges Hisnul Muslim (270 Duas)'}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/dua-generator">
+              <Wand2 className="mr-2 h-4 w-4" />
+              {isEn ? 'Personal Dua Generator' : 'Persönlicher Dua-Generator'}
+            </Link>
+          </Button>
+        </div>
       </header>
         <div className="max-w-4xl mx-auto my-8">
             <AdBanner slotId="dua-page-banner" />
@@ -205,16 +235,31 @@ export default function DuaPage() {
           <div key={index} className="mb-8">
             <h2 className="text-2xl font-semibold text-primary mb-4 pb-2 border-b">{category.category}</h2>
             <Accordion type="single" collapsible className="w-full">
-              {category.items.map((dua, duaIndex) => (
-                <AccordionItem key={duaIndex} value={`item-${index}-${duaIndex}`}>
-                  <AccordionTrigger className="text-lg text-left hover:no-underline">{dua.title}</AccordionTrigger>
-                  <AccordionContent className="px-4 space-y-4">
-                    <p className="text-2xl font-quranic text-right tracking-wide leading-relaxed">{dua.arabic}</p>
-                    <p className="text-muted-foreground italic">{dua.transliteration}</p>
-                    <p className="text-foreground/90">&quot;{dua.translation}&quot;</p>
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
+              {category.items.map((dua, duaIndex) => {
+                const key = `${index}-${duaIndex}`;
+                const copyPayload = `${dua.title}\n\n${dua.arabic}\n${dua.transliteration}\n"${dua.translation}"`;
+                return (
+                  <AccordionItem key={duaIndex} value={`item-${key}`}>
+                    <AccordionTrigger className="text-lg text-left hover:no-underline">{dua.title}</AccordionTrigger>
+                    <AccordionContent className="px-4 space-y-4">
+                      <p dir="rtl" className="text-2xl font-quranic text-right tracking-wide leading-relaxed">{dua.arabic}</p>
+                      <p className="text-muted-foreground italic">{dua.transliteration}</p>
+                      <p className="text-foreground/90">&quot;{dua.translation}&quot;</p>
+                      <div className="flex justify-end pt-2 border-t">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleCopy(key, copyPayload)}
+                        >
+                          {copiedKey === key ? <Check className="mr-2 h-4 w-4 text-primary" /> : <Copy className="mr-2 h-4 w-4" />}
+                          {copiedKey === key ? (isEn ? 'Copied!' : 'Kopiert!') : (isEn ? 'Copy' : 'Kopieren')}
+                        </Button>
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                );
+              })}
             </Accordion>
           </div>
         ))}

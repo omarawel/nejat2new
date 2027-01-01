@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle, XCircle, Award, ArrowLeft } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { CheckCircle, XCircle, Award } from 'lucide-react';
 import type { QuizQuestion } from '@/ai/flows/generate-quiz';
 
 interface QuizSessionProps {
@@ -60,7 +59,6 @@ export function QuizSession({ quizTitle, questions, onFinish, backButtonText }: 
                     </CardContent>
                     <CardFooter>
                         <Button className="w-full" onClick={onFinish}>
-                            <ArrowLeft className="mr-2 h-4 w-4" />
                             {backButtonText}
                         </Button>
                     </CardFooter>

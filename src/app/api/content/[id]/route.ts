@@ -18,6 +18,7 @@ import {
   EDITORIAL_COLLECTION,
   ensureUniqueSlug,
   mapFirestoreDocToContentDTO,
+  revalidateEditorialRoutes,
   syncPublishedKhutbahToWeeklyHighlight,
 } from '@/lib/content-api-store';
 
@@ -205,6 +206,7 @@ export async function PATCH(
     if (dto.type === 'khutbah' && dto.status === 'published') {
       await syncPublishedKhutbahToWeeklyHighlight(dto);
     }
+    revalidateEditorialRoutes(dto.type, dto.slug);
 
     void writeAuditLog({
       action: 'content.update',
@@ -249,6 +251,7 @@ export async function DELETE(
 
     const dto = mapFirestoreDocToContentDTO(existingSnap);
     await docRef.delete();
+    revalidateEditorialRoutes(dto.type, dto.slug);
 
     void writeAuditLog({
       action: 'content.delete',

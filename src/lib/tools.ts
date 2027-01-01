@@ -31,6 +31,7 @@ export const allTools = [
     { key: "halal_haram_checker", icon: "حلال", de: "Halal/Haram KI-Checker", en: "Halal/Haram AI Checker", href: "/halal-haram-checker", type: 'pro' },
     { key: "hatim", icon: "📖", de: "Hatim", en: "Hatim", href: "/hatim", type: 'progress' },
     { key: "quran", icon: "📖", de: "Heiliger Koran", en: "Holy Quran", href: "/quran", type: 'progress' },
+    { key: "quran_mushaf", icon: "📜", de: "Mushaf (30 Juz · Arabisch)", en: "Mushaf (30 Juz · Arabic)", href: "/quran/mushaf" },
     { key: "hereafter", icon: "🌅", de: "Das Jenseits", en: "The Hereafter", href: "/hereafter" },
     { key: "hisnul_muslim", icon: "ﷻ", de: "Hisnul Muslim", en: "Hisnul Muslim", href: "/hisnul-muslim", type: 'progress' },
     { key: "islam_dynasties", icon: "🏰", de: "Dynastien", en: "Dynasties", href: "/islamic-dynasties" },

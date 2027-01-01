@@ -112,6 +112,8 @@ const content = {
     testError: "Push konnte nicht zugestellt werden. Bitte System-/Browser-Einstellungen prüfen.",
     locationSaved: "Standort aktualisiert",
     locationNotFound: "Stadt nicht gefunden (z. B. 'Köln, Germany').",
+    gpsError: "GPS-Standort konnte nicht ermittelt werden. Bitte gib deine Stadt manuell ein.",
+    audioError: "Audio konnte derzeit nicht geladen werden. Bitte versuche es später erneut.",
     words: [
       { id: "azan-1", arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar (4x)", meaning: "Allah ist der Größte" },
       { id: "azan-2", arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah (2x)", meaning: "Ich bezeuge, dass es keine Gottheit außer Allah gibt" },
@@ -213,6 +215,8 @@ const content = {
     testError: "Could not deliver push alert. Please check browser or OS settings.",
     locationSaved: "Location updated",
     locationNotFound: "City not found (try 'London, UK').",
+    gpsError: "Could not detect GPS location. Please enter your city manually.",
+    audioError: "Could not load audio right now. Please try again shortly.",
     words: [
       { id: "azan-1", arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar (4x)", meaning: "Allah is the Greatest" },
       { id: "azan-2", arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا ٱللَّٰهُ", transliteration: "Ashhadu an la ilaha illallah (2x)", meaning: "I bear witness that there is no deity but Allah" },
@@ -368,7 +372,7 @@ export default function AzanPageClient() {
         variant: "destructive",
         description: (
           <Button asChild size="sm">
-            <Link href="/login">Login</Link>
+            <Link href="/login">{c.signInNow}</Link>
           </Button>
         ),
       });
@@ -402,6 +406,7 @@ export default function AzanPageClient() {
       setPlayingAudio(id);
     } catch (err) {
       console.error("Failed to get audio", err);
+      toast({ title: c.audioError, variant: "destructive" });
     } finally {
       setLoadingAudio(null);
     }
@@ -555,6 +560,7 @@ export default function AzanPageClient() {
       },
       () => {
         setIsUpdatingLocation(false);
+        toast({ title: c.gpsError, variant: "destructive" });
       },
       { timeout: 6000 }
     );

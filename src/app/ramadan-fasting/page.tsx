@@ -1,9 +1,9 @@
 
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Moon, Star, Sun, Heart, HandHeart } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
+import { RamadanTimesWidget } from '@/components/ramadan/ramadan-times-widget';
 import {
   Accordion,
   AccordionContent,
@@ -13,9 +13,9 @@ import {
 
 const content = {
     de: {
-        pageTitle: "Ramadan & Fasten",
-        pageDescription: "Ein umfassender Leitfaden zum gesegneten Monat Ramadan und den Regeln des Fastens.",
-        backToFeatures: "Zurück zu den Funktionen",
+        pageTitle: "Ramadan-Zeiten & Fasten",
+        pageDescription: "Sekundengenaue Iftar-, Suhur- und Gebetszeiten nach Land, Stadt und Zeitzone sowie der vollständige Leitfaden zum gesegneten Monat Ramadan.",
+        guideTitle: "Leitfaden zum Fasten im Ramadan",
         sections: [
             {
                 icon: Moon,
@@ -63,9 +63,9 @@ const content = {
         ]
     },
     en: {
-        pageTitle: "Ramadan & Fasting",
-        pageDescription: "A comprehensive guide to the blessed month of Ramadan and the rules of fasting.",
-        backToFeatures: "Back to Features",
+        pageTitle: "Ramadan Times & Fasting",
+        pageDescription: "Second-accurate Iftar, Suhur, and daily prayer times by country, city, and timezone, plus a complete guide to the blessed month of Ramadan.",
+        guideTitle: "Ramadan & Fasting Guide",
         sections: [
             {
                 icon: Moon,
@@ -119,13 +119,18 @@ export default function RamadanFastingPage() {
     const c = content[language] || content.de;
 
     return (
-        <div className="container mx-auto px-4 py-8">
-            <header className="text-center mb-12">
-                <h1 className="text-4xl font-bold tracking-tight text-primary">{c.pageTitle}</h1>
-                <p className="text-muted-foreground mt-2 text-lg max-w-3xl mx-auto">{c.pageDescription}</p>
+        <div className="container mx-auto px-4 py-8 max-w-6xl space-y-12">
+            <header className="text-center">
+                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">{c.pageTitle}</h1>
+                <p className="text-muted-foreground mt-2 text-base sm:text-lg max-w-3xl mx-auto">{c.pageDescription}</p>
             </header>
-            
-            <div className="max-w-3xl mx-auto">
+
+            <RamadanTimesWidget />
+
+            <div className="max-w-3xl mx-auto pt-4">
+                <h2 className="text-2xl font-bold tracking-tight text-foreground mb-4 text-center">
+                    {c.guideTitle}
+                </h2>
                 <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
                     {c.sections.map((section, index) => (
                         <AccordionItem key={index} value={`item-${index}`}>
@@ -133,11 +138,11 @@ export default function RamadanFastingPage() {
                                 {section.title}
                             </AccordionTrigger>
                             <AccordionContent className="text-base text-foreground/80 px-4 space-y-4">
-                                <p>{section.content}</p>
+                                {section.content && <p>{section.content}</p>}
                                 {section.points && (
                                     <ul className="list-disc list-inside space-y-2">
                                         {section.points.map((point, pIndex) => (
-                                            <li key={pIndex} dangerouslySetInnerHTML={{ __html: point }}></li>
+                                            <li key={pIndex}>{point}</li>
                                         ))}
                                     </ul>
                                 )}
