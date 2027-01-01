@@ -6,7 +6,6 @@ import { Moon, Sun } from "lucide-react"
 
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme()
@@ -22,8 +21,8 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label="Toggle theme"
     >
-      <Sun className={cn("h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all", theme !== 'light' && "hidden")} />
-      <Moon className={cn("h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all", theme !== 'dark' && "hidden")} />
+      <Sun className="h-[1.2rem] w-[1.2rem] dark:hidden" />
+      <Moon className="hidden h-[1.2rem] w-[1.2rem] dark:block" />
       <span className="sr-only">Toggle theme</span>
     </Button>
   )

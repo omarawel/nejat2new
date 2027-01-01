@@ -9,6 +9,10 @@ export interface SiteSettings {
     adsEnabled?: boolean;
     adsenseSlotId?: string;
     adsenseBlogSlotId?: string;
+    adsenseBlogInArticleSlotId?: string;
+    adsenseBlogEndSlotId?: string;
+    adsenseContentSlotId?: string;
+    adsenseHomeSlotId?: string;
     contactInfo?: Partial<ContactAddressInfo>;
     socialLinks?: SocialLinksMap;
 }

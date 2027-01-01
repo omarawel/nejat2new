@@ -29,6 +29,7 @@ import {
   toggleFavoriteToolKey,
 } from "@/lib/favorite-tools"
 import { AdBanner } from "@/components/ad-banner"
+import { HomeGoogleAd } from "@/components/adsense-loader"
 import { cn, transformDropboxUrl } from "@/lib/utils"
 import { HadithOfTheDayCard } from "@/components/hadith-of-the-day-card"
 import { useAuthState } from "react-firebase-hooks/auth"
@@ -353,24 +354,24 @@ export default function Home() {
   )
 
   return (
-    <div className="flex flex-col items-center flex-grow py-8 sm:py-12 px-4 space-y-14 sm:space-y-20">
+    <div className="flex flex-col items-center flex-grow pt-3 pb-10 sm:pt-5 sm:pb-12 px-3 sm:px-4 space-y-12 sm:space-y-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      {/* Focused Daily Hero + Prayer Times Anchor */}
-      <section className="w-full max-w-6xl mx-auto space-y-8">
+      {/* Focused Daily Hero + Prayer Times Anchor (Above-the-fold on mobile & laptop) */}
+      <section className="w-full max-w-6xl mx-auto space-y-4 sm:space-y-5">
         <div className="max-w-3xl mx-auto text-center">
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-primary [text-wrap:balance] leading-[1.12]">
+          <h1 className="text-2xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-primary [text-wrap:balance] leading-[1.12]">
             {c.title}
           </h1>
-          <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+          <p className="mt-2 sm:mt-2.5 text-sm sm:text-base text-muted-foreground leading-snug max-w-2xl mx-auto">
             {c.description}
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <div className="mt-3.5 sm:mt-4 flex flex-wrap justify-center gap-2.5 sm:gap-3">
             {!loading && user ? (
-              <Button size="lg" asChild className="px-6 min-h-[44px]">
+              <Button size="default" asChild className="px-5 min-h-[40px] sm:min-h-[42px]">
                 <Link href="/dashboard">
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   {c.dashboardButton}
@@ -378,14 +379,14 @@ export default function Home() {
               </Button>
             ) : (
               <>
-                <Button size="lg" asChild className="px-6 min-h-[44px]">
+                <Button size="default" asChild className="px-5 min-h-[40px] sm:min-h-[42px]">
                   <Link href="/signup">{c.button}</Link>
                 </Button>
                 <Button
-                  size="lg"
+                  size="default"
                   variant="outline"
                   asChild
-                  className="px-6 min-h-[44px]"
+                  className="px-5 min-h-[40px] sm:min-h-[42px]"
                 >
                   <Link href="/login">{c.loginButton}</Link>
                 </Button>
@@ -576,6 +577,9 @@ export default function Home() {
           </div>
         )}
       </section>
+
+      {/* AdSense Placement: homepage-display (at most 1x Display below first content block, never in Hero) */}
+      <HomeGoogleAd />
 
       {/* Live Firestore Editorial Feed (Blog, News & Khutbah) */}
       <HomeEditorialFeed />

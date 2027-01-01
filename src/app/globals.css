@@ -3,6 +3,21 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  background-color: #090909;
+  color-scheme: dark;
+}
+
+html.dark {
+  background-color: #090909;
+  color-scheme: dark;
+}
+
+html.light {
+  background-color: #ffffff;
+  color-scheme: light;
+}
+
 body {
   font-family: var(--font-body), sans-serif;
 }
@@ -139,3 +154,171 @@ html[data-ads-blocked="true"] iframe[id^="google_ads_iframe"] {
     overflow: hidden !important;
     pointer-events: none !important;
 }
+
+/* Strictly hide global app header, bottom nav, and footer when immersive Mushaf reader is open */
+html[data-mushaf-reader="open"] [data-app-chrome="true"] {
+    display: none !important;
+}
+
+html[data-mushaf-reader="open"] body {
+    overflow: hidden !important;
+}
+
+/* Smooth GPU-accelerated Mushaf page-turn animations (RTL Arabic book direction) */
+@keyframes mushafFlipOutNext {
+    0% {
+        transform: rotateY(0deg);
+        opacity: 1;
+        filter: brightness(1);
+    }
+    100% {
+        transform: rotateY(88deg);
+        opacity: 0.25;
+        filter: brightness(0.84);
+    }
+}
+
+@keyframes mushafFlipInNext {
+    0% {
+        transform: rotateY(-18deg) scale(0.985);
+        opacity: 0.5;
+        filter: brightness(0.92);
+    }
+    100% {
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+        filter: brightness(1);
+    }
+}
+
+@keyframes mushafFlipOutPrev {
+    0% {
+        transform: rotateY(0deg);
+        opacity: 1;
+        filter: brightness(1);
+    }
+    100% {
+        transform: rotateY(-88deg);
+        opacity: 0.25;
+        filter: brightness(0.84);
+    }
+}
+
+@keyframes mushafFlipInPrev {
+    0% {
+        transform: rotateY(18deg) scale(0.985);
+        opacity: 0.5;
+        filter: brightness(0.92);
+    }
+    100% {
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+        filter: brightness(1);
+    }
+}
+
+@keyframes mushafSlideOutNext {
+    0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+    100% {
+        transform: translate3d(100%, 0, 0);
+        opacity: 0.85;
+    }
+}
+
+@keyframes mushafSlideInNext {
+    0% {
+        transform: translate3d(-100%, 0, 0);
+        opacity: 0.9;
+    }
+    100% {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+}
+
+@keyframes mushafSlideOutPrev {
+    0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+    100% {
+        transform: translate3d(-100%, 0, 0);
+        opacity: 0.85;
+    }
+}
+
+@keyframes mushafSlideInPrev {
+    0% {
+        transform: translate3d(100%, 0, 0);
+        opacity: 0.9;
+    }
+    100% {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+}
+
+.mushaf-flip-out-next {
+    transform-origin: right center;
+    backface-visibility: hidden;
+    animation: mushafFlipOutNext 380ms cubic-bezier(0.28, 0.08, 0.25, 1) forwards;
+    will-change: transform, opacity;
+}
+
+.mushaf-flip-in-next {
+    transform-origin: left center;
+    backface-visibility: hidden;
+    animation: mushafFlipInNext 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+}
+
+.mushaf-flip-out-prev {
+    transform-origin: left center;
+    backface-visibility: hidden;
+    animation: mushafFlipOutPrev 380ms cubic-bezier(0.28, 0.08, 0.25, 1) forwards;
+    will-change: transform, opacity;
+}
+
+.mushaf-flip-in-prev {
+    transform-origin: right center;
+    backface-visibility: hidden;
+    animation: mushafFlipInPrev 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+}
+
+.mushaf-slide-out-next {
+    animation: mushafSlideOutNext 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+}
+
+.mushaf-slide-in-next {
+    animation: mushafSlideInNext 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+}
+
+.mushaf-slide-out-prev {
+    animation: mushafSlideOutPrev 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+}
+
+.mushaf-slide-in-prev {
+    animation: mushafSlideInPrev 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mushaf-flip-out-next,
+    .mushaf-flip-in-next,
+    .mushaf-flip-out-prev,
+    .mushaf-flip-in-prev,
+    .mushaf-slide-out-next,
+    .mushaf-slide-in-next,
+    .mushaf-slide-out-prev,
+    .mushaf-slide-in-prev {
+        animation: none !important;
+    }
+}
+

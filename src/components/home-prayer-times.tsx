@@ -11,8 +11,6 @@ import {
   Moon,
   Bell,
   ArrowRight,
-  Calendar,
-  Clock,
 } from "lucide-react"
 import { Button } from "./ui/button"
 import Link from "next/link"
@@ -243,9 +241,9 @@ export function HomePrayerTimes() {
 
   return (
     <Card className="w-full border border-border/80 bg-card shadow-sm overflow-hidden rounded-2xl text-left">
-      <CardContent className="p-4 sm:p-6 space-y-5">
+      <CardContent className="p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
         {/* Top Row: Title + Location + Stacked Hijri & Gregorian Dates | Next Prayer Highlight */}
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5 sm:gap-4">
           <div className="space-y-2 min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
@@ -259,20 +257,17 @@ export function HomePrayerTimes() {
 
             {/* Stacked Hijri & Gregorian Dates (untereinander) */}
             {(formattedHijriDate || gregorianLabel) && (
-              <div className="flex items-start gap-2 text-xs sm:text-sm">
-                <Calendar className="h-4 w-4 text-primary/80 shrink-0 mt-0.5" />
-                <div className="flex flex-col gap-0.5 leading-snug">
-                  {formattedHijriDate && (
-                    <span className="font-semibold text-foreground">
-                      {formattedHijriDate}
-                    </span>
-                  )}
-                  {gregorianLabel && (
-                    <span className="text-muted-foreground">
-                      {gregorianLabel}
-                    </span>
-                  )}
-                </div>
+              <div className="flex flex-col gap-0.5 text-xs sm:text-sm leading-snug">
+                {formattedHijriDate && (
+                  <span className="font-semibold text-foreground">
+                    {formattedHijriDate}
+                  </span>
+                )}
+                {gregorianLabel && (
+                  <span className="text-muted-foreground">
+                    {gregorianLabel}
+                  </span>
+                )}
               </div>
             )}
           </div>
@@ -280,25 +275,22 @@ export function HomePrayerTimes() {
           {/* Next Prayer Status Panel */}
           {nextPrayer && (
             <div className="flex items-center justify-between sm:justify-start gap-3 rounded-xl border border-primary/35 bg-primary/10 px-3.5 py-2.5 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <Clock className="h-4 w-4 text-primary shrink-0" />
-                <div className="leading-tight">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                    {c.nextPrayerLabel}
-                  </p>
-                  <p className="text-sm sm:text-base font-bold text-foreground mt-0.5 tabular-nums">
-                    <span className="text-primary">
-                      {c[prayerKeys[nextPrayer.name]]}
-                    </span>{" "}
-                    <span className="font-normal text-muted-foreground">
-                      {c.inLabel}
-                    </span>{" "}
-                    {nextPrayer.diffHours > 0
-                      ? `${nextPrayer.diffHours} ${c.hoursShort} ${nextPrayer.diffMins} ${c.minutesShort}`
-                      : `${nextPrayer.diffMins} ${c.minutesShort}`}
-                    {nextPrayer.isTomorrow ? ` (${c.tomorrowSuffix})` : ""}
-                  </p>
-                </div>
+              <div className="leading-tight">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  {c.nextPrayerLabel}
+                </p>
+                <p className="text-sm sm:text-base font-bold text-foreground mt-0.5 tabular-nums">
+                  <span className="text-primary">
+                    {c[prayerKeys[nextPrayer.name]]}
+                  </span>{" "}
+                  <span className="font-normal text-muted-foreground">
+                    {c.inLabel}
+                  </span>{" "}
+                  {nextPrayer.diffHours > 0
+                    ? `${nextPrayer.diffHours} ${c.hoursShort} ${nextPrayer.diffMins} ${c.minutesShort}`
+                    : `${nextPrayer.diffMins} ${c.minutesShort}`}
+                  {nextPrayer.isTomorrow ? ` (${c.tomorrowSuffix})` : ""}
+                </p>
               </div>
               <span className="text-base sm:text-lg font-mono font-bold tabular-nums text-primary pl-2 border-l border-primary/25">
                 {nextPrayer.time}
@@ -317,7 +309,7 @@ export function HomePrayerTimes() {
               <div
                 key={prayer}
                 className={cn(
-                  "flex flex-col items-center justify-center rounded-xl py-2.5 sm:py-3.5 px-1 sm:px-2 border transition-colors duration-150 text-center",
+                  "flex flex-col items-center justify-center rounded-xl py-2 sm:py-3 px-1 sm:px-2 border transition-colors duration-150 text-center",
                   isNext
                     ? "border-primary bg-primary/15 shadow-xs"
                     : "border-border/70 bg-muted/30"
@@ -346,7 +338,7 @@ export function HomePrayerTimes() {
         </div>
 
         {/* Clean Action Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border/60">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-border/60">
           <Button
             asChild
             variant="ghost"

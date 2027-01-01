@@ -143,7 +143,10 @@ export function AppHeader() {
   ]
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
+    <header
+      data-app-chrome="true"
+      className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md"
+    >
       <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6">
         <Link
           href="/"

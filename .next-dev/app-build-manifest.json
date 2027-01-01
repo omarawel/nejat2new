@@ -15,12 +15,6 @@
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/not-found.js"
-    ],
-    "/quran/mushaf/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/css/app/quran/mushaf/page.css",
-      "static/chunks/app/quran/mushaf/page.js"
     ]
   }
 }

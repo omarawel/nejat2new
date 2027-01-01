@@ -20,16 +20,6 @@ eval("// Exports\nmodule.exports = {\n\t\"style\": {\"fontFamily\":\"'__Inter_7c
 
 /***/ }),
 
-/***/ "(rsc)/./node_modules/next/font/google/target.css?{\"path\":\"src/app/quran/mushaf/page.tsx\",\"import\":\"Amiri_Quran\",\"arguments\":[{\"weight\":\"400\",\"subsets\":[\"arabic\"],\"display\":\"swap\",\"variable\":\"--font-mushaf\"}],\"variableName\":\"amiriQuran\"}":
-/*!**********************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/next/font/google/target.css?{"path":"src/app/quran/mushaf/page.tsx","import":"Amiri_Quran","arguments":[{"weight":"400","subsets":["arabic"],"display":"swap","variable":"--font-mushaf"}],"variableName":"amiriQuran"} ***!
-  \**********************************************************************************************************************************************************************************************************************************************/
-/***/ ((module) => {
-
-eval("// Exports\nmodule.exports = {\n\t\"style\": {\"fontFamily\":\"'__Amiri_Quran_a3acb0', '__Amiri_Quran_Fallback_a3acb0'\",\"fontWeight\":400,\"fontStyle\":\"normal\"},\n\t\"className\": \"__className_a3acb0\",\n\t\"variable\": \"__variable_a3acb0\"\n};\n//# sourceURL=[module]\n//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiKHJzYykvLi9ub2RlX21vZHVsZXMvbmV4dC9mb250L2dvb2dsZS90YXJnZXQuY3NzP3tcInBhdGhcIjpcInNyYy9hcHAvcXVyYW4vbXVzaGFmL3BhZ2UudHN4XCIsXCJpbXBvcnRcIjpcIkFtaXJpX1F1cmFuXCIsXCJhcmd1bWVudHNcIjpbe1wid2VpZ2h0XCI6XCI0MDBcIixcInN1YnNldHNcIjpbXCJhcmFiaWNcIl0sXCJkaXNwbGF5XCI6XCJzd2FwXCIsXCJ2YXJpYWJsZVwiOlwiLS1mb250LW11c2hhZlwifV0sXCJ2YXJpYWJsZU5hbWVcIjpcImFtaXJpUXVyYW5cIn0iLCJtYXBwaW5ncyI6IkFBQUE7QUFDQTtBQUNBLFdBQVcsNkdBQTZHO0FBQ3hIO0FBQ0E7QUFDQSIsInNvdXJjZXMiOlsid2VicGFjazovL25leHRuLy4vbm9kZV9tb2R1bGVzL25leHQvZm9udC9nb29nbGUvdGFyZ2V0LmNzcz83NTNhIl0sInNvdXJjZXNDb250ZW50IjpbIi8vIEV4cG9ydHNcbm1vZHVsZS5leHBvcnRzID0ge1xuXHRcInN0eWxlXCI6IHtcImZvbnRGYW1pbHlcIjpcIidfX0FtaXJpX1F1cmFuX2EzYWNiMCcsICdfX0FtaXJpX1F1cmFuX0ZhbGxiYWNrX2EzYWNiMCdcIixcImZvbnRXZWlnaHRcIjo0MDAsXCJmb250U3R5bGVcIjpcIm5vcm1hbFwifSxcblx0XCJjbGFzc05hbWVcIjogXCJfX2NsYXNzTmFtZV9hM2FjYjBcIixcblx0XCJ2YXJpYWJsZVwiOiBcIl9fdmFyaWFibGVfYTNhY2IwXCJcbn07XG4iXSwibmFtZXMiOltdLCJzb3VyY2VSb290IjoiIn0=\n//# sourceURL=webpack-internal:///(rsc)/./node_modules/next/font/google/target.css?{\"path\":\"src/app/quran/mushaf/page.tsx\",\"import\":\"Amiri_Quran\",\"arguments\":[{\"weight\":\"400\",\"subsets\":[\"arabic\"],\"display\":\"swap\",\"variable\":\"--font-mushaf\"}],\"variableName\":\"amiriQuran\"}\n");
-
-/***/ }),
-
 /***/ "(ssr)/./node_modules/next/dist/api/image.js":
 /*!*********************************************!*\
   !*** ./node_modules/next/dist/api/image.js ***!

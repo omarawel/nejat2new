@@ -1,1 +1,1 @@
-self.__NEXT_FONT_MANIFEST="{\"pages\":{},\"app\":{\"/app/applet/src/app/layout\":[\"static/media/586e57b3d60ee73a-s.p.woff2\"],\"/app/applet/src/app/quran/mushaf/page\":[\"static/media/137f1962cfe21ffb-s.p.woff2\"]},\"appUsingSizeAdjust\":true,\"pagesUsingSizeAdjust\":false}"
+self.__NEXT_FONT_MANIFEST="{\"pages\":{},\"app\":{\"/app/applet/src/app/layout\":[\"static/media/586e57b3d60ee73a-s.p.woff2\"]},\"appUsingSizeAdjust\":true,\"pagesUsingSizeAdjust\":false}"

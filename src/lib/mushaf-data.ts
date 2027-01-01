@@ -1019,9 +1019,239 @@ export function prefetchAdjacentMushafPages(pageNumber: number): void {
   }
 }
 
-// In-memory cache for on-demand single-ayah multi-language translations
+// In-memory cache for on-demand single-ayah & full-page multi-language translations
 const ayahTranslationCache = new Map<string, string>();
 const inflightTranslationRequests = new Map<string, Promise<string>>();
+const pageTranslationCache = new Map<string, Record<number, string>>();
+const inflightPageTranslationRequests = new Map<string, Promise<Record<number, string>>>();
+const preloadedImageUrls = new Set<string>();
+
+export type MushafStyle =
+  | "madani"
+  | "tajweed"
+  | "hafs1441"
+  | "hafs1405"
+  | "warsh"
+  | "qaloon";
+
+export type MushafPaperTheme =
+  | "white"
+  | "cream"
+  | "sepia"
+  | "slate"
+  | "night"
+  | "charcoal";
+
+export type MushafPageTransition = "flip" | "slide" | "none";
+
+export interface MushafEditionMeta {
+  id: MushafStyle;
+  labelDe: string;
+  labelEn: string;
+  shortDe: string;
+  shortEn: string;
+  descDe: string;
+  descEn: string;
+  isColorCoded?: boolean;
+  isVector?: boolean;
+}
+
+export const MUSHAF_EDITIONS: readonly MushafEditionMeta[] = [
+  {
+    id: "madani",
+    labelDe: "Madani 1421H",
+    labelEn: "Madani 1421H",
+    shortDe: "Madani",
+    shortEn: "Madani",
+    descDe: "König-Fahd-Druck (Hafs)",
+    descEn: "King Fahd print (Hafs)",
+  },
+  {
+    id: "tajweed",
+    labelDe: "Tajwid Farbig",
+    labelEn: "Tajweed Color",
+    shortDe: "Tajwid",
+    shortEn: "Tajweed",
+    descDe: "Farbcodierte Regeln",
+    descEn: "Color-coded rules",
+    isColorCoded: true,
+  },
+  {
+    id: "hafs1441",
+    labelDe: "Hafs 1441H HD",
+    labelEn: "Hafs 1441H HD",
+    shortDe: "1441H",
+    shortEn: "1441H",
+    descDe: "Vektor-Schärfe (KFGQPC)",
+    descEn: "Crisp vector SVG (KFGQPC)",
+    isVector: true,
+  },
+  {
+    id: "hafs1405",
+    labelDe: "Hafs 1405H",
+    labelEn: "Hafs 1405H",
+    shortDe: "1405H",
+    shortEn: "1405H",
+    descDe: "Klassischer Druck (SVG)",
+    descEn: "Classic Madinah print",
+    isVector: true,
+  },
+  {
+    id: "warsh",
+    labelDe: "Warsh 'an Nafi'",
+    labelEn: "Warsh 'an Nafi'",
+    shortDe: "Warsh",
+    shortEn: "Warsh",
+    descDe: "Nord- & Westafrika",
+    descEn: "North & West Africa",
+  },
+  {
+    id: "qaloon",
+    labelDe: "Qaloon 'an Nafi'",
+    labelEn: "Qaloon 'an Nafi'",
+    shortDe: "Qaloon",
+    shortEn: "Qaloon",
+    descDe: "Tunesien & Libyen",
+    descEn: "Tunisia & Libya",
+  },
+] as const;
+
+export function getMushafEditionById(id: string): MushafEditionMeta {
+  return MUSHAF_EDITIONS.find((e) => e.id === id) || MUSHAF_EDITIONS[0];
+}
+
+/**
+ * Synchronous lookup of the primary Surah active on any Madani Mushaf page (1..604).
+ */
+export function getSurahForPage(pageNumber: number): MushafSurahInfo {
+  const clamped = Math.min(TOTAL_MUSHAF_PAGES, Math.max(1, Math.floor(pageNumber)));
+  let current = MUSHAF_SURAHS[0];
+  for (const s of MUSHAF_SURAHS) {
+    if (s.startPage <= clamped) {
+      current = s;
+    } else {
+      break;
+    }
+  }
+  return current;
+}
+
+/**
+ * Verified high-resolution 604-page printed Mushaf page URLs
+ * with automatic CDN fallback chain across 6 authentic editions.
+ */
+export function getMushafPageImageUrls(
+  pageNumber: number,
+  style: MushafStyle,
+  isNight: boolean
+): string[] {
+  const clamped = Math.min(TOTAL_MUSHAF_PAGES, Math.max(1, Math.floor(pageNumber)));
+  const padded3 = String(clamped).padStart(3, "0");
+  const madaniHi = `https://android.quran.com/data/width_1260/page${padded3}.png`;
+  const madaniMid = `https://android.quran.com/data/width_1024/page${padded3}.png`;
+  const tajweed = `https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-tajweed-cdn@main/${isNight ? "dark" : "light"}/p${clamped}.png`;
+  const hafs1441 = `https://cdn.quran.ws/svg/pages/v3.0.0/hafs-kfgqpc-1441/${padded3}.svg`;
+  const hafs1405 = `https://cdn.quran.ws/svg/pages/v3.0.0/hafs-kfgqpc-1405/${padded3}.svg`;
+  const warsh = `https://android.quran.com/data/warsh/width_1260/page${padded3}.png`;
+  const qaloon = `https://android.quran.com/data/qaloon/width_1260/page${padded3}.png`;
+
+  switch (style) {
+    case "tajweed":
+      return [tajweed, madaniHi, madaniMid];
+    case "hafs1441":
+      return [hafs1441, madaniHi, madaniMid];
+    case "hafs1405":
+      return [hafs1405, madaniHi, madaniMid];
+    case "warsh":
+      return [warsh, madaniHi, madaniMid];
+    case "qaloon":
+      return [qaloon, madaniHi, madaniMid];
+    case "madani":
+    default:
+      return [madaniHi, madaniMid, hafs1441];
+  }
+}
+
+/**
+ * Preloads adjacent printed Mushaf page images (±1, ±2) in the browser image cache
+ * so horizontal page turns are instant and flicker-free.
+ */
+export function preloadMushafPageImages(
+  pageNumber: number,
+  style: MushafStyle,
+  isNight: boolean
+): void {
+  if (typeof window === "undefined") return;
+  const offsets = [1, -1, 2, -2];
+  for (const offset of offsets) {
+    const target = pageNumber + offset;
+    if (target >= 1 && target <= TOTAL_MUSHAF_PAGES) {
+      const primaryUrl = getMushafPageImageUrls(target, style, isNight)[0];
+      if (primaryUrl && !preloadedImageUrls.has(primaryUrl)) {
+        preloadedImageUrls.add(primaryUrl);
+        const img = new window.Image();
+        img.decoding = "async";
+        img.src = primaryUrl;
+      }
+    }
+  }
+}
+
+/**
+ * Fetches translations for EVERY Ayah on a Mushaf page in one single request.
+ * Returns a map of globalAyahNumber -> translated text.
+ */
+export async function fetchPageTranslations(
+  pageNumber: number,
+  editionId: string
+): Promise<Record<number, string>> {
+  const clamped = Math.min(TOTAL_MUSHAF_PAGES, Math.max(1, Math.floor(pageNumber)));
+  const safeEdition = getTranslationEditionById(editionId).id;
+  const cacheKey = `${clamped}:${safeEdition}`;
+
+  const cached = pageTranslationCache.get(cacheKey);
+  if (cached) return cached;
+
+  const existing = inflightPageTranslationRequests.get(cacheKey);
+  if (existing) return existing;
+
+  const promise = (async () => {
+    const res = await fetch(
+      `https://api.alquran.cloud/v1/page/${clamped}/${encodeURIComponent(safeEdition)}`,
+      { cache: "force-cache" }
+    );
+    if (!res.ok) {
+      throw new Error(`Failed to fetch page ${clamped} translation (${safeEdition})`);
+    }
+    const json = (await res.json()) as {
+      data?: {
+        ayahs?: Array<{
+          number: number;
+          text?: string;
+        }>;
+      };
+    };
+    const ayahs = json.data?.ayahs;
+    if (!Array.isArray(ayahs) || ayahs.length === 0) {
+      throw new Error(`Empty page ${clamped} translation (${safeEdition})`);
+    }
+    const map: Record<number, string> = {};
+    for (const a of ayahs) {
+      const cleaned = (a.text || "").replace(/^\uFEFF/, "").trim();
+      if (cleaned) {
+        map[a.number] = cleaned;
+        ayahTranslationCache.set(`${a.number}:${safeEdition}`, cleaned);
+      }
+    }
+    pageTranslationCache.set(cacheKey, map);
+    return map;
+  })().finally(() => {
+    inflightPageTranslationRequests.delete(cacheKey);
+  });
+
+  inflightPageTranslationRequests.set(cacheKey, promise);
+  return promise;
+}
 
 export async function fetchAyahTranslation(
   globalAyahNumber: number,
@@ -1071,7 +1301,10 @@ const PINNED_SURAHS_KEY = "nejat_mushaf_pinned_surahs_v1";
 
 export interface MushafPrefs {
   reciterId: string;
-  paperTheme: "cream" | "white" | "night";
+  paperTheme: MushafPaperTheme;
+  mushafStyle: MushafStyle;
+  pageZoom: number; // 75..100 (%)
+  pageTransition: MushafPageTransition;
   fontStep: number; // 0..4
   playbackRate: number; // 0.75 | 1 | 1.25
   repeatCount: 1 | 3 | 0; // 0 = infinite single-ayah repeat
@@ -1080,7 +1313,10 @@ export interface MushafPrefs {
 
 export const DEFAULT_MUSHAF_PREFS: MushafPrefs = {
   reciterId: "alafasy",
-  paperTheme: "cream",
+  paperTheme: "night",
+  mushafStyle: "madani",
+  pageZoom: 96,
+  pageTransition: "flip",
   fontStep: 2,
   playbackRate: 1,
   repeatCount: 1,
@@ -1142,11 +1378,28 @@ export function loadMushafPrefs(): MushafPrefs {
           ? parsed.reciterId
           : DEFAULT_MUSHAF_PREFS.reciterId,
       paperTheme:
-        parsed.paperTheme === "cream" ||
         parsed.paperTheme === "white" ||
-        parsed.paperTheme === "night"
+        parsed.paperTheme === "cream" ||
+        parsed.paperTheme === "sepia" ||
+        parsed.paperTheme === "slate" ||
+        parsed.paperTheme === "night" ||
+        parsed.paperTheme === "charcoal"
           ? parsed.paperTheme
           : DEFAULT_MUSHAF_PREFS.paperTheme,
+      mushafStyle:
+        MUSHAF_EDITIONS.some((e) => e.id === parsed.mushafStyle)
+          ? (parsed.mushafStyle as MushafStyle)
+          : DEFAULT_MUSHAF_PREFS.mushafStyle,
+      pageZoom:
+        typeof parsed.pageZoom === "number" && Number.isFinite(parsed.pageZoom)
+          ? Math.min(100, Math.max(75, Math.round(parsed.pageZoom)))
+          : DEFAULT_MUSHAF_PREFS.pageZoom,
+      pageTransition:
+        parsed.pageTransition === "flip" ||
+        parsed.pageTransition === "slide" ||
+        parsed.pageTransition === "none"
+          ? parsed.pageTransition
+          : DEFAULT_MUSHAF_PREFS.pageTransition,
       fontStep:
         typeof parsed.fontStep === "number"
           ? Math.min(4, Math.max(0, Math.floor(parsed.fontStep)))

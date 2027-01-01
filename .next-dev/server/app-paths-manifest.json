@@ -1,4 +1,3 @@
 {
-  "/page": "app/page.js",
-  "/quran/mushaf/page": "app/quran/mushaf/page.js"
+  "/page": "app/page.js"
 }

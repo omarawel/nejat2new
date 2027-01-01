@@ -30,18 +30,24 @@ const copy = {
     adsTxtLabel: "ads.txt Status",
     excludedLabel: "Ausgeschlossen",
     excludedValue: "/quran (/quran/*), /admin, /login, /signup, /subscribe, /profile, Rechtliches",
-    slotLabel: "Google AdSense Display-Slot-ID (data-ad-slot, alle Feature-Seiten)",
+    slotLabel: "Content-Seiten Display-Slot-ID (Khutbah, Hadith, Vers, Zitate, Blog)",
     slotDesc:
-      "Google Auto Ads & Google GDPR CMP laufen automatisch im <head>. Trage hier eine numerische Display-Anzeigenblock-ID (AdSense → Anzeigen → Nach Anzeigenblock → Displayanzeigen) ein, um auf allen Feature-Seiten (und als Fallback in Blog-Artikeln) einen festen responsiven Block anzuzeigen.",
-    blogSlotLabel: "Blog In-Article-Slot-ID (data-ad-slot, empfohlen für Blog-Artikel)",
+      "Responsive Displayanzeige unter dem Hauptinhalt auf /khutbah-of-the-week, /hadith-of-the-day, /verse-of-the-day, /islamic-quotes, /blog usw. (dient auch als Fallback).",
+    blogSlotLabel: "Blog In-Article-Slot-ID (nach den ersten Absätzen)",
     blogSlotDesc:
-      "Erstelle in AdSense unter „Nach Anzeigenblock → In-Article-Anzeigen“ einen Block und trage die numerische data-ad-slot-ID hier ein. Sie wird direkt in jedem Blog-Artikel (/blog/...) ausgespielt (Fallback: Display-Slot-ID oben).",
+      "In-Article-Anzeigeneinheit mitten in jedem Blog-Artikel (/blog/...) nach den ersten Absätzen.",
+    blogEndSlotLabel: "Blog Artikelende-Slot-ID (vor „Weitere Themen“/Footer)",
+    blogEndSlotDesc:
+      "Displayanzeige am Ende jedes Blog-Artikels (Fallback: Blog In-Article oder Content-Display-Slot).",
+    homeSlotLabel: "Homepage Display-Slot-ID (unterhalb des ersten Inhaltsblocks)",
+    homeSlotDesc:
+      "Höchstens 1× Displayanzeige auf der Startseite (nie im Hero; Fallback: Content-Display-Slot).",
     slotPlaceholder: "z. B. 1234567890",
-    save: "Speichern",
+    save: "Alle Slot-IDs speichern",
     invalidSlotTitle: "Ungültige Slot-ID",
-    invalidSlotDesc: "Bitte gib eine numerische Google AdSense Slot-ID ein (6–20 Ziffern).",
+    invalidSlotDesc: "Bitte gib nur numerische Google AdSense Slot-IDs ein (6–20 Ziffern).",
     slotSavedTitle: "AdSense Slots gespeichert",
-    slotSavedOn: "Manuelle Google-Ad-Blöcke sind jetzt in Blog-Artikeln und Feature-Seiten (außer /quran) aktiv.",
+    slotSavedOn: "Manuelle Google-Ad-Blöcke sind jetzt auf Artikel-, Content-Seiten und Startseite (außer /quran) aktiv.",
     slotSavedOff: "Manuelle Slots entfernt – Google Auto Ads bleibt auf allen Seiten (außer /quran) aktiv.",
     toggleTitle: "Werbeeinstellungen aktualisiert",
     toggleOn: "Werbung ist nun global aktiviert (außer /quran).",
@@ -69,18 +75,24 @@ const copy = {
     adsTxtLabel: "ads.txt Status",
     excludedLabel: "Excluded Routes",
     excludedValue: "/quran (/quran/*), /admin, /login, /signup, /subscribe, /profile, Legal",
-    slotLabel: "Google AdSense Display Slot ID (data-ad-slot, all feature pages)",
+    slotLabel: "Content Pages Display Slot ID (Khutbah, Hadith, Verse, Quotes, Blog)",
     slotDesc:
-      "Google Auto Ads & Google GDPR CMP load automatically in <head>. Enter a numeric Display Ad unit slot ID (AdSense → Ads → By ad unit → Display ads) to render a responsive manual ad block on feature pages (and as fallback in blog articles).",
-    blogSlotLabel: "Blog In-Article Slot ID (data-ad-slot, recommended for blog articles)",
+      "Responsive Display ad below main content on /khutbah-of-the-week, /hadith-of-the-day, /verse-of-the-day, /islamic-quotes, /blog, etc. (also acts as fallback).",
+    blogSlotLabel: "Blog In-Article Slot ID (after first paragraphs)",
     blogSlotDesc:
-      "Create an In-article ad unit in AdSense (Ads → By ad unit → In-article ads) and paste its numeric data-ad-slot ID here. It renders inside every blog article (/blog/...) and falls back to the Display Slot ID above if empty.",
+      "In-Article ad unit embedded inside every blog article (/blog/...) after the opening paragraphs.",
+    blogEndSlotLabel: "Blog End-of-Article Slot ID (before Related/Footer)",
+    blogEndSlotDesc:
+      "Display ad unit at the end of every blog article (falls back to Blog In-Article or Content Display slot).",
+    homeSlotLabel: "Homepage Display Slot ID (below first content block)",
+    homeSlotDesc:
+      "At most 1× Display unit on the Homepage (never inside Hero; falls back to Content Display slot).",
     slotPlaceholder: "e.g. 1234567890",
-    save: "Save",
+    save: "Save All Slot IDs",
     invalidSlotTitle: "Invalid Slot ID",
-    invalidSlotDesc: "Please enter a numeric Google AdSense slot ID (6–20 digits).",
+    invalidSlotDesc: "Please enter numeric Google AdSense slot IDs only (6–20 digits).",
     slotSavedTitle: "AdSense Slots Saved",
-    slotSavedOn: "Manual Google Ad units are now active in blog articles and feature pages (except /quran).",
+    slotSavedOn: "Manual Google Ad units are now active on blog articles, content pages, and Homepage (except /quran).",
     slotSavedOff: "Manual slots removed — Google Auto Ads remains active on all pages (except /quran).",
     toggleTitle: "Ad Settings Updated",
     toggleOn: "Ads are now globally enabled (except /quran).",
@@ -104,8 +116,10 @@ export function GeneralSettingsForm() {
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [savingSlot, setSavingSlot] = useState(false);
-  const [adsenseSlotId, setAdsenseSlotId] = useState("");
-  const [adsenseBlogSlotId, setAdsenseBlogSlotId] = useState("");
+  const [adsenseContentSlotId, setAdsenseContentSlotId] = useState("");
+  const [adsenseBlogInArticleSlotId, setAdsenseBlogInArticleSlotId] = useState("");
+  const [adsenseBlogEndSlotId, setAdsenseBlogEndSlotId] = useState("");
+  const [adsenseHomeSlotId, setAdsenseHomeSlotId] = useState("");
   const [currentSettings, setCurrentSettings] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -118,9 +132,25 @@ export function GeneralSettingsForm() {
         if (snap.exists()) {
           const data = snap.data();
           setCurrentSettings(data);
-          setAdsenseSlotId(typeof data.adsenseSlotId === "string" ? data.adsenseSlotId : "");
-          setAdsenseBlogSlotId(
-            typeof data.adsenseBlogSlotId === "string" ? data.adsenseBlogSlotId : ""
+          setAdsenseContentSlotId(
+            typeof data.adsenseContentSlotId === "string" && data.adsenseContentSlotId
+              ? data.adsenseContentSlotId
+              : typeof data.adsenseSlotId === "string"
+                ? data.adsenseSlotId
+                : ""
+          );
+          setAdsenseBlogInArticleSlotId(
+            typeof data.adsenseBlogInArticleSlotId === "string" && data.adsenseBlogInArticleSlotId
+              ? data.adsenseBlogInArticleSlotId
+              : typeof data.adsenseBlogSlotId === "string"
+                ? data.adsenseBlogSlotId
+                : ""
+          );
+          setAdsenseBlogEndSlotId(
+            typeof data.adsenseBlogEndSlotId === "string" ? data.adsenseBlogEndSlotId : ""
+          );
+          setAdsenseHomeSlotId(
+            typeof data.adsenseHomeSlotId === "string" ? data.adsenseHomeSlotId : ""
           );
         }
         setLoading(false);
@@ -167,12 +197,13 @@ export function GeneralSettingsForm() {
   };
 
   const handleSaveAdsenseSlot = async () => {
-    const trimmed = adsenseSlotId.trim();
-    const trimmedBlog = adsenseBlogSlotId.trim();
-    if (
-      (trimmed && !/^\d{6,20}$/.test(trimmed)) ||
-      (trimmedBlog && !/^\d{6,20}$/.test(trimmedBlog))
-    ) {
+    const trimmedContent = adsenseContentSlotId.trim();
+    const trimmedBlogInArticle = adsenseBlogInArticleSlotId.trim();
+    const trimmedBlogEnd = adsenseBlogEndSlotId.trim();
+    const trimmedHome = adsenseHomeSlotId.trim();
+
+    const allSlots = [trimmedContent, trimmedBlogInArticle, trimmedBlogEnd, trimmedHome];
+    if (allSlots.some((s) => s && !/^\d{6,20}$/.test(s))) {
       toast({ variant: "destructive", title: c.invalidSlotTitle, description: c.invalidSlotDesc });
       return;
     }
@@ -181,12 +212,19 @@ export function GeneralSettingsForm() {
       const docRef = doc(db, "config", "siteSettings");
       await setDoc(
         docRef,
-        { adsenseSlotId: trimmed, adsenseBlogSlotId: trimmedBlog },
+        {
+          adsenseSlotId: trimmedContent,
+          adsenseBlogSlotId: trimmedBlogInArticle,
+          adsenseContentSlotId: trimmedContent,
+          adsenseBlogInArticleSlotId: trimmedBlogInArticle,
+          adsenseBlogEndSlotId: trimmedBlogEnd,
+          adsenseHomeSlotId: trimmedHome,
+        },
         { merge: true }
       );
       toast({
         title: c.slotSavedTitle,
-        description: trimmed || trimmedBlog ? c.slotSavedOn : c.slotSavedOff,
+        description: allSlots.some(Boolean) ? c.slotSavedOn : c.slotSavedOff,
       });
     } catch (error) {
       console.error(error);
@@ -254,41 +292,68 @@ export function GeneralSettingsForm() {
           </div>
 
           <div className="p-4 border rounded-lg space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="adsense-blog-slot-id" className="text-sm font-medium">
+            <div className="space-y-1.5">
+              <Label htmlFor="adsense-blog-in-article-slot-id" className="text-sm font-medium">
                 {c.blogSlotLabel}
               </Label>
               <p className="text-xs text-muted-foreground">{c.blogSlotDesc}</p>
               <Input
-                id="adsense-blog-slot-id"
-                value={adsenseBlogSlotId}
-                onChange={(e) => setAdsenseBlogSlotId(e.target.value)}
+                id="adsense-blog-in-article-slot-id"
+                value={adsenseBlogInArticleSlotId}
+                onChange={(e) => setAdsenseBlogInArticleSlotId(e.target.value)}
                 placeholder={c.slotPlaceholder}
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="adsense-slot-id" className="text-sm font-medium">
+            <div className="space-y-1.5">
+              <Label htmlFor="adsense-blog-end-slot-id" className="text-sm font-medium">
+                {c.blogEndSlotLabel}
+              </Label>
+              <p className="text-xs text-muted-foreground">{c.blogEndSlotDesc}</p>
+              <Input
+                id="adsense-blog-end-slot-id"
+                value={adsenseBlogEndSlotId}
+                onChange={(e) => setAdsenseBlogEndSlotId(e.target.value)}
+                placeholder={c.slotPlaceholder}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="adsense-content-slot-id" className="text-sm font-medium">
                 {c.slotLabel}
               </Label>
               <p className="text-xs text-muted-foreground">{c.slotDesc}</p>
-              <div className="flex gap-2">
-                <Input
-                  id="adsense-slot-id"
-                  value={adsenseSlotId}
-                  onChange={(e) => setAdsenseSlotId(e.target.value)}
-                  placeholder={c.slotPlaceholder}
-                />
-                <Button
-                  type="button"
-                  onClick={handleSaveAdsenseSlot}
-                  disabled={savingSlot}
-                  className="shrink-0"
-                >
-                  {savingSlot ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  {c.save}
-                </Button>
-              </div>
+              <Input
+                id="adsense-content-slot-id"
+                value={adsenseContentSlotId}
+                onChange={(e) => setAdsenseContentSlotId(e.target.value)}
+                placeholder={c.slotPlaceholder}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="adsense-home-slot-id" className="text-sm font-medium">
+                {c.homeSlotLabel}
+              </Label>
+              <p className="text-xs text-muted-foreground">{c.homeSlotDesc}</p>
+              <Input
+                id="adsense-home-slot-id"
+                value={adsenseHomeSlotId}
+                onChange={(e) => setAdsenseHomeSlotId(e.target.value)}
+                placeholder={c.slotPlaceholder}
+              />
+            </div>
+
+            <div className="pt-1 flex justify-end">
+              <Button
+                type="button"
+                onClick={handleSaveAdsenseSlot}
+                disabled={savingSlot}
+                className="shrink-0"
+              >
+                {savingSlot ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                {c.save}
+              </Button>
             </div>
           </div>
         </CardContent>

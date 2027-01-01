@@ -467,9 +467,40 @@ export function sanitizePlainTextField(raw: string, maxLength = 4000): string {
 const optionalPlainField = (maxLen: number) =>
   z.string().trim().max(maxLen).nullable().optional();
 
+const DAILY_TYPE_ALIASES: Record<string, DailyContentApiType> = {
+  hadith: 'hadith',
+  hadiths: 'hadith',
+  'hadith-of-the-day': 'hadith',
+  verse: 'verse',
+  verses: 'verse',
+  quran: 'verse',
+  ayah: 'verse',
+  ayat: 'verse',
+  'verse-of-the-day': 'verse',
+  'quran-verse': 'verse',
+  quote: 'quote',
+  quotes: 'quote',
+  'daily-quote': 'quote',
+  'prophet-post': 'prophet-post',
+  prophet: 'prophet-post',
+  seerah: 'prophet-post',
+  'ramadan-verse': 'ramadan-verse',
+  'ramadan-hadith': 'ramadan-hadith',
+};
+
+export function normalizeDailyContentType(raw: unknown): DailyContentApiType | undefined {
+  if (typeof raw !== 'string') return undefined;
+  return DAILY_TYPE_ALIASES[raw.trim().toLowerCase()];
+}
+
+const normalizedDailyTypeSchema = z.preprocess(
+  (val) => (typeof val === 'string' ? normalizeDailyContentType(val) ?? val : val),
+  z.enum(DAILY_CONTENT_TYPES)
+);
+
 export const createDailyContentSchema = z
   .object({
-    type: z.enum(DAILY_CONTENT_TYPES),
+    type: normalizedDailyTypeSchema,
     publish_date: z
       .string()
       .trim()
@@ -571,7 +602,7 @@ export const updateDailyContentSchema = z
   .strict();
 
 export const listDailyContentQuerySchema = z.object({
-  type: z.enum(DAILY_CONTENT_TYPES).optional(),
+  type: normalizedDailyTypeSchema.optional(),
   date: z
     .string()
     .trim()

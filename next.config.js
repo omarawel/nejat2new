@@ -56,21 +56,34 @@ module.exports = (phase) => {
             { key: 'Pragma', value: 'no-cache' },
           ],
         },
-        // All HTML pages always revalidate so returning users immediately get new deploys
+        // All HTML pages always revalidate so returning users immediately get new deploys.
+        // In dev mode, also clear stale same-origin HTTP cache so previously immutable
+        // unhashed dev chunks (layout.js, page.js) cannot cause hydration mismatches.
         {
           source: '/((?!_next/static|_next/image|api/|sw\\.js|manifest\\.json|icon-192\\.png|icon-512\\.png|logo\\.svg|brand/|assets/|ads\\.txt).*)',
           headers: [
             { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate, max-age=0' },
             { key: 'CDN-Cache-Control', value: 'no-store' },
             { key: 'Pragma', value: 'no-cache' },
+            ...(phase === PHASE_DEVELOPMENT_SERVER
+              ? [{ key: 'Clear-Site-Data', value: '"cache"' }]
+              : []),
           ],
         },
-        // Content-hashed Next.js build chunks can safely stay immutable for maximum speed
+        // Production chunks are content-hashed and safe to cache long-term;
+        // dev chunks are unhashed (e.g. layout.js) and MUST never be cached as immutable.
         {
           source: '/_next/static/:path*',
-          headers: [
-            { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-          ],
+          headers:
+            phase === PHASE_DEVELOPMENT_SERVER
+              ? [
+                  { key: 'Cache-Control', value: 'no-store, no-cache, must-revalidate, max-age=0' },
+                  { key: 'CDN-Cache-Control', value: 'no-store' },
+                  { key: 'Pragma', value: 'no-cache' },
+                ]
+              : [
+                  { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+                ],
         },
       ];
     },

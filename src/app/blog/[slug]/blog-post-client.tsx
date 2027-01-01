@@ -11,7 +11,38 @@ import { Calendar, User, Loader2, Clock, BookOpen, Languages } from 'lucide-reac
 import { format } from 'date-fns';
 import { de as deLocale, enUS } from 'date-fns/locale';
 import { useState, useEffect } from 'react';
-import { BlogArticleGoogleAd } from '@/components/adsense-loader';
+import { BlogInArticleGoogleAd, BlogEndGoogleAd } from '@/components/adsense-loader';
+
+/**
+ * Safely splits sanitized article HTML right after the Nth closing </p> tag
+ * so an In-Article AdSense unit can sit naturally after the opening paragraphs.
+ */
+function splitHtmlAfterParagraphs(html: string, afterCount = 2): [string, string | null] {
+  const regex = /<\/p>/gi;
+  let match: RegExpExecArray | null;
+  let count = 0;
+  let splitIndex = -1;
+  let totalParagraphs = 0;
+
+  while ((match = regex.exec(html)) !== null) {
+    totalParagraphs += 1;
+    count += 1;
+    if (count === afterCount) {
+      splitIndex = match.index + match[0].length;
+    }
+  }
+
+  // Only split when the article has at least 3 paragraphs (avoids placing two ads back-to-back)
+  if (totalParagraphs >= afterCount + 1 && splitIndex > 0) {
+    const first = html.slice(0, splitIndex);
+    const rest = html.slice(splitIndex).trim();
+    if (rest.length > 0) {
+      return [first, rest];
+    }
+  }
+
+  return [html, null];
+}
 
 export interface ServerRenderedPostDTO {
   id: string;
@@ -168,13 +199,34 @@ export default function BlogPostClientPage({
             </div>
           )}
 
-          <div
-            dir="auto"
-            className="space-y-4 text-base md:text-lg leading-relaxed text-foreground/90 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:pt-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:pt-4 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:pt-3 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1.5 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/40 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_a]:text-primary [&_a]:underline [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-sm [&_img]:rounded-lg [&_img]:my-4"
-            dangerouslySetInnerHTML={{ __html: serverPost.safeHtml }}
-          />
+          {(() => {
+            const [firstHtml, restHtml] = splitHtmlAfterParagraphs(serverPost.safeHtml, 2);
+            const proseClass =
+              "space-y-4 text-base md:text-lg leading-relaxed text-foreground/90 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:pt-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:pt-4 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:pt-3 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1.5 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/40 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_a]:text-primary [&_a]:underline [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-sm [&_img]:rounded-lg [&_img]:my-4";
+            return (
+              <>
+                <div
+                  dir="auto"
+                  className={proseClass}
+                  dangerouslySetInnerHTML={{ __html: firstHtml }}
+                />
+                {restHtml && (
+                  <>
+                    {/* AdSense Placement: blog-in-article (after first paragraphs) */}
+                    <BlogInArticleGoogleAd />
+                    <div
+                      dir="auto"
+                      className={proseClass}
+                      dangerouslySetInnerHTML={{ __html: restHtml }}
+                    />
+                  </>
+                )}
+              </>
+            );
+          })()}
 
-          <BlogArticleGoogleAd />
+          {/* AdSense Placement: blog-end (end of article before Related/Footer) */}
+          <BlogEndGoogleAd />
 
           {serverPost.tags.length > 0 && (
             <div className="mt-8 flex flex-wrap gap-2">
@@ -261,11 +313,13 @@ export default function BlogPostClientPage({
             {paragraphs.map((para, idx) => (
               <div key={idx}>
                 <p dir="auto" className="whitespace-pre-line">{para}</p>
-                {paragraphs.length >= 4 && idx === 1 && <BlogArticleGoogleAd />}
+                {/* AdSense Placement: blog-in-article (after first paragraphs) */}
+                {paragraphs.length >= 3 && idx === 1 && <BlogInArticleGoogleAd />}
               </div>
             ))}
           </div>
-          {paragraphs.length < 4 && <BlogArticleGoogleAd />}
+          {/* AdSense Placement: blog-end (end of article before Related/Footer) */}
+          <BlogEndGoogleAd />
 
           {Array.isArray(clientPost.sources) && clientPost.sources.length > 0 && (
             <section className="mt-10 rounded-xl border border-border/80 bg-muted/30 p-5">
@@ -331,11 +385,13 @@ export default function BlogPostClientPage({
                   <p key={pIdx}>{paragraph}</p>
                 ))}
               </section>
-              {sections.length > 1 && sIdx === 0 && <BlogArticleGoogleAd />}
+              {/* AdSense Placement: blog-in-article (after first section) */}
+              {sections.length > 1 && sIdx === 0 && <BlogInArticleGoogleAd />}
             </div>
           ))}
         </div>
-        {sections.length <= 1 && <BlogArticleGoogleAd />}
+        {/* AdSense Placement: blog-end (end of article before Related/Footer) */}
+        <BlogEndGoogleAd />
 
         <aside className="mt-12 pt-8 border-t">
           <p className="font-semibold mb-4">{c.exploreMore}</p>

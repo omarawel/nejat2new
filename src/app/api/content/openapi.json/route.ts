@@ -7,7 +7,7 @@ export async function GET() {
     openapi: '3.1.0',
     info: {
       title: 'Nejat Pro Content & Daily Publishing REST API',
-      version: '1.1.0',
+      version: '1.2.0',
       description:
         'Scoped REST API for Nejat Pro editorial and daily publishing workflows (designed for autonomous editorial agents such as Muse). Grants full publishing access to: (1) SEO Blog posts, News, FAQs, and Khutbah articles (`/content`, automatically indexed in `sitemap.xml`), (2) Daily content (`/content/daily`: Hadith of the Day, Verse of the Day, Post about the Prophet, Daily Quotes, Ramadan daily verse/hadith), (3) Weekly Khutbah highlight (`/content/khutbah-weekly`), and (4) Media uploads (`/media`). Requires HTTPS (outside localhost) and an API key sent via `X-API-Key` or `Authorization: Bearer <key>`. Keys are strictly restricted to content, daily publishing, and media endpoints — never users, accounts, billing, push schedules, or admin settings.',
     },
@@ -594,6 +594,58 @@ export async function GET() {
           },
         },
       },
+      '/content/daily/{type}': {
+        parameters: [
+          {
+            name: 'type',
+            in: 'path',
+            required: true,
+            description:
+              'Daily content type (`hadith`, `verse` or alias `quran`, `prophet-post`, `quote`, `ramadan-verse`, `ramadan-hadith`).',
+            schema: { $ref: '#/components/schemas/DailyContentType' },
+          },
+        ],
+        get: {
+          tags: ['Daily'],
+          summary: 'List daily posts filtered by type',
+          responses: {
+            '200': {
+              description: 'List of daily posts for the requested type',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      data: { type: 'array', items: { $ref: '#/components/schemas/DailyContentItem' } },
+                    },
+                  },
+                },
+              },
+            },
+            '401': { $ref: '#/components/responses/Unauthorized' },
+            '403': { $ref: '#/components/responses/Forbidden' },
+          },
+        },
+        post: {
+          tags: ['Daily'],
+          summary: 'Publish or schedule a daily post for the specified type',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/CreateDailyContentRequest' },
+              },
+            },
+          },
+          responses: {
+            '200': { description: 'Existing daily post for that date updated' },
+            '201': { description: 'New daily post created' },
+            '401': { $ref: '#/components/responses/Unauthorized' },
+            '403': { $ref: '#/components/responses/Forbidden' },
+            '422': { description: 'Validation failed' },
+          },
+        },
+      },
       '/content/daily/{type}/{id}': {
         parameters: [
           { name: 'type', in: 'path', required: true, schema: { $ref: '#/components/schemas/DailyContentType' } },
@@ -678,6 +730,34 @@ export async function GET() {
         put: {
           tags: ['Khutbah'],
           summary: 'Publish or update the featured Weekly Khutbah on /khutbah-of-the-week',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/UpdateWeeklyKhutbahRequest' },
+              },
+            },
+          },
+          responses: {
+            '200': {
+              description: 'Updated Weekly Khutbah',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: { data: { $ref: '#/components/schemas/WeeklyKhutbah' } },
+                  },
+                },
+              },
+            },
+            '401': { $ref: '#/components/responses/Unauthorized' },
+            '403': { $ref: '#/components/responses/Forbidden' },
+            '422': { description: 'Validation failed' },
+          },
+        },
+        post: {
+          tags: ['Khutbah'],
+          summary: 'Publish or update the featured Weekly Khutbah on /khutbah-of-the-week (alias of PUT)',
           requestBody: {
             required: true,
             content: {

@@ -129,9 +129,18 @@ export default function RootLayout({
 }>) {
   const globalSchema = buildGlobalGraphSchema();
 
+  const initialThemeScript = `(function(){try{var r=document.documentElement;var k="nejat-digital-theme";var t=null;try{t=window.localStorage.getItem(k);}catch(e){}var theme=(t==="light"||t==="dark")?t:"dark";r.classList.remove("light","dark","rose","blue","black","teal");r.classList.add(theme);r.style.colorScheme=theme;r.style.backgroundColor=theme==="dark"?"#090909":"#ffffff";var m=document.querySelector('meta[name="theme-color"]');if(m){m.setAttribute("content",theme==="dark"?"#090909":"#ffffff");}if(window.location.pathname==="/quran/mushaf"){var sp=new URLSearchParams(window.location.search);if(sp.has("page")||sp.has("surah")||sp.has("juz")){r.dataset.mushafReader="open";}}}catch(e){var d=document.documentElement;d.classList.add("dark");d.style.colorScheme="dark";d.style.backgroundColor="#090909";}})();`;
+
   return (
-    <html lang="de" suppressHydrationWarning>
+    <html lang="de" className="dark" suppressHydrationWarning>
       <head>
+          <meta name="color-scheme" content="dark light" />
+          <meta name="theme-color" content="#090909" />
+          <script
+            id="nejat-theme-init"
+            suppressHydrationWarning
+            dangerouslySetInnerHTML={{ __html: initialThemeScript }}
+          />
           {/* Google AdSense ownership verification + official head tag (Google GDPR CMP handles consent; /quran pauses ad requests) */}
           <meta name="google-adsense-account" content={ADSENSE_CLIENT_ID} />
           <script

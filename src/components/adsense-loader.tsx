@@ -7,16 +7,36 @@ import { doc, onSnapshot } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { isAdmin } from "@/lib/admin";
 import { getUserSubscription } from "@/lib/user-usage";
+import { useLanguage } from "@/components/language-provider";
 import {
   ADSENSE_CLIENT_ID,
   ADSENSE_SCRIPT_ID,
   ADSENSE_SCRIPT_SRC,
   isAllowedAdSensePath,
   isExcludedAdSensePath,
+  normalizeAdPath,
 } from "@/lib/adsense-policy";
 
-const ENV_ADSENSE_SLOT_ID = process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID?.trim() || "";
-const ENV_ADSENSE_BLOG_SLOT_ID = process.env.NEXT_PUBLIC_ADSENSE_BLOG_SLOT_ID?.trim() || "";
+// Dedicated per-placement AdSense Slot IDs (configured via Admin Settings or env vars).
+// Fallback chain keeps legacy NEXT_PUBLIC_ADSENSE_BLOG_SLOT_ID / NEXT_PUBLIC_ADSENSE_SLOT_ID working.
+const ENV_SLOTS = {
+  display: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID?.trim() || "",
+  blog: process.env.NEXT_PUBLIC_ADSENSE_BLOG_SLOT_ID?.trim() || "",
+  blogInArticle: process.env.NEXT_PUBLIC_ADSENSE_BLOG_IN_ARTICLE_SLOT_ID?.trim() || "",
+  blogEnd: process.env.NEXT_PUBLIC_ADSENSE_BLOG_END_SLOT_ID?.trim() || "",
+  content: process.env.NEXT_PUBLIC_ADSENSE_CONTENT_SLOT_ID?.trim() || "",
+  home: process.env.NEXT_PUBLIC_ADSENSE_HOME_SLOT_ID?.trim() || "",
+};
+
+const VALID_SLOT_REGEX = /^\d{6,20}$/;
+
+function pickValidSlot(...candidates: Array<string | undefined | null>): string {
+  for (const raw of candidates) {
+    const trimmed = typeof raw === "string" ? raw.trim() : "";
+    if (VALID_SLOT_REGEX.test(trimmed)) return trimmed;
+  }
+  return "";
+}
 
 interface AdsByGoogleQueue extends Array<Record<string, unknown>> {
   pauseAdRequests?: number;
@@ -37,6 +57,10 @@ export function isFeatureAdPath(pathname: string | null): boolean {
 export function isBlogArticlePath(pathname: string | null): boolean {
   if (!pathname) return false;
   return /^\/blog\/[^/]+\/?$/.test(pathname);
+}
+
+export function isHomePath(pathname: string | null): boolean {
+  return normalizeAdPath(pathname) === "/";
 }
 
 function isPreviewHostname(): boolean {
@@ -89,7 +113,10 @@ function ensureAdSenseScript(): Promise<boolean> {
       )) as HTMLScriptElement | null;
 
     if (existing) {
-      if (existing.dataset.loaded === "true" || typeof window.adsbygoogle !== "undefined") {
+      if (
+        existing.dataset.loaded === "true" ||
+        typeof window.adsbygoogle !== "undefined"
+      ) {
         resolve(true);
         return;
       }
@@ -115,55 +142,120 @@ function ensureAdSenseScript(): Promise<boolean> {
   });
 }
 
-function useAdEligibility() {
-  const [user, authLoading] = useAuthState(auth);
-  const [adsEnabled, setAdsEnabled] = useState<boolean | null>(null);
-  const [firestoreSlotId, setFirestoreSlotId] = useState<string>("");
-  const [firestoreBlogSlotId, setFirestoreBlogSlotId] = useState<string>("");
-  const [userIsAdFree, setUserIsAdFree] = useState<boolean | null>(null);
+// ---------------------------------------------------------------------------
+// Shared singleton Firestore siteSettings subscription (avoids duplicate
+// onSnapshot listeners when multiple ad units render on the same page).
+// ---------------------------------------------------------------------------
+interface SiteAdSettingsState {
+  adsEnabled: boolean | null;
+  slotId: string;
+  blogSlotId: string;
+  blogInArticleSlotId: string;
+  blogEndSlotId: string;
+  contentSlotId: string;
+  homeSlotId: string;
+}
 
-  useEffect(() => {
+const INITIAL_SITE_AD_SETTINGS: SiteAdSettingsState = {
+  adsEnabled: null,
+  slotId: "",
+  blogSlotId: "",
+  blogInArticleSlotId: "",
+  blogEndSlotId: "",
+  contentSlotId: "",
+  homeSlotId: "",
+};
+
+let sharedSettings: SiteAdSettingsState = INITIAL_SITE_AD_SETTINGS;
+const settingsListeners = new Set<(state: SiteAdSettingsState) => void>();
+let firestoreUnsub: (() => void) | null = null;
+let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+function notifySettingsListeners() {
+  for (const listener of settingsListeners) {
+    listener(sharedSettings);
+  }
+}
+
+function subscribeSiteAdSettings(
+  listener: (state: SiteAdSettingsState) => void
+): () => void {
+  settingsListeners.add(listener);
+  listener(sharedSettings);
+
+  if (!firestoreUnsub && typeof window !== "undefined") {
     let settled = false;
-    // Safety fallback so slow Firestore networks never block ad rendering indefinitely
-    const fallbackTimer = setTimeout(() => {
-      if (!settled) {
-        setAdsEnabled((prev) => (prev === null ? true : prev));
+    fallbackTimer = setTimeout(() => {
+      if (!settled && sharedSettings.adsEnabled === null) {
+        sharedSettings = { ...sharedSettings, adsEnabled: true };
+        notifySettingsListeners();
       }
     }, 2500);
 
-    const unsub = onSnapshot(
+    firestoreUnsub = onSnapshot(
       doc(db, "config", "siteSettings"),
       (snap) => {
         settled = true;
-        clearTimeout(fallbackTimer);
-        if (snap.exists()) {
-          const data = snap.data();
-          setAdsEnabled(data?.adsEnabled !== false);
-          setFirestoreSlotId(
-            typeof data?.adsenseSlotId === "string" ? data.adsenseSlotId.trim() : ""
-          );
-          setFirestoreBlogSlotId(
-            typeof data?.adsenseBlogSlotId === "string" ? data.adsenseBlogSlotId.trim() : ""
-          );
-        } else {
-          setAdsEnabled(true);
-          setFirestoreSlotId("");
-          setFirestoreBlogSlotId("");
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
         }
+        if (snap.exists()) {
+          const d = snap.data();
+          const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+          sharedSettings = {
+            adsEnabled: d?.adsEnabled !== false,
+            slotId: str(d?.adsenseSlotId),
+            blogSlotId: str(d?.adsenseBlogSlotId),
+            blogInArticleSlotId: str(d?.adsenseBlogInArticleSlotId),
+            blogEndSlotId: str(d?.adsenseBlogEndSlotId),
+            contentSlotId: str(d?.adsenseContentSlotId),
+            homeSlotId: str(d?.adsenseHomeSlotId),
+          };
+        } else {
+          sharedSettings = {
+            ...INITIAL_SITE_AD_SETTINGS,
+            adsEnabled: true,
+          };
+        }
+        notifySettingsListeners();
       },
       () => {
         settled = true;
-        clearTimeout(fallbackTimer);
-        setAdsEnabled(true);
-        setFirestoreSlotId("");
-        setFirestoreBlogSlotId("");
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+        sharedSettings = {
+          ...INITIAL_SITE_AD_SETTINGS,
+          adsEnabled: true,
+        };
+        notifySettingsListeners();
       }
     );
-    return () => {
-      clearTimeout(fallbackTimer);
-      unsub();
-    };
-  }, []);
+  }
+
+  return () => {
+    settingsListeners.delete(listener);
+    if (settingsListeners.size === 0) {
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      if (firestoreUnsub) {
+        firestoreUnsub();
+        firestoreUnsub = null;
+      }
+    }
+  };
+}
+
+function useAdEligibility() {
+  const [user, authLoading] = useAuthState(auth);
+  const [settings, setSettings] = useState<SiteAdSettingsState>(sharedSettings);
+  const [userIsAdFree, setUserIsAdFree] = useState<boolean | null>(null);
+
+  useEffect(() => subscribeSiteAdSettings(setSettings), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -197,14 +289,53 @@ function useAdEligibility() {
     };
   }, [user, authLoading]);
 
-  const ready = !authLoading && adsEnabled !== null && userIsAdFree !== null;
-  const canShowAds = ready && adsEnabled === true && userIsAdFree === false;
-  const slotId = firestoreSlotId || ENV_ADSENSE_SLOT_ID;
-  const blogSlotId = firestoreBlogSlotId || ENV_ADSENSE_BLOG_SLOT_ID;
+  const ready = !authLoading && settings.adsEnabled !== null && userIsAdFree !== null;
+  const canShowAds = ready && settings.adsEnabled === true && userIsAdFree === false;
 
-  return { ready, canShowAds, slotId, blogSlotId };
+  const slots = {
+    // 1. Blog In-Article (after first paragraphs)
+    blogInArticle: pickValidSlot(
+      settings.blogInArticleSlotId,
+      ENV_SLOTS.blogInArticle,
+      settings.blogSlotId,
+      ENV_SLOTS.blog,
+      settings.slotId,
+      ENV_SLOTS.display
+    ),
+    // 2. Blog End-of-Article (before Related/Footer)
+    blogEnd: pickValidSlot(
+      settings.blogEndSlotId,
+      ENV_SLOTS.blogEnd,
+      settings.blogSlotId,
+      ENV_SLOTS.blog,
+      settings.slotId,
+      ENV_SLOTS.display
+    ),
+    // 3. Content Pages Display (/khutbah-of-the-week, Hadith/Verse/Quote, /blog, etc.)
+    content: pickValidSlot(
+      settings.contentSlotId,
+      ENV_SLOTS.content,
+      settings.slotId,
+      ENV_SLOTS.display
+    ),
+    // 4. Homepage Display (below first content block, never in Hero)
+    home: pickValidSlot(
+      settings.homeSlotId,
+      ENV_SLOTS.home,
+      settings.slotId,
+      ENV_SLOTS.display
+    ),
+  };
+
+  return { ready, canShowAds, slots };
 }
 
+/**
+ * Global AdSense route manager mounted once in RootLayout.
+ * - Unpauses ad requests immediately on eligible routes (including after SPA return from /quran).
+ * - Pauses & strips ads on excluded routes (/quran, /quran/*, /admin, /login, etc.)
+ *   without touching Google's Funding Choices GDPR CMP.
+ */
 export function AdSenseLoader() {
   const pathname = usePathname();
   const { ready, canShowAds } = useAdEligibility();
@@ -264,145 +395,271 @@ export function AdSenseLoader() {
   return null;
 }
 
+export type AdPlacementId =
+  | "blog-in-article"
+  | "blog-end"
+  | "content-display"
+  | "homepage-display";
+
+interface GoogleAdUnitProps {
+  /** Internal placement identifier for tracking & maintenance */
+  placement: AdPlacementId;
+  /** AdSense format: fluid in-article or responsive display */
+  format: "in-article" | "display";
+  /** Valid numeric AdSense data-ad-slot ID */
+  slotId: string;
+  /** Current normalized route pathname (forces clean unmount/remount on SPA navigation) */
+  pathname: string;
+  /** Optional wrapper classes */
+  className?: string;
+}
+
 /**
- * Manual In-Article / Display Google AdSense unit embedded directly inside blog articles
- * (/blog/[slug]). Uses a dedicated In-Article slot (adsenseBlogSlotId / NEXT_PUBLIC_ADSENSE_BLOG_SLOT_ID)
- * when configured, or falls back to the Display slot (adsenseSlotId / NEXT_PUBLIC_ADSENSE_SLOT_ID).
+ * Core SPA-safe manual AdSense unit.
+ * - Remounts cleanly per route via React key (no stale units or stacking across SPA navigation).
+ * - Reserves responsive min-height to prevent Cumulative Layout Shift (CLS) and never overflows mobile.
+ * - Uses IntersectionObserver + non-zero width check so `(window.adsbygoogle = window.adsbygoogle || []).push({})`
+ *   executes strictly ONCE per rendered unit and only when the slot is visible in the DOM.
  */
-export function BlogArticleGoogleAd() {
-  const pathname = usePathname();
-  const { ready, canShowAds, slotId, blogSlotId } = useAdEligibility();
-  const pushedKeyRef = useRef<string | null>(null);
-
-  const isValidBlogSlot = /^\d{6,20}$/.test(blogSlotId);
-  const isValidDisplaySlot = /^\d{6,20}$/.test(slotId);
-  const activeSlotId = isValidBlogSlot ? blogSlotId : isValidDisplaySlot ? slotId : "";
-  const isInArticle = isValidBlogSlot;
-
-  const shouldRender =
-    ready &&
-    canShowAds &&
-    Boolean(activeSlotId) &&
-    isAllowedAdSensePath(pathname);
+function GoogleAdUnit({
+  placement,
+  format,
+  slotId,
+  pathname,
+  className = "",
+}: GoogleAdUnitProps) {
+  const { language } = useLanguage();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const insRef = useRef<HTMLModElement | null>(null);
 
   useEffect(() => {
-    if (!shouldRender || !pathname || !activeSlotId) return;
-    const renderKey = `blog:${pathname}:${activeSlotId}`;
-    if (pushedKeyRef.current === renderKey) return;
+    const containerEl = containerRef.current;
+    const insEl = insRef.current;
+    if (!containerEl || !insEl || !slotId) return;
 
     let cancelled = false;
-    const pushAd = async () => {
+    let pushed = false;
+
+    const triggerPush = async () => {
+      if (cancelled || pushed) return;
+      if (
+        insEl.dataset.nejatPushed === "1" ||
+        insEl.getAttribute("data-adsbygoogle-status")
+      ) {
+        pushed = true;
+        return;
+      }
+      // Wait until the slot has a measurable width in the DOM (prevents availableWidth=0 error)
+      if (containerEl.offsetWidth === 0) return;
+
       const loaded = await ensureAdSenseScript();
       if (cancelled || !loaded) return;
+      if (
+        insEl.dataset.nejatPushed === "1" ||
+        insEl.getAttribute("data-adsbygoogle-status")
+      ) {
+        pushed = true;
+        return;
+      }
+
+      pushed = true;
+      insEl.dataset.nejatPushed = "1";
+      setAdRequestsPaused(false);
+
       try {
-        pushedKeyRef.current = renderKey;
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       } catch {
-        // AdSense ignores duplicate pushes on fast route transitions
+        // AdSense ignores duplicate pushes on fast SPA transitions
       }
     };
 
-    void pushAd();
+    if (typeof IntersectionObserver !== "undefined") {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            observer.disconnect();
+            void triggerPush();
+          }
+        },
+        { rootMargin: "300px 0px" }
+      );
+      observer.observe(containerEl);
+      return () => {
+        cancelled = true;
+        observer.disconnect();
+      };
+    }
+
+    const timer = setTimeout(() => void triggerPush(), 50);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, [shouldRender, pathname, activeSlotId]);
-
-  if (!shouldRender) return null;
+  }, [pathname, placement, slotId]);
 
   const isPreview = isPreviewHostname();
+  const label = language === "de" ? "Anzeige" : "Advertisement";
+  const minHeightClass =
+    format === "in-article" ? "min-h-[200px]" : "min-h-[250px]";
 
   return (
     <aside
-      key={`blog-ad-${pathname}-${activeSlotId}`}
-      className="my-8 overflow-hidden rounded-lg border border-border/50 bg-muted/20 p-2 text-center"
-      aria-label="Advertisement"
+      ref={containerRef}
+      data-ad-placement={placement}
+      data-ad-slot={slotId}
+      aria-label={label}
+      className={`w-full max-w-full overflow-hidden rounded-xl border border-border/50 bg-muted/15 px-2 py-2.5 text-center ${className}`}
     >
-      {isInArticle ? (
-        <ins
-          className="adsbygoogle"
-          style={{ display: "block", textAlign: "center" }}
-          data-ad-layout="in-article"
-          data-ad-format="fluid"
-          data-ad-client={ADSENSE_CLIENT_ID}
-          data-ad-slot={activeSlotId}
-          {...(isPreview ? { "data-adtest": "on" } : {})}
-        />
-      ) : (
-        <ins
-          className="adsbygoogle"
-          style={{ display: "block" }}
-          data-ad-client={ADSENSE_CLIENT_ID}
-          data-ad-slot={activeSlotId}
-          data-ad-format="auto"
-          data-full-width-responsive="true"
-          {...(isPreview ? { "data-adtest": "on" } : {})}
-        />
-      )}
+      <div className="mb-1.5 text-[10px] uppercase tracking-wider text-muted-foreground/60 select-none">
+        {label}
+      </div>
+      <div className={`w-full max-w-full overflow-hidden ${minHeightClass}`}>
+        {format === "in-article" ? (
+          /* AdSense Placement: blog-in-article (responsive fluid in-article) */
+          <ins
+            ref={insRef}
+            className="adsbygoogle"
+            style={{
+              display: "block",
+              textAlign: "center",
+              width: "100%",
+              minHeight: "200px",
+            }}
+            data-ad-layout="in-article"
+            data-ad-format="fluid"
+            data-ad-client={ADSENSE_CLIENT_ID}
+            data-ad-slot={slotId}
+            {...(isPreview ? { "data-adtest": "on" } : {})}
+          />
+        ) : (
+          /* AdSense Placement: responsive display unit (CLS-reserved min-height) */
+          <ins
+            ref={insRef}
+            className="adsbygoogle"
+            style={{
+              display: "block",
+              width: "100%",
+              minHeight: "250px",
+            }}
+            data-ad-client={ADSENSE_CLIENT_ID}
+            data-ad-slot={slotId}
+            data-ad-format="auto"
+            data-full-width-responsive="true"
+            {...(isPreview ? { "data-adtest": "on" } : {})}
+          />
+        )}
+      </div>
     </aside>
   );
 }
 
 /**
- * Renders a responsive Google AdSense display unit at the bottom of every non-excluded
- * feature page (Azan, Tasbih, Prayer Times, Hadith, Dhikr, Homepage, etc. — strictly excluded on /quran)
- * whenever an AdSense Display Slot ID is configured via Admin Settings or NEXT_PUBLIC_ADSENSE_SLOT_ID.
- * Skips /blog/[slug] because BlogArticleGoogleAd already places a dedicated manual unit inside articles.
+ * Placement 1: Blog / Journal In-Article AdSense unit (after the first paragraphs).
  */
-export function FeatureGoogleAd() {
-  const pathname = usePathname();
-  const { ready, canShowAds, slotId } = useAdEligibility();
-  const pushedKeyRef = useRef<string | null>(null);
+export function BlogInArticleGoogleAd() {
+  const pathname = usePathname() || "";
+  const { ready, canShowAds, slots } = useAdEligibility();
+  const slotId = slots.blogInArticle;
 
-  const isValidSlot = /^\d{6,20}$/.test(slotId);
-  const shouldRender =
-    ready &&
-    canShowAds &&
-    isValidSlot &&
-    isAllowedAdSensePath(pathname) &&
-    !isBlogArticlePath(pathname);
-
-  useEffect(() => {
-    if (!shouldRender || !pathname) return;
-    const renderKey = `feature:${pathname}:${slotId}`;
-    if (pushedKeyRef.current === renderKey) return;
-
-    let cancelled = false;
-    const pushAd = async () => {
-      const loaded = await ensureAdSenseScript();
-      if (cancelled || !loaded) return;
-      try {
-        pushedKeyRef.current = renderKey;
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch {
-        // AdSense ignores duplicate pushes on fast route transitions
-      }
-    };
-
-    void pushAd();
-    return () => {
-      cancelled = true;
-    };
-  }, [shouldRender, pathname, slotId]);
-
-  if (!shouldRender) return null;
-
-  const isPreview = isPreviewHostname();
+  if (!ready || !canShowAds || !slotId || !isAllowedAdSensePath(pathname)) {
+    return null;
+  }
 
   return (
-    <div
-      key={`${pathname}-${slotId}`}
-      className="container mx-auto px-4 pb-8 pt-2 max-w-4xl"
-      aria-label="Advertisement"
-    >
-      <ins
-        className="adsbygoogle"
-        style={{ display: "block" }}
-        data-ad-client={ADSENSE_CLIENT_ID}
-        data-ad-slot={slotId}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-        {...(isPreview ? { "data-adtest": "on" } : {})}
+    <GoogleAdUnit
+      key={`blog-in-article:${pathname}:${slotId}`}
+      placement="blog-in-article"
+      format="in-article"
+      slotId={slotId}
+      pathname={pathname}
+      className="my-8"
+    />
+  );
+}
+
+/**
+ * Placement 2: Blog / Journal End-of-Article AdSense unit (before Related/Footer).
+ */
+export function BlogEndGoogleAd() {
+  const pathname = usePathname() || "";
+  const { ready, canShowAds, slots } = useAdEligibility();
+  const slotId = slots.blogEnd;
+
+  if (!ready || !canShowAds || !slotId || !isAllowedAdSensePath(pathname)) {
+    return null;
+  }
+
+  return (
+    <GoogleAdUnit
+      key={`blog-end:${pathname}:${slotId}`}
+      placement="blog-end"
+      format="display"
+      slotId={slotId}
+      pathname={pathname}
+      className="my-8"
+    />
+  );
+}
+
+/** Backward-compatible alias for BlogInArticleGoogleAd */
+export const BlogArticleGoogleAd = BlogInArticleGoogleAd;
+
+/**
+ * Placement 3: Homepage Display AdSense unit (at most 1× below the first content block, never in Hero).
+ */
+export function HomeGoogleAd() {
+  const pathname = usePathname() || "/";
+  const { ready, canShowAds, slots } = useAdEligibility();
+  const slotId = slots.home;
+
+  if (!ready || !canShowAds || !slotId || !isHomePath(pathname)) {
+    return null;
+  }
+
+  return (
+    <div className="w-full max-w-4xl mx-auto">
+      <GoogleAdUnit
+        key={`homepage-display:${pathname}:${slotId}`}
+        placement="homepage-display"
+        format="display"
+        slotId={slotId}
+        pathname={pathname}
+      />
+    </div>
+  );
+}
+
+/**
+ * Placement 4: Responsive Display AdSense unit below main content on all eligible
+ * content pages (/khutbah-of-the-week, /hadith-of-the-day, /verse-of-the-day,
+ * /islamic-quotes, /prophet-post-of-the-day, /blog, /hadith, /prayer-times, etc.).
+ * Automatically skips / (covered by HomeGoogleAd), /blog/[slug] (covered by
+ * BlogInArticleGoogleAd + BlogEndGoogleAd), and all excluded routes (/quran, /quran/*, etc.).
+ */
+export function FeatureGoogleAd() {
+  const pathname = usePathname() || "";
+  const { ready, canShowAds, slots } = useAdEligibility();
+  const slotId = slots.content;
+
+  if (
+    !ready ||
+    !canShowAds ||
+    !slotId ||
+    !isAllowedAdSensePath(pathname) ||
+    isBlogArticlePath(pathname) ||
+    isHomePath(pathname)
+  ) {
+    return null;
+  }
+
+  return (
+    <div className="container mx-auto px-4 pb-8 pt-2 max-w-4xl">
+      <GoogleAdUnit
+        key={`content-display:${pathname}:${slotId}`}
+        placement="content-display"
+        format="display"
+        slotId={slotId}
+        pathname={pathname}
       />
     </div>
   );
