@@ -1,5 +1,4 @@
 {
   "/page": "app/page.js",
-  "/api/admin/api-keys/route": "app/api/admin/api-keys/route.js",
   "/quran/mushaf/page": "app/quran/mushaf/page.js"
 }

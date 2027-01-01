@@ -12,6 +12,7 @@ import { Inter } from 'next/font/google';
 import { getSiteSettings } from '@/lib/site-settings';
 import { PrayerNotificationManager } from '@/components/prayer-notification-manager';
 import { StudyReminderRunner } from '@/components/reminders/study-reminder-runner';
+import { AppVersionGuard } from '@/components/app-version-guard';
 import { AdSenseLoader, FeatureGoogleAd } from '@/components/adsense-loader';
 import { buildGlobalGraphSchema, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
 import { INITIAL_LANGUAGE_HEAD_SCRIPT } from '@/lib/language-detection';
@@ -174,6 +175,7 @@ export default function RootLayout({
                 <Footer />
               </div>
               <MobileBottomNav />
+              <AppVersionGuard />
               <AdSenseLoader />
               <PrayerNotificationManager />
               <StudyReminderRunner />

@@ -672,7 +672,7 @@ function ProfilePageContent() {
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="flex flex-wrap gap-4">
-                            {(['light', 'dark', 'rose', 'blue', 'black'] as const).map((themeKey) => (
+                            {(['light', 'dark'] as const).map((themeKey) => (
                                 <Button
                                     key={themeKey}
                                     variant={selectedTheme === themeKey ? 'default' : 'outline'}

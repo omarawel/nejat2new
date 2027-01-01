@@ -1,15 +1,53 @@
-// Nejat Pro Service Worker for Background Azan & Islamic Reminder Push Notifications (v3)
+// Nejat Pro Service Worker for Background Azan & Islamic Reminder Push Notifications (v4)
+// Intentionally does NOT intercept or cache HTML/JS fetch requests so users always receive fresh deploys.
 
+const SW_VERSION = 'v4';
 const PUSH_META_CACHE = 'nejat-push-meta-v1';
 const VAPID_CACHE_KEY = '/__nejat_vapid_key__';
 const PENDING_SUB_CACHE_KEY = '/__nejat_pending_sub__';
+
+async function purgeStaleCaches() {
+  try {
+    const cacheNames = await caches.keys();
+    await Promise.all(
+      cacheNames
+        .filter(function (name) {
+          return name !== PUSH_META_CACHE;
+        })
+        .map(function (name) {
+          return caches.delete(name);
+        })
+    );
+  } catch {
+    // ignore cache cleanup failures
+  }
+}
 
 self.addEventListener('install', function () {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', function (event) {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    (async function () {
+      await purgeStaleCaches();
+      await self.clients.claim();
+      try {
+        const clientList = await clients.matchAll({
+          type: 'window',
+          includeUncontrolled: true,
+        });
+        for (let i = 0; i < clientList.length; i++) {
+          clientList[i].postMessage({
+            type: 'SW_ACTIVATED',
+            version: SW_VERSION,
+          });
+        }
+      } catch {
+        // ignore client broadcast errors
+      }
+    })()
+  );
 });
 
 function urlBase64ToUint8Array(base64String) {
