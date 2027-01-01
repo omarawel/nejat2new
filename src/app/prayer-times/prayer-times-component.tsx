@@ -14,7 +14,6 @@ import {
   Loader2,
   Search,
   Bell,
-  Clock,
 } from "lucide-react";
 import { useAuthState } from "react-firebase-hooks/auth";
 import {
@@ -78,8 +77,6 @@ const content = {
     search: "Suchen",
     detectGps: "GPS",
     methodLabel: "Berechnungsmethode",
-    nextPrayer: "Nächstes Gebet",
-    inTime: "in",
     nextBadge: "Als Nächstes",
     prayerAlertsTitle: "Gebetszeit-Erinnerungen",
     prayerAlertsDesc: "Aktiviere Push-Benachrichtigungen für alle 5 Gebete.",
@@ -107,8 +104,6 @@ const content = {
     search: "Search",
     detectGps: "GPS",
     methodLabel: "Calculation Method",
-    nextPrayer: "Next Prayer",
-    inTime: "in",
     nextBadge: "Next",
     prayerAlertsTitle: "Prayer Time Alerts",
     prayerAlertsDesc: "Enable push notifications for all 5 daily prayers.",
@@ -128,13 +123,6 @@ interface PrayerTimeRow {
 function cleanTimeStr(value: string | undefined): string {
   if (!value) return "--:--";
   return value.replace(/\s*\([^)]*\)$/, "").trim();
-}
-
-function formatCountdown(totalMinutes: number): string {
-  const hours = Math.floor(totalMinutes / 60);
-  const mins = totalMinutes % 60;
-  if (hours > 0) return `${hours}h ${mins}m`;
-  return `${mins}m`;
 }
 
 export function PrayerTimesComponent() {
@@ -408,25 +396,6 @@ export function PrayerTimesComponent() {
             {notice && <p className="text-xs text-amber-700 dark:text-amber-300">{notice}</p>}
           </CardContent>
         </Card>
-
-        {/* Next Prayer Highlight Banner */}
-        {nextPrayer && !loading && !error && (
-          <div className="rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <Clock className="h-5 w-5 text-primary shrink-0" />
-              <div>
-                <p className="text-xs text-muted-foreground">{c.nextPrayer}</p>
-                <p className="text-base font-bold text-foreground">
-                  {nextPrayer.prayer} ·{" "}
-                  <span className="font-mono text-primary">{nextPrayer.time}</span>
-                </p>
-              </div>
-            </div>
-            <Badge variant="secondary" className="font-mono tabular-nums text-xs">
-              {c.inTime} {formatCountdown(nextPrayer.minutesRemaining)}
-            </Badge>
-          </div>
-        )}
 
         {/* Schedule Card */}
         {loading ? (

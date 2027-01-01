@@ -14,9 +14,12 @@ const ALLOWED_LANGS = new Set([
   "so",
   "nl",
   "sq",
+  "pt",
+  "bn",
+  "ru",
 ]);
 
-const MAX_TEXT_LENGTH = 1500;
+const MAX_TEXT_LENGTH = 3000;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 120;
 const CACHE_MAX_ENTRIES = 400;

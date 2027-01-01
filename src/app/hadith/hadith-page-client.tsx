@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Terminal, Star, Loader2, Info, Copy, Check, ChevronLeft, ChevronRight, Bell } from "lucide-react"
-import { useEffect, useState, useMemo } from "react"
+import { useEffect, useState, useMemo, useCallback, useRef } from "react"
 import Link from "next/link"
 import { useLanguage } from "@/components/language-provider"
 import { useAuthState } from "react-firebase-hooks/auth"
@@ -30,19 +30,60 @@ import { addFavorite } from "@/lib/favorites"
 import { setLastRead } from "@/lib/progress";
 import type { Hadith, HadithCollection } from './types';
 
-const HADITH_EDITIONS = [
-    { id: 'eng-bukhari', label: 'Sahih al-Bukhari' },
-    { id: 'eng-muslim', label: 'Sahih Muslim' },
-    { id: 'eng-nawawi', label: 'Imam Nawawi — 40 Hadith' },
-    { id: 'eng-abudawud', label: 'Sunan Abi Dawud' },
-    { id: 'eng-tirmidhi', label: 'Jami at-Tirmidhi' },
-    { id: 'eng-nasai', label: "Sunan an-Nasa'i" },
-    { id: 'eng-ibnmajah', label: 'Sunan Ibn Majah' },
+const HADITH_BOOKS = [
+    { key: 'bukhari', label: 'Sahih al-Bukhari' },
+    { key: 'muslim', label: 'Sahih Muslim' },
+    { key: 'nawawi', label: 'Imam Nawawi — 40 Hadith' },
+    { key: 'abudawud', label: 'Sunan Abi Dawud' },
+    { key: 'tirmidhi', label: 'Jami at-Tirmidhi' },
+    { key: 'nasai', label: "Sunan an-Nasa'i" },
+    { key: 'ibnmajah', label: 'Sunan Ibn Majah' },
 ] as const;
 
-type HadithEditionId = (typeof HADITH_EDITIONS)[number]['id'];
+type HadithBookKey = (typeof HADITH_BOOKS)[number]['key'];
+
+interface HadithLanguageOption {
+    code: 'en' | 'ar' | 'de' | 'am' | 'tr' | 'fr' | 'es' | 'pt' | 'ur' | 'id' | 'bn';
+    label: string;
+    apiPrefix?: string;
+    dir?: 'ltr' | 'rtl';
+    missingBooks?: HadithBookKey[];
+    autoTranslateOnly?: boolean;
+}
+
+const HADITH_LANGUAGES: readonly HadithLanguageOption[] = [
+    { code: 'en', label: 'English', apiPrefix: 'eng', dir: 'ltr' },
+    { code: 'de', label: 'Deutsch (Auto)', dir: 'ltr', autoTranslateOnly: true },
+    { code: 'am', label: 'አማርኛ · Amharic (Auto)', dir: 'ltr', autoTranslateOnly: true },
+    { code: 'ar', label: 'العربية (Arabic)', apiPrefix: 'ara', dir: 'rtl' },
+    { code: 'tr', label: 'Türkçe (Turkish)', apiPrefix: 'tur', dir: 'ltr' },
+    { code: 'fr', label: 'Français (French)', apiPrefix: 'fra', dir: 'ltr', missingBooks: ['tirmidhi'] },
+    { code: 'es', label: 'Español (Auto)', dir: 'ltr', autoTranslateOnly: true },
+    { code: 'pt', label: 'Português (Auto)', dir: 'ltr', autoTranslateOnly: true },
+    { code: 'ur', label: 'اردو (Urdu)', apiPrefix: 'urd', dir: 'rtl', missingBooks: ['nawawi'] },
+    { code: 'id', label: 'Bahasa Indonesia', apiPrefix: 'ind', dir: 'ltr', missingBooks: ['nawawi'] },
+    { code: 'bn', label: 'বাংলা (Bengali)', apiPrefix: 'ben', dir: 'ltr' },
+] as const;
+
+type HadithLangCode = (typeof HADITH_LANGUAGES)[number]['code'];
 
 const PAGE_SIZE = 50;
+const TRANSLATE_CHUNK_SIZE = 2200;
+
+function splitIntoChunks(text: string, maxLen: number): string[] {
+    if (text.length <= maxLen) return [text];
+    const chunks: string[] = [];
+    let remaining = text.trim();
+    while (remaining.length > maxLen) {
+        let cut = remaining.lastIndexOf('. ', maxLen);
+        if (cut < maxLen * 0.4) cut = remaining.lastIndexOf(' ', maxLen);
+        if (cut < 1) cut = maxLen;
+        chunks.push(remaining.slice(0, cut + 1).trim());
+        remaining = remaining.slice(cut + 1).trim();
+    }
+    if (remaining.length > 0) chunks.push(remaining);
+    return chunks;
+}
 
 const content = {
     de: {
@@ -68,9 +109,16 @@ const content = {
         copy: "Kopieren",
         copied: "Kopiert!",
         collection: "Sammlung",
+        chooseLanguage: "Sprache",
         languageNoticeTitle: "Sprachhinweis",
-        languageNotice: "Bitte beachte: Die vollständigen Hadith-Sammlungen werden aktuell auf Englisch bereitgestellt. Nutze daher englische Suchbegriffe oder Hadith-Nummern.",
-        chooseCollection: "Sammlung wählen"
+        languageNoticeNative: "Diese Sammlung wird direkt in der gewählten Sprache geladen.",
+        languageNoticeAuto: "Für Deutsch, Amharisch, Spanisch und Portugiesisch werden Hadithe beim Öffnen automatisch aus dem Englischen übersetzt. Die Suche verwendet die englische Quelle.",
+        chooseCollection: "Sammlung wählen",
+        translating: "Übersetzung wird geladen…",
+        translationFailed: "Automatische Übersetzung derzeit nicht verfügbar – Originaltext wird angezeigt.",
+        autoTranslatedBadge: "Automatisch übersetzt",
+        showOriginal: "Englisches Original anzeigen",
+        hideOriginal: "Original ausblenden",
     },
     en: {
         title: "Collection of Hadith",
@@ -95,9 +143,16 @@ const content = {
         copy: "Copy",
         copied: "Copied!",
         collection: "Collection",
+        chooseLanguage: "Language",
         languageNoticeTitle: "Language Notice",
-        languageNotice: "Full Hadith collections are presented in English.",
-        chooseCollection: "Choose a Collection"
+        languageNoticeNative: "This collection is loaded directly in the selected language.",
+        languageNoticeAuto: "For German, Amharic, Spanish, and Portuguese, each Hadith is automatically translated from English when opened. Search uses the English source.",
+        chooseCollection: "Choose a Collection",
+        translating: "Translating Hadith…",
+        translationFailed: "Automatic translation is temporarily unavailable — showing original text.",
+        autoTranslatedBadge: "Auto-translated",
+        showOriginal: "Show English original",
+        hideOriginal: "Hide original",
     }
 }
 
@@ -105,19 +160,115 @@ function HadithContent({
     hadith,
     collectionName,
     c,
+    dir,
+    needsAutoTranslate,
+    targetLang,
+    cacheKey,
+    translationCacheRef,
 }: {
     hadith: Hadith;
     collectionName: string;
     c: typeof content['de'] | typeof content['en'];
+    dir: 'ltr' | 'rtl';
+    needsAutoTranslate: boolean;
+    targetLang: HadithLangCode;
+    cacheKey: string;
+    translationCacheRef: React.MutableRefObject<Map<string, string>>;
 }) {
     const [user] = useAuthState(auth);
     const { toast } = useToast();
     const [isSaving, setIsSaving] = useState(false);
     const [copied, setCopied] = useState(false);
+    const [translatedText, setTranslatedText] = useState<string | null>(() =>
+        needsAutoTranslate ? translationCacheRef.current.get(cacheKey) || null : null
+    );
+    const [translating, setTranslating] = useState(false);
+    const [translationError, setTranslationError] = useState(false);
+    const [showOriginal, setShowOriginal] = useState(false);
+
+    useEffect(() => {
+        if (!needsAutoTranslate) {
+            setTranslatedText(null);
+            setTranslating(false);
+            setTranslationError(false);
+            return;
+        }
+
+        const cachedInMem = translationCacheRef.current.get(cacheKey);
+        if (cachedInMem) {
+            setTranslatedText(cachedInMem);
+            setTranslating(false);
+            setTranslationError(false);
+            return;
+        }
+
+        try {
+            const cachedSession = window.sessionStorage.getItem(`nejat-ht:${cacheKey}`);
+            if (cachedSession) {
+                translationCacheRef.current.set(cacheKey, cachedSession);
+                setTranslatedText(cachedSession);
+                setTranslating(false);
+                setTranslationError(false);
+                return;
+            }
+        } catch {
+            // ignore storage errors
+        }
+
+        let cancelled = false;
+        const runTranslation = async () => {
+            setTranslating(true);
+            setTranslationError(false);
+            try {
+                const chunks = splitIntoChunks(hadith.text, TRANSLATE_CHUNK_SIZE);
+                const translatedChunks: string[] = [];
+                for (const chunk of chunks) {
+                    const res = await fetch('/api/translate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            text: chunk,
+                            sourceLang: 'en',
+                            targetLang,
+                        }),
+                    });
+                    if (!res.ok) throw new Error('TRANSLATE_FAILED');
+                    const data = (await res.json()) as { ok?: boolean; translatedText?: string };
+                    if (!data.ok || !data.translatedText) throw new Error('TRANSLATE_FAILED');
+                    translatedChunks.push(data.translatedText);
+                }
+                const combined = translatedChunks.join(' ');
+                if (!cancelled) {
+                    translationCacheRef.current.set(cacheKey, combined);
+                    try {
+                        window.sessionStorage.setItem(`nejat-ht:${cacheKey}`, combined);
+                    } catch {
+                        // ignore storage quota errors
+                    }
+                    setTranslatedText(combined);
+                }
+            } catch {
+                if (!cancelled) {
+                    setTranslationError(true);
+                }
+            } finally {
+                if (!cancelled) {
+                    setTranslating(false);
+                }
+            }
+        };
+
+        void runTranslation();
+        return () => {
+            cancelled = true;
+        };
+    }, [needsAutoTranslate, cacheKey, hadith.text, targetLang, translationCacheRef]);
+
+    const activeText = needsAutoTranslate && translatedText ? translatedText : hadith.text;
 
     const handleCopy = async () => {
         try {
-            await navigator.clipboard.writeText(`Hadith ${hadith.hadithnumber} (${collectionName})\n\n${hadith.text}`);
+            await navigator.clipboard.writeText(`Hadith ${hadith.hadithnumber} (${collectionName})\n\n${activeText}`);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch (err) {
@@ -142,7 +293,7 @@ function HadithContent({
             return;
         }
         setIsSaving(true);
-        const textToSave = `Hadith ${hadith.hadithnumber} (${collectionName})\n\n${hadith.text}`;
+        const textToSave = `Hadith ${hadith.hadithnumber} (${collectionName})\n\n${activeText}`;
         try {
             await addFavorite(user.uid, textToSave);
             toast({ title: c.toastFavoriteSaved });
@@ -154,17 +305,58 @@ function HadithContent({
     };
 
     return (
-        <div className="space-y-4 text-base">
-            <p className="text-foreground/90 leading-relaxed whitespace-pre-wrap">{hadith.text}</p>
-            <div className="flex flex-wrap justify-end gap-2 pt-2 border-t">
-                <Button variant="ghost" size="sm" onClick={handleCopy}>
-                    {copied ? <Check className="mr-2 h-4 w-4 text-primary" /> : <Copy className="mr-2 h-4 w-4" />}
-                    {copied ? c.copied : c.copy}
-                </Button>
-                <Button variant="ghost" size="sm" onClick={handleSaveFavorite} disabled={isSaving}>
-                    {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Star className="mr-2 h-4 w-4"/>}
-                    {user ? c.save : c.loginToSave}
-                </Button>
+        <div className="space-y-3 text-base">
+            {needsAutoTranslate && translating && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
+                    <span>{c.translating}</span>
+                </div>
+            )}
+            {needsAutoTranslate && translationError && (
+                <p className="text-xs text-amber-600 dark:text-amber-400">{c.translationFailed}</p>
+            )}
+            {needsAutoTranslate && translatedText && !translating && (
+                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    {c.autoTranslatedBadge}
+                </p>
+            )}
+            <p
+                dir={dir}
+                className="text-foreground/90 leading-relaxed whitespace-pre-wrap break-words"
+            >
+                {activeText}
+            </p>
+            {needsAutoTranslate && translatedText && showOriginal && (
+                <p
+                    dir="ltr"
+                    className="pt-2 border-t border-border/60 text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap break-words"
+                >
+                    {hadith.text}
+                </p>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
+                <div>
+                    {needsAutoTranslate && translatedText && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-xs text-muted-foreground"
+                            onClick={() => setShowOriginal((prev) => !prev)}
+                        >
+                            {showOriginal ? c.hideOriginal : c.showOriginal}
+                        </Button>
+                    )}
+                </div>
+                <div className="flex flex-wrap justify-end gap-2">
+                    <Button variant="ghost" size="sm" onClick={handleCopy}>
+                        {copied ? <Check className="mr-2 h-4 w-4 text-primary" /> : <Copy className="mr-2 h-4 w-4" />}
+                        {copied ? c.copied : c.copy}
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={handleSaveFavorite} disabled={isSaving}>
+                        {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Star className="mr-2 h-4 w-4"/>}
+                        {user ? c.save : c.loginToSave}
+                    </Button>
+                </div>
             </div>
         </div>
     );
@@ -173,14 +365,29 @@ function HadithContent({
 export default function HadithPageClient() {
     const { language } = useLanguage();
     const c = content[language] || content.de;
-    
-    const [editionId, setEditionId] = useState<HadithEditionId>('eng-bukhari');
+
+    const [bookKey, setBookKey] = useState<HadithBookKey>('bukhari');
+    const [hadithLang, setHadithLang] = useState<HadithLangCode>('en');
     const [collection, setCollection] = useState<HadithCollection | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [filter, setFilter] = useState('');
     const [page, setPage] = useState(1);
-    
+    const [openItem, setOpenItem] = useState<string>('');
+    const translationCacheRef = useRef<Map<string, string>>(new Map());
+
+    const langConfig = useMemo(
+        () => HADITH_LANGUAGES.find((l) => l.code === hadithLang) || HADITH_LANGUAGES[0],
+        [hadithLang]
+    );
+
+    const hasNativeEdition = Boolean(
+        langConfig.apiPrefix && !langConfig.missingBooks?.includes(bookKey)
+    );
+    const needsAutoTranslate = !hasNativeEdition && hadithLang !== 'en';
+    const editionId = hasNativeEdition ? `${langConfig.apiPrefix}-${bookKey}` : `eng-${bookKey}`;
+    const textDir: 'ltr' | 'rtl' = hasNativeEdition ? (langConfig.dir || 'ltr') : 'ltr';
+
     useEffect(() => {
         let cancelled = false;
         const fetchHadithCollection = async () => {
@@ -189,6 +396,7 @@ export default function HadithPageClient() {
             setCollection(null);
             setFilter('');
             setPage(1);
+            setOpenItem('');
 
             try {
                 const response = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${editionId}.json`);
@@ -213,7 +421,7 @@ export default function HadithPageClient() {
             }
         };
 
-        fetchHadithCollection();
+        void fetchHadithCollection();
         return () => {
             cancelled = true;
         };
@@ -223,7 +431,7 @@ export default function HadithPageClient() {
         if (!collection) return [];
         const q = filter.trim().toLowerCase();
         if (!q) return collection.hadiths;
-        
+
         return collection.hadiths.filter(hadith =>
             hadith.text.toLowerCase().includes(q) ||
             hadith.hadithnumber.toString().includes(q)
@@ -235,22 +443,23 @@ export default function HadithPageClient() {
     const startIdx = (safePage - 1) * PAGE_SIZE;
     const pagedHadiths = filteredHadiths.slice(startIdx, startIdx + PAGE_SIZE);
 
-    const handleAccordionChange = (value: string) => {
+    const handleAccordionChange = useCallback((value: string) => {
+        setOpenItem(value);
         if (value && collection) {
             const numberPart = value.split('-')[0];
             setLastRead('hadith', { collection: collection.metadata.name, hadithNumber: numberPart });
         }
-    };
+    }, [collection]);
 
     return (
         <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
             <header className="text-center mb-4 sm:mb-6">
-                <h1 className="text-4xl font-bold tracking-tight text-primary">
+                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">
                     {c.title}
                 </h1>
-                <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{c.description}</p>
+                <p className="text-muted-foreground mt-2 text-base sm:text-lg max-w-2xl mx-auto">{c.description}</p>
                  {collection && <p className="font-semibold mt-2 text-sm text-primary">{c.collection}: {collection.metadata.name}</p>}
-                 <div className="mt-4 flex justify-center">
+                 <div className="mt-3 flex justify-center">
                     <Button asChild variant="outline" size="sm" className="min-h-[40px] gap-1.5">
                         <Link href={`/reminders?category=hadith&path=/hadith&title=${encodeURIComponent(language === 'de' ? 'Authentische Hadithe studieren' : 'Study Authentic Hadiths')}`}>
                             <Bell className="h-4 w-4 text-primary" />
@@ -259,34 +468,47 @@ export default function HadithPageClient() {
                     </Button>
                  </div>
             </header>
-            
-            {language === 'de' && (
-                <Alert className="max-w-3xl mx-auto mb-8">
+
+            {needsAutoTranslate && (
+                <Alert className="max-w-3xl mx-auto mb-5">
                   <Info className="h-4 w-4" />
                   <AlertTitle>{c.languageNoticeTitle}</AlertTitle>
                   <AlertDescription>
-                    {c.languageNotice}
+                    {c.languageNoticeAuto}
                   </AlertDescription>
                 </Alert>
             )}
 
-             <div className="max-w-3xl mx-auto mb-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+             <div className="max-w-3xl mx-auto mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                  <div>
                      <Label htmlFor="collection-select">{c.chooseCollection}</Label>
-                     <Select value={editionId} onValueChange={(v) => setEditionId(v as HadithEditionId)}>
+                     <Select value={bookKey} onValueChange={(v) => setBookKey(v as HadithBookKey)}>
                          <SelectTrigger id="collection-select">
                              <SelectValue />
                          </SelectTrigger>
                          <SelectContent>
-                             {HADITH_EDITIONS.map((ed) => (
-                                 <SelectItem key={ed.id} value={ed.id}>{ed.label}</SelectItem>
+                             {HADITH_BOOKS.map((book) => (
+                                 <SelectItem key={book.key} value={book.key}>{book.label}</SelectItem>
+                             ))}
+                         </SelectContent>
+                     </Select>
+                 </div>
+                 <div>
+                     <Label htmlFor="language-select">{c.chooseLanguage}</Label>
+                     <Select value={hadithLang} onValueChange={(v) => setHadithLang(v as HadithLangCode)}>
+                         <SelectTrigger id="language-select">
+                             <SelectValue />
+                         </SelectTrigger>
+                         <SelectContent>
+                             {HADITH_LANGUAGES.map((lang) => (
+                                 <SelectItem key={lang.code} value={lang.code}>{lang.label}</SelectItem>
                              ))}
                          </SelectContent>
                      </Select>
                  </div>
                  <div>
                      <Label htmlFor="search-input">{c.searchCollection}</Label>
-                    <Input 
+                    <Input
                         id="search-input"
                         placeholder={c.searchPlaceholder}
                         value={filter}
@@ -298,7 +520,7 @@ export default function HadithPageClient() {
                     />
                  </div>
              </div>
-             
+
             {loading ? (
                  <div className="space-y-4 max-w-3xl mx-auto">
                     {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
@@ -314,22 +536,37 @@ export default function HadithPageClient() {
                      <p className="text-sm text-muted-foreground mb-4">
                          {c.showing} {startIdx + 1} {c.to} {Math.min(startIdx + PAGE_SIZE, filteredHadiths.length)} {c.of} {filteredHadiths.length} {c.hadiths}
                      </p>
-                     <Accordion type="single" collapsible className="w-full" onValueChange={handleAccordionChange}>
+                     <Accordion type="single" collapsible value={openItem} className="w-full" onValueChange={handleAccordionChange}>
                          {pagedHadiths.map((hadith: Hadith, idx: number) => {
                             const itemKey = `${hadith.hadithnumber}-${startIdx + idx}`;
                             const preview = hadith.text.replace(/\s+/g, ' ').trim().slice(0, 95);
+                            const cacheKey = `${bookKey}:${hadith.hadithnumber}:${hadithLang}`;
                             return (
-                                <AccordionItem value={itemKey} key={itemKey}>
-                                    <AccordionTrigger className="text-left hover:no-underline gap-3">
-                                        <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 text-left overflow-hidden">
+                                <AccordionItem value={itemKey} key={itemKey} className="overflow-hidden">
+                                    <AccordionTrigger className="w-full text-left hover:no-underline gap-3">
+                                        <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 text-left min-w-0 flex-1">
                                             <span className="font-semibold text-primary shrink-0">Hadith {hadith.hadithnumber}</span>
-                                            <span className="text-sm font-normal text-muted-foreground truncate">
+                                            <span
+                                                dir={textDir}
+                                                className="text-sm font-normal text-muted-foreground line-clamp-2 break-words leading-snug"
+                                            >
                                                 {preview}{hadith.text.length > 95 ? '…' : ''}
                                             </span>
                                         </div>
                                     </AccordionTrigger>
-                                    <AccordionContent className="px-4">
-                                       <HadithContent hadith={hadith} collectionName={collection.metadata.name} c={c} />
+                                    <AccordionContent className="px-2 sm:px-4">
+                                       {openItem === itemKey && (
+                                           <HadithContent
+                                               hadith={hadith}
+                                               collectionName={collection.metadata.name}
+                                               c={c}
+                                               dir={hasNativeEdition ? textDir : 'ltr'}
+                                               needsAutoTranslate={needsAutoTranslate}
+                                               targetLang={hadithLang}
+                                               cacheKey={cacheKey}
+                                               translationCacheRef={translationCacheRef}
+                                           />
+                                       )}
                                     </AccordionContent>
                                 </AccordionItem>
                             );

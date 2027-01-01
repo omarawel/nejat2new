@@ -22,11 +22,6 @@ const content = {
     defaultCity: "Düsseldorf",
     viewAll: "Alle Zeiten",
     azanAlerts: "Azan-Alarm",
-    nextPrayerLabel: "Nächstes Gebet",
-    inLabel: "in",
-    tomorrowSuffix: "morgen",
-    hoursShort: "Std.",
-    minutesShort: "Min.",
     hijriEra: "n. H.",
     fajr: "Fajr",
     dhuhr: "Dhuhr",
@@ -39,11 +34,6 @@ const content = {
     defaultCity: "Düsseldorf",
     viewAll: "All times",
     azanAlerts: "Adhan alerts",
-    nextPrayerLabel: "Next prayer",
-    inLabel: "in",
-    tomorrowSuffix: "tomorrow",
-    hoursShort: "h",
-    minutesShort: "m",
     hijriEra: "AH",
     fajr: "Fajr",
     dhuhr: "Dhuhr",
@@ -242,8 +232,8 @@ export function HomePrayerTimes() {
   return (
     <Card className="w-full border border-border/80 bg-card shadow-sm overflow-hidden rounded-2xl text-left">
       <CardContent className="p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
-        {/* Top Row: Title + Location + Stacked Hijri & Gregorian Dates | Next Prayer Highlight */}
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5 sm:gap-4">
+        {/* Top Row: Title + Location + Stacked Hijri & Gregorian Dates */}
+        <div className="flex flex-col gap-2">
           <div className="space-y-2 min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
@@ -255,12 +245,17 @@ export function HomePrayerTimes() {
               </span>
             </div>
 
-            {/* Stacked Hijri & Gregorian Dates (untereinander) */}
+            {/* Hijri & Gregorian Dates (nebeneinander) */}
             {(formattedHijriDate || gregorianLabel) && (
-              <div className="flex flex-col gap-0.5 text-xs sm:text-sm leading-snug">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs sm:text-sm leading-snug">
                 {formattedHijriDate && (
                   <span className="font-semibold text-foreground">
                     {formattedHijriDate}
+                  </span>
+                )}
+                {formattedHijriDate && gregorianLabel && (
+                  <span className="text-muted-foreground/60" aria-hidden="true">
+                    ·
                   </span>
                 )}
                 {gregorianLabel && (
@@ -271,32 +266,6 @@ export function HomePrayerTimes() {
               </div>
             )}
           </div>
-
-          {/* Next Prayer Status Panel */}
-          {nextPrayer && (
-            <div className="flex items-center justify-between sm:justify-start gap-3 rounded-xl border border-primary/35 bg-primary/10 px-3.5 py-2.5 shrink-0">
-              <div className="leading-tight">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                  {c.nextPrayerLabel}
-                </p>
-                <p className="text-sm sm:text-base font-bold text-foreground mt-0.5 tabular-nums">
-                  <span className="text-primary">
-                    {c[prayerKeys[nextPrayer.name]]}
-                  </span>{" "}
-                  <span className="font-normal text-muted-foreground">
-                    {c.inLabel}
-                  </span>{" "}
-                  {nextPrayer.diffHours > 0
-                    ? `${nextPrayer.diffHours} ${c.hoursShort} ${nextPrayer.diffMins} ${c.minutesShort}`
-                    : `${nextPrayer.diffMins} ${c.minutesShort}`}
-                  {nextPrayer.isTomorrow ? ` (${c.tomorrowSuffix})` : ""}
-                </p>
-              </div>
-              <span className="text-base sm:text-lg font-mono font-bold tabular-nums text-primary pl-2 border-l border-primary/25">
-                {nextPrayer.time}
-              </span>
-            </div>
-          )}
         </div>
 
         {/* 5 Daily Prayer Times Grid */}

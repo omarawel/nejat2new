@@ -440,26 +440,26 @@ function GoogleAdUnit({
     let cancelled = false;
     let pushed = false;
 
-    const triggerPush = async () => {
-      if (cancelled || pushed) return;
+    const triggerPush = async (): Promise<boolean> => {
+      if (cancelled || pushed) return pushed;
       if (
         insEl.dataset.nejatPushed === "1" ||
         insEl.getAttribute("data-adsbygoogle-status")
       ) {
         pushed = true;
-        return;
+        return true;
       }
       // Wait until the slot has a measurable width in the DOM (prevents availableWidth=0 error)
-      if (containerEl.offsetWidth === 0) return;
+      if (containerEl.offsetWidth === 0) return false;
 
       const loaded = await ensureAdSenseScript();
-      if (cancelled || !loaded) return;
+      if (cancelled || !loaded) return false;
       if (
         insEl.dataset.nejatPushed === "1" ||
         insEl.getAttribute("data-adsbygoogle-status")
       ) {
         pushed = true;
-        return;
+        return true;
       }
 
       pushed = true;
@@ -471,6 +471,33 @@ function GoogleAdUnit({
       } catch {
         // AdSense ignores duplicate pushes on fast SPA transitions
       }
+      return true;
+    };
+
+    let resizeObserver: ResizeObserver | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let retryCount = 0;
+
+    const schedulePush = () => {
+      if (cancelled || pushed) return;
+      void triggerPush().then((done) => {
+        if (done || cancelled) {
+          resizeObserver?.disconnect();
+          return;
+        }
+        if (containerEl.offsetWidth === 0 && retryCount < 10) {
+          retryCount += 1;
+          if (typeof ResizeObserver !== "undefined" && !resizeObserver) {
+            resizeObserver = new ResizeObserver(() => {
+              if (containerEl.offsetWidth > 0) {
+                schedulePush();
+              }
+            });
+            resizeObserver.observe(containerEl);
+          }
+          retryTimer = setTimeout(schedulePush, 250);
+        }
+      });
     };
 
     if (typeof IntersectionObserver !== "undefined") {
@@ -478,7 +505,7 @@ function GoogleAdUnit({
         (entries) => {
           if (entries.some((e) => e.isIntersecting)) {
             observer.disconnect();
-            void triggerPush();
+            schedulePush();
           }
         },
         { rootMargin: "300px 0px" }
@@ -487,13 +514,16 @@ function GoogleAdUnit({
       return () => {
         cancelled = true;
         observer.disconnect();
+        resizeObserver?.disconnect();
+        if (retryTimer) clearTimeout(retryTimer);
       };
     }
 
-    const timer = setTimeout(() => void triggerPush(), 50);
+    retryTimer = setTimeout(schedulePush, 50);
     return () => {
       cancelled = true;
-      clearTimeout(timer);
+      resizeObserver?.disconnect();
+      if (retryTimer) clearTimeout(retryTimer);
     };
   }, [pathname, placement, slotId]);
 
@@ -641,10 +671,22 @@ export function FeatureGoogleAd() {
   const { ready, canShowAds, slots } = useAdEligibility();
   const slotId = slots.content;
 
+  const [isNotFoundPage, setIsNotFoundPage] = useState(false);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const mainEl = document.querySelector("main");
+    const notFound =
+      mainEl?.getAttribute("data-page-type") === "not-found" ||
+      Boolean(mainEl?.querySelector('[data-page-type="not-found"]'));
+    setIsNotFoundPage(notFound);
+  }, [pathname]);
+
   if (
     !ready ||
     !canShowAds ||
     !slotId ||
+    isNotFoundPage ||
     !isAllowedAdSensePath(pathname) ||
     isBlogArticlePath(pathname) ||
     isHomePath(pathname)
@@ -653,7 +695,7 @@ export function FeatureGoogleAd() {
   }
 
   return (
-    <div className="container mx-auto px-4 pb-8 pt-2 max-w-4xl">
+    <div className="container mx-auto px-3 pt-4 pb-8 sm:px-4 max-w-4xl">
       <GoogleAdUnit
         key={`content-display:${pathname}:${slotId}`}
         placement="content-display"

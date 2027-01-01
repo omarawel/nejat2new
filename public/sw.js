@@ -1,7 +1,7 @@
-// Nejat Pro Service Worker for Background Azan & Islamic Reminder Push Notifications (v4)
+// Nejat Pro Service Worker for Background Azan & Islamic Reminder Push Notifications (v5)
 // Intentionally does NOT intercept or cache HTML/JS fetch requests so users always receive fresh deploys.
 
-const SW_VERSION = 'v4';
+const SW_VERSION = 'v5';
 const PUSH_META_CACHE = 'nejat-push-meta-v1';
 const VAPID_CACHE_KEY = '/__nejat_vapid_key__';
 const PENDING_SUB_CACHE_KEY = '/__nejat_pending_sub__';

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Loader2, Pause, Play, Square } from "lucide-react";
 import { useAuthState } from "react-firebase-hooks/auth";
@@ -33,7 +33,6 @@ import {
   fetchDailyPrayerTimings,
   getAzanPlaybackState,
   getMuezzinById,
-  getNextPrayerInfo,
   isIosNonStandalone,
   playAzanAudio,
   savePrayerLocation,
@@ -87,8 +86,6 @@ const content = {
     detectGps: "GPS",
     cityPlaceholder: "Stadt (z. B. Berlin, DE)",
     searchCity: "OK",
-    nextPrayer: "Nächstes Gebet",
-    inTime: "in",
     leadTimeLabel: "Erinnerung",
     leadExact: "Pünktlich",
     lead5: "5 Min. vorher",
@@ -190,8 +187,6 @@ const content = {
     detectGps: "GPS",
     cityPlaceholder: "City (e.g. London, UK)",
     searchCity: "Apply",
-    nextPrayer: "Next Prayer",
-    inTime: "in",
     leadTimeLabel: "Timing",
     leadExact: "On time",
     lead5: "5m before",
@@ -262,13 +257,6 @@ const content = {
   },
 };
 
-function formatCountdown(totalMinutes: number): string {
-  const hours = Math.floor(totalMinutes / 60);
-  const mins = totalMinutes % 60;
-  if (hours > 0) return `${hours}h ${mins}m`;
-  return `${mins}m`;
-}
-
 export default function AzanPageClient() {
   const { language } = useLanguage();
   const langKey = language === "en" ? "en" : "de";
@@ -291,7 +279,6 @@ export default function AzanPageClient() {
   const [permissionState, setPermissionState] = useState<
     NotificationPermission | "unsupported" | "ios_pwa"
   >("default");
-  const [nowTick, setNowTick] = useState<number>(() => Date.now());
   const [learnTab, setLearnTab] = useState<LearnTab>("words");
 
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
@@ -309,10 +296,8 @@ export default function AzanPageClient() {
       }
     }
     const unsubPlayback = subscribeAzanPlayback(setAzanPlayback);
-    const tickTimer = setInterval(() => setNowTick(Date.now()), 30000);
     return () => {
       unsubPlayback();
-      clearInterval(tickTimer);
     };
   }, []);
 
@@ -362,8 +347,6 @@ export default function AzanPageClient() {
       cancelled = true;
     };
   }, [location]);
-
-  const nextPrayer = useMemo(() => getNextPrayerInfo(timings, new Date(nowTick)), [timings, nowTick]);
 
   const handlePlayAudio = async (textToPlay: string, id: string) => {
     if (!user) {
@@ -783,31 +766,10 @@ export default function AzanPageClient() {
         <p className="text-sm text-muted-foreground mt-0.5">{c.pageSubtitle}</p>
       </header>
 
-      {/* Top 2-Column Summary Strip (Side-by-side even on mobile) */}
-      <section className="grid grid-cols-2 gap-2.5 sm:gap-4 mb-4 sm:mb-6">
-        <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 flex flex-col justify-between min-h-[96px]">
-          <span className="text-xs font-medium text-muted-foreground">{c.nextPrayer}</span>
-          {nextPrayer ? (
-            <div className="mt-1">
-              <div className="flex items-baseline justify-between gap-1 flex-wrap">
-                <span className="text-lg sm:text-2xl font-bold text-foreground">
-                  {nextPrayer.prayer}
-                </span>
-                <span className="text-base sm:text-xl font-semibold tabular-nums text-primary">
-                  {nextPrayer.time}
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground tabular-nums mt-0.5 truncate">
-                {c.inTime} {formatCountdown(nextPrayer.minutesRemaining)} · {location.city}
-              </p>
-            </div>
-          ) : (
-            <p className="text-sm font-medium text-muted-foreground tabular-nums mt-2">--:--</p>
-          )}
-        </div>
-
-        <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 flex flex-col justify-between min-h-[96px]">
-          <div className="flex items-center justify-between gap-2">
+      {/* Top Notification Status Bar */}
+      <section className="mb-4 sm:mb-6">
+        <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center justify-between sm:justify-start gap-3">
             <Label
               htmlFor="azan-notifs"
               className="text-xs sm:text-sm font-medium text-muted-foreground cursor-pointer"
@@ -825,7 +787,7 @@ export default function AzanPageClient() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 mt-2">
+          <div className="flex items-center justify-between sm:justify-end gap-3">
             <span className="text-base sm:text-xl font-bold text-foreground">
               {settings.notificationsEnabled ? c.activeLabel : c.inactiveLabel}
             </span>

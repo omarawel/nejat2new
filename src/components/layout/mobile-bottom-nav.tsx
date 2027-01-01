@@ -2,35 +2,30 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, Clock, BookOpen, Newspaper, LayoutGrid, UserCircle } from "lucide-react"
-import { useAuthState } from "react-firebase-hooks/auth"
-import { auth } from "@/lib/firebase"
+import { Home, ShieldCheck, ScrollText, BookOpen, Brain } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import { cn } from "@/lib/utils"
 
 const navLabels = {
   de: {
-    today: "Heute",
-    prayer: "Gebet",
+    home: "Home",
+    hisnul: "Hisnul Muslim",
+    hadith: "Hadith",
     quran: "Koran",
-    journal: "Magazin",
-    dashboard: "Dashboard",
-    account: "Anmelden",
+    hafiz: "Koran Hafiz",
   },
   en: {
-    today: "Today",
-    prayer: "Prayer",
+    home: "Home",
+    hisnul: "Hisnul Muslim",
+    hadith: "Hadith",
     quran: "Quran",
-    journal: "Journal",
-    dashboard: "Dashboard",
-    account: "Sign in",
+    hafiz: "Quran Hafiz",
   },
 }
 
 export function MobileBottomNav() {
   const pathname = usePathname()
   const { language } = useLanguage()
-  const [user] = useAuthState(auth)
   const c = navLabels[language] || navLabels.en
 
   // Hide mobile bottom tab bar inside admin back-office routes
@@ -41,48 +36,36 @@ export function MobileBottomNav() {
   const items = [
     {
       href: "/",
-      label: c.today,
+      label: c.home,
       icon: Home,
       isActive: pathname === "/",
     },
     {
-      href: "/prayer-times",
-      label: c.prayer,
-      icon: Clock,
+      href: "/hisnul-muslim",
+      label: c.hisnul,
+      icon: ShieldCheck,
+      isActive: pathname?.startsWith("/hisnul-muslim"),
+    },
+    {
+      href: "/hadith",
+      label: c.hadith,
+      icon: ScrollText,
       isActive:
-        pathname === "/prayer-times" ||
-        pathname?.startsWith("/azan") ||
-        pathname?.startsWith("/compass"),
+        pathname?.startsWith("/hadith") ||
+        pathname?.startsWith("/hadith-of-the-day"),
     },
     {
       href: "/quran",
       label: c.quran,
       icon: BookOpen,
-      isActive: pathname?.startsWith("/quran") || pathname?.startsWith("/hadith"),
+      isActive: pathname?.startsWith("/quran"),
     },
     {
-      href: "/blog",
-      label: c.journal,
-      icon: Newspaper,
-      isActive:
-        pathname?.startsWith("/blog") ||
-        pathname?.startsWith("/khutbah-of-the-week"),
+      href: "/memorization",
+      label: c.hafiz,
+      icon: Brain,
+      isActive: pathname?.startsWith("/memorization"),
     },
-    user
-      ? {
-          href: "/dashboard",
-          label: c.dashboard,
-          icon: LayoutGrid,
-          isActive:
-            pathname?.startsWith("/dashboard") ||
-            pathname?.startsWith("/profile"),
-        }
-      : {
-          href: "/login",
-          label: c.account,
-          icon: UserCircle,
-          isActive: pathname === "/login" || pathname === "/signup",
-        },
   ]
 
   return (
@@ -100,7 +83,7 @@ export function MobileBottomNav() {
               href={item.href}
               aria-current={item.isActive ? "page" : undefined}
               className={cn(
-                "relative flex flex-col items-center justify-center min-h-[44px] px-1 text-[11px] leading-tight transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                "relative flex flex-col items-center justify-center min-h-[44px] px-0.5 text-[10px] leading-tight text-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                 item.isActive
                   ? "text-primary font-semibold"
                   : "text-muted-foreground hover:text-foreground font-medium"
@@ -112,7 +95,7 @@ export function MobileBottomNav() {
                   className="absolute top-0 h-0.5 w-8 rounded-full bg-primary"
                 />
               )}
-              <Icon className="h-[20px] w-[20px] shrink-0" />
+              <Icon className="h-[19px] w-[19px] shrink-0" />
               <span className="mt-0.5 truncate max-w-full">{item.label}</span>
             </Link>
           )
