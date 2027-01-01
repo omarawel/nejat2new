@@ -189,7 +189,7 @@ function MemorizationToolComponent() {
           onPlay={() => setPlayingAudio(true)}
         />
       )}
-      <header className="text-center mb-12">
+      <header className="text-center mb-4 sm:mb-6">
         <h1 className="text-4xl font-bold tracking-tight text-primary">
             {c.title}
         </h1>
@@ -275,7 +275,7 @@ export default function MemorizationPageClient() {
     const c = content[language as keyof typeof content];
 
     return (
-        <div className="container mx-auto px-4 py-8">
+        <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
              <React.Suspense fallback={<div className="flex-grow flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
                 <FeatureGate loading={loading} hasAccess={hasAccess} isLoggedIn={!!user}>
                     <MemorizationToolComponent />

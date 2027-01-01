@@ -23,7 +23,7 @@ export default function OfflinePage() {
     const c = content[language] || content.de;
 
     return (
-        <div className="container mx-auto px-4 py-8 flex-grow flex items-center justify-center">
+        <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 flex-grow flex items-center justify-center">
             <Card className="max-w-md text-center">
                 <CardHeader>
                     <div className="mx-auto bg-destructive/10 rounded-full h-16 w-16 flex items-center justify-center mb-4">

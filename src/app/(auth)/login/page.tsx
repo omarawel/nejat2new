@@ -321,14 +321,14 @@ function LoginBody() {
 
     if (view === 'forgotPassword') {
         return (
-             <Card className="mx-auto max-w-sm">
-                <CardHeader>
-                    <CardTitle className="text-2xl">{c.forgotPasswordTitle}</CardTitle>
-                    <CardDescription>{c.forgotPasswordDesc}</CardDescription>
+             <Card className="mx-auto w-full max-w-sm">
+                <CardHeader className="p-4 pb-2 sm:p-5 sm:pb-3">
+                    <CardTitle className="text-xl sm:text-2xl">{c.forgotPasswordTitle}</CardTitle>
+                    <CardDescription className="text-xs sm:text-sm">{c.forgotPasswordDesc}</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-4 pt-2 sm:p-5 sm:pt-2">
                     <Form {...loginForm}>
-                        <form onSubmit={(e) => { e.preventDefault(); handlePasswordResetRequest(); }} className="space-y-4">
+                        <form onSubmit={(e) => { e.preventDefault(); handlePasswordResetRequest(); }} className="space-y-3">
                             {error && <Alert variant="destructive"><Terminal className="h-4 w-4" /><AlertTitle>{c.passwordResetFailed}</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
                             <FormField
                                 control={loginForm.control}
@@ -356,14 +356,14 @@ function LoginBody() {
 
     if(view === 'resetPassword') {
         return (
-            <Card className="mx-auto max-w-sm">
-                <CardHeader>
-                    <CardTitle className="text-2xl">{c.resetPasswordTitle}</CardTitle>
-                    <CardDescription>{c.resetPasswordDescription}</CardDescription>
+            <Card className="mx-auto w-full max-w-sm">
+                <CardHeader className="p-4 pb-2 sm:p-5 sm:pb-3">
+                    <CardTitle className="text-xl sm:text-2xl">{c.resetPasswordTitle}</CardTitle>
+                    <CardDescription className="text-xs sm:text-sm">{c.resetPasswordDescription}</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-4 pt-2 sm:p-5 sm:pt-2">
                     <Form {...resetForm}>
-                        <form onSubmit={resetForm.handleSubmit(onResetSubmit)} className="space-y-4">
+                        <form onSubmit={resetForm.handleSubmit(onResetSubmit)} className="space-y-3">
                             {error && <Alert variant="destructive"><Terminal className="h-4 w-4" /><AlertTitle>{c.passwordResetFailed}</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
                              <p className="text-sm text-muted-foreground">Resetting password for: <strong>{resetEmail}</strong></p>
                             <FormField
@@ -407,22 +407,22 @@ function LoginBody() {
     }
     
     return (
-        <Card className="mx-auto max-w-sm">
-            <CardHeader>
-                <CardTitle className="text-2xl">{c.loginTitle}</CardTitle>
-                <CardDescription>{c.loginDescription}</CardDescription>
+        <Card className="mx-auto w-full max-w-sm">
+            <CardHeader className="p-4 pb-2 sm:p-5 sm:pb-3">
+                <CardTitle className="text-xl sm:text-2xl">{c.loginTitle}</CardTitle>
+                <CardDescription className="text-xs sm:text-sm leading-snug">{c.loginDescription}</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4 pt-2 sm:p-5 sm:pt-2">
                 <Form {...loginForm}>
-                    <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
-                        {error && <Alert variant="destructive"><Terminal className="h-4 w-4" /><AlertTitle>{c.loginFailed}</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
+                    <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-3">
+                        {error && <Alert variant="destructive" className="py-2.5"><Terminal className="h-4 w-4" /><AlertTitle>{c.loginFailed}</AlertTitle><AlertDescription className="text-xs">{error}</AlertDescription></Alert>}
                         <FormField
                             control={loginForm.control}
                             name="email"
                             render={({ field }) => (
-                                <FormItem>
+                                <FormItem className="space-y-1">
                                     <FormLabel>{c.emailLabel}</FormLabel>
-                                    <FormControl><Input placeholder="m@example.com" {...field} /></FormControl>
+                                    <FormControl><Input placeholder="m@example.com" {...field} className="h-9 sm:h-10" /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )}
@@ -431,16 +431,16 @@ function LoginBody() {
                             control={loginForm.control}
                             name="password"
                             render={({ field }) => (
-                                <FormItem>
+                                <FormItem className="space-y-1">
                                     <div className="flex items-center">
                                       <FormLabel>{c.passwordLabel}</FormLabel>
-                                      <Link href="/login?mode=forgotPassword" className="ml-auto inline-block text-sm underline">
+                                      <Link href="/login?mode=forgotPassword" className="ml-auto inline-block text-xs sm:text-sm underline">
                                          {c.forgotPassword}
                                       </Link>
                                     </div>
                                     <div className="relative">
                                         <FormControl>
-                                            <Input type={showPassword ? "text" : "password"} {...field} />
+                                            <Input type={showPassword ? "text" : "password"} {...field} className="h-9 sm:h-10 pr-10" />
                                         </FormControl>
                                         <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground" onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff/> : <Eye/>}</Button>
                                     </div>
@@ -448,18 +448,18 @@ function LoginBody() {
                                 </FormItem>
                             )}
                         />
-                        <Button type="submit" className="w-full" disabled={loading}>{loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{c.loginButton}</Button>
+                        <Button type="submit" className="w-full h-9 sm:h-10" disabled={loading}>{loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{c.loginButton}</Button>
                     </form>
                 </Form>
-                 <div className="relative my-4">
+                 <div className="relative my-3">
                     <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
                     <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">OR</span></div>
                 </div>
-                 <Button variant="outline" className="w-full" onClick={() => handleGoogleLogin(router, c, toast, redirectTo, language)}>
+                 <Button variant="outline" className="w-full h-9 sm:h-10" onClick={() => handleGoogleLogin(router, c, toast, redirectTo, language)}>
                     <GoogleBrandIcon className="mr-2 h-4 w-4 shrink-0" />
                     {c.googleLogin}
                 </Button>
-                <div className="mt-4 text-center text-sm">
+                <div className="mt-3 text-center text-xs sm:text-sm">
                     {c.noAccount}{" "}
                     <Link href="/signup" className="underline">{c.signup}</Link>
                 </div>

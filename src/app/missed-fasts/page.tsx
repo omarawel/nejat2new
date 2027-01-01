@@ -67,7 +67,7 @@ export default function MissedFastsPage() {
   const completeFast = () => setMissedFasts(prev => (prev > 0 ? prev - 1 : 0));
 
   return (
-    <div className="container mx-auto px-4 py-8 flex-grow flex flex-col items-center justify-center">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 flex-grow flex flex-col items-center justify-center">
         <div className="w-full max-w-md">
             <Card className="text-center">
                 <CardHeader>

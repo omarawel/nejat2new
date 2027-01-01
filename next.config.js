@@ -22,9 +22,15 @@ function resolveBuildId(phase) {
 module.exports = (phase) => {
   const buildId = resolveBuildId(phase);
 
+  const isDev = phase === PHASE_DEVELOPMENT_SERVER;
+
   const nextConfig = {
-    distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next',
-    output: 'standalone',
+    distDir: isDev ? '.next-dev' : '.next',
+    ...(isDev ? {} : { output: 'standalone' }),
+    onDemandEntries: {
+      maxInactiveAge: 25 * 1000,
+      pagesBufferLength: 2,
+    },
     env: {
       NEXT_PUBLIC_APP_BUILD_ID: buildId,
     },
@@ -65,9 +71,6 @@ module.exports = (phase) => {
             { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate, max-age=0' },
             { key: 'CDN-Cache-Control', value: 'no-store' },
             { key: 'Pragma', value: 'no-cache' },
-            ...(phase === PHASE_DEVELOPMENT_SERVER
-              ? [{ key: 'Clear-Site-Data', value: '"cache"' }]
-              : []),
           ],
         },
         // Production chunks are content-hashed and safe to cache long-term;
@@ -104,6 +107,7 @@ module.exports = (phase) => {
     },
     experimental: {
       instrumentationHook: true,
+      optimizePackageImports: ['lucide-react', 'date-fns', 'recharts'],
       serverComponentsExternalPackages: [
         "genkit",
         "@genkit-ai/ai",
@@ -120,12 +124,18 @@ module.exports = (phase) => {
         "sanitize-html",
       ],
     },
-    webpack: (config) => {
+    webpack: (config, { dev }) => {
       config.ignoreWarnings = config.ignoreWarnings || [];
       config.ignoreWarnings.push(
         /require.extensions is not supported by webpack./,
         /Critical dependency: require function is used in a way in which dependencies cannot be statically extracted/
       );
+      if (dev) {
+        config.watchOptions = {
+          ...(config.watchOptions || {}),
+          ignored: ['**/node_modules/**', '**/.next/**', '**/.next-dev/**'],
+        };
+      }
       return config;
     },
   };

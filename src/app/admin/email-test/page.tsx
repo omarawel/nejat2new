@@ -78,7 +78,7 @@ export default function EmailTestPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl space-y-6">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 max-w-4xl space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-muted-foreground mt-1">{c.subtitle}</p>

@@ -1629,7 +1629,7 @@ export function MushafReader() {
   return (
     <div
       className={cn(
-        "fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden flex flex-col select-none transition-colors duration-200 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
+        "fixed inset-0 z-[45] h-[100dvh] w-screen overflow-hidden flex flex-col select-none transition-colors duration-200 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
         deskBgClass
       )}
     >
@@ -1795,11 +1795,11 @@ export function MushafReader() {
           style={{
             height: `${pageZoom}%`,
             maxHeight: "100%",
-            maxWidth: "100%",
+            maxWidth: `${pageZoom}%`,
             transform: dragX !== 0 ? `translate3d(${dragX}px, 0, 0)` : undefined,
             transition: isDragging
               ? "none"
-              : "transform 240ms cubic-bezier(0.22, 1, 0.36, 1), height 160ms ease-out",
+              : "transform 240ms cubic-bezier(0.22, 1, 0.36, 1), height 140ms ease-out, max-width 140ms ease-out",
           }}
           className={cn(
             "relative w-full sm:w-auto sm:aspect-[10/16] flex flex-col overflow-hidden",
@@ -2066,7 +2066,8 @@ export function MushafReader() {
       <Sheet open={versesOpen} onOpenChange={setVersesOpen}>
         <SheetContent
           side="bottom"
-          className="h-[85dvh] sm:max-w-2xl sm:mx-auto rounded-t-3xl flex flex-col p-0 overflow-hidden"
+          overlayClassName="z-[140] bg-black/50"
+          className="z-[150] h-[85dvh] sm:max-w-2xl sm:mx-auto rounded-t-3xl flex flex-col p-0 overflow-hidden"
         >
           <SheetHeader className="px-4 sm:px-5 pt-4 pb-3 border-b border-border/70 shrink-0 text-left">
             <div className="flex items-center justify-between gap-2 pr-8">
@@ -2090,7 +2091,7 @@ export function MushafReader() {
                   <Languages className="h-3.5 w-3.5 mr-2 text-emerald-600 shrink-0" />
                   <SelectValue placeholder={t.translationLabel} />
                 </SelectTrigger>
-                <SelectContent className="max-h-72">
+                <SelectContent className="z-[160] max-h-72">
                   <div className="p-2 sticky top-0 bg-popover z-10 border-b border-border/60">
                     <Input
                       value={langSearch}
@@ -2311,7 +2312,8 @@ export function MushafReader() {
       <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
         <SheetContent
           side="bottom"
-          className="max-h-[85dvh] sm:max-w-lg sm:mx-auto rounded-t-3xl overflow-y-auto px-5 pb-6"
+          overlayClassName="z-[140] bg-black/25"
+          className="z-[150] max-h-[82dvh] sm:max-w-lg sm:mx-auto rounded-t-3xl overflow-y-auto px-5 pb-6"
         >
           <SheetHeader className="text-left pb-3">
             <SheetTitle className="text-base font-bold">{t.settings}</SheetTitle>
@@ -2519,7 +2521,7 @@ export function MushafReader() {
                   <SelectTrigger className="h-10 rounded-xl text-xs sm:text-sm">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="max-h-72">
+                  <SelectContent className="z-[160] max-h-72">
                     {MUSHAF_RECITERS.map((r) => (
                       <SelectItem key={r.id} value={r.id}>
                         <div className="flex flex-col text-left">
@@ -2618,7 +2620,8 @@ export function MushafReader() {
       <Sheet open={indexOpen} onOpenChange={setIndexOpen}>
         <SheetContent
           side="right"
-          className="w-full sm:max-w-md flex flex-col p-4 overflow-hidden"
+          overlayClassName="z-[140] bg-black/50"
+          className="z-[150] w-full sm:max-w-md flex flex-col p-4 overflow-hidden"
         >
           <SheetHeader className="text-left pb-3 shrink-0">
             <SheetTitle className="text-base font-bold">{t.index}</SheetTitle>

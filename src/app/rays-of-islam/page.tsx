@@ -164,8 +164,8 @@ export default function RaysOfIslamPage() {
   const c: Content = content[language as keyof typeof content] || content.de;
 
   return (
-    <div className="container mx-auto px-4 py-8">
-        <header className="text-center mb-12">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
+        <header className="text-center mb-4 sm:mb-6">
             <h1 className="text-4xl font-bold tracking-tight text-primary">{c.pageTitle}</h1>
             <p className="text-muted-foreground mt-2 text-lg">{c.pageDescription}</p>
         </header>

@@ -139,7 +139,7 @@ export default function ProphetPostOfTheDayPage() {
 
 
     return (
-       <div className="container mx-auto px-4 py-8 flex flex-col items-center justify-center flex-grow">
+       <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 flex flex-col items-center justify-center flex-grow">
              <div className="w-full max-w-2xl">
                 <Card 
                     ref={postcardRef}

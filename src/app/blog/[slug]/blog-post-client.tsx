@@ -148,9 +148,9 @@ export default function BlogPostClientPage({
   if (serverPost) {
     const publishedDate = new Date(serverPost.publishedAt);
     return (
-      <div className="container mx-auto px-4 py-10">
+      <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
         <article className="max-w-3xl mx-auto">
-          <header className="mb-8 pb-6 border-b">
+          <header className="mb-4 sm:mb-6 pb-6 border-b">
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <Badge variant="secondary">{serverPost.category || c.typeLabels[serverPost.type]}</Badge>
               {serverPost.type !== 'blog' && (
@@ -274,9 +274,9 @@ export default function BlogPostClientPage({
     const rawBody = clientPost.body || clientPost.content || '';
     const paragraphs = rawBody.split(/\n{2,}/).filter(Boolean);
     return (
-      <div className="container mx-auto px-4 py-10">
+      <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
         <article className="max-w-3xl mx-auto">
-          <header className="mb-8">
+          <header className="mb-4 sm:mb-6">
             <div className="flex items-center gap-2 mb-3">
               {clientPost.category && <Badge variant="secondary">{clientPost.category}</Badge>}
               {clientPost.type && clientPost.type !== 'blog' && (
@@ -349,9 +349,9 @@ export default function BlogPostClientPage({
   const publishedDate = new Date(curatedPost.publishedAt);
 
   return (
-    <div className="container mx-auto px-4 py-10">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
       <article className="max-w-3xl mx-auto">
-        <header className="mb-10 pb-6 border-b">
+        <header className="mb-4 sm:mb-6 pb-6 border-b">
           <div className="flex items-center gap-3 mb-4">
             <Badge variant="secondary">{category}</Badge>
             <span className="text-sm text-muted-foreground flex items-center gap-1.5">

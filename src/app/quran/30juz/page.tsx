@@ -65,7 +65,7 @@ export default function ThirtyJuzPage() {
   const c = content[language] || content.de;
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <div className="flex flex-wrap gap-3">
           <Button asChild size="sm">
@@ -85,7 +85,7 @@ export default function ThirtyJuzPage() {
         </div>
       </div>
 
-      <header className="text-center mb-12">
+      <header className="text-center mb-4 sm:mb-6">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-muted-foreground mt-3 text-lg max-w-2xl mx-auto">{c.subtitle}</p>
       </header>

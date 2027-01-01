@@ -80,7 +80,7 @@ export default function AdminContactSettingsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl space-y-6">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 max-w-5xl space-y-6">
       <div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-muted-foreground mt-2 text-base sm:text-lg max-w-3xl">{c.subtitle}</p>

@@ -62,7 +62,7 @@ export default function AboutClientPage() {
 
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-5xl">
+        <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 max-w-5xl">
 
             <header className="text-center mb-20">
                 <h1 className="text-5xl font-bold tracking-tight text-primary mb-4">{c.title}</h1>

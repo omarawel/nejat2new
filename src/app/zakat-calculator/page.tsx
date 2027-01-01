@@ -97,9 +97,9 @@ export default function ZakatCalculatorPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
         <div className="w-full max-w-2xl mx-auto">
-            <header className="text-center mb-12">
+            <header className="text-center mb-4 sm:mb-6">
                  <h1 className="text-4xl font-bold tracking-tight text-primary flex items-center justify-center gap-3">
                     
                     {c.pageTitle}

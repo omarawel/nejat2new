@@ -95,7 +95,7 @@ export default function KhutbahOfTheWeekPage() {
     };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl space-y-8">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 max-w-5xl space-y-5 sm:space-y-6">
         <header className="text-center">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">
                 {c.pageTitle}

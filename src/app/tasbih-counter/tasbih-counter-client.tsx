@@ -125,7 +125,7 @@ export default function TasbihCounterClientPage() {
   const progressPct = Math.min(100, Math.round((count / target) * 100));
 
   return (
-    <div className="container mx-auto px-4 py-8 flex-grow flex flex-col items-center">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 flex-grow flex flex-col items-center">
       <div className="w-full max-w-5xl">
         <Tabs defaultValue="tracker" className="w-full space-y-8">
           <div className="flex justify-center">

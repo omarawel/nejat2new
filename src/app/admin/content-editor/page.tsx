@@ -103,8 +103,8 @@ function EditorContent() {
     if (!userIsAdmin) return null;
 
     return (
-        <div className="container mx-auto px-4 py-8 max-w-4xl">
-            <header className="flex justify-between items-center mb-8">
+        <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 max-w-4xl">
+            <header className="flex justify-between items-center mb-4 sm:mb-6">
                 <div>
                     <h1 className="text-3xl font-bold">Editor: {slug}</h1>
                 </div>

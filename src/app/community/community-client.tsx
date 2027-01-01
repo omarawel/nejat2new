@@ -112,14 +112,14 @@ export default function CommunityClientPage() {
   const c = content[language] || content.de;
 
   return (
-    <div className="flex-grow flex flex-col p-4 sm:p-6 lg:p-8">
+    <div className="flex-grow flex flex-col px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
       <div className="w-full max-w-6xl mx-auto">
 
-        <header className="text-center px-4 py-8 mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-primary">
+        <header className="text-center px-2 py-2 sm:py-3 mb-4 sm:mb-6">
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-primary">
             {c.joinCommunity}
           </h1>
-          <p className="mt-4 text-lg md:text-xl max-w-3xl mx-auto text-muted-foreground">
+          <p className="mt-2 text-base md:text-lg max-w-3xl mx-auto text-muted-foreground">
             {c.connect}
           </p>
         </header>

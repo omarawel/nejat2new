@@ -319,10 +319,10 @@ export default function CompassPageClient() {
     : location.city;
 
   return (
-    <div className="flex-grow flex flex-col items-center justify-center bg-background text-foreground px-4 py-8">
-      <div className="w-full max-w-md text-center space-y-6">
-        <header className="space-y-1.5">
-          <h1 className="text-3xl font-bold tracking-tight text-primary">{c.pageTitle}</h1>
+    <div className="flex-grow flex flex-col items-center justify-center bg-background text-foreground px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
+      <div className="w-full max-w-md text-center space-y-4">
+        <header className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">{c.pageTitle}</h1>
           <p className="text-muted-foreground text-sm sm:text-base">{c.pageDescription}</p>
         </header>
 

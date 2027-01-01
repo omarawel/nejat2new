@@ -13,7 +13,7 @@ export default function NotFound() {
   return (
     <div
       data-page-type="not-found"
-      className="container mx-auto px-4 py-20 flex items-center justify-center min-h-[60vh]"
+      className="container mx-auto px-3 py-6 sm:px-4 sm:py-8 flex items-center justify-center min-h-[calc(100dvh-10rem)] md:min-h-[calc(100dvh-6rem)]"
     >
       <Card className="max-w-lg w-full text-center">
         <CardHeader>

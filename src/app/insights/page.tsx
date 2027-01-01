@@ -27,18 +27,18 @@ export default function InsightsPage() {
     const c = content[language] || content.de;
 
   return (
-    <div className="flex-grow flex flex-col p-4 sm:p-6 lg:p-8 w-full">
+    <div className="flex-grow flex flex-col px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 w-full">
       <div className="w-full max-w-2xl mx-auto">
         <header className="text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-primary">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
             {c.title}
           </h1>
-          <p className="text-muted-foreground mt-2">
+          <p className="text-sm sm:text-base text-muted-foreground mt-1.5">
             {c.description}
           </p>
         </header>
 
-        <Card className="mt-8">
+        <Card className="mt-4 sm:mt-5">
           <CardHeader>
               <CardTitle>{c.cardTitle}</CardTitle>
               <CardDescription>{c.cardDescription}</CardDescription>

@@ -184,7 +184,7 @@ export default function StripeApiPage() {
         );
 
     return (
-        <div className="container mx-auto px-4 py-8 space-y-8">
+        <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 space-y-5 sm:space-y-6">
             <header className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                 <div>
                     <h1 className="text-4xl font-bold tracking-tight text-primary">

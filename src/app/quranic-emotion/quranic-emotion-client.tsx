@@ -129,7 +129,7 @@ export default function QuranicEmotionClientPage() {
     const { loading, hasAccess, user } = useUserAccess('quranic_emotion');
 
     return (
-        <div className="container mx-auto px-4 py-8 flex-grow">
+        <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 flex-grow">
             <FeatureGate loading={loading} hasAccess={hasAccess} isLoggedIn={!!user}>
                 <QuranicEmotionComponent />
             </FeatureGate>

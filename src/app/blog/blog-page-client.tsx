@@ -129,8 +129,8 @@ export default function BlogPageClient() {
   }, [allPosts, activeType]);
 
   return (
-    <div className="container mx-auto px-4 py-10 max-w-6xl">
-      <header className="text-center mb-10">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 max-w-6xl">
+      <header className="text-center mb-4 sm:mb-6">
         <p className="text-primary font-medium text-sm mb-3">{c.editorialTag}</p>
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-muted-foreground mt-3 text-lg max-w-2xl mx-auto">

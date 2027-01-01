@@ -197,8 +197,8 @@ export default function VerseOfTheDayPage() {
     const quranHref = surahNumberMatch ? `/quran?surah=${surahNumberMatch[1]}` : '/quran';
 
     return (
-        <div className="container mx-auto px-4 py-8 flex flex-col items-center justify-center flex-grow">
-            <header className="text-center mb-8 max-w-2xl">
+        <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 flex flex-col items-center justify-center flex-grow">
+            <header className="text-center mb-4 sm:mb-6 max-w-2xl">
                 <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
                 <p className="text-muted-foreground mt-2">{c.description}</p>
             </header>

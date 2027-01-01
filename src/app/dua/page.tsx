@@ -208,8 +208,8 @@ export default function DuaPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <header className="text-center mb-8">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
+      <header className="text-center mb-4 sm:mb-6">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{content.title}</h1>
         <p className="text-muted-foreground mt-2 text-lg max-w-2xl mx-auto">{content.description}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">

@@ -94,8 +94,8 @@ export default function TermsPage() {
   const c = content[language] || content.de;
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <header className="text-center mb-12">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 max-w-4xl">
+      <header className="text-center mb-4 sm:mb-6">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-sm text-muted-foreground mt-2">{c.lastUpdated}</p>
       </header>

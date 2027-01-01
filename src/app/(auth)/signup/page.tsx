@@ -304,58 +304,46 @@ export default function SignupPage() {
   }
 
   return (
-    <Card className="mx-auto max-w-sm">
-      <CardHeader>
-        <CardTitle className="text-2xl text-center">{c.createAccount}</CardTitle>
-        <CardDescription className="text-center">
+    <Card className="mx-auto w-full max-w-sm">
+      <CardHeader className="p-4 pb-2 sm:p-5 sm:pb-2.5">
+        <CardTitle className="text-xl sm:text-2xl text-center">{c.createAccount}</CardTitle>
+        <CardDescription className="text-center text-xs sm:text-sm leading-snug">
           {c.enterInfo}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-4 pt-1.5 sm:p-5 sm:pt-2">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-2.5">
              {error && (
-                <Alert variant="destructive">
+                <Alert variant="destructive" className="py-2">
                     <Terminal className="h-4 w-4" />
-                    <AlertTitle>{c.signupFailed}</AlertTitle>
-                    <AlertDescription>{error}</AlertDescription>
+                    <AlertTitle className="text-xs sm:text-sm">{c.signupFailed}</AlertTitle>
+                    <AlertDescription className="text-xs">{error}</AlertDescription>
                 </Alert>
             )}
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{c.nameLabel}</FormLabel>
-                  <FormControl>
-                    <Input placeholder={c.namePlaceholder} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{c.emailLabel}</FormLabel>
-                  <FormControl>
-                    <Input placeholder={c.emailPlaceholder} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-             <FormField
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem className="space-y-1">
+                    <FormLabel className="text-xs sm:text-sm">{c.nameLabel}</FormLabel>
+                    <FormControl>
+                      <Input placeholder={c.namePlaceholder} {...field} className="h-9" />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
+              <FormField
                 control={form.control}
                 name="country"
                 render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>{c.countryLabel}</FormLabel>
+                    <FormItem className="space-y-1">
+                    <FormLabel className="text-xs sm:text-sm">{c.countryLabel}</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="h-9">
                             <SelectValue placeholder="Select a country" />
                         </SelectTrigger>
                         </FormControl>
@@ -365,96 +353,114 @@ export default function SignupPage() {
                             ))}
                         </SelectContent>
                     </Select>
-                    <FormMessage />
+                    <FormMessage className="text-xs" />
                     </FormItem>
                 )}
-                />
+              />
+            </div>
             <FormField
               control={form.control}
-              name="password"
+              name="email"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{c.passwordLabel}</FormLabel>
-                    <div className="relative">
-                      <FormControl>
-                         <Input
-                          type={showPassword ? "text" : "password"}
-                          placeholder="••••••••"
-                          {...field}
-                        />
-                      </FormControl>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground"
-                        onClick={() => setShowPassword(!showPassword)}
-                      >
-                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </Button>
-                    </div>
-                  <FormMessage />
+                <FormItem className="space-y-1">
+                  <FormLabel className="text-xs sm:text-sm">{c.emailLabel}</FormLabel>
+                  <FormControl>
+                    <Input placeholder={c.emailPlaceholder} {...field} className="h-9" />
+                  </FormControl>
+                  <FormMessage className="text-xs" />
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="confirmPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{c.confirmPasswordLabel}</FormLabel>
-                    <div className="relative">
-                       <FormControl>
-                        <Input
-                            type={showConfirmPassword ? "text" : "password"}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem className="space-y-1">
+                    <FormLabel className="text-xs sm:text-sm">{c.passwordLabel}</FormLabel>
+                      <div className="relative">
+                        <FormControl>
+                           <Input
+                            type={showPassword ? "text" : "password"}
                             placeholder="••••••••"
                             {...field}
-                        />
-                       </FormControl>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      >
-                        {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </Button>
-                    </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                            className="h-9 pr-9"
+                          />
+                        </FormControl>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground"
+                          onClick={() => setShowPassword(!showPassword)}
+                        >
+                          {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                        </Button>
+                      </div>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                  <FormItem className="space-y-1">
+                    <FormLabel className="text-xs sm:text-sm">{c.confirmPasswordLabel}</FormLabel>
+                      <div className="relative">
+                         <FormControl>
+                          <Input
+                              type={showConfirmPassword ? "text" : "password"}
+                              placeholder="••••••••"
+                              {...field}
+                              className="h-9 pr-9"
+                          />
+                         </FormControl>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground"
+                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        >
+                          {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                        </Button>
+                      </div>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
                 control={form.control}
                 name="terms"
                 render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                    <FormItem className="flex flex-row items-start space-x-2.5 space-y-0 rounded-md border p-2.5">
                         <FormControl>
                             <Checkbox
                                 checked={field.value}
                                 onCheckedChange={field.onChange}
                             />
                         </FormControl>
-                        <div className="space-y-1 leading-none">
-                            <FormLabel>
+                        <div className="space-y-0.5 leading-snug">
+                            <FormLabel className="text-xs sm:text-sm">
                                 {c.acceptTerms}
                             </FormLabel>
-                            <FormDescription>
+                            <FormDescription className="text-xs">
                                 <span>{c.termsDescription}</span>
                             </FormDescription>
-                             <FormMessage />
+                             <FormMessage className="text-xs" />
                         </div>
                     </FormItem>
                 )}
             />
-            <Button type="submit" className="w-full !mt-6" disabled={loading || googleLoading}>
+            <Button type="submit" className="w-full h-9 mt-1" disabled={loading || googleLoading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {c.createAccountButton}
             </Button>
           </form>
         </Form>
-        <div className="relative my-4">
+        <div className="relative my-2.5">
           <div className="absolute inset-0 flex items-center">
             <span className="w-full border-t" />
           </div>
@@ -462,7 +468,7 @@ export default function SignupPage() {
             <span className="bg-card px-2 text-muted-foreground">OR</span>
           </div>
         </div>
-        <Button variant="outline" className="w-full" onClick={handleGoogleSignup} disabled={loading || googleLoading}>
+        <Button variant="outline" className="w-full h-9" onClick={handleGoogleSignup} disabled={loading || googleLoading}>
            {googleLoading ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
            ) : (
@@ -470,7 +476,7 @@ export default function SignupPage() {
            )}
           {c.googleSignup}
         </Button>
-        <div className="mt-4 text-center text-sm">
+        <div className="mt-2.5 text-center text-xs sm:text-sm">
           {c.alreadyHaveAccount}{" "}
           <Link href="/login" className="underline">
             {c.login}

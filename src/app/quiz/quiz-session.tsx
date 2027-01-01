@@ -42,7 +42,7 @@ export function QuizSession({ quizTitle, questions, onFinish, backButtonText }: 
 
     if (isFinished) {
         return (
-            <div className="container mx-auto px-4 py-8 max-w-2xl">
+            <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 max-w-2xl">
                 <Card className="text-center">
                     <CardHeader>
                         <div className="mx-auto bg-primary/10 rounded-full h-20 w-20 flex items-center justify-center mb-4">
@@ -68,7 +68,7 @@ export function QuizSession({ quizTitle, questions, onFinish, backButtonText }: 
     }
     
     return (
-        <div className="container mx-auto px-4 py-8 max-w-2xl">
+        <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 max-w-2xl">
             <Card>
                 <CardHeader>
                     <Progress value={((currentQuestionIndex + 1) / questions.length) * 100} className="mb-4" />

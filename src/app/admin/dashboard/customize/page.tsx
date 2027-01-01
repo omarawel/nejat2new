@@ -148,8 +148,8 @@ export default function CustomizeAdminDashboardPage() {
     }
 
     return (
-        <div className="container mx-auto px-4 py-8">
-             <header className="mb-12">
+        <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
+             <header className="mb-4 sm:mb-6">
                 <div className="text-center">
                     <h1 className="text-4xl font-bold tracking-tight text-primary">
                         {c.title}

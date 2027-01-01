@@ -342,7 +342,7 @@ export function PrayerTimesComponent() {
   const formattedDate = format(new Date(nowTick), "PPP", { locale: dateLocale });
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-lg">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 max-w-lg">
       <header className="text-center mb-6">
         <h1 className="text-3xl font-bold tracking-tight text-primary">{c.title}</h1>
         <p className="text-muted-foreground mt-1.5">{c.description}</p>

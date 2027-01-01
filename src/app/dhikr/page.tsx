@@ -299,7 +299,7 @@ export default function DhikrPage() {
   );
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl space-y-10">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 max-w-6xl space-y-5 sm:space-y-6">
       <header className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">

@@ -96,9 +96,9 @@ export default function IslamicArtClientPage() {
     
     if (loading && !content) {
         return (
-            <div className="container mx-auto px-4 py-8">
+            <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
                 <Skeleton className="h-8 w-32 mb-8" />
-                <header className="text-center mb-12">
+                <header className="text-center mb-4 sm:mb-6">
                     <Skeleton className="h-10 w-64 mx-auto mb-4" />
                     <Skeleton className="h-6 w-full max-w-2xl mx-auto" />
                 </header>
@@ -120,8 +120,8 @@ export default function IslamicArtClientPage() {
     }
 
     return (
-        <div className="container mx-auto px-4 py-8">
-            <header className="text-center mb-12">
+        <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
+            <header className="text-center mb-4 sm:mb-6">
                 <h1 className="text-4xl font-bold tracking-tight text-primary">
                    {content.title}
                 </h1>

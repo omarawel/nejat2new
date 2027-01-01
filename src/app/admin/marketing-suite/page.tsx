@@ -104,14 +104,14 @@ export default function MarketingSuitePage() {
         setTimeout(() => setCopied(false), 2000);
     };
 
-    if (loadingAuth) return <div className="flex items-center justify-center min-h-screen"><Loader2 className="animate-spin" /></div>;
+    if (loadingAuth) return <div className="flex items-center justify-center min-h-[calc(100dvh-4rem)]"><Loader2 className="animate-spin" /></div>;
     if (!userIsAdmin) return null;
 
     return (
-        <div className="min-h-screen bg-black text-white p-4 md:p-8">
-            <header className="max-w-7xl mx-auto mb-12 flex items-center justify-between">
+        <div className="min-h-[calc(100dvh-4rem)] bg-black text-white px-3 pt-3 pb-8 sm:px-6 sm:pt-5 sm:pb-10">
+            <header className="max-w-7xl mx-auto mb-5 sm:mb-6 flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold">AI Marketing Suite</h1>
+                    <h1 className="text-2xl sm:text-3xl font-bold">AI Marketing Suite</h1>
                     <p className="text-gray-400 text-sm">Premium-Content für Weltmarken & Social Media Kanäle.</p>
                 </div>
             </header>

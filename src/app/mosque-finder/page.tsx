@@ -78,7 +78,7 @@ export default function MosqueFinderPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 flex-grow flex flex-col">
+    <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10 flex-grow flex flex-col">
         <div className="w-full max-w-2xl mx-auto">
             <Card>
                 <CardHeader className="text-center">
