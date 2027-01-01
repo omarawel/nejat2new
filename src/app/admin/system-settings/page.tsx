@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAuthState } from 'react-firebase-hooks/auth';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Loader2, Globe, MapPin } from 'lucide-react';
@@ -50,6 +50,10 @@ export default function SystemSettingsPage() {
     const { language } = useLanguage();
     const c = content[language];
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const requestedTab = searchParams.get('tab');
+    const validTabs = ['content_api_keys', 'api_keys', 'site_settings', 'contact_social'];
+    const initialTab = requestedTab && validTabs.includes(requestedTab) ? requestedTab : 'content_api_keys';
 
     const [user, loadingAuth] = useAuthState(auth);
     const [userIsAdmin, setUserIsAdmin] = useState(false);
@@ -109,7 +113,7 @@ export default function SystemSettingsPage() {
                 </div>
             </header>
 
-             <Tabs defaultValue="content_api_keys" className="w-full">
+             <Tabs defaultValue={initialTab} className="w-full">
                 <TabsList className="flex-wrap h-auto">
                     <TabsTrigger value="content_api_keys">{c.contentApiKeys}</TabsTrigger>
                     <TabsTrigger value="api_keys">{c.apiKeys}</TabsTrigger>

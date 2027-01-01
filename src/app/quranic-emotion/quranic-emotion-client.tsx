@@ -75,6 +75,18 @@ function QuranicEmotionComponent() {
         }
     }, [user]);
 
+    useEffect(() => {
+        if (typeof document === "undefined") return;
+        if (result) {
+            document.documentElement.dataset.quranTextVisible = "true";
+        } else {
+            delete document.documentElement.dataset.quranTextVisible;
+        }
+        return () => {
+            delete document.documentElement.dataset.quranTextVisible;
+        };
+    }, [result]);
+
     const handleFindVerse = async () => {
         toast({
             title: c.comingSoonTitle,

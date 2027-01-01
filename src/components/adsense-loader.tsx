@@ -12,28 +12,41 @@ import {
   ADSENSE_CLIENT_ID,
   ADSENSE_SCRIPT_ID,
   ADSENSE_SCRIPT_SRC,
+  DEFAULT_ADSENSE_SLOTS,
   isAllowedAdSensePath,
+  isBannedAdSenseSlotId,
   isExcludedAdSensePath,
+  isValidAdSenseSlotId,
   normalizeAdPath,
+  resolveAdSenseSlotKey,
+  type AdSlotKey,
 } from "@/lib/adsense-policy";
 
-// Dedicated per-placement AdSense Slot IDs (configured via Admin Settings or env vars).
-// Fallback chain keeps legacy NEXT_PUBLIC_ADSENSE_BLOG_SLOT_ID / NEXT_PUBLIC_ADSENSE_SLOT_ID working.
-const ENV_SLOTS = {
+// Dedicated per-area AdSense Slot IDs (configured via Admin Settings → Firestore, with env/default fallback).
+// Banned legacy slots (8081579963 Nejat Quran, 5455416627 Nejat Hadith) are always rejected.
+const ENV_SLOTS: Partial<Record<AdSlotKey | "display" | "blog", string>> = {
   display: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID?.trim() || "",
   blog: process.env.NEXT_PUBLIC_ADSENSE_BLOG_SLOT_ID?.trim() || "",
+  home: process.env.NEXT_PUBLIC_ADSENSE_HOME_SLOT_ID?.trim() || "",
+  blogList: process.env.NEXT_PUBLIC_ADSENSE_BLOG_LIST_SLOT_ID?.trim() || "",
   blogInArticle: process.env.NEXT_PUBLIC_ADSENSE_BLOG_IN_ARTICLE_SLOT_ID?.trim() || "",
   blogEnd: process.env.NEXT_PUBLIC_ADSENSE_BLOG_END_SLOT_ID?.trim() || "",
   content: process.env.NEXT_PUBLIC_ADSENSE_CONTENT_SLOT_ID?.trim() || "",
-  home: process.env.NEXT_PUBLIC_ADSENSE_HOME_SLOT_ID?.trim() || "",
+  prayer: process.env.NEXT_PUBLIC_ADSENSE_PRAYER_SLOT_ID?.trim() || "",
+  qibla: process.env.NEXT_PUBLIC_ADSENSE_QIBLA_SLOT_ID?.trim() || "",
+  zakat: process.env.NEXT_PUBLIC_ADSENSE_ZAKAT_SLOT_ID?.trim() || "",
+  khutbah: process.env.NEXT_PUBLIC_ADSENSE_KHUTBAH_SLOT_ID?.trim() || "",
+  quotes: process.env.NEXT_PUBLIC_ADSENSE_QUOTES_SLOT_ID?.trim() || "",
+  community: process.env.NEXT_PUBLIC_ADSENSE_COMMUNITY_SLOT_ID?.trim() || "",
+  tools: process.env.NEXT_PUBLIC_ADSENSE_TOOLS_SLOT_ID?.trim() || "",
 };
-
-const VALID_SLOT_REGEX = /^\d{6,20}$/;
 
 function pickValidSlot(...candidates: Array<string | undefined | null>): string {
   for (const raw of candidates) {
     const trimmed = typeof raw === "string" ? raw.trim() : "";
-    if (VALID_SLOT_REGEX.test(trimmed)) return trimmed;
+    if (isValidAdSenseSlotId(trimmed) && !isBannedAdSenseSlotId(trimmed)) {
+      return trimmed;
+    }
   }
   return "";
 }
@@ -54,9 +67,14 @@ export function isFeatureAdPath(pathname: string | null): boolean {
   return isAllowedAdSensePath(pathname);
 }
 
+export function isBlogListPath(pathname: string | null): boolean {
+  const n = normalizeAdPath(pathname);
+  return n === "/blog" || n === "/news";
+}
+
 export function isBlogArticlePath(pathname: string | null): boolean {
   if (!pathname) return false;
-  return /^\/blog\/[^/]+\/?$/.test(pathname);
+  return /^\/(blog|news)\/[^/]+\/?$/.test(pathname);
 }
 
 export function isHomePath(pathname: string | null): boolean {
@@ -150,20 +168,38 @@ interface SiteAdSettingsState {
   adsEnabled: boolean | null;
   slotId: string;
   blogSlotId: string;
+  homeSlotId: string;
+  blogListSlotId: string;
   blogInArticleSlotId: string;
   blogEndSlotId: string;
   contentSlotId: string;
-  homeSlotId: string;
+  prayerSlotId: string;
+  qiblaSlotId: string;
+  zakatSlotId: string;
+  khutbahSlotId: string;
+  quotesSlotId: string;
+  communitySlotId: string;
+  toolsSlotId: string;
+  noAdRoutes: string[];
 }
 
 const INITIAL_SITE_AD_SETTINGS: SiteAdSettingsState = {
   adsEnabled: null,
   slotId: "",
   blogSlotId: "",
+  homeSlotId: "",
+  blogListSlotId: "",
   blogInArticleSlotId: "",
   blogEndSlotId: "",
   contentSlotId: "",
-  homeSlotId: "",
+  prayerSlotId: "",
+  qiblaSlotId: "",
+  zakatSlotId: "",
+  khutbahSlotId: "",
+  quotesSlotId: "",
+  communitySlotId: "",
+  toolsSlotId: "",
+  noAdRoutes: [],
 };
 
 let sharedSettings: SiteAdSettingsState = INITIAL_SITE_AD_SETTINGS;
@@ -203,14 +239,26 @@ function subscribeSiteAdSettings(
         if (snap.exists()) {
           const d = snap.data();
           const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+          const routes = Array.isArray(d?.adsNoAdRoutes)
+            ? d.adsNoAdRoutes.filter((r): r is string => typeof r === "string")
+            : [];
           sharedSettings = {
             adsEnabled: d?.adsEnabled !== false,
             slotId: str(d?.adsenseSlotId),
             blogSlotId: str(d?.adsenseBlogSlotId),
+            homeSlotId: str(d?.adsenseHomeSlotId),
+            blogListSlotId: str(d?.adsenseBlogListSlotId),
             blogInArticleSlotId: str(d?.adsenseBlogInArticleSlotId),
             blogEndSlotId: str(d?.adsenseBlogEndSlotId),
             contentSlotId: str(d?.adsenseContentSlotId),
-            homeSlotId: str(d?.adsenseHomeSlotId),
+            prayerSlotId: str(d?.adsensePrayerSlotId),
+            qiblaSlotId: str(d?.adsenseQiblaSlotId),
+            zakatSlotId: str(d?.adsenseZakatSlotId),
+            khutbahSlotId: str(d?.adsenseKhutbahSlotId),
+            quotesSlotId: str(d?.adsenseQuotesSlotId),
+            communitySlotId: str(d?.adsenseCommunitySlotId),
+            toolsSlotId: str(d?.adsenseToolsSlotId),
+            noAdRoutes: routes,
           };
         } else {
           sharedSettings = {
@@ -250,10 +298,31 @@ function subscribeSiteAdSettings(
   };
 }
 
+function useQuranTextVisible(): boolean {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const check = () => {
+      setVisible(document.documentElement.dataset.quranTextVisible === "true");
+    };
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-quran-text-visible"],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  return visible;
+}
+
 function useAdEligibility() {
   const [user, authLoading] = useAuthState(auth);
   const [settings, setSettings] = useState<SiteAdSettingsState>(sharedSettings);
   const [userIsAdFree, setUserIsAdFree] = useState<boolean | null>(null);
+  const quranTextVisible = useQuranTextVisible();
 
   useEffect(() => subscribeSiteAdSettings(setSettings), []);
 
@@ -290,63 +359,114 @@ function useAdEligibility() {
   }, [user, authLoading]);
 
   const ready = !authLoading && settings.adsEnabled !== null && userIsAdFree !== null;
-  const canShowAds = ready && settings.adsEnabled === true && userIsAdFree === false;
+  const canShowAds =
+    ready && settings.adsEnabled === true && userIsAdFree === false && !quranTextVisible;
 
-  const slots = {
-    // 1. Blog In-Article (after first paragraphs)
+  const contentFallback = pickValidSlot(
+    settings.contentSlotId,
+    ENV_SLOTS.content,
+    settings.slotId,
+    ENV_SLOTS.display,
+    DEFAULT_ADSENSE_SLOTS.content
+  );
+
+  const slots: Record<AdSlotKey, string> = {
+    home: pickValidSlot(
+      settings.homeSlotId,
+      ENV_SLOTS.home,
+      DEFAULT_ADSENSE_SLOTS.home,
+      contentFallback
+    ),
+    blogList: pickValidSlot(
+      settings.blogListSlotId,
+      ENV_SLOTS.blogList,
+      settings.blogSlotId,
+      ENV_SLOTS.blog,
+      DEFAULT_ADSENSE_SLOTS.blogList,
+      contentFallback
+    ),
     blogInArticle: pickValidSlot(
       settings.blogInArticleSlotId,
       ENV_SLOTS.blogInArticle,
       settings.blogSlotId,
       ENV_SLOTS.blog,
-      settings.slotId,
-      ENV_SLOTS.display
+      DEFAULT_ADSENSE_SLOTS.blogInArticle,
+      contentFallback
     ),
-    // 2. Blog End-of-Article (before Related/Footer)
     blogEnd: pickValidSlot(
       settings.blogEndSlotId,
       ENV_SLOTS.blogEnd,
       settings.blogSlotId,
       ENV_SLOTS.blog,
-      settings.slotId,
-      ENV_SLOTS.display
+      DEFAULT_ADSENSE_SLOTS.blogEnd,
+      contentFallback
     ),
-    // 3. Content Pages Display (/khutbah-of-the-week, Hadith/Verse/Quote, /blog, etc.)
-    content: pickValidSlot(
-      settings.contentSlotId,
-      ENV_SLOTS.content,
-      settings.slotId,
-      ENV_SLOTS.display
+    content: contentFallback,
+    prayer: pickValidSlot(
+      settings.prayerSlotId,
+      ENV_SLOTS.prayer,
+      DEFAULT_ADSENSE_SLOTS.prayer,
+      contentFallback
     ),
-    // 4. Homepage Display (below first content block, never in Hero)
-    home: pickValidSlot(
-      settings.homeSlotId,
-      ENV_SLOTS.home,
-      settings.slotId,
-      ENV_SLOTS.display
+    qibla: pickValidSlot(
+      settings.qiblaSlotId,
+      ENV_SLOTS.qibla,
+      DEFAULT_ADSENSE_SLOTS.qibla,
+      contentFallback
+    ),
+    zakat: pickValidSlot(
+      settings.zakatSlotId,
+      ENV_SLOTS.zakat,
+      DEFAULT_ADSENSE_SLOTS.zakat,
+      contentFallback
+    ),
+    khutbah: pickValidSlot(
+      settings.khutbahSlotId,
+      ENV_SLOTS.khutbah,
+      DEFAULT_ADSENSE_SLOTS.khutbah,
+      contentFallback
+    ),
+    quotes: pickValidSlot(
+      settings.quotesSlotId,
+      ENV_SLOTS.quotes,
+      DEFAULT_ADSENSE_SLOTS.quotes,
+      contentFallback
+    ),
+    community: pickValidSlot(
+      settings.communitySlotId,
+      ENV_SLOTS.community,
+      DEFAULT_ADSENSE_SLOTS.community,
+      contentFallback
+    ),
+    tools: pickValidSlot(
+      settings.toolsSlotId,
+      ENV_SLOTS.tools,
+      DEFAULT_ADSENSE_SLOTS.tools,
+      contentFallback
     ),
   };
 
-  return { ready, canShowAds, slots };
+  return { ready, canShowAds, slots, noAdRoutes: settings.noAdRoutes, quranTextVisible };
 }
 
 /**
  * Global AdSense route manager mounted once in RootLayout.
  * - Unpauses ad requests immediately on eligible routes (including after SPA return from /quran).
- * - Pauses & strips ads on excluded routes (/quran, /quran/*, /admin, /login, etc.)
- *   without touching Google's Funding Choices GDPR CMP.
+ * - Pauses & strips ads on excluded routes (/quran, /quran/*, /hisnul-muslim, /hadith,
+ *   /login, /diary, /donations, /admin, Legal, etc.) and whenever Quran text is visible
+ *   on conditional pages without touching Google's Funding Choices GDPR CMP.
  */
 export function AdSenseLoader() {
   const pathname = usePathname();
-  const { ready, canShowAds } = useAdEligibility();
+  const { ready, canShowAds, noAdRoutes, quranTextVisible } = useAdEligibility();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const allowedRoute = isAllowedAdSensePath(pathname);
+    const allowedRoute = isAllowedAdSensePath(pathname, noAdRoutes);
 
-    // Immediately lock down /quran and other excluded routes on client-side navigation
-    if (!allowedRoute) {
+    // Immediately lock down Quran, Hisnul Muslim, Hadith, Auth, Diary, Donations, Admin & Legal routes
+    if (!allowedRoute || quranTextVisible) {
       document.documentElement.dataset.adsBlocked = "true";
       setAdRequestsPaused(true);
       cleanupInjectedAds();
@@ -390,36 +510,54 @@ export function AdSenseLoader() {
     document.documentElement.dataset.adsBlocked = "false";
     setAdRequestsPaused(false);
     void ensureAdSenseScript();
-  }, [pathname, ready, canShowAds]);
+  }, [pathname, ready, canShowAds, noAdRoutes, quranTextVisible]);
 
   return null;
 }
 
 export type AdPlacementId =
+  | "homepage-display"
+  | "blog-list"
   | "blog-in-article"
   | "blog-end"
   | "content-display"
-  | "homepage-display";
+  | "prayer-display"
+  | "qibla-display"
+  | "zakat-display"
+  | "khutbah-display"
+  | "quotes-display"
+  | "community-display"
+  | "tools-display";
+
+const SLOT_KEY_TO_PLACEMENT: Record<AdSlotKey, AdPlacementId> = {
+  home: "homepage-display",
+  blogList: "blog-list",
+  blogInArticle: "blog-in-article",
+  blogEnd: "blog-end",
+  content: "content-display",
+  prayer: "prayer-display",
+  qibla: "qibla-display",
+  zakat: "zakat-display",
+  khutbah: "khutbah-display",
+  quotes: "quotes-display",
+  community: "community-display",
+  tools: "tools-display",
+};
 
 interface GoogleAdUnitProps {
-  /** Internal placement identifier for tracking & maintenance */
   placement: AdPlacementId;
-  /** AdSense format: fluid in-article or responsive display */
   format: "in-article" | "display";
-  /** Valid numeric AdSense data-ad-slot ID */
   slotId: string;
-  /** Current normalized route pathname (forces clean unmount/remount on SPA navigation) */
   pathname: string;
-  /** Optional wrapper classes */
   className?: string;
 }
 
 /**
  * Core SPA-safe manual AdSense unit.
  * - Remounts cleanly per route via React key (no stale units or stacking across SPA navigation).
- * - Reserves responsive min-height to prevent Cumulative Layout Shift (CLS) and never overflows mobile.
- * - Uses IntersectionObserver + non-zero width check so `(window.adsbygoogle = window.adsbygoogle || []).push({})`
- *   executes strictly ONCE per rendered unit and only when the slot is visible in the DOM.
+ * - Reserves responsive min-height to prevent Cumulative Layout Shift (CLS) while loading.
+ * - Collapses cleanly without leaving an empty box if AdSense marks data-ad-status="unfilled".
+ * - Executes `(window.adsbygoogle = window.adsbygoogle || []).push({})` strictly ONCE per unit.
  */
 function GoogleAdUnit({
   placement,
@@ -431,14 +569,28 @@ function GoogleAdUnit({
   const { language } = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const insRef = useRef<HTMLModElement | null>(null);
+  const [unfilled, setUnfilled] = useState(false);
 
   useEffect(() => {
     const containerEl = containerRef.current;
     const insEl = insRef.current;
     if (!containerEl || !insEl || !slotId) return;
+    if (!isValidAdSenseSlotId(slotId) || isBannedAdSenseSlotId(slotId)) return;
 
     let cancelled = false;
     let pushed = false;
+
+    const statusObserver = new MutationObserver(() => {
+      if (insEl.getAttribute("data-ad-status") === "unfilled") {
+        setUnfilled(true);
+      } else if (insEl.getAttribute("data-ad-status") === "filled") {
+        setUnfilled(false);
+      }
+    });
+    statusObserver.observe(insEl, {
+      attributes: true,
+      attributeFilter: ["data-ad-status"],
+    });
 
     const triggerPush = async (): Promise<boolean> => {
       if (cancelled || pushed) return pushed;
@@ -449,7 +601,6 @@ function GoogleAdUnit({
         pushed = true;
         return true;
       }
-      // Wait until the slot has a measurable width in the DOM (prevents availableWidth=0 error)
       if (containerEl.offsetWidth === 0) return false;
 
       const loaded = await ensureAdSenseScript();
@@ -500,28 +651,26 @@ function GoogleAdUnit({
       });
     };
 
+    let io: IntersectionObserver | null = null;
     if (typeof IntersectionObserver !== "undefined") {
-      const observer = new IntersectionObserver(
+      io = new IntersectionObserver(
         (entries) => {
           if (entries.some((e) => e.isIntersecting)) {
-            observer.disconnect();
+            io?.disconnect();
             schedulePush();
           }
         },
         { rootMargin: "300px 0px" }
       );
-      observer.observe(containerEl);
-      return () => {
-        cancelled = true;
-        observer.disconnect();
-        resizeObserver?.disconnect();
-        if (retryTimer) clearTimeout(retryTimer);
-      };
+      io.observe(containerEl);
+    } else {
+      retryTimer = setTimeout(schedulePush, 50);
     }
 
-    retryTimer = setTimeout(schedulePush, 50);
     return () => {
       cancelled = true;
+      statusObserver.disconnect();
+      io?.disconnect();
       resizeObserver?.disconnect();
       if (retryTimer) clearTimeout(retryTimer);
     };
@@ -529,8 +678,11 @@ function GoogleAdUnit({
 
   const isPreview = isPreviewHostname();
   const label = language === "de" ? "Anzeige" : "Advertisement";
-  const minHeightClass =
-    format === "in-article" ? "min-h-[200px]" : "min-h-[250px]";
+  const minHeightClass = unfilled
+    ? "min-h-0 h-0 hidden"
+    : format === "in-article"
+      ? "min-h-[200px]"
+      : "min-h-[250px]";
 
   return (
     <aside
@@ -538,14 +690,17 @@ function GoogleAdUnit({
       data-ad-placement={placement}
       data-ad-slot={slotId}
       aria-label={label}
-      className={`w-full max-w-full overflow-hidden rounded-xl border border-border/50 bg-muted/15 px-2 py-2.5 text-center ${className}`}
+      className={
+        unfilled
+          ? "hidden"
+          : `w-full max-w-full overflow-hidden rounded-xl border border-border/50 bg-muted/15 px-2 py-2.5 text-center ${className}`
+      }
     >
       <div className="mb-1.5 text-[10px] uppercase tracking-wider text-muted-foreground/60 select-none">
         {label}
       </div>
       <div className={`w-full max-w-full overflow-hidden ${minHeightClass}`}>
         {format === "in-article" ? (
-          /* AdSense Placement: blog-in-article (responsive fluid in-article) */
           <ins
             ref={insRef}
             className="adsbygoogle"
@@ -562,7 +717,6 @@ function GoogleAdUnit({
             {...(isPreview ? { "data-adtest": "on" } : {})}
           />
         ) : (
-          /* AdSense Placement: responsive display unit (CLS-reserved min-height) */
           <ins
             ref={insRef}
             className="adsbygoogle"
@@ -584,14 +738,39 @@ function GoogleAdUnit({
 }
 
 /**
- * Placement 1: Blog / Journal In-Article AdSense unit (after the first paragraphs).
+ * Placement: Blog / News List unit (3974125638) placed between cards, never above first card.
+ */
+export function BlogListGoogleAd() {
+  const pathname = usePathname() || "/blog";
+  const { ready, canShowAds, slots, noAdRoutes } = useAdEligibility();
+  const slotId = slots.blogList;
+
+  if (!ready || !canShowAds || !slotId || !isAllowedAdSensePath(pathname, noAdRoutes)) {
+    return null;
+  }
+
+  return (
+    <div className="my-8 col-span-full">
+      <GoogleAdUnit
+        key={`blog-list:${pathname}:${slotId}`}
+        placement="blog-list"
+        format="display"
+        slotId={slotId}
+        pathname={pathname}
+      />
+    </div>
+  );
+}
+
+/**
+ * Placement: Blog / News In-Article unit (5016432928) after opening paragraphs.
  */
 export function BlogInArticleGoogleAd() {
   const pathname = usePathname() || "";
-  const { ready, canShowAds, slots } = useAdEligibility();
+  const { ready, canShowAds, slots, noAdRoutes } = useAdEligibility();
   const slotId = slots.blogInArticle;
 
-  if (!ready || !canShowAds || !slotId || !isAllowedAdSensePath(pathname)) {
+  if (!ready || !canShowAds || !slotId || !isAllowedAdSensePath(pathname, noAdRoutes)) {
     return null;
   }
 
@@ -608,14 +787,14 @@ export function BlogInArticleGoogleAd() {
 }
 
 /**
- * Placement 2: Blog / Journal End-of-Article AdSense unit (before Related/Footer).
+ * Placement: Blog / News End-of-Article unit (7534785058) before Related/Footer.
  */
 export function BlogEndGoogleAd() {
   const pathname = usePathname() || "";
-  const { ready, canShowAds, slots } = useAdEligibility();
+  const { ready, canShowAds, slots, noAdRoutes } = useAdEligibility();
   const slotId = slots.blogEnd;
 
-  if (!ready || !canShowAds || !slotId || !isAllowedAdSensePath(pathname)) {
+  if (!ready || !canShowAds || !slotId || !isAllowedAdSensePath(pathname, noAdRoutes)) {
     return null;
   }
 
@@ -635,14 +814,20 @@ export function BlogEndGoogleAd() {
 export const BlogArticleGoogleAd = BlogInArticleGoogleAd;
 
 /**
- * Placement 3: Homepage Display AdSense unit (at most 1× below the first content block, never in Hero).
+ * Placement: Homepage Display unit (6030131696, max 1× below first content block, never in Hero).
  */
 export function HomeGoogleAd() {
   const pathname = usePathname() || "/";
-  const { ready, canShowAds, slots } = useAdEligibility();
+  const { ready, canShowAds, slots, noAdRoutes } = useAdEligibility();
   const slotId = slots.home;
 
-  if (!ready || !canShowAds || !slotId || !isHomePath(pathname)) {
+  if (
+    !ready ||
+    !canShowAds ||
+    !slotId ||
+    !isHomePath(pathname) ||
+    !isAllowedAdSensePath(pathname, noAdRoutes)
+  ) {
     return null;
   }
 
@@ -660,16 +845,17 @@ export function HomeGoogleAd() {
 }
 
 /**
- * Placement 4: Responsive Display AdSense unit below main content on all eligible
- * content pages (/khutbah-of-the-week, /hadith-of-the-day, /verse-of-the-day,
- * /islamic-quotes, /prophet-post-of-the-day, /blog, /hadith, /prayer-times, etc.).
- * Automatically skips / (covered by HomeGoogleAd), /blog/[slug] (covered by
- * BlogInArticleGoogleAd + BlogEndGoogleAd), and all excluded routes (/quran, /quran/*, etc.).
+ * Placement: Area-specific responsive Display AdSense unit below main content
+ * for all eligible feature pages using the central Route → Slot map:
+ *   Prayer → 3967697253 | Qibla → 3156556340 | Zakat → 2087017259 | Khutbah → 9530393009
+ *   Quotes → 5614510363 | Community → 7997819485 | Tools → 7147772242 | Content → 6932149821
+ * Automatically skips / (HomeGoogleAd), /blog (BlogListGoogleAd), /blog/[slug]
+ * (BlogInArticleGoogleAd + BlogEndGoogleAd), and ALL denylisted routes (Quran,
+ * Mushaf, Verse, Hisnul Muslim, Hadith, Auth, Diary, Donations, Admin, Legal).
  */
 export function FeatureGoogleAd() {
   const pathname = usePathname() || "";
-  const { ready, canShowAds, slots } = useAdEligibility();
-  const slotId = slots.content;
+  const { ready, canShowAds, slots, noAdRoutes } = useAdEligibility();
 
   const [isNotFoundPage, setIsNotFoundPage] = useState(false);
 
@@ -682,13 +868,19 @@ export function FeatureGoogleAd() {
     setIsNotFoundPage(notFound);
   }, [pathname]);
 
+  const slotKey = resolveAdSenseSlotKey(pathname, noAdRoutes);
+  const slotId = slotKey ? slots[slotKey] : "";
+  const placement = slotKey ? SLOT_KEY_TO_PLACEMENT[slotKey] : "content-display";
+
   if (
     !ready ||
     !canShowAds ||
+    !slotKey ||
     !slotId ||
     isNotFoundPage ||
-    !isAllowedAdSensePath(pathname) ||
+    !isAllowedAdSensePath(pathname, noAdRoutes) ||
     isBlogArticlePath(pathname) ||
+    isBlogListPath(pathname) ||
     isHomePath(pathname)
   ) {
     return null;
@@ -697,8 +889,8 @@ export function FeatureGoogleAd() {
   return (
     <div className="container mx-auto px-3 pt-4 pb-8 sm:px-4 max-w-4xl">
       <GoogleAdUnit
-        key={`content-display:${pathname}:${slotId}`}
-        placement="content-display"
+        key={`${placement}:${pathname}:${slotId}`}
+        placement={placement}
         format="display"
         slotId={slotId}
         pathname={pathname}

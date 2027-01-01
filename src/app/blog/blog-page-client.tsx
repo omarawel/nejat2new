@@ -10,7 +10,8 @@ import { Calendar, User, Clock, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { de as deLocale, enUS } from 'date-fns/locale';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, Fragment } from 'react';
+import { BlogListGoogleAd } from '@/components/adsense-loader';
 
 const uiText = {
   de: {
@@ -152,64 +153,68 @@ export default function BlogPageClient() {
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {posts.map((post) => (
-          <Card key={post.id} className="flex flex-col overflow-hidden border-border/70 hover:border-primary/40 transition-colors">
-            {post.coverImageUrl && (
-              <div className="aspect-video w-full overflow-hidden bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={post.coverImageUrl}
-                  alt={post.title}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-            )}
-            <CardHeader>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <Badge variant="secondary">{post.category}</Badge>
-                  {post.type !== 'blog' && (
-                    <Badge variant="outline">{c.typeLabels[post.type]}</Badge>
-                  )}
+        {posts.map((post, idx) => (
+          <Fragment key={post.id}>
+            <Card className="flex flex-col overflow-hidden border-border/70 hover:border-primary/40 transition-colors">
+              {post.coverImageUrl && (
+                <div className="aspect-video w-full overflow-hidden bg-muted">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={post.coverImageUrl}
+                    alt={post.title}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
                 </div>
-                <span className="text-xs text-muted-foreground flex items-center gap-1 shrink-0">
-                  <Clock className="h-3.5 w-3.5" />
-                  {post.readingTimeMinutes} {c.minRead}
-                </span>
-              </div>
-              <CardTitle className="leading-snug text-xl" dir="auto">
-                <Link href={`/blog/${post.slug}`} className="hover:text-primary transition-colors">
-                  {post.title}
-                </Link>
-              </CardTitle>
-              <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-4 pt-2">
-                <div className="flex items-center gap-1.5">
-                  <User className="h-3.5 w-3.5" />
-                  <span>{post.author}</span>
+              )}
+              <CardHeader>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <Badge variant="secondary">{post.category}</Badge>
+                    {post.type !== 'blog' && (
+                      <Badge variant="outline">{c.typeLabels[post.type]}</Badge>
+                    )}
+                  </div>
+                  <span className="text-xs text-muted-foreground flex items-center gap-1 shrink-0">
+                    <Clock className="h-3.5 w-3.5" />
+                    {post.readingTimeMinutes} {c.minRead}
+                  </span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5" />
-                  <span>{format(post.date, 'PP', { locale: dateLocale })}</span>
+                <CardTitle className="leading-snug text-xl" dir="auto">
+                  <Link href={`/blog/${post.slug}`} className="hover:text-primary transition-colors">
+                    {post.title}
+                  </Link>
+                </CardTitle>
+                <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-4 pt-2">
+                  <div className="flex items-center gap-1.5">
+                    <User className="h-3.5 w-3.5" />
+                    <span>{post.author}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5" />
+                    <span>{format(post.date, 'PP', { locale: dateLocale })}</span>
+                  </div>
                 </div>
-              </div>
-            </CardHeader>
-            <CardContent className="flex-grow">
-              <p className="text-muted-foreground text-sm leading-relaxed" dir="auto">
-                {post.excerpt}
-              </p>
-            </CardContent>
-            <CardFooter>
-              <Button asChild className="w-full" variant="outline">
-                <Link href={`/blog/${post.slug}`}>
-                  {c.readMore}
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </CardFooter>
-          </Card>
+              </CardHeader>
+              <CardContent className="flex-grow">
+                <p className="text-muted-foreground text-sm leading-relaxed" dir="auto">
+                  {post.excerpt}
+                </p>
+              </CardContent>
+              <CardFooter>
+                <Button asChild className="w-full" variant="outline">
+                  <Link href={`/blog/${post.slug}`}>
+                    {c.readMore}
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </CardFooter>
+            </Card>
+            {posts.length > 3 && idx === 2 && <BlogListGoogleAd />}
+          </Fragment>
         ))}
       </div>
+      {posts.length > 0 && posts.length <= 3 && <BlogListGoogleAd />}
     </div>
   );
 }

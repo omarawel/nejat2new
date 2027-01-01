@@ -98,6 +98,18 @@ function MemorizationToolComponent() {
     }
   }, [searchParams]);
 
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (learningText.trim().length > 0) {
+        document.documentElement.dataset.quranTextVisible = "true";
+    } else {
+        delete document.documentElement.dataset.quranTextVisible;
+    }
+    return () => {
+        delete document.documentElement.dataset.quranTextVisible;
+    };
+  }, [learningText]);
+
   const handleStartLearning = () => {
     audioRef.current?.pause();
     setLearningText(inputText.trim());

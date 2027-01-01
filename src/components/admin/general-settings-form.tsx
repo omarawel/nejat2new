@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { storage, db } from "@/lib/firebase";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { doc, setDoc, onSnapshot } from "firebase/firestore";
@@ -9,48 +9,99 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Upload, Image as ImageIcon, ShieldCheck, ExternalLink } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Loader2,
+  Upload,
+  Image as ImageIcon,
+  ShieldCheck,
+  ShieldBan,
+  ExternalLink,
+  Database,
+  RotateCcw,
+  Search,
+  CheckCircle2,
+  Ban,
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Switch } from "@/components/ui/switch";
 import { useLanguage } from "@/components/language-provider";
-import { ADSENSE_CLIENT_ID } from "@/lib/adsense-policy";
+import {
+  ADSENSE_CLIENT_ID,
+  ADSENSE_SLOT_DEFINITIONS,
+  BANNED_ADSENSE_SLOTS_INFO,
+  DEFAULT_ADS_NO_AD_ROUTES,
+  DEFAULT_ADSENSE_SLOTS,
+  EXTRA_PAGE_ADSENSE_MAPPINGS,
+  FEATURE_ADSENSE_MAPPINGS,
+  buildDefaultSiteSettingsAdPayload,
+  isBannedAdSenseSlotId,
+  isValidAdSenseSlotId,
+  type AdSlotKey,
+} from "@/lib/adsense-policy";
 import Image from "next/image";
 
 const copy = {
   de: {
-    adsTitle: "Google AdSense & Werbeeinstellungen",
+    adsTitle: "Google AdSense & 12-Bereichs-Slot-Mapping",
     adsDesc:
-      "Google AdSense läuft auf allen Feature-Seiten (z. B. Gebetszeiten, Azan, Tasbih, Hadith, Dhikr, Blog usw.) – ausschließlich die Koran-Seite (/quran) bleibt vollständig werbefrei.",
-    activeBadge: "Alle Seiten aktiv (außer /quran)",
+      "Alle 12 responsiven Bereichs-Slots für die 67 Features plus Blog, News, Home & Qibla. Koran-, Mushaf-, Vers-, Hisnul-Muslim-, Hadith-, Auth-, Tagebuch-, Spenden- & Admin-Seiten bleiben 100 % werbefrei.",
+    activeBadge: "Aktiv (außer Denylist)",
     disabledBadge: "Global pausiert",
     enableLabel: "Werbung global aktivieren",
     enableDesc:
-      "Steuert Google AdSense und interne Banner. Pro-/Patron-Nutzer, Admins und /quran bleiben automatisch werbefrei.",
+      "Steuert Google AdSense und interne Banner. Pro-/Patron-Nutzer, Admins und alle ausgeschlossenen Seiten bleiben automatisch werbefrei.",
     publisherLabel: "Publisher-ID (ca-pub)",
     adsTxtLabel: "ads.txt Status",
-    excludedLabel: "Ausgeschlossen",
-    excludedValue: "/quran (/quran/*), /admin, /login, /signup, /subscribe, /profile, Rechtliches",
-    slotLabel: "Content-Seiten Display-Slot-ID (Khutbah, Hadith, Vers, Zitate, Blog)",
-    slotDesc:
-      "Responsive Displayanzeige unter dem Hauptinhalt auf /khutbah-of-the-week, /hadith-of-the-day, /verse-of-the-day, /islamic-quotes, /blog usw. (dient auch als Fallback).",
-    blogSlotLabel: "Blog In-Article-Slot-ID (nach den ersten Absätzen)",
-    blogSlotDesc:
-      "In-Article-Anzeigeneinheit mitten in jedem Blog-Artikel (/blog/...) nach den ersten Absätzen.",
-    blogEndSlotLabel: "Blog Artikelende-Slot-ID (vor „Weitere Themen“/Footer)",
-    blogEndSlotDesc:
-      "Displayanzeige am Ende jedes Blog-Artikels (Fallback: Blog In-Article oder Content-Display-Slot).",
-    homeSlotLabel: "Homepage Display-Slot-ID (unterhalb des ersten Inhaltsblocks)",
-    homeSlotDesc:
-      "Höchstens 1× Displayanzeige auf der Startseite (nie im Hero; Fallback: Content-Display-Slot).",
-    slotPlaceholder: "z. B. 1234567890",
-    save: "Alle Slot-IDs speichern",
+    savedCountLabel: "In Datenbank gespeichert",
+    slotsHeading: "12 aktive AdSense-Bereichs-Slots",
+    slotsSub:
+      "Bearbeite bei Bedarf die numerischen Slot-IDs und klicke anschließend auf „Save to Database“, um alle Slots inkl. Denylist dauerhaft in Firestore (config/siteSettings) zu speichern.",
+    loadDefaults: "12 Standard-Slots laden",
+    saveToDb: "Save to Database",
+    saving: "Speichere...",
+    synced: "Gespeichert",
+    unsaved: "Geändert / Fehlt",
+    bannedTitle: "Gesperrte Legacy-Slots (NICHT verwenden)",
+    denylistTitle: "Harte Denylist (adsNoAdRoutes — Prefix-Match)",
+    denylistDesc:
+      "Auf all diesen Routen (inkl. Unterpfaden wie /quran/*, /hadith/*) wird kein <ins class='adsbygoogle'> gerendert und AdSense pausiert.",
+    mappingTitle: "Vollständiges Mapping: 67 Features + Blog/News/Home",
+    mappingDesc:
+      "Zentrale Zuordnung jeder Funktion zu ihrem Bereichs-Slot oder zur harten Denylist.",
+    searchPlaceholder: "Feature, Route oder Slot-ID suchen...",
+    filterAll: "Alle",
+    filterAllowed: "Ads aktiv",
+    filterBlocked: "Werbefrei",
+    colNum: "#",
+    colFeature: "Feature / Seite",
+    colRoute: "Route",
+    colAds: "Ads?",
+    colSlot: "Bereich & Slot-ID",
+    yesLabel: "Ja",
+    yesCondLabel: "Ja*",
+    noLabel: "NEIN",
+    condFootnote:
+      "* Auswendiglernen, Hatim, Quranische Emotion & Wunder des Korans: Werbung wird automatisch ausgeblendet, sobald Korantext/Verse sichtbar sind.",
+    slotPlaceholder: "z. B. 6030131696",
     invalidSlotTitle: "Ungültige Slot-ID",
-    invalidSlotDesc: "Bitte gib nur numerische Google AdSense Slot-IDs ein (6–20 Ziffern).",
-    slotSavedTitle: "AdSense Slots gespeichert",
-    slotSavedOn: "Manuelle Google-Ad-Blöcke sind jetzt auf Artikel-, Content-Seiten und Startseite (außer /quran) aktiv.",
-    slotSavedOff: "Manuelle Slots entfernt – Google Auto Ads bleibt auf allen Seiten (außer /quran) aktiv.",
+    invalidSlotDesc:
+      "Bitte gib nur gültige numerische Google AdSense Slot-IDs ein (6–20 Ziffern) und keine gesperrten Legacy-Slots (8081579963, 5455416627).",
+    defaultsLoadedTitle: "Standard-Slots geladen",
+    defaultsLoadedDesc:
+      "Alle 12 empfohlenen Slot-IDs wurden eingetragen. Klicke auf „Save to Database“, um sie in Firestore zu speichern.",
+    slotSavedTitle: "In Datenbank gespeichert",
+    slotSavedDesc:
+      "Alle 12 AdSense-Slots, Publisher-ID und adsNoAdRoutes wurden erfolgreich in Firestore (config/siteSettings) gespeichert.",
     toggleTitle: "Werbeeinstellungen aktualisiert",
-    toggleOn: "Werbung ist nun global aktiviert (außer /quran).",
+    toggleOn: "Werbung ist nun global aktiviert (Denylist bleibt 100 % werbefrei).",
     toggleOff: "Werbung wurde global deaktiviert.",
     errorTitle: "Fehler",
     saveError: "Einstellung konnte nicht gespeichert werden.",
@@ -63,39 +114,58 @@ const copy = {
     uploadError: "Upload fehlgeschlagen.",
   },
   en: {
-    adsTitle: "Google AdSense & Ad Settings",
+    adsTitle: "Google AdSense & 12-Area Slot Mapping",
     adsDesc:
-      "Google AdSense runs across every feature page (Prayer Times, Adhan, Tasbih, Hadith, Dhikr, Blog, etc.) — only the Holy Quran page (/quran) stays completely ad-free.",
-    activeBadge: "Active on all pages (except /quran)",
+      "All 12 responsive area slots across the 67 features plus Blog, News, Home & Qibla. Quran, Mushaf, Verse, Hisnul Muslim, Hadith, Auth, Diary, Donations & Admin pages stay 100% ad-free.",
+    activeBadge: "Active (except denylist)",
     disabledBadge: "Globally paused",
     enableLabel: "Enable Ads Globally",
     enableDesc:
-      "Controls Google AdSense and internal banners. Pro/Patron members, Admins, and /quran stay automatically ad-free.",
+      "Controls Google AdSense and internal banners. Pro/Patron members, Admins, and all excluded routes stay automatically ad-free.",
     publisherLabel: "Publisher ID (ca-pub)",
     adsTxtLabel: "ads.txt Status",
-    excludedLabel: "Excluded Routes",
-    excludedValue: "/quran (/quran/*), /admin, /login, /signup, /subscribe, /profile, Legal",
-    slotLabel: "Content Pages Display Slot ID (Khutbah, Hadith, Verse, Quotes, Blog)",
-    slotDesc:
-      "Responsive Display ad below main content on /khutbah-of-the-week, /hadith-of-the-day, /verse-of-the-day, /islamic-quotes, /blog, etc. (also acts as fallback).",
-    blogSlotLabel: "Blog In-Article Slot ID (after first paragraphs)",
-    blogSlotDesc:
-      "In-Article ad unit embedded inside every blog article (/blog/...) after the opening paragraphs.",
-    blogEndSlotLabel: "Blog End-of-Article Slot ID (before Related/Footer)",
-    blogEndSlotDesc:
-      "Display ad unit at the end of every blog article (falls back to Blog In-Article or Content Display slot).",
-    homeSlotLabel: "Homepage Display Slot ID (below first content block)",
-    homeSlotDesc:
-      "At most 1× Display unit on the Homepage (never inside Hero; falls back to Content Display slot).",
-    slotPlaceholder: "e.g. 1234567890",
-    save: "Save All Slot IDs",
+    savedCountLabel: "Saved in Database",
+    slotsHeading: "12 Active AdSense Area Slots",
+    slotsSub:
+      "Review or edit the numeric slot IDs below and click “Save to Database” to persist all slots and the denylist to Firestore (config/siteSettings).",
+    loadDefaults: "Load 12 Default Slots",
+    saveToDb: "Save to Database",
+    saving: "Saving...",
+    synced: "Saved",
+    unsaved: "Modified / Missing",
+    bannedTitle: "Blocked Legacy Slots (DO NOT use)",
+    denylistTitle: "Hard Denylist (adsNoAdRoutes — Prefix Match)",
+    denylistDesc:
+      "On all of these routes (including sub-paths like /quran/*, /hadith/*), zero <ins class='adsbygoogle'> units render and ad requests stay paused.",
+    mappingTitle: "Complete Mapping: 67 Features + Blog/News/Home",
+    mappingDesc:
+      "Central assignment of every feature to its area slot or the hard denylist.",
+    searchPlaceholder: "Search feature, route, or slot ID...",
+    filterAll: "All",
+    filterAllowed: "Ads active",
+    filterBlocked: "Ad-free",
+    colNum: "#",
+    colFeature: "Feature / Page",
+    colRoute: "Route",
+    colAds: "Ads?",
+    colSlot: "Area & Slot ID",
+    yesLabel: "Yes",
+    yesCondLabel: "Yes*",
+    noLabel: "NO",
+    condFootnote:
+      "* Memorization, Hatim, Quranic Emotion & Quran Miracles: ads are automatically hidden whenever Quran text/verses appear on screen.",
+    slotPlaceholder: "e.g. 6030131696",
     invalidSlotTitle: "Invalid Slot ID",
-    invalidSlotDesc: "Please enter numeric Google AdSense slot IDs only (6–20 digits).",
-    slotSavedTitle: "AdSense Slots Saved",
-    slotSavedOn: "Manual Google Ad units are now active on blog articles, content pages, and Homepage (except /quran).",
-    slotSavedOff: "Manual slots removed — Google Auto Ads remains active on all pages (except /quran).",
+    invalidSlotDesc:
+      "Please enter valid numeric Google AdSense slot IDs only (6–20 digits) and never banned legacy slots (8081579963, 5455416627).",
+    defaultsLoadedTitle: "Default Slots Loaded",
+    defaultsLoadedDesc:
+      "All 12 recommended slot IDs were filled into the form. Click “Save to Database” to persist them to Firestore.",
+    slotSavedTitle: "Saved to Database",
+    slotSavedDesc:
+      "All 12 AdSense area slots, publisher ID, and adsNoAdRoutes were successfully saved to Firestore (config/siteSettings).",
     toggleTitle: "Ad Settings Updated",
-    toggleOn: "Ads are now globally enabled (except /quran).",
+    toggleOn: "Ads are now globally enabled (denylist remains 100% ad-free).",
     toggleOff: "Ads have been globally disabled.",
     errorTitle: "Error",
     saveError: "Setting could not be saved.",
@@ -109,6 +179,23 @@ const copy = {
   },
 };
 
+function createEmptySlotsState(): Record<AdSlotKey, string> {
+  return {
+    home: "",
+    blogList: "",
+    blogInArticle: "",
+    blogEnd: "",
+    content: "",
+    prayer: "",
+    qibla: "",
+    zakat: "",
+    khutbah: "",
+    quotes: "",
+    community: "",
+    tools: "",
+  };
+}
+
 export function GeneralSettingsForm() {
   const { language } = useLanguage();
   const c = copy[language === "de" ? "de" : "en"];
@@ -116,12 +203,20 @@ export function GeneralSettingsForm() {
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [savingSlot, setSavingSlot] = useState(false);
-  const [adsenseContentSlotId, setAdsenseContentSlotId] = useState("");
-  const [adsenseBlogInArticleSlotId, setAdsenseBlogInArticleSlotId] = useState("");
-  const [adsenseBlogEndSlotId, setAdsenseBlogEndSlotId] = useState("");
-  const [adsenseHomeSlotId, setAdsenseHomeSlotId] = useState("");
-  const [currentSettings, setCurrentSettings] = useState<Record<string, unknown> | null>(null);
+  const [slotValues, setSlotValues] = useState<Record<AdSlotKey, string>>(
+    createEmptySlotsState
+  );
+  const [savedValues, setSavedValues] = useState<Record<AdSlotKey, string>>(
+    createEmptySlotsState
+  );
+  const [currentSettings, setCurrentSettings] = useState<Record<string, unknown> | null>(
+    null
+  );
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [mappingFilter, setMappingFilter] = useState<"all" | "allowed" | "blocked">(
+    "all"
+  );
   const { toast } = useToast();
 
   useEffect(() => {
@@ -132,26 +227,32 @@ export function GeneralSettingsForm() {
         if (snap.exists()) {
           const data = snap.data();
           setCurrentSettings(data);
-          setAdsenseContentSlotId(
-            typeof data.adsenseContentSlotId === "string" && data.adsenseContentSlotId
-              ? data.adsenseContentSlotId
-              : typeof data.adsenseSlotId === "string"
-                ? data.adsenseSlotId
-                : ""
-          );
-          setAdsenseBlogInArticleSlotId(
-            typeof data.adsenseBlogInArticleSlotId === "string" && data.adsenseBlogInArticleSlotId
-              ? data.adsenseBlogInArticleSlotId
-              : typeof data.adsenseBlogSlotId === "string"
-                ? data.adsenseBlogSlotId
-                : ""
-          );
-          setAdsenseBlogEndSlotId(
-            typeof data.adsenseBlogEndSlotId === "string" ? data.adsenseBlogEndSlotId : ""
-          );
-          setAdsenseHomeSlotId(
-            typeof data.adsenseHomeSlotId === "string" ? data.adsenseHomeSlotId : ""
-          );
+          const next = createEmptySlotsState();
+          for (const def of ADSENSE_SLOT_DEFINITIONS) {
+            const raw = data[def.field];
+            if (typeof raw === "string" && raw.trim()) {
+              next[def.key] = raw.trim();
+            } else if (
+              def.key === "content" &&
+              typeof data.adsenseSlotId === "string" &&
+              data.adsenseSlotId.trim()
+            ) {
+              next[def.key] = data.adsenseSlotId.trim();
+            } else if (
+              def.key === "blogInArticle" &&
+              typeof data.adsenseBlogSlotId === "string" &&
+              data.adsenseBlogSlotId.trim()
+            ) {
+              next[def.key] = data.adsenseBlogSlotId.trim();
+            } else {
+              next[def.key] = "";
+            }
+          }
+          setSavedValues(next);
+          setSlotValues((prev) => {
+            const hasAnyPrev = Object.values(prev).some(Boolean);
+            return hasAnyPrev ? prev : next;
+          });
         }
         setLoading(false);
       },
@@ -164,6 +265,48 @@ export function GeneralSettingsForm() {
   }, []);
 
   const adsEnabled = currentSettings?.adsEnabled !== false;
+
+  const savedCount = useMemo(
+    () =>
+      ADSENSE_SLOT_DEFINITIONS.filter((def) =>
+        isValidAdSenseSlotId(savedValues[def.key])
+      ).length,
+    [savedValues]
+  );
+
+  const allMappings = useMemo(
+    () => [...FEATURE_ADSENSE_MAPPINGS, ...EXTRA_PAGE_ADSENSE_MAPPINGS],
+    []
+  );
+
+  const filteredMappings = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return allMappings.filter((entry) => {
+      if (mappingFilter === "allowed" && !entry.adsAllowed) return false;
+      if (mappingFilter === "blocked" && entry.adsAllowed) return false;
+      if (!q) return true;
+      const slotId = entry.slotKey
+        ? slotValues[entry.slotKey] || DEFAULT_ADSENSE_SLOTS[entry.slotKey]
+        : "";
+      const slotDef = entry.slotKey
+        ? ADSENSE_SLOT_DEFINITIONS.find((s) => s.key === entry.slotKey)?.name || ""
+        : "";
+      return (
+        entry.name.toLowerCase().includes(q) ||
+        entry.route.toLowerCase().includes(q) ||
+        slotId.includes(q) ||
+        slotDef.toLowerCase().includes(q)
+      );
+    });
+  }, [allMappings, mappingFilter, searchQuery, slotValues]);
+
+  const handleLoadDefaults = () => {
+    setSlotValues({ ...DEFAULT_ADSENSE_SLOTS });
+    toast({
+      title: c.defaultsLoadedTitle,
+      description: c.defaultsLoadedDesc,
+    });
+  };
 
   const handleUpload = async () => {
     if (!file) return;
@@ -196,35 +339,32 @@ export function GeneralSettingsForm() {
     }
   };
 
-  const handleSaveAdsenseSlot = async () => {
-    const trimmedContent = adsenseContentSlotId.trim();
-    const trimmedBlogInArticle = adsenseBlogInArticleSlotId.trim();
-    const trimmedBlogEnd = adsenseBlogEndSlotId.trim();
-    const trimmedHome = adsenseHomeSlotId.trim();
-
-    const allSlots = [trimmedContent, trimmedBlogInArticle, trimmedBlogEnd, trimmedHome];
-    if (allSlots.some((s) => s && !/^\d{6,20}$/.test(s))) {
-      toast({ variant: "destructive", title: c.invalidSlotTitle, description: c.invalidSlotDesc });
-      return;
+  const handleSaveAdsenseSlots = async () => {
+    for (const def of ADSENSE_SLOT_DEFINITIONS) {
+      const raw = (slotValues[def.key] || "").trim();
+      if (raw && (!isValidAdSenseSlotId(raw) || isBannedAdSenseSlotId(raw))) {
+        toast({
+          variant: "destructive",
+          title: c.invalidSlotTitle,
+          description: `${def.name}: ${c.invalidSlotDesc}`,
+        });
+        return;
+      }
     }
+
     setSavingSlot(true);
     try {
+      const payload = buildDefaultSiteSettingsAdPayload(slotValues, adsEnabled);
       const docRef = doc(db, "config", "siteSettings");
-      await setDoc(
-        docRef,
-        {
-          adsenseSlotId: trimmedContent,
-          adsenseBlogSlotId: trimmedBlogInArticle,
-          adsenseContentSlotId: trimmedContent,
-          adsenseBlogInArticleSlotId: trimmedBlogInArticle,
-          adsenseBlogEndSlotId: trimmedBlogEnd,
-          adsenseHomeSlotId: trimmedHome,
-        },
-        { merge: true }
-      );
+      await setDoc(docRef, payload, { merge: true });
+      const nextSaved = createEmptySlotsState();
+      for (const def of ADSENSE_SLOT_DEFINITIONS) {
+        nextSaved[def.key] = (slotValues[def.key] || "").trim();
+      }
+      setSavedValues(nextSaved);
       toast({
         title: c.slotSavedTitle,
-        description: allSlots.some(Boolean) ? c.slotSavedOn : c.slotSavedOff,
+        description: c.slotSavedDesc,
       });
     } catch (error) {
       console.error(error);
@@ -250,7 +390,11 @@ export function GeneralSettingsForm() {
             <CardTitle>{c.adsTitle}</CardTitle>
             <Badge
               variant={adsEnabled ? "default" : "secondary"}
-              className={adsEnabled ? "bg-emerald-700 hover:bg-emerald-800 text-white gap-1" : ""}
+              className={
+                adsEnabled
+                  ? "bg-emerald-700 hover:bg-emerald-800 text-white gap-1"
+                  : ""
+              }
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               {adsEnabled ? c.activeBadge : c.disabledBadge}
@@ -258,11 +402,15 @@ export function GeneralSettingsForm() {
           </div>
           <CardDescription>{c.adsDesc}</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+
+        <CardContent className="space-y-5">
+          {/* Status Header */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs rounded-lg border bg-muted/30 p-3.5">
             <div>
               <span className="font-semibold text-foreground">{c.publisherLabel}:</span>
-              <p className="font-mono text-muted-foreground mt-0.5">{ADSENSE_CLIENT_ID}</p>
+              <p className="font-mono text-muted-foreground mt-0.5">
+                {ADSENSE_CLIENT_ID}
+              </p>
             </div>
             <div>
               <span className="font-semibold text-foreground">{c.adsTxtLabel}:</span>
@@ -278,11 +426,17 @@ export function GeneralSettingsForm() {
               </div>
             </div>
             <div>
-              <span className="font-semibold text-foreground">{c.excludedLabel}:</span>
-              <p className="text-muted-foreground mt-0.5">{c.excludedValue}</p>
+              <span className="font-semibold text-foreground">
+                {c.savedCountLabel}:
+              </span>
+              <p className="mt-0.5 font-semibold flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {savedCount} / {ADSENSE_SLOT_DEFINITIONS.length} Slots
+              </p>
             </div>
           </div>
 
+          {/* Global Toggle */}
           <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30 gap-4">
             <div className="space-y-0.5">
               <Label className="text-base">{c.enableLabel}</Label>
@@ -291,74 +445,268 @@ export function GeneralSettingsForm() {
             <Switch checked={adsEnabled} onCheckedChange={toggleAds} />
           </div>
 
+          {/* 12 Active Area Slots */}
           <div className="p-4 border rounded-lg space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="adsense-blog-in-article-slot-id" className="text-sm font-medium">
-                {c.blogSlotLabel}
-              </Label>
-              <p className="text-xs text-muted-foreground">{c.blogSlotDesc}</p>
-              <Input
-                id="adsense-blog-in-article-slot-id"
-                value={adsenseBlogInArticleSlotId}
-                onChange={(e) => setAdsenseBlogInArticleSlotId(e.target.value)}
-                placeholder={c.slotPlaceholder}
-              />
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h3 className="font-semibold text-base">{c.slotsHeading}</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">{c.slotsSub}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleLoadDefaults}
+                >
+                  <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                  {c.loadDefaults}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleSaveAdsenseSlots}
+                  disabled={savingSlot}
+                >
+                  {savingSlot ? (
+                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Database className="mr-1.5 h-3.5 w-3.5" />
+                  )}
+                  {savingSlot ? c.saving : c.saveToDb}
+                </Button>
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="adsense-blog-end-slot-id" className="text-sm font-medium">
-                {c.blogEndSlotLabel}
-              </Label>
-              <p className="text-xs text-muted-foreground">{c.blogEndSlotDesc}</p>
-              <Input
-                id="adsense-blog-end-slot-id"
-                value={adsenseBlogEndSlotId}
-                onChange={(e) => setAdsenseBlogEndSlotId(e.target.value)}
-                placeholder={c.slotPlaceholder}
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {ADSENSE_SLOT_DEFINITIONS.map((def) => {
+                const currentVal = slotValues[def.key] || "";
+                const savedVal = savedValues[def.key] || "";
+                const isSynced =
+                  isValidAdSenseSlotId(currentVal) && currentVal.trim() === savedVal.trim();
+                const isBanned = isBannedAdSenseSlotId(currentVal);
+                return (
+                  <div
+                    key={def.key}
+                    className="space-y-1.5 rounded-lg border bg-card p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <Label
+                        htmlFor={`adsense-slot-${def.key}`}
+                        className="text-sm font-semibold"
+                      >
+                        {def.name}
+                      </Label>
+                      <Badge
+                        variant={isBanned ? "destructive" : isSynced ? "outline" : "secondary"}
+                        className={
+                          isSynced && !isBanned
+                            ? "text-[10px] border-emerald-600/40 text-emerald-700 dark:text-emerald-400"
+                            : "text-[10px]"
+                        }
+                      >
+                        {isBanned ? "BLOCKED" : isSynced ? c.synced : c.unsaved}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {language === "de" ? def.usageDe : def.usageEn}
+                    </p>
+                    <div className="flex items-center gap-2 pt-0.5">
+                      <Input
+                        id={`adsense-slot-${def.key}`}
+                        value={currentVal}
+                        onChange={(e) =>
+                          setSlotValues((prev) => ({
+                            ...prev,
+                            [def.key]: e.target.value,
+                          }))
+                        }
+                        placeholder={c.slotPlaceholder}
+                        className="font-mono text-sm h-9"
+                      />
+                    </div>
+                    <p className="text-[10px] text-muted-foreground font-mono">
+                      {def.field} · {def.format}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="adsense-content-slot-id" className="text-sm font-medium">
-                {c.slotLabel}
-              </Label>
-              <p className="text-xs text-muted-foreground">{c.slotDesc}</p>
-              <Input
-                id="adsense-content-slot-id"
-                value={adsenseContentSlotId}
-                onChange={(e) => setAdsenseContentSlotId(e.target.value)}
-                placeholder={c.slotPlaceholder}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="adsense-home-slot-id" className="text-sm font-medium">
-                {c.homeSlotLabel}
-              </Label>
-              <p className="text-xs text-muted-foreground">{c.homeSlotDesc}</p>
-              <Input
-                id="adsense-home-slot-id"
-                value={adsenseHomeSlotId}
-                onChange={(e) => setAdsenseHomeSlotId(e.target.value)}
-                placeholder={c.slotPlaceholder}
-              />
-            </div>
-
-            <div className="pt-1 flex justify-end">
+            <div className="pt-2 flex flex-wrap justify-end gap-2 border-t">
               <Button
                 type="button"
-                onClick={handleSaveAdsenseSlot}
+                onClick={handleSaveAdsenseSlots}
                 disabled={savingSlot}
                 className="shrink-0"
               >
-                {savingSlot ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                {c.save}
+                {savingSlot ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Database className="mr-2 h-4 w-4" />
+                )}
+                {savingSlot ? c.saving : c.saveToDb}
               </Button>
             </div>
+          </div>
+
+          {/* Banned Legacy Slots */}
+          <div className="p-4 border border-destructive/30 bg-destructive/5 rounded-lg space-y-2.5">
+            <div className="flex items-center gap-2 font-semibold text-sm text-destructive">
+              <Ban className="h-4 w-4" />
+              {c.bannedTitle}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {BANNED_ADSENSE_SLOTS_INFO.map((item) => (
+                <div
+                  key={item.slotId}
+                  className="rounded-md border border-destructive/20 bg-background/70 p-2.5 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold line-through text-muted-foreground">
+                      {item.name}
+                    </span>
+                    <span className="font-mono line-through text-destructive">
+                      {item.slotId}
+                    </span>
+                  </div>
+                  <p className="text-muted-foreground mt-1">
+                    {language === "de" ? item.reasonDe : item.reasonEn}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Denylist */}
+          <div className="p-4 border rounded-lg bg-muted/20 space-y-2.5">
+            <div className="flex items-center gap-2 font-semibold text-sm">
+              <ShieldBan className="h-4 w-4 text-primary" />
+              {c.denylistTitle}
+            </div>
+            <p className="text-xs text-muted-foreground">{c.denylistDesc}</p>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {DEFAULT_ADS_NO_AD_ROUTES.map((route) => (
+                <Badge
+                  key={route}
+                  variant="outline"
+                  className="font-mono text-[11px] border-destructive/30 text-destructive"
+                >
+                  {route}
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          {/* Full 67-Feature Mapping Table */}
+          <div className="p-4 border rounded-lg space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h3 className="font-semibold text-base">{c.mappingTitle}</h3>
+                <p className="text-xs text-muted-foreground">{c.mappingDesc}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {(["all", "allowed", "blocked"] as const).map((f) => (
+                  <Button
+                    key={f}
+                    type="button"
+                    size="sm"
+                    variant={mappingFilter === f ? "default" : "outline"}
+                    className="h-8 text-xs"
+                    onClick={() => setMappingFilter(f)}
+                  >
+                    {f === "all"
+                      ? `${c.filterAll} (${allMappings.length})`
+                      : f === "allowed"
+                        ? c.filterAllowed
+                        : c.filterBlocked}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative">
+              <Search className="h-4 w-4 text-muted-foreground absolute left-2.5 top-2.5" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={c.searchPlaceholder}
+                className="pl-8 h-9 text-sm"
+              />
+            </div>
+
+            <div className="max-h-[420px] overflow-auto rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-12">{c.colNum}</TableHead>
+                    <TableHead>{c.colFeature}</TableHead>
+                    <TableHead>{c.colRoute}</TableHead>
+                    <TableHead className="w-20">{c.colAds}</TableHead>
+                    <TableHead>{c.colSlot}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredMappings.map((entry) => {
+                    const slotDef = entry.slotKey
+                      ? ADSENSE_SLOT_DEFINITIONS.find((s) => s.key === entry.slotKey)
+                      : null;
+                    const resolvedId = entry.slotKey
+                      ? slotValues[entry.slotKey] ||
+                        DEFAULT_ADSENSE_SLOTS[entry.slotKey]
+                      : "—";
+                    return (
+                      <TableRow key={`${entry.number ?? "x"}-${entry.route}`}>
+                        <TableCell className="text-xs text-muted-foreground font-mono">
+                          {entry.number ?? "—"}
+                        </TableCell>
+                        <TableCell className="text-xs font-medium">
+                          <div>{entry.name}</div>
+                          {(entry.noteDe || entry.noteEn) && (
+                            <div className="text-[10px] text-muted-foreground">
+                              {language === "de" ? entry.noteDe : entry.noteEn}
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-xs font-mono text-muted-foreground">
+                          {entry.route}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={entry.adsAllowed ? "outline" : "destructive"}
+                            className="text-[10px]"
+                          >
+                            {!entry.adsAllowed
+                              ? c.noLabel
+                              : entry.conditional
+                                ? c.yesCondLabel
+                                : c.yesLabel}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-xs">
+                          {entry.adsAllowed && slotDef ? (
+                            <span className="font-mono">
+                              {resolvedId}{" "}
+                              <span className="text-muted-foreground font-sans">
+                                ({slotDef.name.replace(/^Nejat\s+/, "")})
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+            <p className="text-[11px] text-muted-foreground">{c.condFootnote}</p>
           </div>
         </CardContent>
       </Card>
 
+      {/* Favicon Card */}
       <Card>
         <CardHeader>
           <CardTitle>{c.faviconTitle}</CardTitle>
@@ -367,7 +715,8 @@ export function GeneralSettingsForm() {
         <CardContent className="space-y-6">
           <div className="flex items-center gap-6">
             <div className="h-16 w-16 border rounded-lg flex items-center justify-center bg-muted overflow-hidden relative">
-              {typeof currentSettings?.faviconUrl === "string" && currentSettings.faviconUrl ? (
+              {typeof currentSettings?.faviconUrl === "string" &&
+              currentSettings.faviconUrl ? (
                 <Image
                   src={currentSettings.faviconUrl}
                   alt="Favicon"
@@ -389,7 +738,11 @@ export function GeneralSettingsForm() {
               />
             </div>
           </div>
-          <Button onClick={handleUpload} disabled={!file || uploading} className="w-full">
+          <Button
+            onClick={handleUpload}
+            disabled={!file || uploading}
+            className="w-full"
+          >
             {uploading ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (

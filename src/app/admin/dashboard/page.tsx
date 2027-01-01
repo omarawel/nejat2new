@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { allAdminTools } from '@/lib/admin-tools';
 import { isAdmin } from '@/lib/admin';
 import { TriggerEmailTestPanel } from '@/components/admin/trigger-email-test-panel';
+import { AdSenseSlotsSummary } from '@/components/admin/adsense-slots-summary';
 
 const content = {
     de: {
@@ -147,6 +148,10 @@ export default function AdminDashboardPage() {
                     </Button>
                 </div>
             </header>
+
+            <section className="mb-6">
+                <AdSenseSlotsSummary />
+            </section>
 
             <section className="mb-10">
                 <TriggerEmailTestPanel compact />

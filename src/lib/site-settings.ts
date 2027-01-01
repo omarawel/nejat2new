@@ -7,12 +7,25 @@ export interface SiteSettings {
     faviconUrl?: string;
     siteTitle?: string;
     adsEnabled?: boolean;
+    adsenseClientId?: string;
+    // Legacy aliases
     adsenseSlotId?: string;
     adsenseBlogSlotId?: string;
+    // 12 Active Responsive Area Slots
+    adsenseHomeSlotId?: string;
+    adsenseBlogListSlotId?: string;
     adsenseBlogInArticleSlotId?: string;
     adsenseBlogEndSlotId?: string;
     adsenseContentSlotId?: string;
-    adsenseHomeSlotId?: string;
+    adsensePrayerSlotId?: string;
+    adsenseQiblaSlotId?: string;
+    adsenseZakatSlotId?: string;
+    adsenseKhutbahSlotId?: string;
+    adsenseQuotesSlotId?: string;
+    adsenseCommunitySlotId?: string;
+    adsenseToolsSlotId?: string;
+    // Prefix-matched ad-free route denylist
+    adsNoAdRoutes?: string[];
     contactInfo?: Partial<ContactAddressInfo>;
     socialLinks?: SocialLinksMap;
 }
