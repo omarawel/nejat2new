@@ -41,7 +41,20 @@ export type AdSlotKey =
   | "khutbah"
   | "quotes"
   | "community"
-  | "tools";
+  | "tools"
+  | "aiTools"
+  | "dhikrDua"
+  | "calendarRamadan"
+  | "historyProphets"
+  | "faithBasics"
+  | "worshipGuide"
+  | "lifeFamily"
+  | "arabicNames"
+  | "magazine"
+  | "news"
+  | "authAccount"
+  | "aboutSupport"
+  | "proPremium";
 
 export type AdSlotFieldName =
   | "adsenseHomeSlotId"
@@ -55,7 +68,20 @@ export type AdSlotFieldName =
   | "adsenseKhutbahSlotId"
   | "adsenseQuotesSlotId"
   | "adsenseCommunitySlotId"
-  | "adsenseToolsSlotId";
+  | "adsenseToolsSlotId"
+  | "adsenseAiToolsSlotId"
+  | "adsenseDhikrDuaSlotId"
+  | "adsenseCalendarRamadanSlotId"
+  | "adsenseHistoryProphetsSlotId"
+  | "adsenseFaithBasicsSlotId"
+  | "adsenseWorshipGuideSlotId"
+  | "adsenseLifeFamilySlotId"
+  | "adsenseArabicNamesSlotId"
+  | "adsenseMagazineSlotId"
+  | "adsenseNewsSlotId"
+  | "adsenseAuthAccountSlotId"
+  | "adsenseAboutSupportSlotId"
+  | "adsenseProPremiumSlotId";
 
 export interface AdSlotDefinition {
   key: AdSlotKey;
@@ -68,7 +94,8 @@ export interface AdSlotDefinition {
 }
 
 /**
- * The 12 active responsive AdSense area slots created for Nejat Pro (Stand: 01.01.2027).
+ * All 25 active responsive AdSense area slots for Nejat Pro (Stand: 02.01.2027).
+ * (Plus 2 banned Quran/Hadith units = 27 total in AdSense account.)
  */
 export const ADSENSE_SLOT_DEFINITIONS: readonly AdSlotDefinition[] = [
   {
@@ -85,8 +112,8 @@ export const ADSENSE_SLOT_DEFINITIONS: readonly AdSlotDefinition[] = [
     field: "adsenseBlogListSlotId",
     name: "Nejat Blog List",
     defaultSlotId: "3974125638",
-    usageDe: "Blog-Liste & News-Liste (zwischen Karten, nie über der 1. Karte)",
-    usageEn: "Blog list & News list (between cards, never above first card)",
+    usageDe: "Blog-Liste (zwischen Karten, nie über der 1. Karte)",
+    usageEn: "Blog list (between cards, never above first card)",
     format: "display",
   },
   {
@@ -94,8 +121,8 @@ export const ADSENSE_SLOT_DEFINITIONS: readonly AdSlotDefinition[] = [
     field: "adsenseBlogInArticleSlotId",
     name: "Nejat Blog InArticle",
     defaultSlotId: "5016432928",
-    usageDe: "Blog-/News-Artikel (fluid In-Article nach Einleitung)",
-    usageEn: "Blog/News articles (fluid In-Article after intro)",
+    usageDe: "Blog-Artikel, In-Article (fluid nach Einleitung)",
+    usageEn: "Blog articles, In-Article (fluid after intro)",
     format: "in-article",
   },
   {
@@ -112,8 +139,8 @@ export const ADSENSE_SLOT_DEFINITIONS: readonly AdSlotDefinition[] = [
     field: "adsenseContentSlotId",
     name: "Nejat Content",
     defaultSlotId: "6932149821",
-    usageDe: "Allgemeine Content-/Artikel-Seiten (auch Fallback)",
-    usageEn: "General content/article pages (also fallback)",
+    usageDe: "Allgemeine Content-/Artikel-Seiten (Fallback für unbekannte Content-Routen)",
+    usageEn: "General content/article pages (fallback for unknown content routes)",
     format: "display",
   },
   {
@@ -121,8 +148,8 @@ export const ADSENSE_SLOT_DEFINITIONS: readonly AdSlotDefinition[] = [
     field: "adsensePrayerSlotId",
     name: "Nejat Prayer",
     defaultSlotId: "3967697253",
-    usageDe: "Gebet, Gebetszeiten, Wudu, Ghusl, Freitagsgebet, Azan",
-    usageEn: "Prayer, Prayer Times, Wudu, Ghusl, Jummah, Adhan",
+    usageDe: "Gebet, Gebetszeiten, Arten des Gebets, Gebet pünktlich, Freitagsgebet, Azan",
+    usageEn: "Prayer, Prayer Times, Types of Salah, Prayer on Time, Jummah, Adhan",
     format: "display",
   },
   {
@@ -157,8 +184,8 @@ export const ADSENSE_SLOT_DEFINITIONS: readonly AdSlotDefinition[] = [
     field: "adsenseQuotesSlotId",
     name: "Nejat Quotes",
     defaultSlotId: "5614510363",
-    usageDe: "Islamische Zitate, Dua, Dhikr & Bittgebete",
-    usageEn: "Islamic Quotes, Dua, Dhikr & Supplications",
+    usageDe: "Islamische Zitate",
+    usageEn: "Islamic Quotes",
     format: "display",
   },
   {
@@ -166,8 +193,8 @@ export const ADSENSE_SLOT_DEFINITIONS: readonly AdSlotDefinition[] = [
     field: "adsenseCommunitySlotId",
     name: "Nejat Community",
     defaultSlotId: "7997819485",
-    usageDe: "Community & Events, Ambassador, Favoriten, Hatim, Konvertiten-Ecke",
-    usageEn: "Community & Events, Ambassador, Favorites, Hatim, Reverts Corner",
+    usageDe: "Community & Events, Favoriten, Hatim, Konvertiten-Ecke",
+    usageEn: "Community & Events, Favorites, Hatim, Reverts Corner",
     format: "display",
   },
   {
@@ -175,8 +202,125 @@ export const ADSENSE_SLOT_DEFINITIONS: readonly AdSlotDefinition[] = [
     field: "adsenseToolsSlotId",
     name: "Nejat Tools",
     defaultSlotId: "7147772242",
-    usageDe: "Tools, Checker, Quiz, Radio, Tasbih, KI-Gelehrter, Arabisch",
-    usageEn: "Tools, Checker, Quiz, Radio, Tasbih, AI Scholar, Arabic",
+    usageDe: "Tools, Quiz, Radio, Erinnerungen, Grußkarte, Auswendiglernen (Fallback für unbekannte Tool-Routen)",
+    usageEn: "Tools, Quiz, Radio, Reminders, Greeting Card, Memorization (fallback for unknown tool routes)",
+    format: "display",
+  },
+  {
+    key: "aiTools",
+    field: "adsenseAiToolsSlotId",
+    name: "Nejat AI Tools",
+    defaultSlotId: "8860931289",
+    usageDe: "KI-Gelehrter, Halal/Haram KI-Checker, Dua-Generator",
+    usageEn: "AI Scholar, Halal/Haram AI Checker, Dua Generator",
+    format: "display",
+  },
+  {
+    key: "dhikrDua",
+    field: "adsenseDhikrDuaSlotId",
+    name: "Nejat Dhikr Dua",
+    defaultSlotId: "3483859402",
+    usageDe: "Adhkar-Tracker, Dhikr & Bittgebete, Dua, Tasbih Zähler",
+    usageEn: "Adhkar Tracker, Dhikr & Supplications, Dua, Tasbih Counter",
+    format: "display",
+  },
+  {
+    key: "calendarRamadan",
+    field: "adsenseCalendarRamadanSlotId",
+    name: "Nejat Calendar Ramadan",
+    defaultSlotId: "6161305271",
+    usageDe: "Islamische Monate, Ramadan & Fasten, Hijri-Kalender, Nachholfasten",
+    usageEn: "Islamic Months, Ramadan & Fasting, Hijri Calendar, Missed Fasts",
+    format: "display",
+  },
+  {
+    key: "historyProphets",
+    field: "adsenseHistoryProphetsSlotId",
+    name: "Nejat History Prophets",
+    defaultSlotId: "7332227192",
+    usageDe: "25 Propheten, Sahaba, Dynastien, Zivilisation, Heilige Stätten, Geschichten, Post über den Propheten",
+    usageEn: "25 Prophets, Sahaba, Dynasties, Civilization, Holy Places, Stories, Prophet Post",
+    format: "display",
+  },
+  {
+    key: "faithBasics",
+    field: "adsenseFaithBasicsSlotId",
+    name: "Nejat Faith Basics",
+    defaultSlotId: "6217145598",
+    usageDe: "Asma-ul Husna, Säulen des Islam & Iman, Jenseits, Bedeutung & Strahlen des Islam",
+    usageEn: "Asma-ul Husna, Pillars of Islam & Iman, Hereafter, Meaning & Rays of Islam",
+    format: "display",
+  },
+  {
+    key: "worshipGuide",
+    field: "adsenseWorshipGuideSlotId",
+    name: "Nejat Worship Guide",
+    defaultSlotId: "2277900585",
+    usageDe: "Wudu, Ghusl, Janazah (dezent am Seitenende), Haddsch & Umrah",
+    usageEn: "Wudu, Ghusl, Janazah (discreet footer only), Hajj & Umrah",
+    format: "display",
+  },
+  {
+    key: "lifeFamily",
+    field: "adsenseLifeFamilySlotId",
+    name: "Nejat Life Family",
+    defaultSlotId: "8453737173",
+    usageDe: "Nikah, Essensregeln, Mode, Akhlaq, Reise, Medizin, Erziehung, Tagebuch (dezent unter Inhalt)",
+    usageEn: "Nikah, Food Rules, Fashion, Akhlaq, Travel, Medicine, Education, Diary (discreet below content)",
+    format: "display",
+  },
+  {
+    key: "arabicNames",
+    field: "adsenseArabicNamesSlotId",
+    name: "Nejat Arabic Names",
+    defaultSlotId: "2825383851",
+    usageDe: "Arabische Grundlagen, Arabische Zahlen, Islamische Namen",
+    usageEn: "Arabic Basics, Arabic Numbers, Islamic Names",
+    format: "display",
+  },
+  {
+    key: "magazine",
+    field: "adsenseMagazineSlotId",
+    name: "Nejat Magazine",
+    defaultSlotId: "6381485485",
+    usageDe: "Magazin-Hub & Islamische Bibliothek",
+    usageEn: "Magazine Hub & Islamic Library",
+    format: "display",
+  },
+  {
+    key: "news",
+    field: "adsenseNewsSlotId",
+    name: "Nejat News",
+    defaultSlotId: "1285693598",
+    usageDe: "News-Liste und News-Artikel",
+    usageEn: "News list and News articles",
+    format: "display",
+  },
+  {
+    key: "authAccount",
+    field: "adsenseAuthAccountSlotId",
+    name: "Nejat Auth Account",
+    defaultSlotId: "4921686274",
+    usageDe: "Login, Register, Passwort, Profil & Dashboard (nur dezent unter dem Formular/Inhalt)",
+    usageEn: "Login, Register, Password, Profile & Dashboard (discreet below form/content only)",
+    format: "display",
+  },
+  {
+    key: "aboutSupport",
+    field: "adsenseAboutSupportSlotId",
+    name: "Nejat About Support",
+    defaultSlotId: "9007648829",
+    usageDe: "Über uns, Kontakt, FAQ, Support, Ambassador, Spenden (dezent am Ende, nie im Checkout)",
+    usageEn: "About, Contact, FAQ, Support, Ambassador, Donations (discreet at end, never in checkout)",
+    format: "display",
+  },
+  {
+    key: "proPremium",
+    field: "adsenseProPremiumSlotId",
+    name: "Nejat Pro Premium",
+    defaultSlotId: "6628897492",
+    usageDe: "Pro / Mitgliedschaft / Preise (nie im Zahlungs-Checkout)",
+    usageEn: "Pro / Membership / Pricing (never inside payment checkout)",
     format: "display",
   },
 ] as const;
@@ -194,11 +338,35 @@ export const DEFAULT_ADSENSE_SLOTS: Record<AdSlotKey, string> = {
   quotes: "5614510363",
   community: "7997819485",
   tools: "7147772242",
+  aiTools: "8860931289",
+  dhikrDua: "3483859402",
+  calendarRamadan: "6161305271",
+  historyProphets: "7332227192",
+  faithBasics: "6217145598",
+  worshipGuide: "2277900585",
+  lifeFamily: "8453737173",
+  arabicNames: "2825383851",
+  magazine: "6381485485",
+  news: "1285693598",
+  authAccount: "4921686274",
+  aboutSupport: "9007648829",
+  proPremium: "6628897492",
 };
 
 /**
  * Mandatory route prefixes where ALL Google AdSense ads and internal AdBanner units
- * are strictly forbidden (checked by prefix match; denylist always wins).
+ * are strictly forbidden (checked by prefix match; denylist ALWAYS wins).
+ *
+ * Stand 02.01.2027:
+ * - Quran / Mushaf / Verse pages (100% ad-free)
+ * - Hisnul Muslim (100% ad-free)
+ * - Hadith pages (100% ad-free)
+ * - Payment Checkout (/checkout)
+ * - Admin (/admin)
+ * - Legal texts (/imprint, /privacy, /terms) & Technical (/offline, /api)
+ *
+ * Auth (/login, /signup, /profile), Diary (/diary), Donations (/donations), and Pricing (/subscribe)
+ * are allowed with discreet placement strictly below the form/content (never in checkout).
  */
 export const EXCLUDED_ADSENSE_PREFIXES = [
   // Quran / Mushaf / Verse pages (100% ad-free)
@@ -212,26 +380,10 @@ export const EXCLUDED_ADSENSE_PREFIXES = [
   // Hadith pages (100% ad-free)
   "/hadith",
   "/hadith-of-the-day",
-  // Auth / Password
-  "/login",
-  "/signup",
-  "/register",
-  "/forgot-password",
-  // Private Diary
-  "/diary",
-  "/tagebuch",
-  // Donations / Checkout / Payment
-  "/donations",
-  "/spenden",
-  "/donate",
+  // Checkout & Admin (100% ad-free)
   "/checkout",
-  "/subscribe",
-  "/et-pricing",
-  // Admin / Private Profile / Dashboard
   "/admin",
-  "/profile",
-  "/dashboard",
-  // Legal / Offline / API
+  // Legal / Technical (100% ad-free)
   "/imprint",
   "/privacy",
   "/terms",
@@ -248,27 +400,35 @@ export const DEFAULT_ADS_NO_AD_ROUTES: string[] = [
   "/hisnul-muslim",
   "/hadith",
   "/hadith-of-the-day",
-  "/login",
-  "/signup",
-  "/register",
-  "/forgot-password",
-  "/diary",
-  "/tagebuch",
-  "/donations",
-  "/spenden",
-  "/donate",
   "/checkout",
-  "/subscribe",
-  "/et-pricing",
   "/admin",
-  "/profile",
-  "/dashboard",
   "/imprint",
   "/privacy",
   "/terms",
   "/offline",
   "/api",
 ];
+
+/**
+ * Routes where ads are allowed ONLY discreetly below the form/content (never above inputs/buttons).
+ */
+export const DISCREET_AD_PREFIXES = [
+  "/login",
+  "/signup",
+  "/register",
+  "/forgot-password",
+  "/profile",
+  "/dashboard",
+  "/diary",
+  "/donations",
+  "/janazah",
+  "/about",
+  "/contact",
+  "/support",
+  "/faq",
+  "/subscribe",
+  "/et-pricing",
+] as const;
 
 export interface FeatureAdMappingEntry {
   number?: number;
@@ -277,93 +437,99 @@ export interface FeatureAdMappingEntry {
   adsAllowed: boolean;
   slotKey: AdSlotKey | null;
   conditional?: boolean;
+  discreet?: boolean;
   noteDe?: string;
   noteEn?: string;
 }
 
 /**
- * Complete mapping of all 67 Nejat Pro features according to Omar's AdSense specification (01.01.2027).
+ * Complete mapping of all 67 Nejat Pro features across the 25 active responsive AdSense area slots
+ * (Stand: 02.01.2027).
  */
 export const FEATURE_ADSENSE_MAPPINGS: readonly FeatureAdMappingEntry[] = [
-  { number: 1, name: "Asma-Ul Husna", route: "/asma-ul-husna", adsAllowed: true, slotKey: "content" },
-  { number: 2, name: "Das Jenseits", route: "/hereafter", adsAllowed: true, slotKey: "content" },
-  { number: 3, name: "Die Strahlen Des Islam", route: "/rays-of-islam", adsAllowed: true, slotKey: "content" },
-  { number: 4, name: "25 Propheten", route: "/prophets", adsAllowed: true, slotKey: "content" },
-  { number: 5, name: "Adhkar-Tracker", route: "/dhikr-tracker", adsAllowed: true, slotKey: "tools" },
-  { number: 6, name: "Ambassador", route: "/ambassador", adsAllowed: true, slotKey: "community" },
-  { number: 7, name: "Arabische Grundlagen", route: "/arabic-basics", adsAllowed: true, slotKey: "tools" },
-  { number: 8, name: "Arabische Zahlen", route: "/arabic-numbers", adsAllowed: true, slotKey: "tools" },
+  { number: 1, name: "Asma-Ul Husna", route: "/asma-ul-husna", adsAllowed: true, slotKey: "faithBasics" },
+  { number: 2, name: "Das Jenseits", route: "/hereafter", adsAllowed: true, slotKey: "faithBasics" },
+  { number: 3, name: "Die Strahlen Des Islam", route: "/rays-of-islam", adsAllowed: true, slotKey: "faithBasics" },
+  { number: 4, name: "25 Propheten", route: "/prophets", adsAllowed: true, slotKey: "historyProphets" },
+  { number: 5, name: "Adhkar-Tracker", route: "/dhikr-tracker", adsAllowed: true, slotKey: "dhikrDua" },
+  { number: 6, name: "Ambassador", route: "/ambassador", adsAllowed: true, slotKey: "aboutSupport" },
+  { number: 7, name: "Arabische Grundlagen", route: "/arabic-basics", adsAllowed: true, slotKey: "arabicNames" },
+  { number: 8, name: "Arabische Zahlen", route: "/arabic-numbers", adsAllowed: true, slotKey: "arabicNames" },
   { number: 9, name: "Arten des Gebets", route: "/types-of-salah", adsAllowed: true, slotKey: "prayer" },
   { number: 10, name: "Auswendiglernen", route: "/memorization", adsAllowed: true, slotKey: "tools", conditional: true, noteDe: "Nur ohne sichtbaren Korantext", noteEn: "Only when no Quran text is shown" },
   { number: 11, name: "Azan", route: "/azan", adsAllowed: true, slotKey: "prayer" },
-  { number: 12, name: "Bedeutung des Islam", route: "/islam-meaning", adsAllowed: true, slotKey: "content" },
+  { number: 12, name: "Bedeutung des Islam", route: "/islam-meaning", adsAllowed: true, slotKey: "faithBasics" },
   { number: 13, name: "Community & Events", route: "/community", adsAllowed: true, slotKey: "community" },
   { number: 14, name: "Deine Favoriten", route: "/favorites", adsAllowed: true, slotKey: "community" },
-  { number: 15, name: "Dhikr & Bittgebete", route: "/dhikr", adsAllowed: true, slotKey: "quotes" },
-  { number: 16, name: "Dua", route: "/dua", adsAllowed: true, slotKey: "quotes" },
-  { number: 17, name: "Dua-Generator", route: "/dua-generator", adsAllowed: true, slotKey: "tools" },
-  { number: 18, name: "Dynastien", route: "/islamic-dynasties", adsAllowed: true, slotKey: "content" },
-  { number: 19, name: "Ehe (Nikah)", route: "/nikah", adsAllowed: true, slotKey: "content" },
+  { number: 15, name: "Dhikr & Bittgebete", route: "/dhikr", adsAllowed: true, slotKey: "dhikrDua" },
+  { number: 16, name: "Dua", route: "/dua", adsAllowed: true, slotKey: "dhikrDua" },
+  { number: 17, name: "Dua-Generator", route: "/dua-generator", adsAllowed: true, slotKey: "aiTools" },
+  { number: 18, name: "Dynastien", route: "/islamic-dynasties", adsAllowed: true, slotKey: "historyProphets" },
+  { number: 19, name: "Ehe (Nikah)", route: "/nikah", adsAllowed: true, slotKey: "lifeFamily" },
   { number: 20, name: "Erinnerungen", route: "/reminders", adsAllowed: true, slotKey: "tools" },
-  { number: 21, name: "Essensregeln", route: "/food-rules", adsAllowed: true, slotKey: "content" },
+  { number: 21, name: "Essensregeln", route: "/food-rules", adsAllowed: true, slotKey: "lifeFamily" },
   { number: 22, name: "Finanzen", route: "/finances", adsAllowed: true, slotKey: "zakat" },
   { number: 23, name: "Freitagsgebet", route: "/jummah", adsAllowed: true, slotKey: "prayer" },
   { number: 24, name: "Gebet", route: "/namaz", adsAllowed: true, slotKey: "prayer" },
   { number: 25, name: "Gebet pünktlich", route: "/prayer-on-time", adsAllowed: true, slotKey: "prayer" },
-  { number: 26, name: "Gebetswaschung (Wudu)", route: "/wudu", adsAllowed: true, slotKey: "prayer" },
+  { number: 26, name: "Gebetswaschung (Wudu)", route: "/wudu", adsAllowed: true, slotKey: "worshipGuide" },
   { number: 27, name: "Gebetszeiten", route: "/prayer-times", adsAllowed: true, slotKey: "prayer" },
-  { number: 28, name: "Ghusl", route: "/ghusul", adsAllowed: true, slotKey: "prayer" },
+  { number: 28, name: "Ghusl", route: "/ghusul", adsAllowed: true, slotKey: "worshipGuide" },
   { number: 29, name: "Grußkarte", route: "/greeting-card", adsAllowed: true, slotKey: "tools" },
-  { number: 30, name: "Gute Manieren (Akhlaq)", route: "/akhlaq", adsAllowed: true, slotKey: "content" },
-  { number: 31, name: "Haddsch & Umrah", route: "/hajj-umrah", adsAllowed: true, slotKey: "content" },
+  { number: 30, name: "Gute Manieren (Akhlaq)", route: "/akhlaq", adsAllowed: true, slotKey: "lifeFamily" },
+  { number: 31, name: "Haddsch & Umrah", route: "/hajj-umrah", adsAllowed: true, slotKey: "worshipGuide" },
   { number: 32, name: "Hadith", route: "/hadith", adsAllowed: false, slotKey: null, noteDe: "Immer werbefrei", noteEn: "Always ad-free" },
   { number: 33, name: "Hadith des Tages", route: "/hadith-of-the-day", adsAllowed: false, slotKey: null, noteDe: "Immer werbefrei", noteEn: "Always ad-free" },
-  { number: 34, name: "Halal/Haram KI-Checker", route: "/halal-haram-checker", adsAllowed: true, slotKey: "tools" },
+  { number: 34, name: "Halal/Haram KI-Checker", route: "/halal-haram-checker", adsAllowed: true, slotKey: "aiTools" },
   { number: 35, name: "Hatim", route: "/hatim", adsAllowed: true, slotKey: "community", conditional: true, noteDe: "Nur Übersicht/Tool-Ansicht", noteEn: "Overview/tool view only" },
-  { number: 36, name: "Heilige Stätten", route: "/holy-places", adsAllowed: true, slotKey: "content" },
+  { number: 36, name: "Heilige Stätten", route: "/holy-places", adsAllowed: true, slotKey: "historyProphets" },
   { number: 37, name: "Heiliger Koran", route: "/quran", adsAllowed: false, slotKey: null, noteDe: "Immer werbefrei", noteEn: "Always ad-free" },
   { number: 38, name: "Hisnul Muslim", route: "/hisnul-muslim", adsAllowed: false, slotKey: null, noteDe: "Immer werbefrei", noteEn: "Always ad-free" },
-  { number: 39, name: "Islamische Erziehung", route: "/islamic-education", adsAllowed: true, slotKey: "content" },
-  { number: 40, name: "Islamische Geschichten", route: "/islamic-stories", adsAllowed: true, slotKey: "content" },
-  { number: 41, name: "Islamische Mode", route: "/islamic-fashion", adsAllowed: true, slotKey: "content" },
-  { number: 42, name: "Islamische Monate", route: "/islamic-months", adsAllowed: true, slotKey: "content" },
-  { number: 43, name: "Islamische Namen", route: "/islamic-names", adsAllowed: true, slotKey: "tools" },
+  { number: 39, name: "Islamische Erziehung", route: "/islamic-education", adsAllowed: true, slotKey: "lifeFamily" },
+  { number: 40, name: "Islamische Geschichten", route: "/islamic-stories", adsAllowed: true, slotKey: "historyProphets" },
+  { number: 41, name: "Islamische Mode", route: "/islamic-fashion", adsAllowed: true, slotKey: "lifeFamily" },
+  { number: 42, name: "Islamische Monate", route: "/islamic-months", adsAllowed: true, slotKey: "calendarRamadan" },
+  { number: 43, name: "Islamische Namen", route: "/islamic-names", adsAllowed: true, slotKey: "arabicNames" },
   { number: 44, name: "Islamische Zitate", route: "/islamic-quotes", adsAllowed: true, slotKey: "quotes" },
-  { number: 45, name: "Janazah", route: "/janazah", adsAllowed: true, slotKey: "content", noteDe: "Dezent, nur am Seitenende", noteEn: "Discreet, footer only" },
+  { number: 45, name: "Janazah", route: "/janazah", adsAllowed: true, slotKey: "worshipGuide", discreet: true, noteDe: "Dezent, nur am Seitenende", noteEn: "Discreet, footer only" },
   { number: 46, name: "Khutbah der Woche", route: "/khutbah-of-the-week", adsAllowed: true, slotKey: "khutbah" },
-  { number: 47, name: "KI-Gelehrter", route: "/insights", adsAllowed: true, slotKey: "tools" },
+  { number: 47, name: "KI-Gelehrter", route: "/insights", adsAllowed: true, slotKey: "aiTools" },
   { number: 48, name: "Konvertiten-Ecke", route: "/reverts-corner", adsAllowed: true, slotKey: "community" },
   { number: 49, name: "Koranvers des Tages", route: "/verse-of-the-day", adsAllowed: false, slotKey: null, noteDe: "Immer werbefrei", noteEn: "Always ad-free" },
   { number: 50, name: "Mushaf (30 Juz)", route: "/quran/mushaf", adsAllowed: false, slotKey: null, noteDe: "Immer werbefrei", noteEn: "Always ad-free" },
-  { number: 51, name: "Post über den Propheten", route: "/prophet-post-of-the-day", adsAllowed: true, slotKey: "content" },
-  { number: 52, name: "Prophetische Medizin", route: "/prophetic-medicine", adsAllowed: true, slotKey: "content" },
+  { number: 51, name: "Post über den Propheten", route: "/prophet-post-of-the-day", adsAllowed: true, slotKey: "historyProphets" },
+  { number: 52, name: "Prophetische Medizin", route: "/prophetic-medicine", adsAllowed: true, slotKey: "lifeFamily" },
   { number: 53, name: "Quiz", route: "/quiz", adsAllowed: true, slotKey: "tools" },
   { number: 54, name: "Quranische Emotion", route: "/quranic-emotion", adsAllowed: true, slotKey: "content", conditional: true, noteDe: "Nur ohne sichtbaren Vers", noteEn: "Only when no verse is shown" },
   { number: 55, name: "Radio", route: "/radio", adsAllowed: true, slotKey: "tools" },
-  { number: 56, name: "Ramadan & Fasten", route: "/ramadan-fasting", adsAllowed: true, slotKey: "content" },
-  { number: 57, name: "Reise-Etikette", route: "/travel-etiquette", adsAllowed: true, slotKey: "content" },
-  { number: 58, name: "Sahaba", route: "/sahaba", adsAllowed: true, slotKey: "content" },
-  { number: 59, name: "Säulen des Iman", route: "/arkan-al-iman", adsAllowed: true, slotKey: "content" },
-  { number: 60, name: "Säulen des Islam", route: "/arkan-al-islam", adsAllowed: true, slotKey: "content" },
-  { number: 61, name: "Spenden", route: "/donations", adsAllowed: false, slotKey: null, noteDe: "Keine Ads auf Spenden", noteEn: "No ads on donations" },
-  { number: 62, name: "Tagebuch", route: "/diary", adsAllowed: false, slotKey: null, noteDe: "Privat", noteEn: "Private" },
-  { number: 63, name: "Tasbih Zähler", route: "/tasbih-counter", adsAllowed: true, slotKey: "tools" },
-  { number: 64, name: "Vers-Finder", route: "/verse-finder", adsAllowed: false, slotKey: null, noteDe: "Zeigt Koranverse", noteEn: "Displays Quran verses" },
-  { number: 65, name: "Wunder des Korans", route: "/quran-miracles", adsAllowed: true, slotKey: "content", conditional: true, noteDe: "Nur Übersicht/Tool-Ansicht", noteEn: "Overview/tool view only" },
+  { number: 56, name: "Ramadan & Fasten", route: "/ramadan-fasting", adsAllowed: true, slotKey: "calendarRamadan" },
+  { number: 57, name: "Reise-Etikette", route: "/travel-etiquette", adsAllowed: true, slotKey: "lifeFamily" },
+  { number: 58, name: "Sahaba", route: "/sahaba", adsAllowed: true, slotKey: "historyProphets" },
+  { number: 59, name: "Säulen des Iman", route: "/arkan-al-iman", adsAllowed: true, slotKey: "faithBasics" },
+  { number: 60, name: "Säulen des Islam", route: "/arkan-al-islam", adsAllowed: true, slotKey: "faithBasics" },
+  { number: 61, name: "Spenden", route: "/donations", adsAllowed: true, slotKey: "aboutSupport", discreet: true, noteDe: "Dezent am Ende, nie im Checkout", noteEn: "Discreet at end, never in checkout" },
+  { number: 62, name: "Tagebuch", route: "/diary", adsAllowed: true, slotKey: "lifeFamily", discreet: true, noteDe: "Dezent, nur unter dem Inhalt", noteEn: "Discreet, below content only" },
+  { number: 63, name: "Tasbih Zähler", route: "/tasbih-counter", adsAllowed: true, slotKey: "dhikrDua" },
+  { number: 64, name: "Vers-Finder", route: "/verse-finder", adsAllowed: false, slotKey: null, noteDe: "Zeigt Koranverse — immer werbefrei", noteEn: "Displays Quran verses — always ad-free" },
+  { number: 65, name: "Wunder des Korans", route: "/quran-miracles", adsAllowed: true, slotKey: "content", conditional: true, noteDe: "Nur Übersicht (keine Ads bei geöffnetem Vers)", noteEn: "Overview only (hidden when verse is open)" },
   { number: 66, name: "Zakat-Rechner", route: "/zakat-calculator", adsAllowed: true, slotKey: "zakat" },
-  { number: 67, name: "Zivilisation", route: "/civilization", adsAllowed: true, slotKey: "content" },
+  { number: 67, name: "Zivilisation", route: "/civilization", adsAllowed: true, slotKey: "historyProphets" },
 ] as const;
 
 export const EXTRA_PAGE_ADSENSE_MAPPINGS: readonly FeatureAdMappingEntry[] = [
   { name: "Startseite", route: "/", adsAllowed: true, slotKey: "home", noteDe: "Max. 1 manuelle Einheit", noteEn: "Max 1 manual unit" },
-  { name: "Blog-Liste & News-Liste", route: "/blog", adsAllowed: true, slotKey: "blogList", noteDe: "Zwischen Karten", noteEn: "Between cards" },
-  { name: "Blog-/News-Artikel", route: "/blog/[slug]", adsAllowed: true, slotKey: "blogInArticle", noteDe: "In-Article + Blog End (7534785058)", noteEn: "In-Article + Blog End (7534785058)" },
+  { name: "Blog-Liste", route: "/blog", adsAllowed: true, slotKey: "blogList", noteDe: "Zwischen Karten (News-Filter nutzt 1285693598)", noteEn: "Between cards (News filter uses 1285693598)" },
+  { name: "Blog-Artikel", route: "/blog/[slug]", adsAllowed: true, slotKey: "blogInArticle", noteDe: "In-Article (5016432928) + Artikelende (7534785058)", noteEn: "In-Article (5016432928) + End (7534785058)" },
+  { name: "News-Liste & News-Artikel", route: "/news", adsAllowed: true, slotKey: "news", noteDe: "News (1285693598) + Artikelende (7534785058)", noteEn: "News (1285693598) + End (7534785058)" },
+  { name: "Magazin-Hub / Bibliothek", route: "/islamic-library", adsAllowed: true, slotKey: "magazine" },
   { name: "Qibla-Kompass", route: "/qibla", adsAllowed: true, slotKey: "qibla" },
   { name: "Kompass (Alias)", route: "/compass", adsAllowed: true, slotKey: "qibla" },
-  { name: "Über uns / Kontakt / Support", route: "/about", adsAllowed: true, slotKey: "content", noteDe: "Dezent, nur am Ende", noteEn: "Discreet, end only" },
-  { name: "Login / Register / Passwort", route: "/login", adsAllowed: false, slotKey: null, noteDe: "Auth — immer werbefrei", noteEn: "Auth — always ad-free" },
-  { name: "Admin / Profil / Dashboard", route: "/admin", adsAllowed: false, slotKey: null, noteDe: "Privat/Admin", noteEn: "Private/Admin" },
-  { name: "Impressum / Datenschutz / AGB", route: "/imprint", adsAllowed: false, slotKey: null, noteDe: "Rechtliches", noteEn: "Legal" },
+  { name: "Über uns / Kontakt / Support", route: "/about", adsAllowed: true, slotKey: "aboutSupport", discreet: true, noteDe: "Dezent, nur am Ende", noteEn: "Discreet, end only" },
+  { name: "Login / Register / Profil / Dashboard", route: "/login", adsAllowed: true, slotKey: "authAccount", discreet: true, noteDe: "Dezent, nur unter dem Formular/Inhalt", noteEn: "Discreet, below form/content only" },
+  { name: "Pro / Mitgliedschaft / Preise", route: "/subscribe", adsAllowed: true, slotKey: "proPremium", discreet: true, noteDe: "Dezent am Ende, nie im Checkout", noteEn: "Discreet at end, never in checkout" },
+  { name: "Checkout", route: "/checkout", adsAllowed: false, slotKey: null, noteDe: "Zahlungsschritt — immer werbefrei", noteEn: "Payment step — always ad-free" },
+  { name: "Admin", route: "/admin", adsAllowed: false, slotKey: null, noteDe: "Admin — immer werbefrei", noteEn: "Admin — always ad-free" },
+  { name: "Impressum / Datenschutz / AGB", route: "/imprint", adsAllowed: false, slotKey: null, noteDe: "Rechtstexte — immer werbefrei", noteEn: "Legal texts — always ad-free" },
 ] as const;
 
 const ROUTE_TO_SLOT_MAP: Record<string, AdSlotKey> = (() => {
@@ -373,26 +539,47 @@ const ROUTE_TO_SLOT_MAP: Record<string, AdSlotKey> = (() => {
       map[entry.route] = entry.slotKey;
     }
   }
-  // Extra pages & additional app routes
+  // Extra pages, aliases & additional app routes
   map["/"] = "home";
   map["/blog"] = "blogList";
-  map["/news"] = "blogList";
+  map["/news"] = "news";
+  map["/magazine"] = "magazine";
+  map["/islamic-library"] = "magazine";
   map["/qibla"] = "qibla";
   map["/compass"] = "qibla";
-  map["/about"] = "content";
-  map["/contact"] = "content";
-  map["/support"] = "content";
+  // Auth / Account / Profile (discreet below form/content)
+  map["/login"] = "authAccount";
+  map["/signup"] = "authAccount";
+  map["/register"] = "authAccount";
+  map["/forgot-password"] = "authAccount";
+  map["/profile"] = "authAccount";
+  map["/dashboard"] = "authAccount";
+  // About / FAQ / Contact / Support / Donations (discreet at bottom, never checkout)
+  map["/about"] = "aboutSupport";
+  map["/contact"] = "aboutSupport";
+  map["/support"] = "aboutSupport";
+  map["/faq"] = "aboutSupport";
+  map["/donations"] = "aboutSupport";
+  map["/spenden"] = "aboutSupport";
+  map["/donate"] = "aboutSupport";
+  // Pro / Premium / Pricing (never checkout)
+  map["/subscribe"] = "proPremium";
+  map["/et-pricing"] = "proPremium";
+  // Additional calendar / life / content / tool routes
+  map["/hijri-calendar"] = "calendarRamadan";
+  map["/missed-fasts"] = "calendarRamadan";
+  map["/ladies-special"] = "lifeFamily";
+  map["/tagebuch"] = "lifeFamily";
   map["/dreams-in-islam"] = "content";
   map["/islamic-art"] = "content";
-  map["/islamic-library"] = "content";
   map["/islamic-miracles"] = "content";
-  map["/ladies-special"] = "content";
-  map["/missed-fasts"] = "tools";
-  map["/hijri-calendar"] = "tools";
   map["/mosque-finder"] = "tools";
   map["/learning-path"] = "tools";
   return map;
 })();
+
+const UNKNOWN_TOOL_ROUTE_PATTERN =
+  /(tool|checker|calc|calculator|tracker|counter|finder|generator|quiz|converter|planner|timer)/i;
 
 export function normalizeAdPath(pathname: string | null | undefined): string {
   if (!pathname) return "";
@@ -439,11 +626,20 @@ export function isAllowedAdSensePath(
   return !isExcludedAdSensePath(normalized, extraExcludedRoutes);
 }
 
+export function isDiscreetAdPath(pathname: string | null | undefined): boolean {
+  const normalized = normalizeAdPath(pathname);
+  if (!normalized) return false;
+  return DISCREET_AD_PREFIXES.some(
+    (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`)
+  );
+}
+
 /**
  * Central Route → AdSlotKey resolver.
  * - Denylist ALWAYS wins (returns null).
- * - Blog/News articles resolve to "blogInArticle" (handled by article components).
- * - Unknown non-excluded routes default to "content".
+ * - Blog articles resolve to "blogInArticle"; News articles resolve to "news".
+ * - Unknown tool-like routes default to "tools" (7147772242).
+ * - Unknown content routes default to "content" (6932149821).
  */
 export function resolveAdSenseSlotKey(
   pathname: string | null | undefined,
@@ -454,7 +650,8 @@ export function resolveAdSenseSlotKey(
     return null;
   }
   if (normalized === "/") return "home";
-  if (/^\/(blog|news)\/[^/]+$/.test(normalized)) return "blogInArticle";
+  if (/^\/blog\/[^/]+$/.test(normalized)) return "blogInArticle";
+  if (/^\/news\/[^/]+$/.test(normalized)) return "news";
   if (ROUTE_TO_SLOT_MAP[normalized]) return ROUTE_TO_SLOT_MAP[normalized];
   // Check prefix match for nested sub-routes
   for (const [route, slotKey] of Object.entries(ROUTE_TO_SLOT_MAP)) {
@@ -462,12 +659,15 @@ export function resolveAdSenseSlotKey(
       return slotKey;
     }
   }
+  if (UNKNOWN_TOOL_ROUTE_PATTERN.test(normalized)) {
+    return "tools";
+  }
   return "content";
 }
 
 /**
  * Builds the canonical Firestore payload for `config/siteSettings` containing
- * all 12 active area slot IDs, legacy aliases, publisher ID, and denylist.
+ * all 25 active area slot IDs, legacy aliases, publisher ID, and denylist.
  */
 export function buildDefaultSiteSettingsAdPayload(
   overrides?: Partial<Record<AdSlotKey, string>>,
@@ -475,50 +675,33 @@ export function buildDefaultSiteSettingsAdPayload(
 ) {
   const pick = (key: AdSlotKey) => {
     const candidate = overrides?.[key]?.trim() ?? "";
-    if (candidate === "") return "";
+    if (candidate === "") return DEFAULT_ADSENSE_SLOTS[key];
     return isValidAdSenseSlotId(candidate) ? candidate : DEFAULT_ADSENSE_SLOTS[key];
   };
-  const home = pick("home");
-  const blogList = pick("blogList");
-  const blogInArticle = pick("blogInArticle");
-  const blogEnd = pick("blogEnd");
-  const content = pick("content");
-  const prayer = pick("prayer");
-  const qibla = pick("qibla");
-  const zakat = pick("zakat");
-  const khutbah = pick("khutbah");
-  const quotes = pick("quotes");
-  const community = pick("community");
-  const tools = pick("tools");
 
-  return {
+  const payload: Record<string, unknown> = {
     adsEnabled,
     adsenseClientId: ADSENSE_CLIENT_ID,
-    adsenseHomeSlotId: home,
-    adsenseBlogListSlotId: blogList,
-    adsenseBlogInArticleSlotId: blogInArticle,
-    adsenseBlogEndSlotId: blogEnd,
-    adsenseContentSlotId: content,
-    adsensePrayerSlotId: prayer,
-    adsenseQiblaSlotId: qibla,
-    adsenseZakatSlotId: zakat,
-    adsenseKhutbahSlotId: khutbah,
-    adsenseQuotesSlotId: quotes,
-    adsenseCommunitySlotId: community,
-    adsenseToolsSlotId: tools,
-    // Legacy backward-compatible aliases
-    adsenseSlotId: content,
-    adsenseBlogSlotId: blogInArticle,
-    adsNoAdRoutes: [...DEFAULT_ADS_NO_AD_ROUTES],
   };
+
+  for (const def of ADSENSE_SLOT_DEFINITIONS) {
+    payload[def.field] = pick(def.key);
+  }
+
+  // Legacy backward-compatible aliases
+  payload.adsenseSlotId = pick("content");
+  payload.adsenseBlogSlotId = pick("blogInArticle");
+  payload.adsNoAdRoutes = [...DEFAULT_ADS_NO_AD_ROUTES];
+
+  return payload;
 }
 
 /**
  * Lightweight synchronous <head> guard placed immediately BEFORE the static
  * AdSense script tag.
  * - Never gates AdSense or Google's published GDPR CMP behind any custom cookie banner.
- * - On Quran, Mushaf, Verse, Hisnul Muslim, Hadith, Auth, Diary, Donations, Admin & Legal
- *   routes, sets data-ads-blocked="true" and pauses ad requests before paint.
+ * - On Quran, Mushaf, Verse, Hisnul Muslim, Hadith, Checkout, Admin & Legal routes,
+ *   sets data-ads-blocked="true" and pauses ad requests before paint.
  */
 export const INITIAL_ADSENSE_HEAD_SCRIPT = `(function(){try{var p=location.pathname||"/";if(p.length>1)p=p.replace(/\\/+$/,"");var ex=${JSON.stringify(
   EXCLUDED_ADSENSE_PREFIXES

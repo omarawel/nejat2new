@@ -1,6 +1,7 @@
 
 "use client"
 
+import { useEffect, useState } from 'react';
 import {
   Accordion,
   AccordionContent,
@@ -200,6 +201,19 @@ const content = {
 export default function QuranMiraclesPage() {
   const { language } = useLanguage();
   const c = content[language] || content.de;
+  const [openItem, setOpenItem] = useState<string>('');
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (openItem) {
+      document.documentElement.dataset.quranTextVisible = 'true';
+    } else {
+      delete document.documentElement.dataset.quranTextVisible;
+    }
+    return () => {
+      delete document.documentElement.dataset.quranTextVisible;
+    };
+  }, [openItem]);
 
   return (
     <div className="container mx-auto px-3 pt-3 pb-8 sm:px-4 sm:pt-5 sm:pb-10">
@@ -209,7 +223,13 @@ export default function QuranMiraclesPage() {
         </h1>
         <p className="text-muted-foreground mt-2 text-lg max-w-3xl mx-auto">{c.description}</p>
       </header>
-      <Accordion type="single" collapsible className="w-full max-w-3xl mx-auto">
+      <Accordion
+        type="single"
+        collapsible
+        value={openItem}
+        onValueChange={setOpenItem}
+        className="w-full max-w-3xl mx-auto"
+      >
         {c.miracles.map((item, index) => (
           <AccordionItem key={index} value={`item-${index}`}>
             <AccordionTrigger className="text-xl text-left hover:no-underline">{item.title}</AccordionTrigger>

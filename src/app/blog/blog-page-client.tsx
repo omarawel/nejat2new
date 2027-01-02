@@ -210,11 +210,15 @@ export default function BlogPageClient() {
                 </Button>
               </CardFooter>
             </Card>
-            {posts.length > 3 && idx === 2 && <BlogListGoogleAd />}
+            {posts.length > 3 && idx === 2 && (
+              <BlogListGoogleAd variant={activeType === 'news' ? 'news' : 'blog'} />
+            )}
           </Fragment>
         ))}
       </div>
-      {posts.length > 0 && posts.length <= 3 && <BlogListGoogleAd />}
+      {posts.length > 0 && posts.length <= 3 && (
+        <BlogListGoogleAd variant={activeType === 'news' ? 'news' : 'blog'} />
+      )}
     </div>
   );
 }

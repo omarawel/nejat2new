@@ -137,12 +137,15 @@ body {
     font-family: 'Times New Roman', Times, serif;
 }
 
-/* Prevent Google Auto Ads / Anchor Ads from injecting top/bottom padding or margin
-   that pushes the fixed header or mobile bottom navigation out of place. */
+/* Prevent Google Auto Ads from injecting top padding/margin that pushes the fixed header down */
 html,
 body {
     padding-top: 0 !important;
     margin-top: 0 !important;
+}
+
+html[data-ads-blocked="true"],
+html[data-ads-blocked="true"] body {
     padding-bottom: 0 !important;
     margin-bottom: 0 !important;
 }
@@ -157,7 +160,8 @@ html {
     }
 }
 
-/* Lock global top header and mobile bottom nav firmly to viewport edges (iOS Safari safe) */
+/* Lock global top header and mobile bottom nav firmly to viewport edges (iOS Safari safe).
+   Bottom nav stays at z-40 so it never overlaps Google Anchor Ads or Funding Choices CMP. */
 [data-app-header="true"] {
     position: fixed !important;
     top: 0 !important;
@@ -178,28 +182,20 @@ html {
     transform: translate3d(0, 0, 0);
 }
 
-/* Keep Google Anchor Ads out of the fixed header & mobile bottom nav slots */
-ins.adsbygoogle[data-anchor-status],
-.adsbygoogle-noablate[data-anchor-status],
-.adsbygoogle-noablate[style*="position: fixed"],
-.adsbygoogle-noablate[style*="top: 0"],
-.adsbygoogle-noablate[style*="bottom: 0"],
-.grippy-host {
+/* Cleanly collapse unfilled manual AdSense units so no empty placeholder box remains */
+ins.adsbygoogle[data-ad-status="unfilled"] {
     display: none !important;
-    visibility: hidden !important;
     height: 0 !important;
-    max-height: 0 !important;
     min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    overflow: hidden !important;
-    pointer-events: none !important;
 }
 
-/* Strictly suppress any Google Auto Ads containers/anchor iframes on /quran and excluded routes */
+/* Strictly suppress ALL Google Auto Ads / Anchor / Vignette containers on Quran, Hisnul Muslim, Hadith & excluded routes */
 html[data-ads-blocked="true"] .google-auto-placed,
 html[data-ads-blocked="true"] ins.adsbygoogle,
 html[data-ads-blocked="true"] .adsbygoogle-noablate,
+html[data-ads-blocked="true"] .grippy-host,
 html[data-ads-blocked="true"] [data-ad-status],
 html[data-ads-blocked="true"] [data-anchor-status],
 html[data-ads-blocked="true"] iframe[id^="aswift_"],

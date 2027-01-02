@@ -11,7 +11,7 @@ export interface SiteSettings {
     // Legacy aliases
     adsenseSlotId?: string;
     adsenseBlogSlotId?: string;
-    // 12 Active Responsive Area Slots
+    // All 25 Active Responsive Area Slots (Stand: 02.01.2027)
     adsenseHomeSlotId?: string;
     adsenseBlogListSlotId?: string;
     adsenseBlogInArticleSlotId?: string;
@@ -24,6 +24,19 @@ export interface SiteSettings {
     adsenseQuotesSlotId?: string;
     adsenseCommunitySlotId?: string;
     adsenseToolsSlotId?: string;
+    adsenseAiToolsSlotId?: string;
+    adsenseDhikrDuaSlotId?: string;
+    adsenseCalendarRamadanSlotId?: string;
+    adsenseHistoryProphetsSlotId?: string;
+    adsenseFaithBasicsSlotId?: string;
+    adsenseWorshipGuideSlotId?: string;
+    adsenseLifeFamilySlotId?: string;
+    adsenseArabicNamesSlotId?: string;
+    adsenseMagazineSlotId?: string;
+    adsenseNewsSlotId?: string;
+    adsenseAuthAccountSlotId?: string;
+    adsenseAboutSupportSlotId?: string;
+    adsenseProPremiumSlotId?: string;
     // Prefix-matched ad-free route denylist
     adsNoAdRoutes?: string[];
     contactInfo?: Partial<ContactAddressInfo>;

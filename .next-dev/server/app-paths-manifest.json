@@ -1,7 +1,16 @@
 {
-  "/quran/page": "app/quran/page.js",
-  "/blog/page": "app/blog/page.js",
   "/page": "app/page.js",
+  "/prayer-times/page": "app/prayer-times/page.js",
+  "/blog/page": "app/blog/page.js",
+  "/khutbah-of-the-week/page": "app/khutbah-of-the-week/page.js",
+  "/donations/page": "app/donations/page.js",
+  "/diary/page": "app/diary/page.js",
+  "/subscribe/page": "app/subscribe/page.js",
+  "/quran/page": "app/quran/page.js",
+  "/quran/mushaf/page": "app/quran/mushaf/page.js",
+  "/hisnul-muslim/page": "app/hisnul-muslim/page.js",
   "/hadith/page": "app/hadith/page.js",
+  "/imprint/page": "app/imprint/page.js",
+  "/zakat-calculator/page": "app/zakat-calculator/page.js",
   "/(auth)/login/page": "app/(auth)/login/page.js"
 }

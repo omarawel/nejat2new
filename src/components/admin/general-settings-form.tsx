@@ -50,9 +50,9 @@ import Image from "next/image";
 
 const copy = {
   de: {
-    adsTitle: "Google AdSense & 12-Bereichs-Slot-Mapping",
+    adsTitle: "Google AdSense & 25-Bereichs-Slot-Mapping",
     adsDesc:
-      "Alle 12 responsiven Bereichs-Slots für die 67 Features plus Blog, News, Home & Qibla. Koran-, Mushaf-, Vers-, Hisnul-Muslim-, Hadith-, Auth-, Tagebuch-, Spenden- & Admin-Seiten bleiben 100 % werbefrei.",
+      "Alle 25 responsiven Bereichs-Slots für die 67 Features plus Blog, News, Magazin, Home, Qibla, Auth & Support. Koran-, Mushaf-, Vers-, Hisnul-Muslim-, Hadith-, Checkout-, Admin- & Rechtstext-Seiten bleiben 100 % werbefrei.",
     activeBadge: "Aktiv (außer Denylist)",
     disabledBadge: "Global pausiert",
     enableLabel: "Werbung global aktivieren",
@@ -61,10 +61,10 @@ const copy = {
     publisherLabel: "Publisher-ID (ca-pub)",
     adsTxtLabel: "ads.txt Status",
     savedCountLabel: "In Datenbank gespeichert",
-    slotsHeading: "12 aktive AdSense-Bereichs-Slots",
+    slotsHeading: "25 aktive AdSense-Bereichs-Slots",
     slotsSub:
-      "Bearbeite bei Bedarf die numerischen Slot-IDs und klicke anschließend auf „Save to Database“, um alle Slots inkl. Denylist dauerhaft in Firestore (config/siteSettings) zu speichern.",
-    loadDefaults: "12 Standard-Slots laden",
+      "Bearbeite bei Bedarf die numerischen Slot-IDs und klicke anschließend auf „Save to Database“, um alle 25 Slots inkl. Denylist dauerhaft in Firestore (config/siteSettings) zu speichern.",
+    loadDefaults: "25 Standard-Slots laden",
     saveToDb: "Save to Database",
     saving: "Speichere...",
     synced: "Gespeichert",
@@ -73,7 +73,7 @@ const copy = {
     denylistTitle: "Harte Denylist (adsNoAdRoutes — Prefix-Match)",
     denylistDesc:
       "Auf all diesen Routen (inkl. Unterpfaden wie /quran/*, /hadith/*) wird kein <ins class='adsbygoogle'> gerendert und AdSense pausiert.",
-    mappingTitle: "Vollständiges Mapping: 67 Features + Blog/News/Home",
+    mappingTitle: "Vollständiges Mapping: 67 Features + Blog/News/Home/Auth",
     mappingDesc:
       "Zentrale Zuordnung jeder Funktion zu ihrem Bereichs-Slot oder zur harten Denylist.",
     searchPlaceholder: "Feature, Route oder Slot-ID suchen...",
@@ -96,10 +96,10 @@ const copy = {
       "Bitte gib nur gültige numerische Google AdSense Slot-IDs ein (6–20 Ziffern) und keine gesperrten Legacy-Slots (8081579963, 5455416627).",
     defaultsLoadedTitle: "Standard-Slots geladen",
     defaultsLoadedDesc:
-      "Alle 12 empfohlenen Slot-IDs wurden eingetragen. Klicke auf „Save to Database“, um sie in Firestore zu speichern.",
+      "Alle 25 empfohlenen Slot-IDs wurden eingetragen. Klicke auf „Save to Database“, um sie in Firestore zu speichern.",
     slotSavedTitle: "In Datenbank gespeichert",
     slotSavedDesc:
-      "Alle 12 AdSense-Slots, Publisher-ID und adsNoAdRoutes wurden erfolgreich in Firestore (config/siteSettings) gespeichert.",
+      "Alle 25 AdSense-Slots, Publisher-ID und adsNoAdRoutes wurden erfolgreich in Firestore (config/siteSettings) gespeichert.",
     toggleTitle: "Werbeeinstellungen aktualisiert",
     toggleOn: "Werbung ist nun global aktiviert (Denylist bleibt 100 % werbefrei).",
     toggleOff: "Werbung wurde global deaktiviert.",
@@ -114,9 +114,9 @@ const copy = {
     uploadError: "Upload fehlgeschlagen.",
   },
   en: {
-    adsTitle: "Google AdSense & 12-Area Slot Mapping",
+    adsTitle: "Google AdSense & 25-Area Slot Mapping",
     adsDesc:
-      "All 12 responsive area slots across the 67 features plus Blog, News, Home & Qibla. Quran, Mushaf, Verse, Hisnul Muslim, Hadith, Auth, Diary, Donations & Admin pages stay 100% ad-free.",
+      "All 25 responsive area slots across the 67 features plus Blog, News, Magazine, Home, Qibla, Auth & Support. Quran, Mushaf, Verse, Hisnul Muslim, Hadith, Checkout, Admin & Legal pages stay 100% ad-free.",
     activeBadge: "Active (except denylist)",
     disabledBadge: "Globally paused",
     enableLabel: "Enable Ads Globally",
@@ -125,10 +125,10 @@ const copy = {
     publisherLabel: "Publisher ID (ca-pub)",
     adsTxtLabel: "ads.txt Status",
     savedCountLabel: "Saved in Database",
-    slotsHeading: "12 Active AdSense Area Slots",
+    slotsHeading: "25 Active AdSense Area Slots",
     slotsSub:
-      "Review or edit the numeric slot IDs below and click “Save to Database” to persist all slots and the denylist to Firestore (config/siteSettings).",
-    loadDefaults: "Load 12 Default Slots",
+      "Review or edit the numeric slot IDs below and click “Save to Database” to persist all 25 slots and the denylist to Firestore (config/siteSettings).",
+    loadDefaults: "Load 25 Default Slots",
     saveToDb: "Save to Database",
     saving: "Saving...",
     synced: "Saved",
@@ -137,7 +137,7 @@ const copy = {
     denylistTitle: "Hard Denylist (adsNoAdRoutes — Prefix Match)",
     denylistDesc:
       "On all of these routes (including sub-paths like /quran/*, /hadith/*), zero <ins class='adsbygoogle'> units render and ad requests stay paused.",
-    mappingTitle: "Complete Mapping: 67 Features + Blog/News/Home",
+    mappingTitle: "Complete Mapping: 67 Features + Blog/News/Home/Auth",
     mappingDesc:
       "Central assignment of every feature to its area slot or the hard denylist.",
     searchPlaceholder: "Search feature, route, or slot ID...",
@@ -160,10 +160,10 @@ const copy = {
       "Please enter valid numeric Google AdSense slot IDs only (6–20 digits) and never banned legacy slots (8081579963, 5455416627).",
     defaultsLoadedTitle: "Default Slots Loaded",
     defaultsLoadedDesc:
-      "All 12 recommended slot IDs were filled into the form. Click “Save to Database” to persist them to Firestore.",
+      "All 25 recommended slot IDs were filled into the form. Click “Save to Database” to persist them to Firestore.",
     slotSavedTitle: "Saved to Database",
     slotSavedDesc:
-      "All 12 AdSense area slots, publisher ID, and adsNoAdRoutes were successfully saved to Firestore (config/siteSettings).",
+      "All 25 AdSense area slots, publisher ID, and adsNoAdRoutes were successfully saved to Firestore (config/siteSettings).",
     toggleTitle: "Ad Settings Updated",
     toggleOn: "Ads are now globally enabled (denylist remains 100% ad-free).",
     toggleOff: "Ads have been globally disabled.",
@@ -180,20 +180,11 @@ const copy = {
 };
 
 function createEmptySlotsState(): Record<AdSlotKey, string> {
-  return {
-    home: "",
-    blogList: "",
-    blogInArticle: "",
-    blogEnd: "",
-    content: "",
-    prayer: "",
-    qibla: "",
-    zakat: "",
-    khutbah: "",
-    quotes: "",
-    community: "",
-    tools: "",
-  };
+  const initial = {} as Record<AdSlotKey, string>;
+  for (const def of ADSENSE_SLOT_DEFINITIONS) {
+    initial[def.key] = "";
+  }
+  return initial;
 }
 
 export function GeneralSettingsForm() {

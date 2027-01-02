@@ -212,8 +212,8 @@ export default function BlogPostClientPage({
                 />
                 {restHtml && (
                   <>
-                    {/* AdSense Placement: blog-in-article (after first paragraphs) */}
-                    <BlogInArticleGoogleAd />
+                    {/* AdSense Placement: blog-in-article or news (after first paragraphs) */}
+                    <BlogInArticleGoogleAd variant={serverPost.type === 'news' ? 'news' : 'blog'} />
                     <div
                       dir="auto"
                       className={proseClass}
@@ -313,8 +313,10 @@ export default function BlogPostClientPage({
             {paragraphs.map((para, idx) => (
               <div key={idx}>
                 <p dir="auto" className="whitespace-pre-line">{para}</p>
-                {/* AdSense Placement: blog-in-article (after first paragraphs) */}
-                {paragraphs.length >= 3 && idx === 1 && <BlogInArticleGoogleAd />}
+                {/* AdSense Placement: blog-in-article or news (after first paragraphs) */}
+                {paragraphs.length >= 3 && idx === 1 && (
+                  <BlogInArticleGoogleAd variant={clientPost.type === 'news' ? 'news' : 'blog'} />
+                )}
               </div>
             ))}
           </div>
