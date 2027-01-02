@@ -1,5 +1,5 @@
 
-import type {Metadata} from 'next';
+import type {Metadata, Viewport} from 'next';
 import './globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
 import { LanguageProvider } from '@/components/language-provider';
@@ -25,6 +25,12 @@ import {
 } from '@/lib/adsense-policy';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -173,8 +179,11 @@ export default function RootLayout({
         <ThemeProvider>
           <LanguageProvider>
             <ContactSettingsProvider>
-              <div className="flex flex-col min-h-screen pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
-                <AppHeader />
+              <AppHeader />
+              <div
+                data-app-shell="true"
+                className="flex flex-col min-h-screen pt-[calc(3.5rem+env(safe-area-inset-top))] sm:pt-[calc(4rem+env(safe-area-inset-top))] pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0"
+              >
                 <main className="flex-grow">
                     <Suspense>
                       {children}

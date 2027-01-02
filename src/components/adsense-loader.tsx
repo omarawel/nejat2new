@@ -98,6 +98,27 @@ function setAdRequestsPaused(paused: boolean) {
   window.adsbygoogle.pauseAdRequests = paused ? 1 : 0;
 }
 
+const AD_LAYOUT_OFFSET_PROPS = [
+  "padding-top",
+  "margin-top",
+  "padding-bottom",
+  "margin-bottom",
+  "top",
+  "bottom",
+] as const;
+
+function resetAdInjectedLayoutOffsets() {
+  if (typeof document === "undefined") return;
+  for (const el of [document.documentElement, document.body]) {
+    if (!el) continue;
+    for (const prop of AD_LAYOUT_OFFSET_PROPS) {
+      if (el.style.getPropertyValue(prop)) {
+        el.style.removeProperty(prop);
+      }
+    }
+  }
+}
+
 function cleanupInjectedAds() {
   if (typeof document === "undefined") return;
   // Never remove Google's GDPR CMP elements (.fc-consent-root / fundingchoicesmessages)
@@ -107,6 +128,8 @@ function cleanupInjectedAds() {
         ".google-auto-placed",
         "ins.adsbygoogle",
         ".adsbygoogle-noablate",
+        ".grippy-host",
+        "[data-anchor-status]",
         "[data-ad-status]",
         "[data-google-query-id]",
         'iframe[id^="aswift_"]',
@@ -116,6 +139,27 @@ function cleanupInjectedAds() {
       ].join(",")
     )
     .forEach((node) => node.remove());
+  resetAdInjectedLayoutOffsets();
+}
+
+function observeLayoutOffsets(onMutate?: () => void): () => void {
+  if (typeof document === "undefined") return () => {};
+  const handler = () => {
+    resetAdInjectedLayoutOffsets();
+    onMutate?.();
+  };
+  const styleObserver = new MutationObserver(handler);
+  styleObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["style"],
+  });
+  if (document.body) {
+    styleObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+  }
+  return () => styleObserver.disconnect();
 }
 
 function ensureAdSenseScript(): Promise<boolean> {
@@ -474,14 +518,20 @@ export function AdSenseLoader() {
         cleanupInjectedAds();
       });
       observer.observe(document.body, { childList: true, subtree: true });
-      return () => observer.disconnect();
+      const stopStyleWatch = observeLayoutOffsets();
+      return () => {
+        observer.disconnect();
+        stopStyleWatch();
+      };
     }
 
-    // Never pause or delete ads on allowed routes while waiting for auth/settings
+    // Never pause or delete ads on allowed routes while waiting for auth/settings,
+    // but still block Anchor Ads from shifting html/body padding or margin.
     if (!ready) {
       document.documentElement.dataset.adsBlocked = "false";
       setAdRequestsPaused(false);
-      return;
+      resetAdInjectedLayoutOffsets();
+      return observeLayoutOffsets();
     }
 
     if (!canShowAds) {
@@ -492,7 +542,11 @@ export function AdSenseLoader() {
         cleanupInjectedAds();
       });
       observer.observe(document.body, { childList: true, subtree: true });
-      return () => observer.disconnect();
+      const stopStyleWatch = observeLayoutOffsets();
+      return () => {
+        observer.disconnect();
+        stopStyleWatch();
+      };
     }
 
     const mainEl = document.querySelector("main");
@@ -504,12 +558,14 @@ export function AdSenseLoader() {
       document.documentElement.dataset.adsBlocked = "true";
       setAdRequestsPaused(true);
       cleanupInjectedAds();
-      return;
+      return observeLayoutOffsets();
     }
 
     document.documentElement.dataset.adsBlocked = "false";
     setAdRequestsPaused(false);
+    resetAdInjectedLayoutOffsets();
     void ensureAdSenseScript();
+    return observeLayoutOffsets();
   }, [pathname, ready, canShowAds, noAdRoutes, quranTextVisible]);
 
   return null;

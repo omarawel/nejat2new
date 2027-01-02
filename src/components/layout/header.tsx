@@ -145,7 +145,8 @@ export function AppHeader() {
   return (
     <header
       data-app-chrome="true"
-      className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md"
+      data-app-header="true"
+      className="fixed top-0 left-0 right-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur-md pt-[env(safe-area-inset-top)] transform-gpu"
     >
       <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6">
         <Link

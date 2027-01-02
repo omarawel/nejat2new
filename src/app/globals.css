@@ -137,11 +137,71 @@ body {
     font-family: 'Times New Roman', Times, serif;
 }
 
+/* Prevent Google Auto Ads / Anchor Ads from injecting top/bottom padding or margin
+   that pushes the fixed header or mobile bottom navigation out of place. */
+html,
+body {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+html {
+    scroll-padding-top: calc(3.5rem + env(safe-area-inset-top));
+}
+
+@media (min-width: 640px) {
+    html {
+        scroll-padding-top: calc(4rem + env(safe-area-inset-top));
+    }
+}
+
+/* Lock global top header and mobile bottom nav firmly to viewport edges (iOS Safari safe) */
+[data-app-header="true"] {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+}
+
+[data-app-bottom-nav="true"] {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+}
+
+/* Keep Google Anchor Ads out of the fixed header & mobile bottom nav slots */
+ins.adsbygoogle[data-anchor-status],
+.adsbygoogle-noablate[data-anchor-status],
+.adsbygoogle-noablate[style*="position: fixed"],
+.adsbygoogle-noablate[style*="top: 0"],
+.adsbygoogle-noablate[style*="bottom: 0"],
+.grippy-host {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+}
+
 /* Strictly suppress any Google Auto Ads containers/anchor iframes on /quran and excluded routes */
 html[data-ads-blocked="true"] .google-auto-placed,
 html[data-ads-blocked="true"] ins.adsbygoogle,
 html[data-ads-blocked="true"] .adsbygoogle-noablate,
 html[data-ads-blocked="true"] [data-ad-status],
+html[data-ads-blocked="true"] [data-anchor-status],
 html[data-ads-blocked="true"] iframe[id^="aswift_"],
 html[data-ads-blocked="true"] iframe[id^="google_ads_iframe"] {
     display: none !important;
@@ -158,6 +218,11 @@ html[data-ads-blocked="true"] iframe[id^="google_ads_iframe"] {
 /* Strictly hide global app header, bottom nav, and footer when immersive Mushaf reader is open */
 html[data-mushaf-reader="open"] [data-app-chrome="true"] {
     display: none !important;
+}
+
+html[data-mushaf-reader="open"] [data-app-shell="true"] {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
 }
 
 html[data-mushaf-reader="open"] body {

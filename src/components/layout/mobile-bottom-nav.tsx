@@ -71,8 +71,9 @@ export function MobileBottomNav() {
   return (
     <nav
       data-app-chrome="true"
+      data-app-bottom-nav="true"
       aria-label={language === "de" ? "Mobile Hauptnavigation" : "Mobile primary navigation"}
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-border/80 bg-background/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-border/80 bg-background/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] transform-gpu"
     >
       <div className="grid grid-cols-5 h-14 max-w-lg mx-auto">
         {items.map((item) => {
