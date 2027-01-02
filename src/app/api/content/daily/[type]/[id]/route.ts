@@ -11,7 +11,9 @@ import {
   DAILY_CONTENT_TYPES,
   type DailyContentApiType,
   isValidFirestoreDocId,
+  normalizeDailyContentType,
   parseDailyPublishDate,
+  resolveOptionalImageInput,
   sanitizePlainTextField,
   updateDailyContentSchema,
 } from '@/lib/content-api-types';
@@ -24,8 +26,8 @@ import {
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-function isValidDailyType(value: string): value is DailyContentApiType {
-  return (DAILY_CONTENT_TYPES as readonly string[]).includes(value);
+function resolveDailyType(value: string): DailyContentApiType | null {
+  return normalizeDailyContentType(value) ?? null;
 }
 
 export async function GET(
@@ -35,8 +37,9 @@ export async function GET(
   const authResult = await authenticateContentApiRequest(req, 'daily:read');
   if (!authResult.ok) return authResult.response;
 
-  const { type, id } = params;
-  if (!isValidDailyType(type)) {
+  const { id } = params;
+  const type = resolveDailyType(params.type);
+  if (!type) {
     return apiError(
       'INVALID_TYPE',
       `Daily content type must be one of: ${DAILY_CONTENT_TYPES.join(', ')}.`,
@@ -77,8 +80,9 @@ export async function PATCH(
   const authResult = await authenticateContentApiRequest(req, 'daily:write');
   if (!authResult.ok) return authResult.response;
 
-  const { type, id } = params;
-  if (!isValidDailyType(type)) {
+  const { id } = params;
+  const type = resolveDailyType(params.type);
+  if (!type) {
     return apiError(
       'INVALID_TYPE',
       `Daily content type must be one of: ${DAILY_CONTENT_TYPES.join(', ')}.`,
@@ -170,6 +174,26 @@ export async function PATCH(
       }
     }
 
+    const resolvedImg = resolveOptionalImageInput(input);
+    if (resolvedImg.provided) {
+      if (resolvedImg.value) {
+        updates.imageUrl = resolvedImg.value;
+        updates.coverImageUrl = resolvedImg.value;
+      } else {
+        updates.imageUrl = FieldValue.delete();
+        updates.coverImageUrl = FieldValue.delete();
+      }
+    }
+
+    if (input.image_alt !== undefined) {
+      if (input.image_alt === null || input.image_alt === '') {
+        updates.imageAlt = FieldValue.delete();
+      } else {
+        const cleanedAlt = sanitizePlainTextField(input.image_alt, 300);
+        updates.imageAlt = cleanedAlt.length > 0 ? cleanedAlt : FieldValue.delete();
+      }
+    }
+
     await docRef.update(updates);
     const updatedSnap = await docRef.get();
     const dto = mapDailyDocToDTO(type, updatedSnap);
@@ -204,8 +228,9 @@ export async function DELETE(
   const authResult = await authenticateContentApiRequest(req, 'daily:write');
   if (!authResult.ok) return authResult.response;
 
-  const { type, id } = params;
-  if (!isValidDailyType(type)) {
+  const { id } = params;
+  const type = resolveDailyType(params.type);
+  if (!type) {
     return apiError(
       'INVALID_TYPE',
       `Daily content type must be one of: ${DAILY_CONTENT_TYPES.join(', ')}.`,

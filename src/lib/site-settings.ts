@@ -11,10 +11,17 @@ export interface SiteSettings {
     // Legacy aliases
     adsenseSlotId?: string;
     adsenseBlogSlotId?: string;
-    // All 25 Active Responsive Area Slots (Stand: 02.01.2027)
+    // All 25 Active Responsive Area Slots + 7 Multi-Placement / Optional Slots (Stand: 02.01.2027)
     adsenseHomeSlotId?: string;
+    adsenseHomeMidSlotId?: string;
+    adsenseHomeBottomSlotId?: string;
+    adsenseHomeInFeedSlotId?: string;
+    adsenseMultiplexSlotId?: string;
     adsenseBlogListSlotId?: string;
+    adsenseBlogListInFeed2SlotId?: string;
+    adsenseBlogListInFeed3SlotId?: string;
     adsenseBlogInArticleSlotId?: string;
+    adsenseArticleMidSlotId?: string;
     adsenseBlogEndSlotId?: string;
     adsenseContentSlotId?: string;
     adsensePrayerSlotId?: string;

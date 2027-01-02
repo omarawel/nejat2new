@@ -13,7 +13,7 @@ import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { NejatLogo } from '@/components/nejat-logo';
-import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
+import { getSafeMediaUrl, getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
 import { FALLBACK_DAILY_VERSES, getDayOfYearIndex } from '@/lib/default-daily-content';
 
 const content = {
@@ -213,7 +213,18 @@ export default function VerseOfTheDayPage() {
                                 {loading ? (
                                     <Loader2 className="h-12 w-12 animate-spin text-primary" />
                                 ) : verse ? (
-                                    <div className="space-y-6">
+                                    <div className="space-y-6 w-full">
+                                        {getSafeMediaUrl(verse.coverImageUrl || verse.imageUrl) && (
+                                            <div className="w-full overflow-hidden rounded-lg mb-2 bg-muted">
+                                                <img
+                                                    src={getSafeMediaUrl(verse.coverImageUrl || verse.imageUrl)!}
+                                                    alt={verse.imageAlt || c.title}
+                                                    loading="lazy"
+                                                    crossOrigin="anonymous"
+                                                    className="w-full max-h-72 object-cover"
+                                                />
+                                            </div>
+                                        )}
                                         <p dir="rtl" className="text-3xl font-quranic text-center tracking-wide leading-relaxed">{verse.arabic}</p>
                                         <p className="text-lg leading-relaxed text-foreground/90">&quot;{language === 'de' ? verse.text_de : verse.text_en}&quot;</p>
                                         <p className="text-sm text-muted-foreground">{c.surah} {language === 'de' ? verse.surah_de : verse.surah_en}, {verse.reference}</p>

@@ -1,9 +1,10 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { Fragment, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, BookOpen, Mic, Newspaper } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
+import { HomeGoogleAd } from "@/components/adsense-loader"
 import {
   getPublishedPostsOnce,
   type BlogPost,
@@ -303,68 +304,75 @@ export function HomeEditorialFeed() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {visibleItems.map((item) => (
-            <Card
-              key={item.id}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-colors duration-150 hover:border-primary/40"
-            >
-              <Link href={`/blog/${item.slug}`} className="block">
-                <FeedImage
-                  src={item.coverImageUrl}
-                  alt={item.title}
-                  type={item.type}
-                />
-              </Link>
-              <CardHeader className="pb-2 pt-4">
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground mb-1.5">
-                  <span className="font-medium text-primary">
-                    {c.typeLabels[item.type]}
-                  </span>
-                  {item.category &&
-                    item.category.toLowerCase() !== item.type.toLowerCase() && (
+          {visibleItems.map((item, idx) => (
+            <Fragment key={item.id}>
+              <Card
+                className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-colors duration-150 hover:border-primary/40"
+              >
+                <Link href={`/blog/${item.slug}`} className="block">
+                  <FeedImage
+                    src={item.coverImageUrl}
+                    alt={item.title}
+                    type={item.type}
+                  />
+                </Link>
+                <CardHeader className="pb-2 pt-4">
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground mb-1.5">
+                    <span className="font-medium text-primary">
+                      {c.typeLabels[item.type]}
+                    </span>
+                    {item.category &&
+                      item.category.toLowerCase() !== item.type.toLowerCase() && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>{item.category}</span>
+                        </>
+                      )}
+                    {item.publishedAtMs > 0 && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span>{item.category}</span>
+                        <span className="tabular-nums">
+                          {formatDate(item.publishedAtMs)}
+                        </span>
                       </>
                     )}
-                  {item.publishedAtMs > 0 && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">
-                        {formatDate(item.publishedAtMs)}
-                      </span>
-                    </>
-                  )}
-                  <span aria-hidden="true">·</span>
-                  <span className="uppercase">{item.language}</span>
-                </div>
-                <CardTitle className="text-base sm:text-lg leading-snug line-clamp-2" dir="auto">
+                    <span aria-hidden="true">·</span>
+                    <span className="uppercase">{item.language}</span>
+                  </div>
+                  <CardTitle className="text-base sm:text-lg leading-snug line-clamp-2" dir="auto">
+                    <Link
+                      href={`/blog/${item.slug}`}
+                      className="hover:text-primary transition-colors duration-150"
+                    >
+                      {item.title}
+                    </Link>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="flex-grow pt-0 pb-3">
+                  <p
+                    className="text-sm text-muted-foreground leading-relaxed line-clamp-3"
+                    dir="auto"
+                  >
+                    {item.excerpt}
+                  </p>
+                </CardContent>
+                <CardFooter className="pt-0 pb-4">
                   <Link
                     href={`/blog/${item.slug}`}
-                    className="hover:text-primary transition-colors duration-150"
+                    className="inline-flex items-center text-sm font-medium text-primary hover:underline underline-offset-4"
                   >
-                    {item.title}
+                    {c.readMore}
+                    <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                   </Link>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex-grow pt-0 pb-3">
-                <p
-                  className="text-sm text-muted-foreground leading-relaxed line-clamp-3"
-                  dir="auto"
-                >
-                  {item.excerpt}
-                </p>
-              </CardContent>
-              <CardFooter className="pt-0 pb-4">
-                <Link
-                  href={`/blog/${item.slug}`}
-                  className="inline-flex items-center text-sm font-medium text-primary hover:underline underline-offset-4"
-                >
-                  {c.readMore}
-                  <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-                </Link>
-              </CardFooter>
-            </Card>
+                </CardFooter>
+              </Card>
+              {/* AdSense Placement: home-in-feed (3985144599, fluid native card after 3rd editorial item) */}
+              {visibleItems.length > 3 && idx === 2 && (
+                <div className="col-span-full my-1">
+                  <HomeGoogleAd position="in-feed" />
+                </div>
+              )}
+            </Fragment>
           ))}
         </div>
       )}

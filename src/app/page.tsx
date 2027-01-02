@@ -432,6 +432,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* AdSense Placement: home-top (6030131696, eager, directly below Hero / first content block, never inside Hero) */}
+      <HomeGoogleAd position="top" />
+
       {/* Full Tool Grid + Quick Search Bar */}
       <section id="features" className="w-full max-w-6xl mx-auto text-left">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
@@ -578,8 +581,8 @@ export default function Home() {
         )}
       </section>
 
-      {/* AdSense Placement: homepage-display (at most 1x Display below first content block, never in Hero) */}
-      <HomeGoogleAd />
+      {/* AdSense Placement: home-mid (8805604310, lazy, between Feature Grid and Editorial Feed) */}
+      <HomeGoogleAd position="mid" />
 
       {/* Live Firestore Editorial Feed (Blog, News & Khutbah) */}
       <HomeEditorialFeed />
@@ -696,6 +699,10 @@ export default function Home() {
           </CardContent>
         </Card>
       </section>
+
+      {/* AdSense Placement: home-bottom (4100072546, lazy) + optional Multiplex above Footer */}
+      <HomeGoogleAd position="bottom" />
+      <HomeGoogleAd position="multiplex" />
 
       <AdBanner slotId="homepage-bottom" className="w-full max-w-4xl mx-auto" />
     </div>

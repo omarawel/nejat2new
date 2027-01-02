@@ -13,6 +13,7 @@ import {
   createDailyContentSchema,
   listDailyContentQuerySchema,
   parseDailyPublishDate,
+  resolveOptionalImageInput,
   sanitizePlainTextField,
 } from '@/lib/content-api-types';
 import {
@@ -174,6 +175,9 @@ export async function POST(req: NextRequest) {
       createdBySource: 'api',
     };
 
+    const resolvedImg = resolveOptionalImageInput(input);
+    const cleanedImageAlt = cleanOptionalField(input.image_alt, 300);
+
     const optionalFields: Array<[string, string | undefined]> = [
       ['arabic', cleanOptionalField(input.arabic, 6000)],
       ['surah_de', cleanOptionalField(input.surah_de, 200)],
@@ -187,12 +191,18 @@ export async function POST(req: NextRequest) {
       ['content_en', contentEn || (input.type === 'prophet-post' ? textEn : undefined)],
       ['source_de', cleanOptionalField(input.source_de, 300)],
       ['source_en', cleanOptionalField(input.source_en, 300)],
+      ['imageAlt', cleanedImageAlt],
     ];
 
     for (const [key, val] of optionalFields) {
       if (val !== undefined) {
         docData[key] = val;
       }
+    }
+
+    if (resolvedImg.provided && resolvedImg.value) {
+      docData.imageUrl = resolvedImg.value;
+      docData.coverImageUrl = resolvedImg.value;
     }
 
     const db = getAdminFirestore();
@@ -216,6 +226,17 @@ export async function POST(req: NextRequest) {
       if (!existingSnap.empty) {
         const existingDoc = existingSnap.docs[0];
         const existingData = existingDoc.data();
+        // Preserve previously attached image if caller did not pass image_url/cover_image_url
+        if (!resolvedImg.provided) {
+          const prevImg = existingData.coverImageUrl || existingData.imageUrl;
+          if (typeof prevImg === 'string' && prevImg.trim().length > 0) {
+            docData.imageUrl = prevImg.trim();
+            docData.coverImageUrl = prevImg.trim();
+          }
+        }
+        if (input.image_alt === undefined && typeof existingData.imageAlt === 'string' && existingData.imageAlt.trim().length > 0) {
+          docData.imageAlt = existingData.imageAlt.trim();
+        }
         await existingDoc.ref.set(
           {
             ...docData,

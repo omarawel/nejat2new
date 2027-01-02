@@ -13,7 +13,7 @@ import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { NejatLogo } from '@/components/nejat-logo';
-import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
+import { getSafeMediaUrl, getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
 import { FALLBACK_DAILY_HADITHS, getDayOfYearIndex } from '@/lib/default-daily-content';
 
 const content = {
@@ -207,7 +207,18 @@ export default function HadithOfTheDayPage() {
                                 {loading ? (
                                     <Loader2 className="h-10 w-10 animate-spin text-primary" />
                                 ) : hadith ? (
-                                    <div className="space-y-4">
+                                    <div className="space-y-4 w-full">
+                                        {getSafeMediaUrl(hadith.coverImageUrl || hadith.imageUrl) && (
+                                            <div className="w-full overflow-hidden rounded-lg mb-2 bg-muted">
+                                                <img
+                                                    src={getSafeMediaUrl(hadith.coverImageUrl || hadith.imageUrl)!}
+                                                    alt={hadith.imageAlt || c.title}
+                                                    loading="lazy"
+                                                    crossOrigin="anonymous"
+                                                    className="w-full max-h-72 object-cover"
+                                                />
+                                            </div>
+                                        )}
                                         <p dir="rtl" className="text-2xl md:text-3xl font-quranic text-center tracking-wide leading-relaxed">{hadith.arabic}</p>
                                         <p className="text-base md:text-lg leading-relaxed text-foreground/90">&quot;{language === 'de' ? hadith.text_de : hadith.text_en}&quot;</p>
                                         <p className="text-sm text-muted-foreground">{c.narrated} {language === 'de' ? hadith.author_de : hadith.author_en} [{hadith.reference}]</p>

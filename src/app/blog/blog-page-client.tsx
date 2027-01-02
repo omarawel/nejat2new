@@ -211,13 +211,19 @@ export default function BlogPageClient() {
               </CardFooter>
             </Card>
             {posts.length > 3 && idx === 2 && (
-              <BlogListGoogleAd variant={activeType === 'news' ? 'news' : 'blog'} />
+              <BlogListGoogleAd index={1} variant={activeType === 'news' ? 'news' : 'blog'} />
+            )}
+            {activeType !== 'news' && posts.length > 6 && idx === 5 && (
+              <BlogListGoogleAd index={2} variant="blog" />
+            )}
+            {activeType !== 'news' && posts.length > 10 && idx === 9 && (
+              <BlogListGoogleAd index={3} variant="blog" />
             )}
           </Fragment>
         ))}
       </div>
       {posts.length > 0 && posts.length <= 3 && (
-        <BlogListGoogleAd variant={activeType === 'news' ? 'news' : 'blog'} />
+        <BlogListGoogleAd index={1} variant={activeType === 'news' ? 'news' : 'blog'} />
       )}
     </div>
   );

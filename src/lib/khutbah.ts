@@ -9,6 +9,9 @@ export interface Khutbah {
     summary: string;
     points: string[];
     videoUrl?: string;
+    imageUrl?: string | null;
+    coverImageUrl?: string | null;
+    imageAlt?: string | null;
     updatedAt: Timestamp;
 }
 

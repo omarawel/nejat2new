@@ -11,7 +11,9 @@ import {
   createContentSchema,
   detectBodyFormat,
   listContentQuerySchema,
+  resolveOptionalImageInput,
   sanitizeContentBody,
+  sanitizePlainTextField,
   sanitizeTagsOrSources,
   stripToPlainText,
 } from '@/lib/content-api-types';
@@ -185,7 +187,12 @@ export async function POST(req: NextRequest) {
     const slug = await ensureUniqueSlug(input.slug, input.title);
     const tags = sanitizeTagsOrSources(input.tags, 20, 60);
     const sources = sanitizeTagsOrSources(input.sources, 30, 300);
-    const coverImage = input.cover_image_url && input.cover_image_url.length > 0 ? input.cover_image_url : null;
+    const resolvedImg = resolveOptionalImageInput(input);
+    const coverImage = resolvedImg.value;
+    const imageAlt =
+      typeof input.image_alt === 'string' && input.image_alt.trim().length > 0
+        ? sanitizePlainTextField(input.image_alt, 300)
+        : null;
     const excerpt = input.excerpt || stripToPlainText(sanitizedBody, 220);
     const now = Timestamp.now();
     const isPublished = input.status === 'published';
@@ -209,6 +216,7 @@ export async function POST(req: NextRequest) {
       bodyFormat,
       coverImageUrl: coverImage,
       imageUrl: coverImage || '',
+      imageAlt,
       category: input.category && input.category.length > 0 ? input.category : null,
       tags,
       language: input.language,

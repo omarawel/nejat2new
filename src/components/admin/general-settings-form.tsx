@@ -50,9 +50,9 @@ import Image from "next/image";
 
 const copy = {
   de: {
-    adsTitle: "Google AdSense & 25-Bereichs-Slot-Mapping",
+    adsTitle: "Google AdSense & Slot-Mapping (29 aktiv + 3 optional)",
     adsDesc:
-      "Alle 25 responsiven Bereichs-Slots für die 67 Features plus Blog, News, Magazin, Home, Qibla, Auth & Support. Koran-, Mushaf-, Vers-, Hisnul-Muslim-, Hadith-, Checkout-, Admin- & Rechtstext-Seiten bleiben 100 % werbefrei.",
+      "Alle 25 responsiven Bereichs-Slots + 4 aktive Multi-Platzierungs-Slots (Home Mitte/In-Feed/Unten & Blog-Liste In-Feed 2) sowie 3 optionale Reserve-Keys. Koran-, Mushaf-, Vers-, Hisnul-Muslim-, Hadith-, Checkout-, Admin- & Rechtstext-Seiten bleiben 100 % werbefrei.",
     activeBadge: "Aktiv (außer Denylist)",
     disabledBadge: "Global pausiert",
     enableLabel: "Werbung global aktivieren",
@@ -61,14 +61,15 @@ const copy = {
     publisherLabel: "Publisher-ID (ca-pub)",
     adsTxtLabel: "ads.txt Status",
     savedCountLabel: "In Datenbank gespeichert",
-    slotsHeading: "25 aktive AdSense-Bereichs-Slots",
+    slotsHeading: "32 AdSense-Config-Slots (29 aktiv · 3 optional)",
     slotsSub:
-      "Bearbeite bei Bedarf die numerischen Slot-IDs und klicke anschließend auf „Save to Database“, um alle 25 Slots inkl. Denylist dauerhaft in Firestore (config/siteSettings) zu speichern.",
-    loadDefaults: "25 Standard-Slots laden",
+      "Bearbeite bei Bedarf die numerischen Slot-IDs und klicke auf „Save to Database“, um alle Slots inkl. Denylist in Firestore (config/siteSettings) zu speichern. Optionale Felder können leer bleiben (rendern dann nichts).",
+    loadDefaults: "29 Standard-Slots laden",
     saveToDb: "Save to Database",
     saving: "Speichere...",
     synced: "Gespeichert",
     unsaved: "Geändert / Fehlt",
+    optionalEmpty: "Optional (leer)",
     bannedTitle: "Gesperrte Legacy-Slots (NICHT verwenden)",
     denylistTitle: "Harte Denylist (adsNoAdRoutes — Prefix-Match)",
     denylistDesc:
@@ -91,15 +92,16 @@ const copy = {
     condFootnote:
       "* Auswendiglernen, Hatim, Quranische Emotion & Wunder des Korans: Werbung wird automatisch ausgeblendet, sobald Korantext/Verse sichtbar sind.",
     slotPlaceholder: "z. B. 6030131696",
+    optionalPlaceholder: "Optional — leer lassen bis Slot in AdSense erstellt",
     invalidSlotTitle: "Ungültige Slot-ID",
     invalidSlotDesc:
       "Bitte gib nur gültige numerische Google AdSense Slot-IDs ein (6–20 Ziffern) und keine gesperrten Legacy-Slots (8081579963, 5455416627).",
     defaultsLoadedTitle: "Standard-Slots geladen",
     defaultsLoadedDesc:
-      "Alle 25 empfohlenen Slot-IDs wurden eingetragen. Klicke auf „Save to Database“, um sie in Firestore zu speichern.",
+      "Alle 29 aktiven Standard-Slot-IDs (und 3 leere optionale Keys) wurden eingetragen. Klicke auf „Save to Database“, um sie in Firestore zu speichern.",
     slotSavedTitle: "In Datenbank gespeichert",
     slotSavedDesc:
-      "Alle 25 AdSense-Slots, Publisher-ID und adsNoAdRoutes wurden erfolgreich in Firestore (config/siteSettings) gespeichert.",
+      "Alle AdSense-Slots, Publisher-ID und adsNoAdRoutes wurden erfolgreich in Firestore (config/siteSettings) gespeichert.",
     toggleTitle: "Werbeeinstellungen aktualisiert",
     toggleOn: "Werbung ist nun global aktiviert (Denylist bleibt 100 % werbefrei).",
     toggleOff: "Werbung wurde global deaktiviert.",
@@ -114,9 +116,9 @@ const copy = {
     uploadError: "Upload fehlgeschlagen.",
   },
   en: {
-    adsTitle: "Google AdSense & 25-Area Slot Mapping",
+    adsTitle: "Google AdSense & Slot Mapping (29 Active + 3 Optional)",
     adsDesc:
-      "All 25 responsive area slots across the 67 features plus Blog, News, Magazine, Home, Qibla, Auth & Support. Quran, Mushaf, Verse, Hisnul Muslim, Hadith, Checkout, Admin & Legal pages stay 100% ad-free.",
+      "All 25 responsive area slots + 4 active multi-placement slots (Home Mid/In-Feed/Bottom & Blog List In-Feed 2) plus 3 optional reserve keys. Quran, Mushaf, Verse, Hisnul Muslim, Hadith, Checkout, Admin & Legal pages stay 100% ad-free.",
     activeBadge: "Active (except denylist)",
     disabledBadge: "Globally paused",
     enableLabel: "Enable Ads Globally",
@@ -125,14 +127,15 @@ const copy = {
     publisherLabel: "Publisher ID (ca-pub)",
     adsTxtLabel: "ads.txt Status",
     savedCountLabel: "Saved in Database",
-    slotsHeading: "25 Active AdSense Area Slots",
+    slotsHeading: "32 AdSense Config Slots (29 Active · 3 Optional)",
     slotsSub:
-      "Review or edit the numeric slot IDs below and click “Save to Database” to persist all 25 slots and the denylist to Firestore (config/siteSettings).",
-    loadDefaults: "Load 25 Default Slots",
+      "Review or edit the numeric slot IDs below and click “Save to Database” to persist all slots and the denylist to Firestore (config/siteSettings). Optional fields may stay empty (collapsed cleanly).",
+    loadDefaults: "Load 29 Default Slots",
     saveToDb: "Save to Database",
     saving: "Saving...",
     synced: "Saved",
     unsaved: "Modified / Missing",
+    optionalEmpty: "Optional (empty)",
     bannedTitle: "Blocked Legacy Slots (DO NOT use)",
     denylistTitle: "Hard Denylist (adsNoAdRoutes — Prefix Match)",
     denylistDesc:
@@ -155,15 +158,16 @@ const copy = {
     condFootnote:
       "* Memorization, Hatim, Quranic Emotion & Quran Miracles: ads are automatically hidden whenever Quran text/verses appear on screen.",
     slotPlaceholder: "e.g. 6030131696",
+    optionalPlaceholder: "Optional — leave blank until created in AdSense",
     invalidSlotTitle: "Invalid Slot ID",
     invalidSlotDesc:
       "Please enter valid numeric Google AdSense slot IDs only (6–20 digits) and never banned legacy slots (8081579963, 5455416627).",
     defaultsLoadedTitle: "Default Slots Loaded",
     defaultsLoadedDesc:
-      "All 25 recommended slot IDs were filled into the form. Click “Save to Database” to persist them to Firestore.",
+      "All 29 active default slot IDs (and 3 empty optional keys) were filled into the form. Click “Save to Database” to persist them to Firestore.",
     slotSavedTitle: "Saved to Database",
     slotSavedDesc:
-      "All 25 AdSense area slots, publisher ID, and adsNoAdRoutes were successfully saved to Firestore (config/siteSettings).",
+      "All AdSense slots, publisher ID, and adsNoAdRoutes were successfully saved to Firestore (config/siteSettings).",
     toggleTitle: "Ad Settings Updated",
     toggleOn: "Ads are now globally enabled (denylist remains 100% ad-free).",
     toggleOff: "Ads have been globally disabled.",
@@ -422,7 +426,8 @@ export function GeneralSettingsForm() {
               </span>
               <p className="mt-0.5 font-semibold flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                {savedCount} / {ADSENSE_SLOT_DEFINITIONS.length} Slots
+                {savedCount} / {ADSENSE_SLOT_DEFINITIONS.filter((d) => !d.optional).length}{" "}
+                {language === "de" ? "aktiv" : "active"} ({ADSENSE_SLOT_DEFINITIONS.length} Keys)
               </p>
             </div>
           </div>
@@ -473,8 +478,11 @@ export function GeneralSettingsForm() {
               {ADSENSE_SLOT_DEFINITIONS.map((def) => {
                 const currentVal = slotValues[def.key] || "";
                 const savedVal = savedValues[def.key] || "";
+                const isOptionalEmpty =
+                  Boolean(def.optional) && currentVal.trim() === "" && savedVal.trim() === "";
                 const isSynced =
-                  isValidAdSenseSlotId(currentVal) && currentVal.trim() === savedVal.trim();
+                  (isValidAdSenseSlotId(currentVal) && currentVal.trim() === savedVal.trim()) ||
+                  isOptionalEmpty;
                 const isBanned = isBannedAdSenseSlotId(currentVal);
                 return (
                   <div
@@ -491,12 +499,18 @@ export function GeneralSettingsForm() {
                       <Badge
                         variant={isBanned ? "destructive" : isSynced ? "outline" : "secondary"}
                         className={
-                          isSynced && !isBanned
+                          isSynced && !isBanned && !isOptionalEmpty
                             ? "text-[10px] border-emerald-600/40 text-emerald-700 dark:text-emerald-400"
                             : "text-[10px]"
                         }
                       >
-                        {isBanned ? "BLOCKED" : isSynced ? c.synced : c.unsaved}
+                        {isBanned
+                          ? "BLOCKED"
+                          : isOptionalEmpty
+                            ? c.optionalEmpty
+                            : isSynced
+                              ? c.synced
+                              : c.unsaved}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">
@@ -512,7 +526,7 @@ export function GeneralSettingsForm() {
                             [def.key]: e.target.value,
                           }))
                         }
-                        placeholder={c.slotPlaceholder}
+                        placeholder={def.optional ? c.optionalPlaceholder : c.slotPlaceholder}
                         className="font-mono text-sm h-9"
                       />
                     </div>

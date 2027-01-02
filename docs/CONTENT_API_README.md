@@ -37,7 +37,9 @@ Die Content-API ermöglicht es dem Redaktions-Assistenten (**Muse**), direkt Bei
 | `body_format` | `markdown \| html` | nein | Wird automatisch erkannt |
 | `author` | `string` | nein | Standard: `Nejat Pro Redaktion` |
 | `speaker` | `string \| null` | nein | Optionaler Redner (für `khutbah`) |
-| `cover_image_url` | `string \| null` | nein | HTTPS-URL eines Titelbilds (z. B. aus `POST /api/media`) |
+| `cover_image_url` | `string \| null` | nein | HTTPS-URL eines Titelbilds (z. B. aus `POST /api/media`). Alias: `image_url` |
+| `image_url` | `string \| null` | nein | Alias für `cover_image_url` (wird auch auf `/api/content/daily` und `/api/content/khutbah-weekly` unterstützt) |
+| `image_alt` | `string \| null` | nein | Optionaler Alt-Text für das Bild (max. 300 Zeichen) |
 | `category` | `string \| null` | nein | Kategorie (z. B. `Glaube`, `Wissen`, `Ramadan`) |
 | `tags` | `string[]` | nein | Schlagwörter (max. 20) |
 | `language` | `de \| en` | nein | Standard: `de` |
@@ -195,11 +197,38 @@ Antwort (`201 Created`):
 
 ```json
 {
-  "url": "https://firebasestorage.googleapis.com/v0/b/.../o/content-media%2F2026%2F12%2F...webp?alt=media&token=...",
-  "path": "content-media/2026/12/....webp",
-  "content_type": "image/webp",
-  "size_bytes": 184220
+  "data": {
+    "id": "uuid",
+    "url": "https://firebasestorage.googleapis.com/v0/b/.../o/content-media%2F2027%2F01%2F...webp?alt=media&token=...",
+    "content_type": "image/webp",
+    "extension": "webp",
+    "size_bytes": 184220,
+    "storage_path": "content-media/2027/01/....webp",
+    "created_at": "2027-01-02T12:00:00.000Z"
+  }
 }
+```
+
+### 3.11 Bild an Daily-Beitrag oder Weekly Khutbah anhängen (`PATCH`)
+
+```bash
+# Daily-Beitrag (hadith, verse, prophet-post, quote, ramadan-verse, ramadan-hadith)
+curl -sS -X PATCH "$API_URL/content/daily/hadith/<DAILY_ID>" \
+  -H "X-API-Key: $NEJAT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "image_url": "https://firebasestorage.googleapis.com/v0/b/.../image.webp",
+    "image_alt": "Hadith des Tages Grafik"
+  }'
+
+# Weekly Khutbah
+curl -sS -X PATCH "$API_URL/content/khutbah-weekly" \
+  -H "X-API-Key: $NEJAT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "image_url": "https://firebasestorage.googleapis.com/v0/b/.../khutbah.webp",
+    "image_alt": "Khutbah der Woche Titelbild"
+  }'
 ```
 
 ---

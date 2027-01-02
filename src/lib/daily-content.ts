@@ -26,9 +26,32 @@ export interface DailyContentItem {
     content_en?: string;
     source_de?: string;
     source_en?: string;
+    // Optional editorial artwork/cover image
+    imageUrl?: string | null;
+    coverImageUrl?: string | null;
+    imageAlt?: string | null;
     
     publishDate: Timestamp;
     createdAt: Timestamp;
+}
+
+export function getSafeMediaUrl(raw?: string | null): string | null {
+    if (typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === 'https:') return trimmed;
+        if (
+            parsed.protocol === 'http:' &&
+            (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+        ) {
+            return trimmed;
+        }
+        return null;
+    } catch {
+        return null;
+    }
 }
 
 // Get real-time updates for all content items of a type

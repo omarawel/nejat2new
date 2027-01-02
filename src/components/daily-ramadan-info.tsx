@@ -2,7 +2,7 @@
 "use client"
 
 import { useEffect, useState, useRef } from "react";
-import { getTodaysContent, DailyContentItem } from "@/lib/daily-content";
+import { getSafeMediaUrl, getTodaysContent, DailyContentItem } from "@/lib/daily-content";
 import { Card, CardContent } from "./ui/card";
 import { useLanguage } from "./language-provider";
 import { Loader2, BookOpen, Quote, Share2, Copy, Heart, ChevronLeft, ChevronRight } from "lucide-react";
@@ -230,7 +230,18 @@ export function DailyRamadanInfo() {
                 {c.verseTitle}
               </Badge>
             </div>
-            <div className="flex-grow flex flex-col justify-center items-center gap-4">
+            <div className="flex-grow flex flex-col justify-center items-center gap-4 w-full">
+              {getSafeMediaUrl(verse.coverImageUrl || verse.imageUrl) && (
+                <div className="w-full overflow-hidden rounded-lg bg-muted">
+                  <img
+                    src={getSafeMediaUrl(verse.coverImageUrl || verse.imageUrl)!}
+                    alt={verse.imageAlt || c.verseTitle}
+                    loading="lazy"
+                    crossOrigin="anonymous"
+                    className="w-full max-h-56 object-cover"
+                  />
+                </div>
+              )}
               <p className="text-2xl font-quranic leading-relaxed">{verse.arabic}</p>
               <p className="text-lg italic">&quot;{language === 'de' ? verse.text_de : verse.text_en}&quot;</p>
               <p className="text-sm text-muted-foreground font-medium">
@@ -274,7 +285,18 @@ export function DailyRamadanInfo() {
                 {c.hadithTitle}
               </Badge>
             </div>
-            <div className="flex-grow flex flex-col justify-center items-center gap-4">
+            <div className="flex-grow flex flex-col justify-center items-center gap-4 w-full">
+              {getSafeMediaUrl(hadith.coverImageUrl || hadith.imageUrl) && (
+                <div className="w-full overflow-hidden rounded-lg bg-muted">
+                  <img
+                    src={getSafeMediaUrl(hadith.coverImageUrl || hadith.imageUrl)!}
+                    alt={hadith.imageAlt || c.hadithTitle}
+                    loading="lazy"
+                    crossOrigin="anonymous"
+                    className="w-full max-h-56 object-cover"
+                  />
+                </div>
+              )}
               {hadith.arabic && <p className="text-2xl font-quranic leading-relaxed">{hadith.arabic}</p>}
               <p className="text-lg italic">&quot;{language === 'de' ? hadith.text_de : hadith.text_en}&quot;</p>
               <p className="text-sm text-muted-foreground font-medium">

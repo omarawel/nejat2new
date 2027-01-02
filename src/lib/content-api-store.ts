@@ -85,6 +85,11 @@ export function mapFirestoreDocToContentDTO(
         ? data.imageUrl
         : null;
 
+  const imageAlt =
+    typeof data.imageAlt === 'string' && data.imageAlt.trim().length > 0
+      ? data.imageAlt.trim()
+      : null;
+
   return {
     id: snap.id,
     type,
@@ -97,6 +102,8 @@ export function mapFirestoreDocToContentDTO(
     body,
     body_format: bodyFormat,
     cover_image_url: coverImage,
+    image_url: coverImage,
+    image_alt: imageAlt,
     category: typeof data.category === 'string' && data.category ? data.category : null,
     tags: Array.isArray(data.tags)
       ? data.tags.filter((t): t is string => typeof t === 'string')
@@ -189,6 +196,13 @@ export async function syncPublishedKhutbahToWeeklyHighlight(item: ContentItemDTO
           date: dateLabel,
           summary,
           points,
+          ...(item.cover_image_url
+            ? {
+                imageUrl: item.cover_image_url,
+                coverImageUrl: item.cover_image_url,
+              }
+            : {}),
+          ...(item.image_alt ? { imageAlt: item.image_alt } : {}),
           sourcePostId: item.id,
           sourcePostSlug: item.slug,
           updatedAt: Timestamp.now(),
@@ -231,6 +245,8 @@ export function mapDailyDocToDTO(
   const optStr = (v: unknown): string | null =>
     typeof v === 'string' && v.trim().length > 0 ? v : null;
 
+  const image = optStr(data.coverImageUrl) || optStr(data.imageUrl);
+
   return {
     id: snap.id,
     type,
@@ -250,6 +266,9 @@ export function mapDailyDocToDTO(
     content_en: optStr(data.content_en),
     source_de: optStr(data.source_de),
     source_en: optStr(data.source_en),
+    image_url: image,
+    cover_image_url: image,
+    image_alt: optStr(data.imageAlt),
     created_at: createdIso,
     updated_at: updatedIso,
     public_url: getDailyPublicUrl(type),
@@ -258,6 +277,17 @@ export function mapDailyDocToDTO(
 
 export function mapWeeklyKhutbahDocToDTO(data: DocumentData | undefined): WeeklyKhutbahDTO | null {
   if (!data) return null;
+  const image =
+    typeof data.coverImageUrl === 'string' && data.coverImageUrl.trim().length > 0
+      ? data.coverImageUrl.trim()
+      : typeof data.imageUrl === 'string' && data.imageUrl.trim().length > 0
+        ? data.imageUrl.trim()
+        : null;
+  const imageAlt =
+    typeof data.imageAlt === 'string' && data.imageAlt.trim().length > 0
+      ? data.imageAlt.trim()
+      : null;
+
   return {
     title: String(data.title || ''),
     speaker: String(data.speaker || ''),
@@ -267,6 +297,9 @@ export function mapWeeklyKhutbahDocToDTO(data: DocumentData | undefined): Weekly
       ? data.points.filter((p): p is string => typeof p === 'string')
       : [],
     video_url: typeof data.videoUrl === 'string' && data.videoUrl ? data.videoUrl : null,
+    image_url: image,
+    cover_image_url: image,
+    image_alt: imageAlt,
     source_post_id:
       typeof data.sourcePostId === 'string' && data.sourcePostId ? data.sourcePostId : null,
     source_post_slug:

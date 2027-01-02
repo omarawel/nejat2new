@@ -43,6 +43,9 @@ export interface DailyContentItemDTO {
   content_en: string | null;
   source_de: string | null;
   source_en: string | null;
+  image_url: string | null;
+  cover_image_url: string | null;
+  image_alt: string | null;
   created_at: string;
   updated_at: string;
   public_url: string;
@@ -55,6 +58,9 @@ export interface WeeklyKhutbahDTO {
   summary: string;
   points: string[];
   video_url: string | null;
+  image_url: string | null;
+  cover_image_url: string | null;
+  image_alt: string | null;
   source_post_id: string | null;
   source_post_slug: string | null;
   updated_at: string | null;
@@ -70,6 +76,8 @@ export interface ContentItemDTO {
   body: string;
   body_format: BodyFormat;
   cover_image_url: string | null;
+  image_url: string | null;
+  image_alt: string | null;
   category: string | null;
   tags: string[];
   language: ContentLanguage;
@@ -115,6 +123,22 @@ const optionalUrlSchema = z
   .nullable()
   .optional();
 
+const optionalImageAltSchema = z.string().trim().max(300).nullable().optional();
+
+export function resolveOptionalImageInput(input: {
+  cover_image_url?: string | null;
+  image_url?: string | null;
+}): { provided: boolean; value: string | null } {
+  const hasCover = input.cover_image_url !== undefined;
+  const hasImage = input.image_url !== undefined;
+  if (!hasCover && !hasImage) {
+    return { provided: false, value: null };
+  }
+  const raw = hasCover ? input.cover_image_url : input.image_url;
+  const cleaned = typeof raw === 'string' && raw.trim().length > 0 ? raw.trim() : null;
+  return { provided: true, value: cleaned };
+}
+
 const optionalIsoDateSchema = z
   .string()
   .trim()
@@ -139,6 +163,8 @@ export const createContentSchema = z
     body: z.string().min(1, 'body is required.').max(200000),
     body_format: z.enum(BODY_FORMATS).optional(),
     cover_image_url: optionalUrlSchema,
+    image_url: optionalUrlSchema,
+    image_alt: optionalImageAltSchema,
     category: z.string().trim().max(100).nullable().optional(),
     tags: z.array(z.string().trim().min(1).max(60)).max(20).optional().default([]),
     language: z.enum(CONTENT_LANGUAGES).default('de'),
@@ -176,6 +202,8 @@ export const updateContentSchema = z
     body: z.string().min(1).max(200000).optional(),
     body_format: z.enum(BODY_FORMATS).optional(),
     cover_image_url: optionalUrlSchema,
+    image_url: optionalUrlSchema,
+    image_alt: optionalImageAltSchema,
     category: z.string().trim().max(100).nullable().optional(),
     tags: z.array(z.string().trim().min(1).max(60)).max(20).optional(),
     language: z.enum(CONTENT_LANGUAGES).optional(),
@@ -523,6 +551,9 @@ export const createDailyContentSchema = z
     content_en: optionalPlainField(12000),
     source_de: optionalPlainField(300),
     source_en: optionalPlainField(300),
+    image_url: optionalUrlSchema,
+    cover_image_url: optionalUrlSchema,
+    image_alt: optionalImageAltSchema,
   })
   .strict()
   .superRefine((data, ctx) => {
@@ -598,6 +629,9 @@ export const updateDailyContentSchema = z
     content_en: optionalPlainField(12000),
     source_de: optionalPlainField(300),
     source_en: optionalPlainField(300),
+    image_url: optionalUrlSchema,
+    cover_image_url: optionalUrlSchema,
+    image_alt: optionalImageAltSchema,
   })
   .strict();
 
@@ -627,6 +661,29 @@ export const updateWeeklyKhutbahSchema = z
     summary: z.string().trim().min(10).max(4000),
     points: z.array(z.string().trim().min(2).max(500)).min(1).max(12),
     video_url: optionalUrlSchema,
+    image_url: optionalUrlSchema,
+    cover_image_url: optionalUrlSchema,
+    image_alt: optionalImageAltSchema,
+  })
+  .strict();
+
+export const patchWeeklyKhutbahSchema = z
+  .object({
+    title: z.string().trim().min(2).max(240).optional(),
+    speaker: z.string().trim().min(2).max(160).optional(),
+    date: z
+      .string()
+      .trim()
+      .refine((v) => isValidCalendarDate(v), {
+        message: 'date must be a valid YYYY-MM-DD calendar date.',
+      })
+      .optional(),
+    summary: z.string().trim().min(10).max(4000).optional(),
+    points: z.array(z.string().trim().min(2).max(500)).min(1).max(12).optional(),
+    video_url: optionalUrlSchema,
+    image_url: optionalUrlSchema,
+    cover_image_url: optionalUrlSchema,
+    image_alt: optionalImageAltSchema,
   })
   .strict();
 

@@ -7,9 +7,9 @@ export async function GET() {
     openapi: '3.1.0',
     info: {
       title: 'Nejat Pro Content & Daily Publishing REST API',
-      version: '1.2.0',
+      version: '1.3.0',
       description:
-        'Scoped REST API for Nejat Pro editorial and daily publishing workflows (designed for autonomous editorial agents such as Muse). Grants full publishing access to: (1) SEO Blog posts, News, FAQs, and Khutbah articles (`/content`, automatically indexed in `sitemap.xml`), (2) Daily content (`/content/daily`: Hadith of the Day, Verse of the Day, Post about the Prophet, Daily Quotes, Ramadan daily verse/hadith), (3) Weekly Khutbah highlight (`/content/khutbah-weekly`), and (4) Media uploads (`/media`). Requires HTTPS (outside localhost) and an API key sent via `X-API-Key` or `Authorization: Bearer <key>`. Keys are strictly restricted to content, daily publishing, and media endpoints — never users, accounts, billing, push schedules, or admin settings.',
+        'Scoped REST API for Nejat Pro editorial, daily publishing, and design workflows (designed for autonomous agents such as Muse and Nejat Design). Grants full publishing & media attachment access to: (1) SEO Blog posts, News, FAQs, and Khutbah articles (`/content`, automatically indexed in `sitemap.xml`), (2) Daily content (`/content/daily`: Hadith of the Day, Verse of the Day, Post about the Prophet, Daily Quotes, Ramadan daily verse/hadith — all supporting `image_url` / `cover_image_url` / `image_alt`), (3) Weekly Khutbah highlight (`/content/khutbah-weekly`, including `PATCH` for attaching images), and (4) Media uploads (`/media`). Requires HTTPS (outside localhost) and an API key sent via `X-API-Key` or `Authorization: Bearer <key>`. Keys are strictly restricted to content, daily publishing, and media endpoints — never users, accounts, billing, push schedules, or admin settings.',
     },
     servers: [
       {
@@ -97,6 +97,12 @@ export async function GET() {
             author: { type: 'string' },
             speaker: { type: ['string', 'null'] },
             cover_image_url: { type: ['string', 'null'], format: 'uri' },
+            image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Alias of `cover_image_url` (always returned with identical value).',
+            },
+            image_alt: { type: ['string', 'null'], maxLength: 300 },
             category: { type: ['string', 'null'] },
             tags: { type: 'array', items: { type: 'string' } },
             language: { $ref: '#/components/schemas/Language' },
@@ -139,7 +145,17 @@ export async function GET() {
               maxLength: 200,
               description: 'Optional preacher/speaker name for khutbah posts.',
             },
-            cover_image_url: { type: ['string', 'null'], format: 'uri' },
+            cover_image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'HTTPS image URL (e.g. returned by `POST /api/media`). Alias: `image_url`.',
+            },
+            image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Alias of `cover_image_url` (HTTPS URL, max 2000 chars).',
+            },
+            image_alt: { type: ['string', 'null'], maxLength: 300 },
             category: { type: ['string', 'null'], maxLength: 100 },
             tags: { type: 'array', maxItems: 20, items: { type: 'string' } },
             language: { $ref: '#/components/schemas/Language', default: 'de' },
@@ -166,7 +182,17 @@ export async function GET() {
             body_format: { $ref: '#/components/schemas/BodyFormat' },
             author: { type: 'string', maxLength: 150 },
             speaker: { type: ['string', 'null'], maxLength: 200 },
-            cover_image_url: { type: ['string', 'null'], format: 'uri' },
+            cover_image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'HTTPS image URL (set `null` or `""` to remove). Alias: `image_url`.',
+            },
+            image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Alias of `cover_image_url`.',
+            },
+            image_alt: { type: ['string', 'null'], maxLength: 300 },
             category: { type: ['string', 'null'], maxLength: 100 },
             tags: { type: 'array', maxItems: 20, items: { type: 'string' } },
             language: { $ref: '#/components/schemas/Language' },
@@ -199,6 +225,17 @@ export async function GET() {
             content_en: { type: ['string', 'null'] },
             source_de: { type: ['string', 'null'] },
             source_en: { type: ['string', 'null'] },
+            image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Attached HTTPS artwork/card image URL (identical to `cover_image_url`).',
+            },
+            cover_image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Alias of `image_url`.',
+            },
+            image_alt: { type: ['string', 'null'], maxLength: 300 },
             created_at: { type: 'string', format: 'date-time' },
             updated_at: { type: 'string', format: 'date-time' },
             public_url: { type: 'string', format: 'uri' },
@@ -208,7 +245,7 @@ export async function GET() {
           type: 'object',
           required: ['type'],
           description:
-            'Publish a bilingual (DE + EN) daily entry. For hadith/verse/quote/ramadan-*, provide `text_de` and `text_en` (plus optional `arabic`, `reference`, `author_de`/`author_en` or `surah_de`/`surah_en`). For `prophet-post`, provide `title_de`, `title_en`, `content_de`, `content_en` (and optional `source_de`/`source_en`). Defaults to today and replaces an existing entry for the same date unless `replace_existing_for_date: false`.',
+            'Publish a bilingual (DE + EN) daily entry. For hadith/verse/quote/ramadan-*, provide `text_de` and `text_en` (plus optional `arabic`, `reference`, `author_de`/`author_en` or `surah_de`/`surah_en`, `image_url`/`cover_image_url`, `image_alt`). For `prophet-post`, provide `title_de`, `title_en`, `content_de`, `content_en` (and optional `source_de`/`source_en`, `image_url`/`cover_image_url`, `image_alt`). Defaults to today and replaces an existing entry for the same date unless `replace_existing_for_date: false`.',
           properties: {
             type: { $ref: '#/components/schemas/DailyContentType' },
             publish_date: {
@@ -235,6 +272,17 @@ export async function GET() {
             content_en: { type: ['string', 'null'], maxLength: 12000 },
             source_de: { type: ['string', 'null'], maxLength: 300 },
             source_en: { type: ['string', 'null'], maxLength: 300 },
+            image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Optional HTTPS artwork/cover image URL (e.g. from `POST /api/media`). Alias: `cover_image_url`.',
+            },
+            cover_image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Alias of `image_url`.',
+            },
+            image_alt: { type: ['string', 'null'], maxLength: 300 },
           },
         },
         UpdateDailyContentRequest: {
@@ -255,6 +303,17 @@ export async function GET() {
             content_en: { type: ['string', 'null'], maxLength: 12000 },
             source_de: { type: ['string', 'null'], maxLength: 300 },
             source_en: { type: ['string', 'null'], maxLength: 300 },
+            image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Optional HTTPS artwork/cover image URL (set `null` or `""` to clear). Alias: `cover_image_url`.',
+            },
+            cover_image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Alias of `image_url`.',
+            },
+            image_alt: { type: ['string', 'null'], maxLength: 300 },
           },
         },
         WeeklyKhutbah: {
@@ -266,6 +325,17 @@ export async function GET() {
             summary: { type: 'string' },
             points: { type: 'array', items: { type: 'string' } },
             video_url: { type: ['string', 'null'], format: 'uri' },
+            image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Attached HTTPS cover image URL (identical to `cover_image_url`).',
+            },
+            cover_image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Alias of `image_url`.',
+            },
+            image_alt: { type: ['string', 'null'], maxLength: 300 },
             source_post_id: { type: ['string', 'null'] },
             source_post_slug: { type: ['string', 'null'] },
             updated_at: { type: ['string', 'null'], format: 'date-time' },
@@ -282,15 +352,57 @@ export async function GET() {
             summary: { type: 'string', minLength: 10, maxLength: 4000 },
             points: { type: 'array', minItems: 1, maxItems: 12, items: { type: 'string' } },
             video_url: { type: ['string', 'null'], format: 'uri' },
+            image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Optional HTTPS cover image URL. Alias: `cover_image_url`.',
+            },
+            cover_image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Alias of `image_url`.',
+            },
+            image_alt: { type: ['string', 'null'], maxLength: 300 },
+          },
+        },
+        PatchWeeklyKhutbahRequest: {
+          type: 'object',
+          description: 'Partially update fields of the featured Weekly Khutbah (e.g. attach `image_url` / `cover_image_url`).',
+          properties: {
+            title: { type: 'string', minLength: 2, maxLength: 240 },
+            speaker: { type: 'string', minLength: 2, maxLength: 160 },
+            date: { type: 'string', format: 'date' },
+            summary: { type: 'string', minLength: 10, maxLength: 4000 },
+            points: { type: 'array', minItems: 1, maxItems: 12, items: { type: 'string' } },
+            video_url: { type: ['string', 'null'], format: 'uri' },
+            image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'HTTPS cover image URL (set `null` or `""` to clear). Alias: `cover_image_url`.',
+            },
+            cover_image_url: {
+              type: ['string', 'null'],
+              format: 'uri',
+              description: 'Alias of `image_url`.',
+            },
+            image_alt: { type: ['string', 'null'], maxLength: 300 },
           },
         },
         MediaUploadResponse: {
           type: 'object',
           properties: {
-            url: { type: 'string', format: 'uri' },
-            path: { type: 'string' },
-            content_type: { type: 'string', enum: ['image/jpeg', 'image/png', 'image/webp'] },
-            size_bytes: { type: 'integer' },
+            data: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                url: { type: 'string', format: 'uri' },
+                content_type: { type: 'string', enum: ['image/jpeg', 'image/png', 'image/webp'] },
+                extension: { type: 'string', enum: ['jpg', 'png', 'webp'] },
+                size_bytes: { type: 'integer' },
+                storage_path: { type: 'string' },
+                created_at: { type: 'string', format: 'date-time' },
+              },
+            },
           },
         },
         ErrorResponse: {
@@ -778,6 +890,35 @@ export async function GET() {
                 },
               },
             },
+            '401': { $ref: '#/components/responses/Unauthorized' },
+            '403': { $ref: '#/components/responses/Forbidden' },
+            '422': { description: 'Validation failed' },
+          },
+        },
+        patch: {
+          tags: ['Khutbah'],
+          summary: 'Partially update fields of the featured Weekly Khutbah (e.g. attach image_url / cover_image_url)',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/PatchWeeklyKhutbahRequest' },
+              },
+            },
+          },
+          responses: {
+            '200': {
+              description: 'Patched Weekly Khutbah',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: { data: { $ref: '#/components/schemas/WeeklyKhutbah' } },
+                  },
+                },
+              },
+            },
+            '400': { description: 'Empty body or invalid JSON' },
             '401': { $ref: '#/components/responses/Unauthorized' },
             '403': { $ref: '#/components/responses/Forbidden' },
             '422': { description: 'Validation failed' },

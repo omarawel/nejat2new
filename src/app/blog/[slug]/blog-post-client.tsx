@@ -11,37 +11,47 @@ import { Calendar, User, Loader2, Clock, BookOpen, Languages } from 'lucide-reac
 import { format } from 'date-fns';
 import { de as deLocale, enUS } from 'date-fns/locale';
 import { useState, useEffect } from 'react';
-import { BlogInArticleGoogleAd, BlogEndGoogleAd } from '@/components/adsense-loader';
+import {
+  BlogInArticleGoogleAd,
+  BlogMidArticleGoogleAd,
+  BlogEndGoogleAd,
+  MultiplexGoogleAd,
+} from '@/components/adsense-loader';
 
 /**
- * Safely splits sanitized article HTML right after the Nth closing </p> tag
- * so an In-Article AdSense unit can sit naturally after the opening paragraphs.
+ * Safely splits sanitized article HTML after the 2nd </p> (for In-Article ad)
+ * and, for long articles (>= 7 paragraphs), also after the 5th </p> (for optional Mid-Article ad).
  */
-function splitHtmlAfterParagraphs(html: string, afterCount = 2): [string, string | null] {
+function splitHtmlForArticleAds(
+  html: string
+): [string, string | null, string | null] {
   const regex = /<\/p>/gi;
+  const positions: number[] = [];
   let match: RegExpExecArray | null;
-  let count = 0;
-  let splitIndex = -1;
-  let totalParagraphs = 0;
 
   while ((match = regex.exec(html)) !== null) {
-    totalParagraphs += 1;
-    count += 1;
-    if (count === afterCount) {
-      splitIndex = match.index + match[0].length;
+    positions.push(match.index + match[0].length);
+  }
+
+  const total = positions.length;
+  if (total < 3) {
+    return [html, null, null];
+  }
+
+  const firstEnd = positions[1];
+  const firstPart = html.slice(0, firstEnd);
+
+  if (total >= 7) {
+    const secondEnd = positions[4];
+    const middlePart = html.slice(firstEnd, secondEnd).trim();
+    const tailPart = html.slice(secondEnd).trim();
+    if (middlePart.length > 0 && tailPart.length > 0) {
+      return [firstPart, middlePart, tailPart];
     }
   }
 
-  // Only split when the article has at least 3 paragraphs (avoids placing two ads back-to-back)
-  if (totalParagraphs >= afterCount + 1 && splitIndex > 0) {
-    const first = html.slice(0, splitIndex);
-    const rest = html.slice(splitIndex).trim();
-    if (rest.length > 0) {
-      return [first, rest];
-    }
-  }
-
-  return [html, null];
+  const restPart = html.slice(firstEnd).trim();
+  return restPart.length > 0 ? [firstPart, restPart, null] : [html, null, null];
 }
 
 export interface ServerRenderedPostDTO {
@@ -200,7 +210,7 @@ export default function BlogPostClientPage({
           )}
 
           {(() => {
-            const [firstHtml, restHtml] = splitHtmlAfterParagraphs(serverPost.safeHtml, 2);
+            const [firstHtml, secondHtml, thirdHtml] = splitHtmlForArticleAds(serverPost.safeHtml);
             const proseClass =
               "space-y-4 text-base md:text-lg leading-relaxed text-foreground/90 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:pt-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:pt-4 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:pt-3 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1.5 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/40 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_a]:text-primary [&_a]:underline [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-sm [&_img]:rounded-lg [&_img]:my-4";
             return (
@@ -210,14 +220,25 @@ export default function BlogPostClientPage({
                   className={proseClass}
                   dangerouslySetInnerHTML={{ __html: firstHtml }}
                 />
-                {restHtml && (
+                {secondHtml && (
                   <>
                     {/* AdSense Placement: blog-in-article or news (after first paragraphs) */}
                     <BlogInArticleGoogleAd variant={serverPost.type === 'news' ? 'news' : 'blog'} />
                     <div
                       dir="auto"
                       className={proseClass}
-                      dangerouslySetInnerHTML={{ __html: restHtml }}
+                      dangerouslySetInnerHTML={{ __html: secondHtml }}
+                    />
+                  </>
+                )}
+                {thirdHtml && (
+                  <>
+                    {/* Optional AdSense Placement: article-mid (only renders when adsenseArticleMidSlotId is set) */}
+                    <BlogMidArticleGoogleAd />
+                    <div
+                      dir="auto"
+                      className={proseClass}
+                      dangerouslySetInnerHTML={{ __html: thirdHtml }}
                     />
                   </>
                 )}
@@ -225,8 +246,9 @@ export default function BlogPostClientPage({
             );
           })()}
 
-          {/* AdSense Placement: blog-end (end of article before Related/Footer) */}
+          {/* AdSense Placement: blog-end (end of article before Related/Footer) + optional Multiplex */}
           <BlogEndGoogleAd />
+          <MultiplexGoogleAd placement="article-multiplex" />
 
           {serverPost.tags.length > 0 && (
             <div className="mt-8 flex flex-wrap gap-2">
@@ -317,11 +339,14 @@ export default function BlogPostClientPage({
                 {paragraphs.length >= 3 && idx === 1 && (
                   <BlogInArticleGoogleAd variant={clientPost.type === 'news' ? 'news' : 'blog'} />
                 )}
+                {/* Optional AdSense Placement: article-mid (only renders when adsenseArticleMidSlotId is set) */}
+                {paragraphs.length >= 7 && idx === 4 && <BlogMidArticleGoogleAd />}
               </div>
             ))}
           </div>
-          {/* AdSense Placement: blog-end (end of article before Related/Footer) */}
+          {/* AdSense Placement: blog-end (end of article before Related/Footer) + optional Multiplex */}
           <BlogEndGoogleAd />
+          <MultiplexGoogleAd placement="article-multiplex" />
 
           {Array.isArray(clientPost.sources) && clientPost.sources.length > 0 && (
             <section className="mt-10 rounded-xl border border-border/80 bg-muted/30 p-5">
@@ -389,11 +414,14 @@ export default function BlogPostClientPage({
               </section>
               {/* AdSense Placement: blog-in-article (after first section) */}
               {sections.length > 1 && sIdx === 0 && <BlogInArticleGoogleAd />}
+              {/* Optional AdSense Placement: article-mid (only renders when adsenseArticleMidSlotId is set) */}
+              {sections.length >= 4 && sIdx === 2 && <BlogMidArticleGoogleAd />}
             </div>
           ))}
         </div>
-        {/* AdSense Placement: blog-end (end of article before Related/Footer) */}
+        {/* AdSense Placement: blog-end (end of article before Related/Footer) + optional Multiplex */}
         <BlogEndGoogleAd />
+        <MultiplexGoogleAd placement="article-multiplex" />
 
         <aside className="mt-12 pt-8 border-t">
           <p className="font-semibold mb-4">{c.exploreMore}</p>

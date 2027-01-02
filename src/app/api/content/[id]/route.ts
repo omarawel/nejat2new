@@ -10,7 +10,9 @@ import {
 import {
   detectBodyFormat,
   isValidFirestoreDocId,
+  resolveOptionalImageInput,
   sanitizeContentBody,
+  sanitizePlainTextField,
   sanitizeTagsOrSources,
   updateContentSchema,
 } from '@/lib/content-api-types';
@@ -147,10 +149,17 @@ export async function PATCH(
       updates.bodyFormat = input.body_format;
     }
 
-    if (input.cover_image_url !== undefined) {
-      const img = input.cover_image_url && input.cover_image_url.length > 0 ? input.cover_image_url : null;
-      updates.coverImageUrl = img;
-      updates.imageUrl = img || '';
+    const resolvedImg = resolveOptionalImageInput(input);
+    if (resolvedImg.provided) {
+      updates.coverImageUrl = resolvedImg.value;
+      updates.imageUrl = resolvedImg.value || '';
+    }
+    if (input.image_alt !== undefined) {
+      const cleanedAlt =
+        typeof input.image_alt === 'string' && input.image_alt.trim().length > 0
+          ? sanitizePlainTextField(input.image_alt, 300)
+          : null;
+      updates.imageAlt = cleanedAlt && cleanedAlt.length > 0 ? cleanedAlt : null;
     }
     if (input.category !== undefined) {
       updates.category = input.category && input.category.length > 0 ? input.category : null;

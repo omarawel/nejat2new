@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { toBlob } from 'html-to-image';
 import { useRef, useState, useEffect } from 'react';
 import { getWeeklyKhutbah, type Khutbah } from '@/lib/khutbah';
+import { getSafeMediaUrl } from '@/lib/daily-content';
 import { FALLBACK_KHUTBAH } from '@/lib/default-daily-content';
 import { Skeleton } from '@/components/ui/skeleton';
 import { transformYouTubeUrl } from '@/lib/utils';
@@ -68,7 +69,11 @@ export default function KhutbahOfTheWeekPage() {
     summary: language === 'de' ? FALLBACK_KHUTBAH.summary_de : FALLBACK_KHUTBAH.summary_en,
     points: language === 'de' ? FALLBACK_KHUTBAH.points_de : FALLBACK_KHUTBAH.points_en,
     videoUrl: undefined,
+    imageUrl: null,
+    coverImageUrl: null,
+    imageAlt: null,
   };
+  const khutbahImageUrl = getSafeMediaUrl(displayKhutbah.coverImageUrl || displayKhutbah.imageUrl);
 
    const handleShare = async () => {
         if (!postcardRef.current) return;
@@ -141,6 +146,17 @@ export default function KhutbahOfTheWeekPage() {
                 ) : (
                     <Card ref={postcardRef} className="max-w-3xl mx-auto shadow-lg bg-card">
                         <CardHeader>
+                            {khutbahImageUrl && (
+                                <div className="w-full overflow-hidden rounded-lg mb-4 bg-muted">
+                                    <img
+                                        src={khutbahImageUrl}
+                                        alt={displayKhutbah.imageAlt || displayKhutbah.title}
+                                        loading="lazy"
+                                        crossOrigin="anonymous"
+                                        className="w-full max-h-[380px] object-cover"
+                                    />
+                                </div>
+                            )}
                             {displayKhutbah.videoUrl && (
                                 <div className="aspect-video w-full bg-muted rounded-lg flex items-center justify-center mb-4 overflow-hidden">
                                     <iframe

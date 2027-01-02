@@ -13,7 +13,7 @@ import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { NejatLogo } from '@/components/nejat-logo';
-import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
+import { getSafeMediaUrl, getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
 import { FALLBACK_PROPHET_POSTS, getDayOfYearIndex } from '@/lib/default-daily-content';
 
 
@@ -152,7 +152,18 @@ export default function ProphetPostOfTheDayPage() {
                                 {loading ? (
                                     <Loader2 className="h-12 w-12 animate-spin text-primary" />
                                 ) : post ? (
-                                    <div className="space-y-4">
+                                    <div className="space-y-4 w-full">
+                                        {getSafeMediaUrl(post.coverImageUrl || post.imageUrl) && (
+                                            <div className="w-full overflow-hidden rounded-lg mb-2 bg-muted">
+                                                <img
+                                                    src={getSafeMediaUrl(post.coverImageUrl || post.imageUrl)!}
+                                                    alt={post.imageAlt || (language === 'de' ? post.title_de : post.title_en) || c.title}
+                                                    loading="lazy"
+                                                    crossOrigin="anonymous"
+                                                    className="w-full max-h-72 object-cover"
+                                                />
+                                            </div>
+                                        )}
                                         <h3 className="text-xl font-semibold text-foreground">{language === 'de' ? post.title_de : post.title_en}</h3>
                                         <p className="text-base leading-relaxed text-muted-foreground">{language === 'de' ? post.content_de : post.content_en}</p>
                                         <p className="text-sm text-muted-foreground/80 italic">Source: {language === 'de' ? post.source_de : post.source_en}</p>

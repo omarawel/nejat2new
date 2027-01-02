@@ -13,7 +13,7 @@ import { auth } from '@/lib/firebase';
 import { addFavorite } from '@/lib/favorites';
 import { toBlob } from 'html-to-image';
 import { NejatLogo } from '@/components/nejat-logo';
-import { getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
+import { getSafeMediaUrl, getTodaysContent, type DailyContentItem } from '@/lib/daily-content';
 
 const content = {
     de: {
@@ -140,10 +140,23 @@ export default function IslamicQuotesClientPage() {
                                     <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
                                 </div>
                             ) : quote ? (
-                                <blockquote className="space-y-4">
-                                    <p className="text-xl md:text-2xl leading-relaxed text-foreground/90">&quot;{language === 'de' ? quote.text_de : quote.text_en}&quot;</p>
-                                    <footer className="text-base text-muted-foreground">- {language === 'de' ? quote.author_de : quote.author_en}</footer>
-                                </blockquote>
+                                <div className="space-y-4 w-full">
+                                    {getSafeMediaUrl(quote.coverImageUrl || quote.imageUrl) && (
+                                        <div className="w-full overflow-hidden rounded-lg mb-2 bg-muted">
+                                            <img
+                                                src={getSafeMediaUrl(quote.coverImageUrl || quote.imageUrl)!}
+                                                alt={quote.imageAlt || c.title}
+                                                loading="lazy"
+                                                crossOrigin="anonymous"
+                                                className="w-full max-h-72 object-cover"
+                                            />
+                                        </div>
+                                    )}
+                                    <blockquote className="space-y-4">
+                                        <p className="text-xl md:text-2xl leading-relaxed text-foreground/90">&quot;{language === 'de' ? quote.text_de : quote.text_en}&quot;</p>
+                                        <footer className="text-base text-muted-foreground">- {language === 'de' ? quote.author_de : quote.author_en}</footer>
+                                    </blockquote>
+                                </div>
                             ) :  <p className="text-muted-foreground">{c.noContent}</p>}
                         </div>
                     </CardContent>

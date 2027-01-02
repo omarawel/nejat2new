@@ -26,30 +26,32 @@ import { Database, Loader2, ShieldCheck, Settings2 } from "lucide-react";
 
 const copy = {
   de: {
-    title: "Google AdSense Slot-Übersicht (25 Bereiche · 67 Features)",
-    desc: "Koran-, Mushaf-, Vers-, Hisnul-Muslim-, Hadith-, Checkout-, Admin- & Rechtstext-Seiten bleiben 100 % werbefrei. Auth/Profil/Tagebuch/Spenden nur dezent am Ende. Legacy-Slots 8081579963 & 5455416627 sind gesperrt.",
+    title: "Google AdSense Slot-Übersicht (29 aktiv + 3 optional · 67 Features)",
+    desc: "Startseite (oben/Mitte/In-Feed/unten), Blog-Liste (In-Feed 1+2), Artikel & alle Bereichs-Slots. Koran-, Mushaf-, Vers-, Hisnul-Muslim-, Hadith-, Checkout-, Admin- & Rechtstext-Seiten bleiben 100 % werbefrei. Legacy-Slots 8081579963 & 5455416627 sind gesperrt.",
     saveBtn: "Save to Database",
     saving: "Speichere...",
-    openSettings: "Alle 25 Slots & 67-Feature-Mapping",
+    openSettings: "Alle 32 Slots & 67-Feature-Mapping",
     savedToastTitle: "In Datenbank gespeichert",
-    savedToastDesc: "Alle 25 AdSense-Slots + Denylist wurden in config/siteSettings gespeichert.",
+    savedToastDesc: "Alle 29 aktiven AdSense-Slots, 3 optionale Keys + Denylist wurden in config/siteSettings gespeichert.",
     errorTitle: "Fehler beim Speichern",
     errorDesc: "Firestore konnte nicht aktualisiert werden.",
-    savedLabel: "gespeichert",
+    savedLabel: "aktiv in DB",
     defaultLabel: "Standard",
+    optionalEmpty: "Optional (leer)",
   },
   en: {
-    title: "Google AdSense Slot Overview (25 Areas · 67 Features)",
-    desc: "Quran, Mushaf, Verse, Hisnul Muslim, Hadith, Checkout, Admin & Legal pages stay 100% ad-free. Auth/Profile/Diary/Donations stay discreet at bottom. Legacy slots 8081579963 & 5455416627 are blocked.",
+    title: "Google AdSense Slot Overview (29 Active + 3 Optional · 67 Features)",
+    desc: "Homepage (top/mid/in-feed/bottom), Blog list (in-feed 1+2), Articles & all area slots. Quran, Mushaf, Verse, Hisnul Muslim, Hadith, Checkout, Admin & Legal pages stay 100% ad-free. Legacy slots 8081579963 & 5455416627 are blocked.",
     saveBtn: "Save to Database",
     saving: "Saving...",
-    openSettings: "All 25 Slots & 67-Feature Mapping",
+    openSettings: "All 32 Slots & 67-Feature Mapping",
     savedToastTitle: "Saved to Database",
-    savedToastDesc: "All 25 AdSense slots and denylist were saved to config/siteSettings.",
+    savedToastDesc: "All 29 active AdSense slots, 3 optional keys, and denylist were saved to config/siteSettings.",
     errorTitle: "Save Error",
     errorDesc: "Could not update Firestore.",
-    savedLabel: "saved",
+    savedLabel: "active in DB",
     defaultLabel: "Default",
+    optionalEmpty: "Optional (empty)",
   },
 };
 
@@ -84,7 +86,11 @@ export function AdSenseSlotsSummary() {
     return () => unsub();
   }, []);
 
-  const savedCount = ADSENSE_SLOT_DEFINITIONS.filter((def) =>
+  const requiredSlots = ADSENSE_SLOT_DEFINITIONS.filter((def) => !def.optional);
+  const savedRequiredCount = requiredSlots.filter((def) =>
+    isValidAdSenseSlotId(savedMap[def.key])
+  ).length;
+  const savedTotalCount = ADSENSE_SLOT_DEFINITIONS.filter((def) =>
     isValidAdSenseSlotId(savedMap[def.key])
   ).length;
 
@@ -117,15 +123,15 @@ export function AdSenseSlotsSummary() {
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle className="text-lg">{c.title}</CardTitle>
               <Badge
-                variant={savedCount === ADSENSE_SLOT_DEFINITIONS.length ? "default" : "secondary"}
+                variant={savedRequiredCount === requiredSlots.length ? "default" : "secondary"}
                 className={
-                  savedCount === ADSENSE_SLOT_DEFINITIONS.length
+                  savedRequiredCount === requiredSlots.length
                     ? "bg-emerald-700 hover:bg-emerald-800 text-white gap-1 text-[11px]"
                     : "text-[11px]"
                 }
               >
                 <ShieldCheck className="h-3 w-3" />
-                {savedCount}/{ADSENSE_SLOT_DEFINITIONS.length} {c.savedLabel}
+                {savedTotalCount}/{requiredSlots.length} {c.savedLabel}
               </Badge>
               <Badge variant="outline" className="font-mono text-[11px]">
                 {ADSENSE_CLIENT_ID}
@@ -161,6 +167,7 @@ export function AdSenseSlotsSummary() {
           {ADSENSE_SLOT_DEFINITIONS.map((def) => {
             const dbVal = savedMap[def.key];
             const isSaved = isValidAdSenseSlotId(dbVal);
+            const isOptionalEmpty = Boolean(def.optional && !isSaved && !def.defaultSlotId);
             return (
               <div
                 key={def.key}
@@ -169,7 +176,7 @@ export function AdSenseSlotsSummary() {
                 <div className="font-semibold truncate">{def.name}</div>
                 <div className="flex items-center justify-between gap-1 mt-0.5">
                   <span className="font-mono text-[11px] text-primary">
-                    {isSaved ? dbVal : def.defaultSlotId}
+                    {isSaved ? dbVal : def.defaultSlotId || "—"}
                   </span>
                   <span
                     className={`text-[10px] ${
@@ -178,7 +185,7 @@ export function AdSenseSlotsSummary() {
                         : "text-muted-foreground"
                     }`}
                   >
-                    {isSaved ? "✓ DB" : c.defaultLabel}
+                    {isSaved ? "✓ DB" : isOptionalEmpty ? c.optionalEmpty : c.defaultLabel}
                   </span>
                 </div>
               </div>

@@ -31,8 +31,15 @@ export const BANNED_ADSENSE_SLOTS_INFO = [
 
 export type AdSlotKey =
   | "home"
+  | "homeMid"
+  | "homeBottom"
+  | "homeInFeed"
+  | "multiplex"
   | "blogList"
+  | "blogListInFeed2"
+  | "blogListInFeed3"
   | "blogInArticle"
+  | "articleMid"
   | "blogEnd"
   | "content"
   | "prayer"
@@ -58,8 +65,15 @@ export type AdSlotKey =
 
 export type AdSlotFieldName =
   | "adsenseHomeSlotId"
+  | "adsenseHomeMidSlotId"
+  | "adsenseHomeBottomSlotId"
+  | "adsenseHomeInFeedSlotId"
+  | "adsenseMultiplexSlotId"
   | "adsenseBlogListSlotId"
+  | "adsenseBlogListInFeed2SlotId"
+  | "adsenseBlogListInFeed3SlotId"
   | "adsenseBlogInArticleSlotId"
+  | "adsenseArticleMidSlotId"
   | "adsenseBlogEndSlotId"
   | "adsenseContentSlotId"
   | "adsensePrayerSlotId"
@@ -83,6 +97,8 @@ export type AdSlotFieldName =
   | "adsenseAboutSupportSlotId"
   | "adsenseProPremiumSlotId";
 
+export type AdSlotFormat = "display" | "in-feed" | "in-article" | "multiplex";
+
 export interface AdSlotDefinition {
   key: AdSlotKey;
   field: AdSlotFieldName;
@@ -90,48 +106,127 @@ export interface AdSlotDefinition {
   defaultSlotId: string;
   usageDe: string;
   usageEn: string;
-  format: "display" | "in-article";
+  format: AdSlotFormat;
+  /** Optional placement that stays collapsed/unrendered if no dedicated slot ID is set. */
+  optional?: boolean;
+  /** Multi-placement slot that must NEVER fall back to another slot ID (prevents duplicate slots on one page). */
+  noFallback?: boolean;
 }
 
 /**
- * All 25 active responsive AdSense area slots for Nejat Pro (Stand: 02.01.2027).
- * (Plus 2 banned Quran/Hadith units = 27 total in AdSense account.)
+ * All 32 AdSense config slots for Nejat Pro (Stand: 02.01.2027):
+ * - 25 core area slots + 4 active multi-placement slots (29 active IDs)
+ * - 3 optional slots (Multiplex, Blog List In-Feed 3, Article Mid) that stay empty/collapsed until created in AdSense.
+ * - Plus 2 banned legacy units (Nejat Quran 8081579963, Nejat Hadith 5455416627) that are NEVER used.
  */
 export const ADSENSE_SLOT_DEFINITIONS: readonly AdSlotDefinition[] = [
   {
     key: "home",
     field: "adsenseHomeSlotId",
-    name: "Nejat Home",
+    name: "Nejat Home (Oben)",
     defaultSlotId: "6030131696",
-    usageDe: "Startseite (max. 1 manuelle Einheit, nie im Hero)",
-    usageEn: "Homepage (max 1 manual unit, never inside Hero)",
+    usageDe: "Startseite Oben — direkt unter dem Hero / ersten Inhaltsblock (eager, nie im Hero)",
+    usageEn: "Homepage Top — directly below Hero / first content block (eager, never inside Hero)",
     format: "display",
+  },
+  {
+    key: "homeMid",
+    field: "adsenseHomeMidSlotId",
+    name: "Nejat Home Mid",
+    defaultSlotId: "8805604310",
+    usageDe: "Startseite Mitte — zwischen Feature-Grid und Editorial/Daily-Sektion (lazy)",
+    usageEn: "Homepage Mid — between Feature grid and Editorial/Daily section (lazy)",
+    format: "display",
+    noFallback: true,
+  },
+  {
+    key: "homeInFeed",
+    field: "adsenseHomeInFeedSlotId",
+    name: "Nejat Home InFeed",
+    defaultSlotId: "3985144599",
+    usageDe: "Startseite In-Feed — zwischen Karten im Editorial-Feed nach der 3. Karte (lazy, fluid)",
+    usageEn: "Homepage In-Feed — between cards in Editorial Feed after 3rd card (lazy, fluid)",
+    format: "in-feed",
+    noFallback: true,
+  },
+  {
+    key: "homeBottom",
+    field: "adsenseHomeBottomSlotId",
+    name: "Nejat Home Bottom",
+    defaultSlotId: "4100072546",
+    usageDe: "Startseite Unten — über dem Footer (lazy)",
+    usageEn: "Homepage Bottom — above the Footer (lazy)",
+    format: "display",
+    noFallback: true,
+  },
+  {
+    key: "multiplex",
+    field: "adsenseMultiplexSlotId",
+    name: "Nejat Multiplex (Optional)",
+    defaultSlotId: "",
+    usageDe: "Optionales Multiplex-Grid (autorelaxed) über Footer auf Startseite / Artikelende — leer = ausgeblendet",
+    usageEn: "Optional Multiplex grid (autorelaxed) above Footer on Homepage / Article end — empty = hidden",
+    format: "multiplex",
+    optional: true,
+    noFallback: true,
   },
   {
     key: "blogList",
     field: "adsenseBlogListSlotId",
-    name: "Nejat Blog List",
+    name: "Nejat Blog List (In-Feed 1)",
     defaultSlotId: "3974125638",
-    usageDe: "Blog-Liste (zwischen Karten, nie über der 1. Karte)",
-    usageEn: "Blog list (between cards, never above first card)",
-    format: "display",
+    usageDe: "Blog-Liste In-Feed #1 — nach dem 3. Eintrag (nie über der 1. Karte)",
+    usageEn: "Blog list In-Feed #1 — after 3rd entry (never above first card)",
+    format: "in-feed",
+  },
+  {
+    key: "blogListInFeed2",
+    field: "adsenseBlogListInFeed2SlotId",
+    name: "Nejat Blog List InFeed 2",
+    defaultSlotId: "4180585711",
+    usageDe: "Blog-Liste In-Feed #2 — nach dem 6. Eintrag (eigener Slot, kein Duplikat)",
+    usageEn: "Blog list In-Feed #2 — after 6th entry (dedicated slot, no duplicate)",
+    format: "in-feed",
+    noFallback: true,
+  },
+  {
+    key: "blogListInFeed3",
+    field: "adsenseBlogListInFeed3SlotId",
+    name: "Nejat Blog List InFeed 3 (Optional)",
+    defaultSlotId: "",
+    usageDe: "Optionaler Blog-Liste In-Feed #3 — nach dem 10. Eintrag — leer = ausgeblendet",
+    usageEn: "Optional Blog list In-Feed #3 — after 10th entry — empty = hidden",
+    format: "in-feed",
+    optional: true,
+    noFallback: true,
   },
   {
     key: "blogInArticle",
     field: "adsenseBlogInArticleSlotId",
     name: "Nejat Blog InArticle",
     defaultSlotId: "5016432928",
-    usageDe: "Blog-Artikel, In-Article (fluid nach Einleitung)",
-    usageEn: "Blog articles, In-Article (fluid after intro)",
+    usageDe: "Blog-Artikel In-Article — fluid nach den ersten Absätzen",
+    usageEn: "Blog articles In-Article — fluid after opening paragraphs",
     format: "in-article",
+  },
+  {
+    key: "articleMid",
+    field: "adsenseArticleMidSlotId",
+    name: "Nejat Article Mid (Optional)",
+    defaultSlotId: "",
+    usageDe: "Optionaler Mid-Article-Slot für lange Artikel (>= 7 Absätze) — leer = ausgeblendet",
+    usageEn: "Optional Mid-Article slot for long articles (>= 7 paragraphs) — empty = hidden",
+    format: "display",
+    optional: true,
+    noFallback: true,
   },
   {
     key: "blogEnd",
     field: "adsenseBlogEndSlotId",
     name: "Nejat Blog End",
     defaultSlotId: "7534785058",
-    usageDe: "Blog-/News-Artikelende (vor Footer/Links)",
-    usageEn: "Blog/News article end (before footer/links)",
+    usageDe: "Blog-/News-Artikelende — vor Footer/Links",
+    usageEn: "Blog/News article end — before footer/links",
     format: "display",
   },
   {
@@ -327,8 +422,15 @@ export const ADSENSE_SLOT_DEFINITIONS: readonly AdSlotDefinition[] = [
 
 export const DEFAULT_ADSENSE_SLOTS: Record<AdSlotKey, string> = {
   home: "6030131696",
+  homeMid: "8805604310",
+  homeBottom: "4100072546",
+  homeInFeed: "3985144599",
+  multiplex: "",
   blogList: "3974125638",
+  blogListInFeed2: "4180585711",
+  blogListInFeed3: "",
   blogInArticle: "5016432928",
+  articleMid: "",
   blogEnd: "7534785058",
   content: "6932149821",
   prayer: "3967697253",
@@ -351,6 +453,118 @@ export const DEFAULT_ADSENSE_SLOTS: Record<AdSlotKey, string> = {
   authAccount: "4921686274",
   aboutSupport: "9007648829",
   proPremium: "6628897492",
+};
+
+export interface RoutePlacementSpec {
+  placement: string;
+  slotKey: AdSlotKey;
+  format: AdSlotFormat;
+  eager?: boolean;
+  optional?: boolean;
+  positionDe: string;
+  positionEn: string;
+}
+
+/**
+ * Central Route → Placements configuration (Stand: 02.01.2027).
+ * Ensures every route uses distinct slot IDs with zero duplication on the same page.
+ */
+export const ROUTE_PLACEMENTS_CONFIG: Record<string, readonly RoutePlacementSpec[]> = {
+  "/": [
+    {
+      placement: "home-top",
+      slotKey: "home",
+      format: "display",
+      eager: true,
+      positionDe: "Oben — direkt unter dem Hero / ersten Inhaltsblock (nie im Hero)",
+      positionEn: "Top — directly below Hero / first content block (never inside Hero)",
+    },
+    {
+      placement: "home-mid",
+      slotKey: "homeMid",
+      format: "display",
+      positionDe: "Mitte — zwischen Feature-Grid und Editorial/Daily-Sektion",
+      positionEn: "Mid — between Feature grid and Editorial/Daily section",
+    },
+    {
+      placement: "home-in-feed",
+      slotKey: "homeInFeed",
+      format: "in-feed",
+      positionDe: "In-Feed — zwischen Karten im Editorial-Feed nach der 3. Karte",
+      positionEn: "In-Feed — between cards in Editorial Feed after 3rd card",
+    },
+    {
+      placement: "home-bottom",
+      slotKey: "homeBottom",
+      format: "display",
+      positionDe: "Unten — über dem Footer",
+      positionEn: "Bottom — above the Footer",
+    },
+    {
+      placement: "home-multiplex",
+      slotKey: "multiplex",
+      format: "multiplex",
+      optional: true,
+      positionDe: "Optionales Multiplex-Grid über dem Footer (nur wenn Slot-ID gesetzt)",
+      positionEn: "Optional Multiplex grid above the Footer (only when slot ID is set)",
+    },
+  ],
+  "/blog": [
+    {
+      placement: "blog-list-infeed-1",
+      slotKey: "blogList",
+      format: "in-feed",
+      positionDe: "In-Feed #1 — nach dem 3. Artikel (nie über der 1. Karte)",
+      positionEn: "In-Feed #1 — after 3rd article (never above 1st card)",
+    },
+    {
+      placement: "blog-list-infeed-2",
+      slotKey: "blogListInFeed2",
+      format: "in-feed",
+      positionDe: "In-Feed #2 — nach dem 6. Artikel (eigener Slot)",
+      positionEn: "In-Feed #2 — after 6th article (dedicated slot)",
+    },
+    {
+      placement: "blog-list-infeed-3",
+      slotKey: "blogListInFeed3",
+      format: "in-feed",
+      optional: true,
+      positionDe: "Optionaler In-Feed #3 — nach dem 10. Artikel (nur wenn Slot-ID gesetzt)",
+      positionEn: "Optional In-Feed #3 — after 10th article (only when slot ID is set)",
+    },
+  ],
+  "/blog/[slug]": [
+    {
+      placement: "blog-in-article",
+      slotKey: "blogInArticle",
+      format: "in-article",
+      positionDe: "In-Article — nach den ersten 2 Absätzen",
+      positionEn: "In-Article — after opening 2 paragraphs",
+    },
+    {
+      placement: "article-mid",
+      slotKey: "articleMid",
+      format: "display",
+      optional: true,
+      positionDe: "Optionaler Mid-Article-Slot bei langen Artikeln (nur wenn Slot-ID gesetzt)",
+      positionEn: "Optional Mid-Article slot for long articles (only when slot ID is set)",
+    },
+    {
+      placement: "blog-end",
+      slotKey: "blogEnd",
+      format: "display",
+      positionDe: "Artikelende — vor Related / Footer",
+      positionEn: "Article end — before Related / Footer",
+    },
+    {
+      placement: "article-multiplex",
+      slotKey: "multiplex",
+      format: "multiplex",
+      optional: true,
+      positionDe: "Optionales Multiplex-Grid unter Artikelende (nur wenn Slot-ID gesetzt)",
+      positionEn: "Optional Multiplex grid below article end (only when slot ID is set)",
+    },
+  ],
 };
 
 /**
@@ -517,9 +731,9 @@ export const FEATURE_ADSENSE_MAPPINGS: readonly FeatureAdMappingEntry[] = [
 ] as const;
 
 export const EXTRA_PAGE_ADSENSE_MAPPINGS: readonly FeatureAdMappingEntry[] = [
-  { name: "Startseite", route: "/", adsAllowed: true, slotKey: "home", noteDe: "Max. 1 manuelle Einheit", noteEn: "Max 1 manual unit" },
-  { name: "Blog-Liste", route: "/blog", adsAllowed: true, slotKey: "blogList", noteDe: "Zwischen Karten (News-Filter nutzt 1285693598)", noteEn: "Between cards (News filter uses 1285693598)" },
-  { name: "Blog-Artikel", route: "/blog/[slug]", adsAllowed: true, slotKey: "blogInArticle", noteDe: "In-Article (5016432928) + Artikelende (7534785058)", noteEn: "In-Article (5016432928) + End (7534785058)" },
+  { name: "Startseite", route: "/", adsAllowed: true, slotKey: "home", noteDe: "Oben (6030131696) + Mitte (8805604310) + In-Feed (3985144599) + Unten (4100072546)", noteEn: "Top (6030131696) + Mid (8805604310) + In-Feed (3985144599) + Bottom (4100072546)" },
+  { name: "Blog-Liste", route: "/blog", adsAllowed: true, slotKey: "blogList", noteDe: "In-Feed #1 (3974125638) + In-Feed #2 (4180585711); News-Filter nutzt 1285693598", noteEn: "In-Feed #1 (3974125638) + In-Feed #2 (4180585711); News filter uses 1285693598" },
+  { name: "Blog-Artikel", route: "/blog/[slug]", adsAllowed: true, slotKey: "blogInArticle", noteDe: "In-Article (5016432928) + Artikelende (7534785058) + optionale Mid/Multiplex-Slots", noteEn: "In-Article (5016432928) + End (7534785058) + optional Mid/Multiplex slots" },
   { name: "News-Liste & News-Artikel", route: "/news", adsAllowed: true, slotKey: "news", noteDe: "News (1285693598) + Artikelende (7534785058)", noteEn: "News (1285693598) + End (7534785058)" },
   { name: "Magazin-Hub / Bibliothek", route: "/islamic-library", adsAllowed: true, slotKey: "magazine" },
   { name: "Qibla-Kompass", route: "/qibla", adsAllowed: true, slotKey: "qibla" },
@@ -667,14 +881,26 @@ export function resolveAdSenseSlotKey(
 
 /**
  * Builds the canonical Firestore payload for `config/siteSettings` containing
- * all 25 active area slot IDs, legacy aliases, publisher ID, and denylist.
+ * all 25 core area slot IDs, 4 active multi-placement slot IDs, 3 optional empty keys,
+ * legacy aliases, publisher ID, and denylist.
  */
 export function buildDefaultSiteSettingsAdPayload(
   overrides?: Partial<Record<AdSlotKey, string>>,
   adsEnabled = true
 ) {
+  const defByKey = new Map(ADSENSE_SLOT_DEFINITIONS.map((d) => [d.key, d]));
+
   const pick = (key: AdSlotKey) => {
+    const def = defByKey.get(key);
+    const hasOverride = overrides !== undefined && Object.prototype.hasOwnProperty.call(overrides, key);
     const candidate = overrides?.[key]?.trim() ?? "";
+    if (def?.optional) {
+      if (candidate === "") return "";
+      return isValidAdSenseSlotId(candidate) ? candidate : "";
+    }
+    if (hasOverride && candidate === "" && def?.noFallback) {
+      return "";
+    }
     if (candidate === "") return DEFAULT_ADSENSE_SLOTS[key];
     return isValidAdSenseSlotId(candidate) ? candidate : DEFAULT_ADSENSE_SLOTS[key];
   };
